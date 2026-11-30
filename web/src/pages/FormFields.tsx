@@ -261,7 +261,9 @@ export function TemplateGallery({ onClose }: { onClose: () => void }) {
     setBusy(false);
     if (r) (onClose(), navigate(`forms/${r.id}`));
   };
-  const rows = (list.data?.templates ?? []).filter((c) => (!cat || c.category === cat) && (!q.trim() || `${c.name} ${c.description} ${c.category} ${t(c.category)}`.toLowerCase().includes(q.trim().toLowerCase())));
+  const rows = (list.data?.templates ?? []).filter(
+    (c) => (!cat || c.category === cat) && (!q.trim() || `${c.name} ${t(c.name)} ${c.description} ${t(c.description)} ${c.category} ${t(c.category)}`.toLowerCase().includes(q.trim().toLowerCase())),
+  );
   return (
     <Modal title={t('Formular-Vorlagen')} onClose={onClose} wide>
       <div className="fd">
@@ -289,10 +291,10 @@ export function TemplateGallery({ onClose }: { onClose: () => void }) {
             {rows.map((c) => (
               <div key={c.id} className="fd-card">
                 <div className="fd-card-head">
-                  <h3>{c.name}</h3>
+                  <h3>{t(c.name)}</h3>
                   <Badge tone={c.mode === 'typeform' ? 'purple' : 'gray'}>{c.mode === 'typeform' ? t('Frage für Frage') : t('Klassisch')}</Badge>
                 </div>
-                <p className="muted small">{c.description}</p>
+                <p className="muted small">{t(c.description)}</p>
                 <div className="fd-feat">
                   <Badge>{t.plural(c.fields, { other: '{n} Felder' })}</Badge>
                   {c.features.map((f) => (
@@ -310,7 +312,7 @@ export function TemplateGallery({ onClose }: { onClose: () => void }) {
         )}
       </div>
       {pick && (
-        <Modal title={t('{name}: Produkt wählen', { name: pick.name })} onClose={() => setPick(null)}>
+        <Modal title={t('{name}: Produkt wählen', { name: t(pick.name) })} onClose={() => setPick(null)}>
           <p className="muted" style={{ marginTop: 0 }}>
             {t('Diese Vorlage enthält ein Zahlungsfeld. Welches Produkt soll bezahlt werden?')}
           </p>
