@@ -280,7 +280,7 @@ export function Opportunities() {
   };
   // Without an explicit choice, open the pipeline that actually has deals in it.
   const pipeline = pipelines.data?.find((p) => p.id === pid) ?? [...(pipelines.data ?? [])].sort((a, b) => (b.open_count ?? 0) - (a.open_count ?? 0))[0];
-  const opps = useLoad(() => (pipeline && mode === 'board' ? api.get<any[]>(`/api/opportunities?pipeline_id=${pipeline.id}&status=${status}&q=${encodeURIComponent(q)}`) : Promise.resolve([])), [pipeline?.id, status, q, mode]);
+  const opps = useLoad(() => (pipeline && mode === 'board' ? api.get<any[]>(`/api/opportunities?pipeline_id=${pipeline.id}&status=${status}&q=${encodeURIComponent(q)}&limit=200`) : Promise.resolve([])), [pipeline?.id, status, q, mode]);
   if (!pipelines.data) return <Spinner />;
   if (!pipeline) return <p>{t('Keine Pipeline.')}</p>;
   const list = opps.data ?? [];

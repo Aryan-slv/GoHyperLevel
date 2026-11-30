@@ -17,7 +17,6 @@ import { DEAL_COLUMNS, defaultColumns } from '../areas/easy-core';
  * (`GET /api/opportunities?filters=…&sort=…`, services/deal-query.ts).
  */
 
-const PAGE = 50;
 const BASE_VIEW: Omit<ListViewConfig, 'columns'> = { filters: [], sort: '-updated_at', q: '' };
 /** Status values → German labels (message ids of the deals catalog). */
 const STATUS_TEXT: Record<string, string> = { open: 'Offen', won: 'Gewonnen', lost: 'Verloren', abandoned: 'Aufgegeben' };
@@ -34,6 +33,7 @@ export function DealList({ pipelines, onOpen, version = 0 }: { pipelines: any[];
   const [view, setView] = useState<ListViewConfig>(BASE);
   const [active, setActive] = useState('');
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(50);
   const [sel, setSel] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
   const [cols, setCols] = useState(false);
@@ -72,9 +72,10 @@ export function DealList({ pipelines, onOpen, version = 0 }: { pipelines: any[];
 
   const filters = cleanFilters(view.filters);
   const qs = new URLSearchParams({ status: 'all', sort: view.sort, ...(view.q ? { q: view.q } : {}), ...(filters.length ? { filters: JSON.stringify(filters) } : {}) }).toString();
-  const rows = useLoad(() => api.get<any[]>(`/api/opportunities?${qs}`), [qs, version]);
-  const list = rows.data ?? [];
-  const shown = list.slice(page * PAGE, (page + 1) * PAGE);
+  const rows = useLoad(() => api.get<{ opportunities: any[]; total: number }>(`/api/opportunities?${qs}&paged=1&limit=${pageSize}&offset=${page * pageSize}`), [qs, page, pageSize, version]);
+  const list = rows.data?.opportunities ?? [];
+  const total = rows.data?.total ?? 0;
+  const shown = list;
   const chosen = list.filter((o) => sel.includes(o.id));
 
   const cell = (o: any, f: ListField) => {
@@ -177,8 +178,7 @@ export function DealList({ pipelines, onOpen, version = 0 }: { pipelines: any[];
           {t('CSV exportieren')}
         </a>
         <span className="muted small">
-          {t.plural(list.length, { one: '{n} Deal', other: '{n} Deals' })} · {sums(list)}
-          {list.length >= 2000 && ` · ${t('die ersten 2.000 – Filter eingrenzen')}`}
+          {t.plural(total, { one: '{n} Deal', other: '{n} Deals' })} · {sums(list)}
         </span>
       </div>
       {showFilters && (
@@ -219,7 +219,7 @@ export function DealList({ pipelines, onOpen, version = 0 }: { pipelines: any[];
       ) : (
         <DataTable fields={fields} columns={view.columns} rows={shown} cell={cell} sort={view.sort} onSort={(sort) => set({ sort })} onRow={onOpen} selected={sel} onSelect={setSel} caption={t('Deals')} />
       )}
-      <ListPager total={list.length} page={page} size={PAGE} onPage={setPage} />
+      <ListPager total={total} page={page} size={pageSize} onPage={setPage} onSize={(s) => (setPageSize(s), setPage(0))} />
       {cols && <ColumnsModal fields={fields} value={view.columns} onChange={(columns) => set({ columns })} onClose={() => setCols(false)} />}
     </div>
   );

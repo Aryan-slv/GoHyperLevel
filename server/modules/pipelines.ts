@@ -1,7 +1,7 @@
 import type { Module } from '../core/app.js';
 import { cached } from '../core/cache.js';
 import { parseRows } from '../core/db.js';
-import { HttpError, bad, clampLimit, notFound, str } from '../core/http.js';
+import { HttpError, bad, clampLimit, notFound, num, str } from '../core/http.js';
 import { id, now } from '../core/util.js';
 import { upsertContact } from '../services/contacts.js';
 import { assertContactUpsertAllowed, defaultOwner, maskContactFields, maskRow, resolve, scopeClause } from '../services/record-access.js';
@@ -144,17 +144,31 @@ export const pipelinesModule: Module = {
       }
       // The list view's filters and sort (services/deal-query.ts): `filters` (JSON), `sort`, `owner`, `stage_id`, `tag`.
       const list = asHttp(() => dealListSql(app, ctx.locationId, ctx.query, deniedDealFields(access)));
+      const allWhere = [...where, ...list.where].join(' AND ');
+      const allParams = [...params, ...(list.params as any[])];
+      const paged = ctx.query.get('paged') === '1';
+      const limit = paged ? clampLimit(ctx.query.get('limit'), 50, 500) : clampLimit(ctx.query.get('limit'), 2000, 2000);
+      const offset = paged ? Math.max(0, num(ctx.query.get('offset'), 0)) : 0;
       const rows = parseRows(
         db.all(
           `SELECT o.*, c.first_name, c.last_name, c.email, c.phone, c.company AS contact_company, c.tags AS contact_tags, rp.props AS props
            FROM ${DEAL_FROM}
-           WHERE ${[...where, ...list.where].join(' AND ')} ORDER BY ${list.order} LIMIT ${clampLimit(ctx.query.get('limit'), 2000, 2000)}`,
-          ...params,
-          ...(list.params as any[]),
+           WHERE ${allWhere} ORDER BY ${list.order} LIMIT ? OFFSET ?`,
+          ...allParams,
+          limit,
+          offset,
         ),
         ['contact_tags', 'props'],
       );
-      return access ? rows.map((r) => maskContactFields(access, maskRow(access, 'deals', r))) : rows;
+      const out = access ? rows.map((r) => maskContactFields(access, maskRow(access, 'deals', r))) : rows;
+      if (!paged) return out;
+      // Memoize COUNT(*) so paging through 900k deals doesn't recount on every page turn.
+      const total = db.memo(`opps:count:${ctx.locationId}:${allWhere}:${JSON.stringify(allParams)}`, 30_000, () => {
+        const needsJoin = /\b(c|rp)\./.test(allWhere);
+        const fromSql = needsJoin ? DEAL_FROM : 'opportunities o';
+        return db.get<{ n: number }>(`SELECT COUNT(*) n FROM ${fromSql} WHERE ${allWhere}`, ...allParams)!.n;
+      });
+      return { opportunities: out, total };
     }));
 
     router.post('/api/opportunities', 'location', (ctx) =>

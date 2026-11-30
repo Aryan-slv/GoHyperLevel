@@ -361,18 +361,85 @@ export function BulkBar({ count, onClear, children }: { count: number; onClear: 
   );
 }
 
-export function ListPager({ total, page, size, onPage }: { total: number; page: number; size: number; onPage: (p: number) => void }) {
+export function ListPager({
+  total,
+  page,
+  size,
+  onPage,
+  onSize,
+}: {
+  total: number;
+  page: number;
+  size: number;
+  onPage: (p: number) => void;
+  onSize?: (s: number) => void;
+}) {
   const t = useT('lists');
-  if (total <= size) return null;
+  const pages = Math.max(1, Math.ceil(total / size));
+  const [jump, setJump] = useState(String(page + 1));
+  useEffect(() => setJump(String(page + 1)), [page]);
+  if (total <= size && !onSize) return null;
+  if (total === 0) return null;
+  const start = page * size + 1;
+  const end = Math.min(total, (page + 1) * size);
+  const go = (p: number) => onPage(Math.max(0, Math.min(pages - 1, p)));
   return (
-    <div className="row" style={{ marginTop: 12, justifyContent: 'center', alignItems: 'center' }}>
-      <button className="btn small secondary" disabled={!page} onClick={() => onPage(page - 1)}>
-        ← {t('Zurück')}
-      </button>
-      <span className="muted">{t('Seite {page} von {pages}', { page: page + 1, pages: Math.ceil(total / size) })}</span>
-      <button className="btn small secondary" disabled={(page + 1) * size >= total} onClick={() => onPage(page + 1)}>
-        {t('Weiter')} →
-      </button>
+    <div className="row" style={{ marginTop: 12, justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+      <span className="muted small">
+        {start.toLocaleString()}–{end.toLocaleString()} of {total.toLocaleString()}
+      </span>
+      {total > size && (
+        <div className="row" style={{ gap: 6, alignItems: 'center' }}>
+          <button type="button" className="btn small secondary" disabled={page <= 0} onClick={() => go(0)} aria-label="First page">
+            «
+          </button>
+          <button type="button" className="btn small secondary" disabled={page <= 0} onClick={() => go(page - 1)}>
+            ← {t('Zurück')}
+          </button>
+          <span className="row small muted" style={{ gap: 4, alignItems: 'center' }}>
+            Page
+            <input
+              type="number"
+              min={1}
+              max={pages}
+              value={jump}
+              aria-label="Page number"
+              style={{ width: 68, textAlign: 'center', padding: '3px 6px' }}
+              onChange={(e) => setJump(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  const n = Number(jump);
+                  if (Number.isFinite(n) && n >= 1) go(Math.floor(n) - 1);
+                }
+              }}
+              onBlur={() => {
+                const n = Number(jump);
+                if (Number.isFinite(n) && n >= 1 && Math.floor(n) - 1 !== page) go(Math.floor(n) - 1);
+                else setJump(String(page + 1));
+              }}
+            />
+            / {pages.toLocaleString()}
+          </span>
+          <button type="button" className="btn small secondary" disabled={page + 1 >= pages} onClick={() => go(page + 1)}>
+            {t('Weiter')} →
+          </button>
+          <button type="button" className="btn small secondary" disabled={page + 1 >= pages} onClick={() => go(pages - 1)} aria-label="Last page">
+            »
+          </button>
+        </div>
+      )}
+      {onSize && (
+        <label className="row small muted" style={{ gap: 6, alignItems: 'center' }}>
+          Per page
+          <select value={size} onChange={(e) => onSize(Number(e.target.value))} style={{ width: 'auto', padding: '3px 8px' }}>
+            {[25, 50, 100, 200].map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
     </div>
   );
 }

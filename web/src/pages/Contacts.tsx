@@ -28,6 +28,7 @@ import { MoreFields, useSimple, useSimpleColumns } from '../areas/fields';
 import { CONTACT_COLUMNS, CONTACT_ESSENTIAL, CONTACT_MAIN_FIELDS } from '../areas/easy-core';
 import '../areas/easy-core.css';
 import { ContactBulkOwner } from './ContactBulkOwner';
+import { ListPager } from './ListKit';
 import { DraftNote, DraftOffer, finishDraft, useDraftFill, type ComposerDraft } from './MsgDrafts';
 import { ColumnsButton, ExtraCells, ExtraHeads, SmartListBar, SortTh, useColumnFields, type ContactView, type SmartList } from './SmartLists';
 
@@ -213,6 +214,7 @@ export function Contacts() {
   // Contacts put aside until a date ("Wiedervorlage") are out of the list until then.
   const [followUp, setFollowUp] = useState<FollowUpView>('hide');
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(50);
   const [sel, setSel] = useState<string[]>([]);
   // `?import=1` (welcome wizard, "Erste Schritte"): the CSV import opens right away
   const importNow = useIntent('import');
@@ -225,7 +227,7 @@ export function Contacts() {
     return () => clearTimeout(timer);
   }, [q]);
   const qs = `q=${encodeURIComponent(debounced)}${tag ? `&tag=${encodeURIComponent(tag)}` : ''}${attrQs(attr)}${companyQs(company)}${scoreQs(score)}${health ? `&health=${health}` : ''}${followUpQs(followUp, !!debounced)}${sort ? `&sort=${encodeURIComponent(sort)}${dir ? `&dir=${dir}` : ''}` : ''}`;
-  const { data, loading, reload } = useLoad(() => api.get(`/api/contacts?${qs}&limit=50&offset=${page * 50}`), [qs, page]);
+  const { data, loading, reload } = useLoad(() => api.get(`/api/contacts?${qs}&limit=${pageSize}&offset=${page * pageSize}`), [qs, page, pageSize]);
   const all = data?.contacts ?? [];
   const leadScores = useLeadScores(all.map((c: any) => c.id));
   const scores = useHealthScores(all.map((c: any) => c.id));
@@ -357,17 +359,7 @@ export function Contacts() {
           <ElsewhereHint kind="contacts" />
         </>
       )}
-      {data && data.total > 50 && (
-        <div className="row" style={{ marginTop: 12, justifyContent: 'center' }}>
-          <button className="btn small secondary" disabled={!page} onClick={() => setPage(page - 1)}>
-            ← {t('Zurück')}
-          </button>
-          <span className="muted">{t('Seite {page} von {pages}', { page: page + 1, pages: Math.ceil(data.total / 50) })}</span>
-          <button className="btn small secondary" disabled={(page + 1) * 50 >= data.total} onClick={() => setPage(page + 1)}>
-            {t('Weiter')} →
-          </button>
-        </div>
-      )}
+      {data && <ListPager total={data.total} page={page} size={pageSize} onPage={setPage} onSize={(s) => (setPageSize(s), setPage(0))} />}
       {modal === 'new' && <NewContact onClose={() => setModal('')} onSaved={(c) => (setModal(''), navigate(`contacts/${c.id}`))} />}
       {modal === 'import' && <ImportCsv onClose={() => setModal('')} onDone={reload} />}
     </>
