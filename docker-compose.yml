@@ -13,17 +13,20 @@ name: gohigh
 
 services:
   gohigh:
-    image: ${GOHIGH_IMAGE:-ghcr.io/baisesystems/hyperlevel:latest}
+    image: ${GOHIGH_IMAGE:-gohigh:local}
     build: .
     restart: unless-stopped
     # Least privilege: only what the start script needs to hand /data to the "node" user, no privilege escalation.
     cap_drop: [ALL]
     cap_add: [CHOWN, FOWNER, DAC_OVERRIDE, SETUID, SETGID]
     security_opt: [no-new-privileges:true]
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment:
       PGHL_DATA_DIR: /data
       PGHL_BEHIND_PROXY: "1"
+      PGHL_CURRENCY: ${PGHL_CURRENCY:-USD}
     volumes:
       - gohigh-data:/data
     ports:
