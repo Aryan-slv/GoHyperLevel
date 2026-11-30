@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ago, api, d, dt, euro } from '../api';
+import { useT } from '../i18n';
 import { useSession, type Branding } from '../session';
 import { useAppInfo } from '../demo';
 import { LearnLink } from '../tour/learn';
@@ -40,6 +41,7 @@ const { UmzugAssistent } = lazyPages(() => import('./UmzugAssistent'), 'UmzugAss
 
 
 export function DomainBadge({ status }: { status?: { status: string; message?: string } }) {
+  const t = useT('panels');
   if (!status) return null;
   const map: Record<string, [string, any]> = {
     active: ['HTTPS aktiv', 'green'],
@@ -51,7 +53,7 @@ export function DomainBadge({ status }: { status?: { status: string; message?: s
   const [label, tone] = map[status.status] ?? [status.status, 'gray'];
   return (
     <span title={status.message}>
-      <Badge tone={tone}>{label}</Badge>
+      <Badge tone={tone}>{t(label)}</Badge>
     </span>
   );
 }
@@ -63,6 +65,7 @@ function randomPassword() {
 
 
 function NewClient({ snapshots, onClose, onDone }: { snapshots: any[]; onClose: () => void; onDone: (r: any) => void }) {
+  const t = useT('panels');
   const [f, setF] = useState<any>({ name: '', timezone: 'Europe/Berlin', email: '', phone: '', website: '', snapshot_id: '', activate_workflows: false });
   const [login, setLogin] = useState(false);
   const [u, setU] = useState<any>({ email: '', name: '', password: randomPassword(), permissions: DEFAULT_CLIENT_PERMS });
@@ -75,54 +78,54 @@ function NewClient({ snapshots, onClose, onDone }: { snapshots: any[]; onClose: 
   };
   return (
     <Modal
-      title="Neuer Kunde"
+      title={t('Neuer Kunde')}
       onClose={onClose}
       wide
       footer={
         <button className="btn" disabled={!f.name || busy} onClick={save}>
-          Kunde anlegen
+          {t('Kunde anlegen')}
         </button>
       }
     >
       <div className="grid2">
-        <Field label="Firmenname *">
+        <Field label={t('Firmenname *')}>
           <Input value={f.name} onChange={(v) => setF({ ...f, name: v })} autoFocus />
         </Field>
-        <Field label="E-Mail der Firma (bekommt Benachrichtigungen)">
+        <Field label={t('E-Mail der Firma (bekommt Benachrichtigungen)')}>
           <Input value={f.email} onChange={(v) => setF({ ...f, email: v })} />
         </Field>
       </div>
       <MoreFields id="agency-new-client" values={[f.website, f.timezone !== 'Europe/Berlin' && f.timezone]}>
         <div className="grid2">
-          <Field label="Zeitzone">
+          <Field label={t('Zeitzone')}>
             <Input value={f.timezone} onChange={(v) => setF({ ...f, timezone: v })} />
           </Field>
-          <Field label="Webseite">
+          <Field label={t('Webseite')}>
             <Input value={f.website} onChange={(v) => setF({ ...f, website: v })} />
           </Field>
         </div>
       </MoreFields>
-      <Field label="Startpaket (Snapshot)" hint="Kopiert Websites (mit Blog), Funnels, Formulare, Kalender, Workflows, Pipelines, Vorlagen, Kurse und Community-Gruppen – keine Kontakte, Teilnehmer oder Beiträge.">
-        <Select value={f.snapshot_id} onChange={(v) => setF({ ...f, snapshot_id: v })} placeholder="– leer starten –" options={snapshots.map((s) => [s.id, `${s.name} (${s.summary.funnels} Seiten-Projekte, ${s.summary.workflows} Workflows)`])} />
+      <Field label={t('Startpaket (Snapshot)')} hint={t('Kopiert Websites (mit Blog), Funnels, Formulare, Kalender, Workflows, Pipelines, Vorlagen, Kurse und Community-Gruppen – keine Kontakte, Teilnehmer oder Beiträge.')}>
+        <Select value={f.snapshot_id} onChange={(v) => setF({ ...f, snapshot_id: v })} placeholder={t('– leer starten –')} options={snapshots.map((s) => [s.id, t('{name} ({funnels} Seiten-Projekte, {workflows} Workflows)', { name: s.name, funnels: s.summary.funnels, workflows: s.summary.workflows })])} />
       </Field>
-      {f.snapshot_id && <Check checked={f.activate_workflows} onChange={(v) => setF({ ...f, activate_workflows: v })} label="Workflows gleich aktivieren (sonst als Entwurf)" />}
+      {f.snapshot_id && <Check checked={f.activate_workflows} onChange={(v) => setF({ ...f, activate_workflows: v })} label={t('Workflows gleich aktivieren (sonst als Entwurf)')} />}
       <hr />
-      <Check checked={login} onChange={setLogin} label="Login für den Kunden anlegen" />
+      <Check checked={login} onChange={setLogin} label={t('Login für den Kunden anlegen')} />
       {login && (
         <>
           <div className="grid3">
-            <Field label="E-Mail">
+            <Field label={t('E-Mail')}>
               <Input value={u.email} onChange={(v) => setU({ ...u, email: v })} />
             </Field>
-            <Field label="Name">
+            <Field label={t('Name')}>
               <Input value={u.name} onChange={(v) => setU({ ...u, name: v })} />
             </Field>
-            <Field label="Passwort">
+            <Field label={t('Passwort')}>
               <Input value={u.password} onChange={(v) => setU({ ...u, password: v })} />
             </Field>
           </div>
-          <MoreFields id="agency-new-client-perms" label="Bereiche einschränken">
-            <Field label="Darf sehen">
+          <MoreFields id="agency-new-client-perms" label={t('Bereiche einschränken')}>
+            <Field label={t('Darf sehen')}>
               <PermissionPicker value={u.permissions} onChange={(v) => setU({ ...u, permissions: v })} />
             </Field>
           </MoreFields>
@@ -133,6 +136,7 @@ function NewClient({ snapshots, onClose, onDone }: { snapshots: any[]; onClose: 
 }
 
 function Clients() {
+  const t = useT('panels');
   const session = useSession();
   const overview = useLoad(() => api.get<any[]>('/api/agency/overview'), []);
   const snapshots = useLoad(() => api.get<any[]>('/api/snapshots'), []);
@@ -146,24 +150,28 @@ function Clients() {
     <>
       <div className="row" style={{ marginBottom: 12, justifyContent: 'space-between' }}>
         <span className="muted">
-          {list.length} Kunden · {list.reduce((n, l) => n + l.contacts, 0)} Kontakte · {list.reduce((n, l) => n + l.funnels.length, 0)} Websites/Funnels
+          {t('{clients} Kunden · {contacts} Kontakte · {funnels} Websites/Funnels', {
+            clients: list.length,
+            contacts: list.reduce((n, l) => n + l.contacts, 0),
+            funnels: list.reduce((n, l) => n + l.funnels.length, 0),
+          })}
         </span>
         <button className="btn" data-tour="clients-new" onClick={() => setModal(true)}>
-          + Neuer Kunde
+          {t('+ Neuer Kunde')}
         </button>
       </div>
       <div className="table-wrap" data-tour="clients-list">
         <table className="t">
           <thead>
             <tr>
-              <th>Kunde</th>
-              <th>Kontakte</th>
-              <th>Leads (30 T.)</th>
-              <th>Pipeline</th>
-              <th>Termine</th>
-              <th>Websites & Funnels</th>
-              <th>Logins</th>
-              <th>Aktiv</th>
+              <th>{t('Kunde')}</th>
+              <th>{t('Kontakte')}</th>
+              <th>{t('Leads (30 T.)')}</th>
+              <th>{t('Pipeline')}</th>
+              <th>{t('Termine')}</th>
+              <th>{t('Websites & Funnels')}</th>
+              <th>{t('Logins')}</th>
+              <th>{t('Aktiv')}</th>
               <th></th>
             </tr>
           </thead>
@@ -175,14 +183,14 @@ function Clients() {
                   {l.unread > 0 && (
                     <>
                       {' '}
-                      <Badge tone="blue">{l.unread} ungelesen</Badge>
+                      <Badge tone="blue">{t('{n} ungelesen', { n: l.unread })}</Badge>
                     </>
                   )}
-                  <div className="muted small">seit {d(l.created_at)}</div>
+                  <div className="muted small">{t('seit {date}', { date: d(l.created_at) })}</div>
                 </td>
                 <td>{l.contacts}</td>
                 <td>
-                  {l.new_contacts} <span className="muted small">· {l.submissions} Formulare</span>
+                  {l.new_contacts} <span className="muted small">· {t('{n} Formulare', { n: l.submissions })}</span>
                 </td>
                 <td>{euro(l.open_value)}</td>
                 <td>{l.appointments}</td>
@@ -201,19 +209,19 @@ function Clients() {
                 <td className="muted small">{l.last_activity ? ago(l.last_activity) : '–'}</td>
                 <td className="actions">
                   <button className="btn small" onClick={() => open(l.id)}>
-                    Öffnen
+                    {t('Öffnen')}
                   </button>
                   <button
                     className="btn small secondary"
                     onClick={async () => {
-                      const r = await act(() => api.post('/api/snapshots', { location_id: l.id, name: `${l.name} – Vorlage` }), 'Snapshot erstellt');
+                      const r = await act(() => api.post('/api/snapshots', { location_id: l.id, name: t('{name} – Vorlage', { name: l.name }) }), t('Snapshot erstellt'));
                       if (r) snapshots.reload();
                     }}
                   >
-                    Als Vorlage
+                    {t('Als Vorlage')}
                   </button>
                   <button className="btn small secondary" onClick={() => setBrand(l)}>
-                    Branding
+                    {t('Branding')}
                   </button>
                 </td>
               </tr>
@@ -222,7 +230,7 @@ function Clients() {
         </table>
       </div>
       {brand && (
-        <Modal title={`Branding: ${brand.name}`} onClose={() => setBrand(null)} wide>
+        <Modal title={t('Branding: {name}', { name: brand.name })} onClose={() => setBrand(null)} wide>
           <BrandingSettings locationId={brand.id} onSaved={() => setBrand(null)} />
         </Modal>
       )}
@@ -239,19 +247,24 @@ function Clients() {
         />
       )}
       {done && (
-        <Modal title={`${done.location.name} ist angelegt`} onClose={() => setDone(null)} footer={<button className="btn" onClick={() => (setDone(null), open(done.location.id))}>Zum Kunden wechseln</button>}>
+        <Modal title={t('{name} ist angelegt', { name: done.location.name })} onClose={() => setDone(null)} footer={<button className="btn" onClick={() => (setDone(null), open(done.location.id))}>{t('Zum Kunden wechseln')}</button>}>
           {done.created && (
             <p>
-              Aus dem Snapshot: {done.created.funnels.length} Websites/Funnels, {done.created.forms.length} Formulare, {done.created.calendars.length} Kalender, {done.created.workflows.length} Workflows.
+              {t('Aus dem Snapshot: {funnels} Websites/Funnels, {forms} Formulare, {calendars} Kalender, {workflows} Workflows.', {
+                funnels: done.created.funnels.length,
+                forms: done.created.forms.length,
+                calendars: done.created.calendars.length,
+                workflows: done.created.workflows.length,
+              })}
             </p>
           )}
           {done.user && (
             <>
-              <p>Zugang für den Kunden (jetzt notieren, das Passwort wird nicht noch mal angezeigt):</p>
+              <p>{t('Zugang für den Kunden (jetzt notieren, das Passwort wird nicht noch mal angezeigt):')}</p>
               <CodeBox text={`${location.origin}/app  ·  ${done.user.email}  ·  ${done.password}`} />
             </>
           )}
-          <p className="muted">Nächster Schritt: beim Kunden unter Funnels & Websites die Domain eintragen.</p>
+          <p className="muted">{t('Nächster Schritt: beim Kunden unter Funnels & Websites die Domain eintragen.')}</p>
         </Modal>
       )}
     </>
@@ -625,40 +638,41 @@ function Integrations() {
 }
 
 export function Agency({ tab = 'projects' }: { tab?: string }) {
+  const t = useT('panels');
   const cloud = !!useAppInfo()?.cloud?.enabled;
   return (
     <>
-      <PageHead title="Agentur" sub="Alle Projekte und Kunden, Vorlagen, Domains, White-Label, API und Protokoll an einem Ort">
+      <PageHead title={t('Agentur')} sub={t('Alle Projekte und Kunden, Vorlagen, Domains, White-Label, API und Protokoll an einem Ort')}>
         <LearnLink label="learn" />
       </PageHead>
       {tab === 'projects' && <AcademyWelcome />}
       <AgencyTabs
         tabs={[
-          ['projects', 'Projekte'],
-          ['contacts', 'Kontakte'],
-          ['deals', 'Deals'],
-          ['tasks', 'Aufgaben'],
-          ['docs', 'Dokumente'],
-          ['clients', 'Kunden'],
-          ['saas', 'SaaS'],
-          ...(cloud ? ([['cloud', 'Cloud']] as [string, string][]) : []),
-          ['snapshots', 'Snapshots'],
-          ['umzug', 'Umzug'],
-          ['domains', 'Domains'],
-          ['branding', 'White-Label'],
-          ['login', 'Anmeldung'],
-          ['integrations', 'Integrationen'],
-          ['partner-links', 'Partner-Links'],
-          ['api', 'API & MCP'],
-          ['mcp-servers', 'MCP-Server'],
-          ['ai-tools', 'KI-Werkzeuge'],
-          ['ai-providers', 'KI-Anbieter (BYOK)'],
-          ['feedback', 'Fehler & Wünsche'],
-          ['audit', 'Protokoll'],
-          ['system', 'System'],
+          ['projects', t('Projekte')],
+          ['contacts', t('Kontakte')],
+          ['deals', t('Deals')],
+          ['tasks', t('Aufgaben')],
+          ['docs', t('Dokumente')],
+          ['clients', t('Kunden')],
+          ['saas', t('SaaS')],
+          ...(cloud ? ([['cloud', t('Cloud')]] as [string, string][]) : []),
+          ['snapshots', t('Snapshots')],
+          ['umzug', t('Umzug')],
+          ['domains', t('Domains')],
+          ['branding', t('White-Label')],
+          ['login', t('Anmeldung')],
+          ['integrations', t('Integrationen')],
+          ['partner-links', t('Partner-Links')],
+          ['api', t('API & MCP')],
+          ['mcp-servers', t('MCP-Server')],
+          ['ai-tools', t('KI-Werkzeuge')],
+          ['ai-providers', t('KI-Anbieter (BYOK)')],
+          ['feedback', t('Fehler & Wünsche')],
+          ['audit', t('Protokoll')],
+          ['system', t('System')],
         ]}
         value={tab}
-        onChange={(t) => navigate(`agency/${t}`)}
+        onChange={(next) => navigate(`agency/${next}`)}
       />
       <PageSuspense key={tab}>
       {tab === 'projects' && <ProjectsOverview />}
