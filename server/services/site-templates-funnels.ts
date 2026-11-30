@@ -1,4 +1,4 @@
-import {
+﻿import {
   benefits,
   btn,
   calendarBlock,
@@ -32,7 +32,7 @@ import {
  */
 
 const thanks = (title: string, text: string, extra: ReturnType<typeof p>[] = []): TemplatePage => ({
-  name: 'Danke',
+  name: 'Thank You',
   slug: 'danke',
   seo: { title: `${title} – {{firma}}`, noindex: true },
   blocks: [heroCenter({ title, lead: text, pad: 96, bg: 'token:surface' }), ...(extra.length ? [section(row([col(12, extra)]), { width: 'narrow', pad_y: 32 })] : [])],
@@ -43,8 +43,8 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
   // ------------------------------------------------------------------------------------------------------------ Lead-Magnet
   {
     id: 'leadmagnet',
-    name: 'Lead-Magnet (Checkliste / E-Book)',
-    category: 'Lead-Funnel',
+    name: 'Lead Magnet (Checklist / E-Book)',
+    category: 'Lead Funnel',
     kind: 'funnel',
     description: 'Opt-in-Seite mit Nutzenversprechen und Formular – danach die Danke-Seite. Für PDF, Checkliste, Vorlage oder Mini-Kurs.',
     tags: ['Opt-in', 'Checkliste', 'E-Mail-Liste'],
@@ -73,8 +73,8 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
   // --------------------------------------------------------------------------------------------------------------- Webinar
   {
     id: 'webinar',
-    name: 'Webinar-Funnel',
-    category: 'Events & Webinare',
+    name: 'Webinar Funnel',
+    category: 'Events & Webinars',
     kind: 'funnel',
     description: 'Anmeldung mit Countdown, Bestätigungsseite und Replay mit Angebot – für Live- und Evergreen-Webinare.',
     tags: ['Webinar', 'Anmeldung', 'Countdown', 'Replay'],
@@ -86,7 +86,7 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
     legal: ['impressum', 'datenschutz', 'widerruf'],
     pages: [
       {
-        name: 'Anmeldung',
+        name: 'Registration',
         slug: 'anmeldung',
         seo: { title: 'Kostenloses Live-Webinar – {{firma}}', description: 'In 60 Minuten zeigen wir dir Schritt für Schritt, wie es geht. Jetzt kostenlos anmelden.' },
         blocks: [
@@ -116,11 +116,11 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
     ],
   },
 
-  // ------------------------------------------------------------------------------------------------------------ Kurs-Verkauf
+  // ------------------------------------------------------------------------------------------------------------ Course Sales
   {
     id: 'kurs-verkauf',
-    name: 'Kurs-Verkauf',
-    category: 'Verkauf & Kurse',
+    name: 'Course Sales',
+    category: 'Sales & Courses',
     kind: 'funnel',
     description: 'Lange Verkaufsseite für Online-Kurse und Programme mit Inhalten, Stimmen, Preis, Garantie, FAQ – und Danke-Seite.',
     tags: ['Online-Kurs', 'Verkaufsseite', 'Checkout', 'Widerruf'],
@@ -130,7 +130,7 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
     legal: ['impressum', 'datenschutz', 'widerruf'],
     pages: [
       {
-        name: 'Verkaufsseite',
+        name: 'Sales Page',
         slug: 'kurs',
         seo: { title: '{{firma}} – Der Online-Kurs, mit dem du es wirklich schaffst', description: 'Schritt für Schritt zum Ergebnis: Videolektionen, Vorlagen und eine Community. 30 Tage Geld-zurück-Garantie.' },
         blocks: [
@@ -152,8 +152,8 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
   // ---------------------------------------------------------------------------------------------------------------- Event
   {
     id: 'event',
-    name: 'Event & Konferenz',
-    category: 'Events & Webinare',
+    name: 'Event & Conference',
+    category: 'Events & Webinars',
     kind: 'funnel',
     description: 'Landingpage für Konferenzen, Workshops und Meetups mit Programm, Referenten, Tickets und FAQ.',
     tags: ['Event', 'Tickets', 'Programm', 'Countdown'],
@@ -185,7 +185,7 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
   {
     id: 'link-in-bio',
     name: 'Link-in-Bio',
-    category: 'Persönlich',
+    category: 'Personal',
     kind: 'funnel',
     description: 'Eine Seite für Instagram, TikTok und YouTube: Foto, Kurztext und deine wichtigsten Links als große Buttons.',
     tags: ['Social Media', 'Links', 'Creator'],
@@ -223,8 +223,8 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
   // ----------------------------------------------------------------------------------------------------------- Newsletter
   {
     id: 'newsletter',
-    name: 'Newsletter-Anmeldung',
-    category: 'Lead-Funnel',
+    name: 'Newsletter Sign-up',
+    category: 'Lead Funnel',
     kind: 'funnel',
     description: 'Anmeldeseite für deinen Newsletter mit Nutzen, Beispielthemen und Bestätigung (Double-Opt-in).',
     tags: ['Newsletter', 'Opt-in', 'Creator'],
@@ -236,7 +236,7 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
     legal: ['impressum', 'datenschutz'],
     pages: [
       {
-        name: 'Anmeldung',
+        name: 'Registration',
         slug: 'newsletter',
         seo: { title: 'Newsletter – {{firma}}', description: 'Einmal pro Woche: Ideen, Praxis-Tipps und Links, die dich weiterbringen.' },
         blocks: [
@@ -254,7 +254,7 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
   {
     id: 'podcast',
     name: 'Podcast',
-    category: 'Persönlich',
+    category: 'Personal',
     kind: 'website',
     description: 'Seite für deinen Podcast: Folgenliste, Abo-Buttons, Über den Podcast und Gast-Anfrage.',
     tags: ['Podcast', 'Folgen', 'Abo'],
@@ -264,12 +264,12 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
     footer: { text: '© {{firma}}' },
     needs: ['form'],
     form: 'contact',
-    collections: [{ preset: 'projects', name: 'Folgen', slug: 'folgen', singular: 'Folge', samples: true }],
+    collections: [{ preset: 'projects', name: 'Episodes', slug: 'folgen', singular: 'Folge', samples: true }],
     legal: ['impressum', 'datenschutz'],
     search: true,
     pages: [
       {
-        name: 'Folgen',
+        name: 'Episodes',
         slug: 'home',
         seo: { title: '{{firma}} – Der Podcast', description: 'Gespräche, die hängen bleiben: neue Folgen alle zwei Wochen.' },
         blocks: [
@@ -284,11 +284,11 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
     ],
   },
 
-  // -------------------------------------------------------------------------------------------------------- Produkt-Launch
+  // -------------------------------------------------------------------------------------------------------- Product Launch
   {
     id: 'produkt-launch',
-    name: 'Produkt-Launch',
-    category: 'Verkauf & Kurse',
+    name: 'Product Launch',
+    category: 'Sales & Courses',
     kind: 'funnel',
     description: 'Landingpage für einen Produktstart mit Countdown, Nutzen, Preis, FAQ und Danke-Seite.',
     tags: ['Launch', 'Countdown', 'Produkt', 'Checkout'],
@@ -298,7 +298,7 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
     legal: ['impressum', 'datenschutz', 'widerruf'],
     pages: [
       {
-        name: 'Landingpage',
+        name: 'Landing Page',
         slug: 'launch',
         seo: { title: '{{firma}} – Jetzt neu: das Produkt, auf das du gewartet hast', description: 'Zum Start mit Einführungspreis. Nur für kurze Zeit.' },
         blocks: [
@@ -317,8 +317,8 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
   // ------------------------------------------------------------------------------------------------------------------- VSL
   {
     id: 'vsl',
-    name: 'Video-Sales-Letter',
-    category: 'Verkauf & Kurse',
+    name: 'Video Sales Letter',
+    category: 'Sales & Courses',
     kind: 'funnel',
     description: 'Eine Seite, ein Video, ein Angebot: Headline, Video, Button – ideal für Beratung, Coaching und digitale Produkte.',
     tags: ['Video', 'Verkauf', 'Coaching'],
@@ -347,8 +347,8 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
   // -------------------------------------------------------------------------------------------------------- Termin-Funnel
   {
     id: 'termin-funnel',
-    name: 'Bewerbungs- & Termin-Funnel',
-    category: 'Lead-Funnel',
+    name: 'Application & Booking Funnel',
+    category: 'Lead Funnel',
     kind: 'funnel',
     description: 'Für Beratung und Coaching mit höherem Preis: Interessenten bewerben sich, buchen ein Gespräch und landen auf der Bestätigungsseite.',
     tags: ['Bewerbung', 'Beratungsgespräch', 'Terminbuchung', 'High-Ticket'],
@@ -360,7 +360,7 @@ export const FUNNEL_TEMPLATES: SiteTemplate[] = [
     legal: ['impressum', 'datenschutz'],
     pages: [
       {
-        name: 'Bewerbung',
+        name: 'Application',
         slug: 'bewerbung',
         seo: { title: 'Für ein Strategiegespräch bewerben – {{firma}}' },
         blocks: [

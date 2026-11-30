@@ -30,7 +30,7 @@ const findOpportunity = {
       { key: 'contact_id', label: 'Kontakt-ID' },
       { key: 'email', label: 'E-Mail des Kontakts' },
       { key: 'status', label: 'Status', choices: { open: 'Offen', won: 'Gewonnen', lost: 'Verloren', abandoned: 'Aufgegeben' } },
-      { key: 'q', label: 'Name enthält' },
+      { key: 'q', label: 'Name contains' },
     ],
     perform: async (z, bundle) => {
       const response = await z.request({ url: `${baseUrl(bundle)}/api/hooks/search/opportunities`, params: compact(bundle.inputData) });

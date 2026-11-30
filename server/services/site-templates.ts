@@ -11,7 +11,7 @@ import type { FormKind, SiteTemplate } from './site-templates-kit.js';
  */
 
 export const TEMPLATES: SiteTemplate[] = [...SITE_TEMPLATES, ...FUNNEL_TEMPLATES];
-export const CATEGORIES = ['Dienstleistung', 'Handwerk & Lokal', 'Gesundheit', 'Immobilien', 'Verkauf & Kurse', 'Events & Webinare', 'Lead-Funnel', 'Persönlich'];
+export const CATEGORIES = ['Services', 'Trades & Local', 'Health', 'Real Estate', 'Sales & Courses', 'Events & Webinars', 'Lead Funnel', 'Personal'];
 export const templateOf = (id: unknown) => TEMPLATES.find((t) => t.id === id);
 
 export function templateMeta(t: SiteTemplate) {
@@ -36,22 +36,22 @@ export interface FormSpec {
   fields: Record<string, any>[];
   settings: Record<string, any>;
 }
-const consent = { id: 'f9', type: 'consent', label: 'Ich stimme der Verarbeitung meiner Daten gemäß Datenschutzerklärung zu.', name: 'consent', required: true };
+const consent = { id: 'f9', type: 'consent', label: 'I consent to the processing of my data per theäß privacy policy.', name: 'consent', required: true };
 /** Fields of the form the apply step creates when the account has none to use. */
 export function formSpec(kind: FormKind | undefined, siteName: string): FormSpec {
   const field = (id: string, type: string, label: string, name: string, required = false, extra: Record<string, any> = {}) => ({ id, type, label, name, required, ...extra });
   switch (kind) {
     case 'optin':
-      return { name: `${siteName} – Anmeldung`, fields: [field('f1', 'text', 'Vorname', 'first_name', true), field('f3', 'email', 'E-Mail', 'email', true), consent], settings: { submit_text: 'Jetzt kostenlos sichern', thank_you: 'Danke! Schau in dein Postfach.' } };
+      return { name: `${siteName} – Sign-up`, fields: [field('f1', 'text', 'Vorname', 'first_name', true), field('f3', 'email', 'E-Mail', 'email', true), consent], settings: { submit_text: 'Get it free', thank_you: 'Thank you! Check your inbox.' } };
     case 'registration':
-      return { name: `${siteName} – Anmeldung`, fields: [field('f1', 'text', 'Vorname', 'first_name', true), field('f3', 'email', 'E-Mail', 'email', true), consent], settings: { submit_text: 'Kostenlos anmelden', thank_you: 'Danke! Du bekommst gleich eine E-Mail.' } };
+      return { name: `${siteName} – Sign-up`, fields: [field('f1', 'text', 'Vorname', 'first_name', true), field('f3', 'email', 'E-Mail', 'email', true), consent], settings: { submit_text: 'Register for free', thank_you: 'Thank you! You will receive an email shortly.' } };
     case 'application':
-      return { name: `${siteName} – Bewerbung`, fields: [field('f1', 'text', 'Vorname', 'first_name', true), field('f2', 'text', 'Nachname', 'last_name', true), field('f3', 'email', 'E-Mail', 'email', true), field('f4', 'phone', 'Telefon', 'phone'), field('f5', 'textarea', 'Was ist dein Ziel? Was beschäftigt dich gerade?', 'message', true), consent], settings: { submit_text: 'Bewerbung absenden', thank_you: 'Danke für deine Bewerbung!' } };
+      return { name: `${siteName} – Application`, fields: [field('f1', 'text', 'Vorname', 'first_name', true), field('f2', 'text', 'Nachname', 'last_name', true), field('f3', 'email', 'E-Mail', 'email', true), field('f4', 'phone', 'Telefon', 'phone'), field('f5', 'textarea', 'What is your goal? What is on your mind?', 'message', true), consent], settings: { submit_text: 'Submit application', thank_you: 'Thank you for your application!' } };
     default:
       return {
-        name: `${siteName} – Kontakt`,
+        name: `${siteName} – Contact`,
         fields: [field('f1', 'text', 'Vorname', 'first_name', true), field('f2', 'text', 'Nachname', 'last_name'), field('f3', 'email', 'E-Mail', 'email', true), field('f4', 'phone', 'Telefon', 'phone'), field('f5', 'textarea', 'Ihre Nachricht', 'message', true), consent],
-        settings: { submit_text: 'Nachricht senden', thank_you: 'Danke! Wir melden uns in Kürze.' },
+        settings: { submit_text: 'Send message', thank_you: 'Thank you! We will get back to you shortly.' },
       };
   }
 }
