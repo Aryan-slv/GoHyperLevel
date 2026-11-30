@@ -63,9 +63,9 @@ function VoiceField({ value, onChange, connectionId, language, tour, hint }: { v
   };
   const id = useRef(`voices-${Math.random().toString(36).slice(2)}`).current;
   return (
-    <Field label="Stimme" tour={tour} hint={error || hint || 'Die Stimmen-ID des Anbieters. Leer = Standardstimme des Anbieters.'}>
+    <Field label={t('Stimme')} tour={tour} hint={error || hint || t('Die Stimmen-ID des Anbieters. Leer = Standardstimme des Anbieters.')}>
       <div className="row voice-pick">
-        <input list={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder="Standardstimme" aria-label="Stimme" />
+        <input list={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder={t('Standardstimme')} aria-label={t('Stimme')} />
         <datalist id={id}>
           {(voices ?? []).map((v) => (
             <option key={v.id} value={v.id}>
@@ -76,7 +76,7 @@ function VoiceField({ value, onChange, connectionId, language, tour, hint }: { v
           ))}
         </datalist>
         <button type="button" className="btn small secondary" onClick={load} disabled={busy}>
-          {busy ? 'Lade …' : voices ? `${voices.length} Stimmen` : 'Stimmen laden'}
+          {busy ? 'Lade …' : voices ? `${voices.length} Stimmen` : t('Stimmen laden')}
         </button>
       </div>
     </Field>
@@ -102,16 +102,16 @@ function TtsTest({ s, d }: { s: any; d: any }) {
   };
   return (
     <div className="voice-test" data-tour="voice-test">
-      <Field label="Stimme testen" hint={t('Spricht diesen Text mit den Einstellungen oben (ungespeicherte Änderungen zählen schon).')}>
+      <Field label={t('Stimme testen')} hint={t('Spricht diesen Text mit den Einstellungen oben (ungespeicherte Änderungen zählen schon).')}>
         <Textarea value={text} onChange={setText} rows={2} maxLength={300} />
       </Field>
       <div className="row">
         <button type="button" className="btn small" onClick={run} disabled={busy || !text.trim() || (!d.routed.tts && !s.tts.connection_id)}>
-          <Icon name="audio" size={14} /> {busy ? 'Spricht …' : 'Abspielen'}
+          <Icon name="audio" size={14} /> {busy ? t('Spricht …') : t('Abspielen')}
         </button>
         {last && !last.error && (
           <span className="muted small">
-            {last.provider} · {last.model || 'Standardmodell'} · {last.chars} Zeichen · {last.ms} ms
+            {last.provider} · {last.model || t('Standardmodell')} · {last.chars}{' '}{t('Zeichen ·')}{' '}{last.ms} ms
           </span>
         )}
         {last?.error && <span className="voice-warn small">{last.error}</span>}
@@ -160,7 +160,7 @@ function MicTest({ s }: { s: any }) {
     <div className="voice-test" data-tour="voice-mic-test">
       <div className="row">
         <button type="button" className={`btn small${state === 'recording' ? ' danger' : ' secondary'}`} onClick={toggle} disabled={state === 'working'}>
-          <Icon name={state === 'recording' ? 'micOff' : 'mic'} size={14} /> {state === 'recording' ? 'Aufnahme beenden' : state === 'working' ? 'Erkenne …' : 'Mikrofon testen'}
+          <Icon name={state === 'recording' ? 'micOff' : 'mic'} size={14} /> {state === 'recording' ? t('Aufnahme beenden') : state === 'working' ? t('Erkenne …') : t('Mikrofon testen')}
         </button>
         {state === 'recording' && <span className="voice-rec small">{t('● Aufnahme läuft – sprich einen Satz')}</span>}
         {result.text && (
@@ -184,27 +184,27 @@ function Latency({ l }: { l: any }) {
       <SortableGrid id="voice.latency" className="voice-stats">
         <div>
           <strong>{ms(l.total_p50)}</strong>
-          <span className="muted small">typisch (Median)</span>
+          <span className="muted small">{t('typisch (Median)')}</span>
         </div>
         <div>
           <strong>{ms(l.total_p95)}</strong>
-          <span className="muted small">langsamste 5 %</span>
+          <span className="muted small">{t('langsamste 5 %')}</span>
         </div>
         <div>
           <strong>{ms(l.stt_avg)}</strong>
-          <span className="muted small">Spracherkennung</span>
+          <span className="muted small">{t('Spracherkennung')}</span>
         </div>
         <div>
           <strong>{ms(l.llm_avg)}</strong>
-          <span className="muted small">KI-Antwort</span>
+          <span className="muted small">{t('KI-Antwort')}</span>
         </div>
         <div>
           <strong>{ms(l.tts_avg)}</strong>
-          <span className="muted small">Sprachausgabe</span>
+          <span className="muted small">{t('Sprachausgabe')}</span>
         </div>
         <div>
           <strong>{l.interrupted}</strong>
-          <span className="muted small">{t('von')}{' '}{l.turns} Runden unterbrochen</span>
+          <span className="muted small">{t('von')}{' '}{l.turns}{' '}{t('Runden unterbrochen')}</span>
         </div>
       </SortableGrid>
       {data.data?.turns?.length > 0 && (
@@ -213,9 +213,9 @@ function Latency({ l }: { l: any }) {
             <tr>
               <th>{t('Wann')}</th>
               <th>{t('Weg')}</th>
-              <th>Erkennen</th>
+              <th>{t('Erkennen')}</th>
               <th>KI</th>
-              <th>Stimme</th>
+              <th>{t('Stimme')}</th>
               <th>{t('Gesamt')}</th>
             </tr>
           </thead>
@@ -260,20 +260,20 @@ export function VoiceSettingsPage() {
       <p className="muted">
         {t('Sprich und höre mit deinem eigenen Anbieter (BYOK): Sprachausgabe für den KI-Agenten und das Telefon, Spracherkennung für die Mikrofon-Taste und Voicemails. Schlüssel liegen unter')}{' '}
         <a href="/app/settings/ai-providers" onClick={(e) => (e.preventDefault(), navigate('settings/ai-providers'))}>
-          KI-Anbieter
+          {t('KI-Anbieter')}
         </a>
         {t('; die Kosten laufen über dein Konto beim Anbieter.')}
       </p>
       {noProviders && (
         <p className="voice-warn small">
-          {t('Noch kein Anbieter für Sprache verbunden. Unter')}{' '}<a href="/app/settings/ai-providers" onClick={(e) => (e.preventDefault(), navigate('settings/ai-providers'))}>KI-Anbieter</a>{' '}{t('z. B. OpenAI, ElevenLabs, Deepgram, Cartesia, Azure, Google oder einen lokalen Sprachserver (Kokoro, Whisper) hinzufügen – ohne Anbieter bleibt alles wie bisher.')}
+          {t('Noch kein Anbieter für Sprache verbunden. Unter')}{' '}<a href="/app/settings/ai-providers" onClick={(e) => (e.preventDefault(), navigate('settings/ai-providers'))}>{t('KI-Anbieter')}</a>{' '}{t('z. B. OpenAI, ElevenLabs, Deepgram, Cartesia, Azure, Google oder einen lokalen Sprachserver (Kokoro, Whisper) hinzufügen – ohne Anbieter bleibt alles wie bisher.')}
         </p>
       )}
 
       <div className="card" data-tour="voice-tts">
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <h2>
-            <Icon name="audio" size={18} /> Sprachausgabe
+            <Icon name="audio" size={18} />{' '}{t('Sprachausgabe')}
           </h2>
           {d.routed.tts ? <Badge tone="green">{d.routed.tts.label}</Badge> : <Badge>{t('nicht verbunden')}</Badge>}
         </div>
@@ -281,21 +281,21 @@ export function VoiceSettingsPage() {
           <Field label={t('Anbieter')} hint={t('Automatisch nimmt die Zuordnung „Sprachausgabe“ unter KI-Anbieter.')}>
             <ConnSelect value={s.tts.connection_id} onChange={(v) => set('tts', { connection_id: v })} list={tts} routed={d.routed.tts} />
           </Field>
-          <Field label="Sprache">
+          <Field label={t('Sprache')}>
             <Select value={s.tts.language} onChange={(v) => set('tts', { language: v })} options={langOptions(s.tts.language)} />
           </Field>
         </div>
         <VoiceField value={s.tts.voice} onChange={(v) => set('tts', { voice: v })} connectionId={s.tts.connection_id} language={s.tts.language} tour="voice-voice" />
         <MoreFields id="voice-tts" values={[s.tts.model, s.tts.instructions, Number(s.tts.speed) !== 1]}>
           <div className="grid2">
-            <Field label="Modell (optional)" hint={t('Leer = Standard der Verbindung.')}>
+            <Field label={t('Modell (optional)')} hint={t('Leer = Standard der Verbindung.')}>
               <Input value={s.tts.model} onChange={(v) => set('tts', { model: v })} placeholder="z. B. gpt-4o-mini-tts" />
             </Field>
             <Field label={`Tempo: ${Number(s.tts.speed).toLocaleString('de-DE')}×`} hint={t('Nicht jeder Anbieter kann das Tempo ändern.')}>
-              <input type="range" min={0.5} max={2} step={0.05} value={s.tts.speed} onChange={(e) => set('tts', { speed: Number(e.target.value) })} aria-label="Sprechtempo" />
+              <input type="range" min={0.5} max={2} step={0.05} value={s.tts.speed} onChange={(e) => set('tts', { speed: Number(e.target.value) })} aria-label={t('Sprechtempo')} />
             </Field>
           </div>
-          <Field label="Stil-Anweisung (optional)" hint="Nur OpenAI gpt-4o-mini-tts: „Freundlich, ruhig, wie am Telefon in einer Praxis.“">
+          <Field label={t('Stil-Anweisung (optional)')} hint={t('Nur OpenAI gpt-4o-mini-tts: „Freundlich, ruhig, wie am Telefon in einer Praxis.“')}>
             <Input value={s.tts.instructions} onChange={(v) => set('tts', { instructions: v })} maxLength={500} />
           </Field>
         </MoreFields>
@@ -305,7 +305,7 @@ export function VoiceSettingsPage() {
       <div className="card" data-tour="voice-stt">
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <h2>
-            <Icon name="mic" size={18} /> Spracherkennung
+            <Icon name="mic" size={18} />{' '}{t('Spracherkennung')}
           </h2>
           {d.routed.stt ? <Badge tone="green">{d.routed.stt.label}</Badge> : <Badge>{t('nicht verbunden')}</Badge>}
         </div>
@@ -313,12 +313,12 @@ export function VoiceSettingsPage() {
           <Field label={t('Anbieter')} hint={t('Automatisch nimmt die Zuordnung „Transkription“ unter KI-Anbieter.')}>
             <ConnSelect value={s.stt.connection_id} onChange={(v) => set('stt', { connection_id: v })} list={stt} routed={d.routed.stt} />
           </Field>
-          <Field label="Sprache">
+          <Field label={t('Sprache')}>
             <Select value={s.stt.language} onChange={(v) => set('stt', { language: v })} options={langOptions(s.stt.language)} />
           </Field>
         </div>
         <MoreFields id="voice-stt" values={[s.stt.model]}>
-          <Field label="Modell (optional)">
+          <Field label={t('Modell (optional)')}>
             <Input value={s.stt.model} onChange={(v) => set('stt', { model: v })} placeholder="z. B. gpt-4o-transcribe, nova-3" />
           </Field>
         </MoreFields>
@@ -328,7 +328,7 @@ export function VoiceSettingsPage() {
       <div className="card" data-tour="voice-phone">
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <h2>
-            <Icon name="phone" size={18} /> Telefon (KI-Telefonagent)
+            <Icon name="phone" size={18} />{' '}{t('Telefon (KI-Telefonagent)')}
           </h2>
           <Badge tone={plan.engine === 'own' && plan.transport !== 'twilio' ? 'green' : 'gray'}>{TRANSPORT_NAME[plan.transport]}</Badge>
         </div>
@@ -349,20 +349,20 @@ export function VoiceSettingsPage() {
                 <Field label={t('Anbieter der Spracherkennung')}>
                   <ConnSelect value={s.phone.stt_connection_id} onChange={(v) => set('phone', { stt_connection_id: v })} list={stt} routed={s.stt.connection_id ? stt.find((c) => c.id === s.stt.connection_id) : d.routed.stt} />
                 </Field>
-                <Field label="Telefon-Stimme (optional)">
+                <Field label={t('Telefon-Stimme (optional)')}>
                   <Input value={s.phone.tts_voice} onChange={(v) => set('phone', { tts_voice: v })} placeholder="wie oben" />
                 </Field>
-                <Field label="Modelle (optional)">
+                <Field label={t('Modelle (optional)')}>
                   <div className="row">
-                    <Input value={s.phone.tts_model} onChange={(v) => set('phone', { tts_model: v })} placeholder="Stimme" />
-                    <Input value={s.phone.stt_model} onChange={(v) => set('phone', { stt_model: v })} placeholder="Erkennung" />
+                    <Input value={s.phone.tts_model} onChange={(v) => set('phone', { tts_model: v })} placeholder={t('Stimme')} />
+                    <Input value={s.phone.stt_model} onChange={(v) => set('phone', { stt_model: v })} placeholder={t('Erkennung')} />
                   </div>
                 </Field>
               </div>
               {tts.find((c) => c.id === phoneVoiceConn)?.provider === 'elevenlabs' && <Check checked={s.phone.tts_ws} onChange={(v) => set('phone', { tts_ws: v })} label={t('ElevenLabs über WebSocket sprechen (noch schnellerer Start)')} />}
             </details>
             <Field label={`Pause, bis der Agent antwortet: ${s.phone.endpoint_ms} ms`} hint={t('So lange muss der Anrufer still sein, damit der Agent annimmt, dass er fertig ist.')}>
-              <input type="range" min={300} max={2500} step={100} value={s.phone.endpoint_ms} onChange={(e) => set('phone', { endpoint_ms: Number(e.target.value) })} aria-label="Pause bis zur Antwort" />
+              <input type="range" min={300} max={2500} step={100} value={s.phone.endpoint_ms} onChange={(e) => set('phone', { endpoint_ms: Number(e.target.value) })} aria-label={t('Pause bis zur Antwort')} />
             </Field>
             <div className="row" style={{ gap: 18, flexWrap: 'wrap' }}>
               <Check checked={s.phone.barge_in} onChange={(v) => set('phone', { barge_in: v })} label={t('Anrufer dürfen den Agenten unterbrechen')} />
@@ -378,8 +378,8 @@ export function VoiceSettingsPage() {
             ) : (
               <>
                 {TRANSPORT_NAME[plan.transport]}
-                {plan.tts && <> · Stimme: {plan.tts.label}</>}
-                {plan.stt && <> · Erkennung: {plan.stt.label}{plan.stt.live ? ' (live)' : ' (pro Satz)'}</>}
+                {plan.tts && <>{' '}{t('· Stimme:')}{' '}{plan.tts.label}</>}
+                {plan.stt && <>{' '}{t('· Erkennung:')}{' '}{plan.stt.label}{plan.stt.live ? ' (live)' : ' (pro Satz)'}</>}
               </>
             )}
           </div>
@@ -419,11 +419,11 @@ export function VoiceSettingsPage() {
       </div>
 
       <div className="card">
-        <h2>{t('Nutzung der letzten')}{' '}{d.usage.days} Tage</h2>
+        <h2>{t('Nutzung der letzten')}{' '}{d.usage.days}{' '}{t('Tage')}</h2>
         <p className="small">
-          {d.usage.tts_chars.toLocaleString('de-DE')} Zeichen gesprochen ({d.usage.tts_calls} Aufrufe) · {d.usage.stt_calls} Aufnahmen erkannt · {d.usage.phone_calls}{' '}{t('Telefonate mit eigener Stimme (')}{Math.round(d.usage.phone_seconds / 60)} Min.)
+          {d.usage.tts_chars.toLocaleString('de-DE')}{' '}{t('Zeichen gesprochen (')}{d.usage.tts_calls}{' '}{t('Aufrufe) ·')}{' '}{d.usage.stt_calls}{' '}{t('Aufnahmen erkannt ·')}{' '}{d.usage.phone_calls}{' '}{t('Telefonate mit eigener Stimme (')}{Math.round(d.usage.phone_seconds / 60)}{' '}{t('Min.)')}
         </p>
-        <p className="muted small">Abgerechnet wird beim Anbieter; hier siehst du nur, wie viel HyperLevel angefragt hat.</p>
+        <p className="muted small">{t('Abgerechnet wird beim Anbieter; hier siehst du nur, wie viel HyperLevel angefragt hat.')}</p>
       </div>
 
       <div className="row voice-save">

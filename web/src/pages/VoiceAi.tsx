@@ -60,16 +60,16 @@ export function VoiceAiSettings() {
     <div className="card voice-ai" style={{ marginTop: 14 }} data-tour="voice-ai">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <h2>
-          <Icon name="bot" size={18} /> KI-Telefonagent
+          <Icon name="bot" size={18} />{' '}{t('KI-Telefonagent')}
         </h2>
-        {d.settings.mode === 'off' ? <Badge>aus</Badge> : d.active_now ? <Badge tone="green">nimmt Anrufe an</Badge> : <Badge tone="yellow">wartet</Badge>}
+        {d.settings.mode === 'off' ? <Badge>aus</Badge> : d.active_now ? <Badge tone="green">{t('nimmt Anrufe an')}</Badge> : <Badge tone="yellow">wartet</Badge>}
       </div>
       <p className="muted small">
         {t('Claude nimmt Anrufe an, beantwortet Fragen aus dem Wissen des KI-Assistenten, bucht Termine, nimmt Nachrichten auf oder verbindet weiter. Danach liegen Zusammenfassung und Verlauf am Anruf und beim Kontakt.')}
       </p>
       {!d.ai_ready && (
         <p className="voice-warn small">
-          <Icon name="ai" size={14} /> {d.ai_problem}{' '}{t('Solange nimmt der Agent keine Anrufe an –')}{' '}<Link to="settings/ai">KI-Assistent einrichten</Link>.
+          <Icon name="ai" size={14} /> {d.ai_problem}{' '}{t('Solange nimmt der Agent keine Anrufe an –')}{' '}<Link to="settings/ai">{t('KI-Assistent einrichten')}</Link>.
         </p>
       )}
       {!d.telephony_ready && <p className="voice-warn small">{t('Erst oben Twilio-Zugang und Nummer eintragen.')}</p>}
@@ -78,7 +78,7 @@ export function VoiceAiSettings() {
         <Field label={t('Wann nimmt der Agent ab?')} tour="voice-mode">
           <Select value={s.mode} onChange={(v) => set({ mode: v })} options={MODES} />
         </Field>
-        <Field label="Stimme" hint={
+        <Field label={t('Stimme')} hint={
             <>
               {t('Deutsch (de-DE), neuronale Stimmen von Amazon Polly und Google über Twilio. Eigene Stimme (ElevenLabs, OpenAI, Deepgram …) und Live-Stream:')}{' '}<Link to="settings/voice">{t('Einstellungen → Stimme')}</Link>.
             </>
@@ -89,15 +89,15 @@ export function VoiceAiSettings() {
       <Field tour="voice-greeting" label={t('Begrüßung')} hint={t('Platzhalter: {{location.name}}, {{contact.first_name}} (wenn die Nummer bekannt ist). Ehrlich sagen, dass hier eine KI spricht.')}>
         <Textarea value={s.greeting} onChange={(v) => set({ greeting: v })} rows={2} />
       </Field>
-      <Field label="Anweisungen" hint={t('Was soll der Agent tun – und was nicht?')} tour="voice-instructions">
+      <Field label={t('Anweisungen')} hint={t('Was soll der Agent tun – und was nicht?')} tour="voice-instructions">
         <Textarea value={s.instructions} onChange={(v) => set({ instructions: v })} rows={4} placeholder={t('Vergib Termine für Erstgespräche. Bei Notfällen sofort weiterverbinden. Nenne keine Preise.')} />
       </Field>
       <MoreFields id="voice-ai-persona" values={[s.persona]}>
-        <Field label="Persona am Telefon" hint={t('Ergänzt Tonfall und Wissen aus „KI-Assistent“.')}>
+        <Field label={t('Persona am Telefon')} hint={t('Ergänzt Tonfall und Wissen aus „KI-Assistent“.')}>
           <Textarea value={s.persona} onChange={(v) => set({ persona: v })} rows={4} placeholder={t('Ruhig, freundlich, siezt die Anrufer. Stellt sich als Assistenz der Praxis vor.')} />
         </Field>
       </MoreFields>
-      <Field label="Verabschiedung">
+      <Field label={t('Verabschiedung')}>
         <Input value={s.goodbye} onChange={(v) => set({ goodbye: v })} />
       </Field>
 
@@ -117,25 +117,25 @@ export function VoiceAiSettings() {
             </>
           ) : (
             <p className="muted small">
-              {t('Noch kein Kalender –')}{' '}<Link to="calendars">Kalender anlegen</Link>.
+              {t('Noch kein Kalender –')}{' '}<Link to="calendars">{t('Kalender anlegen')}</Link>.
             </p>
           )}
           <Check checked={s.booking_sms} onChange={(v) => set({ booking_sms: v })} label={t('Nach der Buchung eine SMS mit Termin und Absage-Link schicken')} />
         </div>
       )}
-      <Check checked={s.sms_link} onChange={(v) => set({ sms_link: v })} label="Auf Wunsch den Link zur Online-Buchung per SMS schicken" />
+      <Check checked={s.sms_link} onChange={(v) => set({ sms_link: v })} label={t('Auf Wunsch den Link zur Online-Buchung per SMS schicken')} />
       <Check checked={s.tasks} onChange={(v) => set({ tasks: v })} label={t('Nachrichten als Rückruf-Aufgabe anlegen (und Aufgaben auf Wunsch)')} />
       <Check checked={s.transfer} onChange={(v) => set({ transfer: v })} label={t('An einen Menschen weiterverbinden, wenn der Anrufer das möchte')} />
       {s.transfer && (
         <div className="voice-indent">
-          <Field label="Weiterverbinden an" hint={`Leer = wie oben eingestellt${d.forward?.length ? ` (${d.forward.join(', ')})` : ''} plus erreichbare Browser-Telefone. Nimmt niemand ab, nimmt der Agent eine Nachricht auf.`}>
+          <Field label={t('Weiterverbinden an')} hint={`Leer = wie oben eingestellt${d.forward?.length ? ` (${d.forward.join(', ')})` : ''} plus erreichbare Browser-Telefone. Nimmt niemand ab, nimmt der Agent eine Nachricht auf.`}>
             <Input value={s.transfer_number} onChange={(v) => set({ transfer_number: v })} placeholder="+49151…" />
           </Field>
         </div>
       )}
       <div className="grid2">
-        <Field label="Opportunity bei Kaufinteresse" hint="Leer = keine Opportunities">
-          <Select value={s.pipeline_id} onChange={(v) => set({ pipeline_id: v, stage_id: '' })} placeholder="– aus –" options={d.pipelines.map((p: any) => [p.id, p.name])} />
+        <Field label={t('Opportunity bei Kaufinteresse')} hint={t('Leer = keine Opportunities')}>
+          <Select value={s.pipeline_id} onChange={(v) => set({ pipeline_id: v, stage_id: '' })} placeholder={t('– aus –')} options={d.pipelines.map((p: any) => [p.id, p.name])} />
         </Field>
         {pipe && (
           <Field label={t('Stufe')}>
@@ -145,9 +145,9 @@ export function VoiceAiSettings() {
       </div>
 
       <hr />
-      <h3>Grenzen & Benachrichtigung</h3>
+      <h3>{t('Grenzen & Benachrichtigung')}</h3>
       <Check checked={s.notify_email} onChange={(v) => set({ notify_email: v })} label={t('Nach jedem KI-Anruf eine E-Mail mit Zusammenfassung ans Team')} />
-      <Check checked={s.notify_push} onChange={(v) => set({ notify_push: v })} label="Push-Benachrichtigung aufs Handy (wenn eingeschaltet)" />
+      <Check checked={s.notify_push} onChange={(v) => set({ notify_push: v })} label={t('Push-Benachrichtigung aufs Handy (wenn eingeschaltet)')} />
       <MoreFields id="voice-ai-limits" label={t('Grenzen und Kosten')}>
       <div className="grid2">
         <Field label={t('Höchstdauer (Minuten)')}>
@@ -163,7 +163,7 @@ export function VoiceAiSettings() {
       </MoreFields>
       {stats.length > 0 && (
         <div className="voice-stats">
-          <span className="muted small">Letzte 30 Tage:</span>
+          <span className="muted small">{t('Letzte 30 Tage:')}</span>
           {stats.map(([k, v]) => (
             <Badge key={k} tone={OUTCOME_TONE[k] ?? 'gray'}>
               {d.outcomes[k] ?? k}: {v}
@@ -182,11 +182,12 @@ export function VoiceAiSettings() {
 
 /** "KI" badge + transcript modal for a call the agent handled (call log). */
 export function AiCallButton({ callId }: { callId: string }) {
+  const t = useT('panels');
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button className="btn small secondary" onClick={() => setOpen(true)} title="Verlauf des KI-Anrufs">
-        <Icon name="bot" size={14} /> KI-Verlauf
+      <button className="btn small secondary" onClick={() => setOpen(true)} title={t('Verlauf des KI-Anrufs')}>
+        <Icon name="bot" size={14} />{' '}{t('KI-Verlauf')}
       </button>
       {open && <AiCallModal callId={callId} onClose={() => setOpen(false)} />}
     </>
@@ -198,7 +199,7 @@ function AiCallModal({ callId, onClose }: { callId: string; onClose: () => void 
   const r = useLoad(() => api.get<any>(`/api/voice-ai/calls/${encodeURIComponent(callId)}`), [callId]);
   const v = r.data;
   return (
-    <Modal title="KI-Anruf" onClose={onClose} wide>
+    <Modal title={t('KI-Anruf')} onClose={onClose} wide>
       {!v ? (
         r.error ? <Empty>{r.error}</Empty> : <Spinner />
       ) : (
@@ -206,7 +207,7 @@ function AiCallModal({ callId, onClose }: { callId: string; onClose: () => void 
           <div className="row" style={{ alignItems: 'center', gap: 8 }}>
             {v.outcome ? <Badge tone={OUTCOME_TONE[v.outcome] ?? 'gray'}>{v.outcome_label}</Badge> : <Badge tone="blue">{t('läuft')}</Badge>}
             <span className="muted small">
-              {dt(v.started_at)} · {v.from_number || t('Nummer unterdrückt')} · {v.turns} Runden
+              {dt(v.started_at)} · {v.from_number || t('Nummer unterdrückt')} · {v.turns}{' '}{t('Runden')}
             </span>
             {v.contact_id && <Link to={`contacts/${v.contact_id}`}>{v.contact_name || t('Kontakt')}</Link>}
           </div>
@@ -230,12 +231,12 @@ function AiCallModal({ callId, onClose }: { callId: string; onClose: () => void 
           <div className="voice-transcript">
             {v.transcript.map((x: any, i: number) => (
               <div key={i} className={`vt ${x.role}`}>
-                <span className="who">{x.role === 'caller' ? 'Anrufer' : x.role === 'agent' ? 'KI' : 'System'}</span>
+                <span className="who">{x.role === 'caller' ? t('Anrufer') : x.role === 'agent' ? 'KI' : 'System'}</span>
                 <span>{x.text}</span>
               </div>
             ))}
           </div>
-          {v.error && <p className="muted small">Fehler: {v.error}</p>}
+          {v.error && <p className="muted small">{t('Fehler:')}{' '}{v.error}</p>}
         </div>
       )}
     </Modal>
@@ -244,8 +245,9 @@ function AiCallModal({ callId, onClose }: { callId: string; onClose: () => void 
 
 /** Workflow trigger "KI-Anruf beendet": optional filter by outcome. */
 export function VoiceOutcomeFilter({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const t = useT('panels');
   return (
-    <Field label="Ergebnis">
+    <Field label={t('Ergebnis')}>
       <Select value={value} onChange={onChange} placeholder="jedes" options={VOICE_OUTCOMES} />
     </Field>
   );

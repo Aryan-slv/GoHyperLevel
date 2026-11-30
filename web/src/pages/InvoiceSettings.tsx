@@ -49,7 +49,7 @@ export function InvoiceSettings() {
   return (
     <div style={{ maxWidth: 760 }} data-tour="settings-billing">
       <div className="card">
-        <h3 style={{ marginTop: 0, marginBottom: 8 }}>Absender auf Rechnungen</h3>
+        <h3 style={{ marginTop: 0, marginBottom: 8 }}>{t('Absender auf Rechnungen')}</h3>
         <p className="muted small" style={{ marginTop: 0 }}>
           {t('Das sind Pflichtangaben nach § 14 UStG – und für die XRechnung. Firmenname, E-Mail und Telefon kommen aus „Firma“.')}
         </p>
@@ -60,18 +60,18 @@ export function InvoiceSettings() {
           <Field label="PLZ">
             <Input value={s.postal_code} onChange={(v) => set({ postal_code: v })} />
           </Field>
-          <Field label="Ort">
+          <Field label={t('Ort')}>
             <Input value={s.city} onChange={(v) => set({ city: v })} />
           </Field>
-          <Field label="Land" hint={t('Name oder Kürzel, z. B. DE')}>
+          <Field label={t('Land')} hint={t('Name oder Kürzel, z. B. DE')}>
             <Input value={s.country} onChange={(v) => set({ country: v })} placeholder="DE" />
           </Field>
         </div>
         <div className="grid2">
-          <Field label="Steuernummer" hint="vom Finanzamt, z. B. 12/345/67890">
+          <Field label={t('Steuernummer')} hint={t('vom Finanzamt, z. B. 12/345/67890')}>
             <Input value={s.tax_number} onChange={(v) => set({ tax_number: v })} />
           </Field>
-          <Field label="USt-IdNr." hint={t('nötig bei Reverse Charge und innergemeinschaftlichen Lieferungen')}>
+          <Field label={t('USt-IdNr.')} hint={t('nötig bei Reverse Charge und innergemeinschaftlichen Lieferungen')}>
             <Input value={s.vat_id} onChange={(v) => set({ vat_id: v })} placeholder="DE123456789" />
           </Field>
         </div>
@@ -80,10 +80,10 @@ export function InvoiceSettings() {
           <Field label={t('Ansprechpartner (für die XRechnung)')}>
             <Input value={s.contact_name} onChange={(v) => set({ contact_name: v })} />
           </Field>
-          <Field label="E-Mail des Ansprechpartners">
+          <Field label={t('E-Mail des Ansprechpartners')}>
             <Input value={s.contact_email} onChange={(v) => set({ contact_email: v })} />
           </Field>
-          <Field label="Telefon des Ansprechpartners">
+          <Field label={t('Telefon des Ansprechpartners')}>
             <Input value={s.contact_phone} onChange={(v) => set({ contact_phone: v })} />
           </Field>
         </div>
@@ -107,7 +107,7 @@ export function InvoiceSettings() {
           </Field>
         </div>
         <MoreFields id="invoice-bank" values={[s.paypal]}>
-          <Field label="PayPal.me-Name (optional)">
+          <Field label={t('PayPal.me-Name (optional)')}>
             <Input value={s.paypal} onChange={(v) => set({ paypal: v })} />
           </Field>
         </MoreFields>
@@ -116,17 +116,17 @@ export function InvoiceSettings() {
       <div className="card" style={{ marginTop: 12 }}>
         <h3 style={{ marginTop: 0, marginBottom: 8 }}>{t('Steuer und Zahlung')}</h3>
         <div className="grid2">
-          <Field label="Standard-USt %">
+          <Field label={t('Standard-USt %')}>
             <Input type="number" value={s.tax_rate ?? 19} onChange={(v) => set({ tax_rate: Number(v) })} />
           </Field>
-          <Field label="Zahlungsziel (Tage)">
+          <Field label={t('Zahlungsziel (Tage)')}>
             <Input type="number" value={s.payment_terms_days ?? 14} onChange={(v) => set({ payment_terms_days: Number(v) })} />
           </Field>
         </div>
         <Check checked={!!s.small_business} onChange={(v) => set({ small_business: v, ...(v ? { default_tax_mode: 'small_business' } : s.default_tax_mode === 'small_business' ? { default_tax_mode: 'standard' } : {}) })} label={t('Kleinunternehmer (§ 19 UStG) – ohne Umsatzsteuer, mit Pflichthinweis')} />
         <MoreFields id="invoice-taxmode" values={[(s.default_tax_mode ?? 'standard') !== 'standard' && s.default_tax_mode !== 'small_business']}>
           <div style={{ maxWidth: 360 }}>
-            <Field label="Steuerbehandlung neuer Rechnungen" hint={t('Jede Rechnung lässt sich einzeln umstellen; der Pflichttext kommt automatisch.')}>
+            <Field label={t('Steuerbehandlung neuer Rechnungen')} hint={t('Jede Rechnung lässt sich einzeln umstellen; der Pflichttext kommt automatisch.')}>
               <Select value={s.default_tax_mode ?? 'standard'} onChange={(v) => set({ default_tax_mode: v })} options={modes.map((m) => [m.key, m.label] as [string, string])} />
             </Field>
           </div>
@@ -153,7 +153,7 @@ export function InvoiceSettings() {
       </div>
 
       <div className="card" style={{ marginTop: 12 }} data-tour="settings-ranges">
-        <h3 style={{ marginTop: 0, marginBottom: 8 }}>Nummernkreise</h3>
+        <h3 style={{ marginTop: 0, marginBottom: 8 }}>{t('Nummernkreise')}</h3>
         <p className="muted small" style={{ marginTop: 0 }}>
           {t('Eine Nummer wird erst beim Festschreiben vergeben – fortlaufend, ohne Lücken. Die nächste Nummer lässt sich nur erhöhen.')}
         </p>
@@ -162,7 +162,7 @@ export function InvoiceSettings() {
             {RANGE_ORDER.map((k) => ranges[k] && <li key={k}>{ranges[k].label}: {exampleOf(ranges[k], Number(ranges[k].next) || 0)}</li>)}
           </ul>
         </SimpleOnly>
-        <MoreFields id="invoice-ranges" label="Nummernkreise anpassen">
+        <MoreFields id="invoice-ranges" label={t('Nummernkreise anpassen')}>
         {RANGE_ORDER.map((k) => {
           const r = ranges[k];
           if (!r) return null;
@@ -176,14 +176,14 @@ export function InvoiceSettings() {
                 <Field label={t('Stellen (0 = keine Füllnullen)')}>
                   <Input type="number" value={r.digits} onChange={(v) => setRange(k, { digits: v })} />
                 </Field>
-                <Field label={t('Nächste Nummer')} hint={r.last ? `zuletzt vergeben: ${r.last}` : 'noch keine vergeben'}>
+                <Field label={t('Nächste Nummer')} hint={r.last ? `zuletzt vergeben: ${r.last}` : t('noch keine vergeben')}>
                   <Input type="number" value={r.next} onChange={(v) => setRange(k, { next: v })} />
                 </Field>
               </div>
               <Check checked={!!r.with_year} onChange={(v) => setRange(k, { with_year: v, ...(v ? {} : { year_reset: false }) })} label={t('Jahreszahl in der Nummer (RE-2026-1001)')} />
               <Check checked={!!r.year_reset} onChange={(v) => setRange(k, { year_reset: v, ...(v ? { with_year: true } : {}) })} label={t('Jedes Jahr neu bei der Startnummer beginnen')} />
               {r.year_reset && (
-                <Field label="Startnummer (jedes Jahr)">
+                <Field label={t('Startnummer (jedes Jahr)')}>
                   <Input type="number" value={r.start} onChange={(v) => setRange(k, { start: v })} />
                 </Field>
               )}

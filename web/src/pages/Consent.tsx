@@ -38,7 +38,7 @@ function Overview({ policy }: { policy: string }) {
         <span><Badge tone="green">{n.confirmed}</Badge>{' '}{t('bestätigt')}</span>
         <span><Badge tone="yellow">{n.pending}</Badge> offen</span>
         <span><Badge tone="red">{n.revoked}</Badge> widerrufen</span>
-        <span><Badge>{n.unknown_legacy}</Badge> Altbestand ohne Nachweis</span>
+        <span><Badge>{n.unknown_legacy}</Badge>{' '}{t('Altbestand ohne Nachweis')}</span>
         <span><Badge>{n.unknown}</Badge> abgelaufen/abgelehnt</span>
       </div>
     </div>
@@ -83,7 +83,7 @@ function Basics() {
         <p className="muted">
           {t('Kampagnen und Automationen prüfen vor jedem Werbe-Versand die Einwilligung; Service-Nachrichten (Rechnung, Termin) sind ausgenommen.')}
         </p>
-        <Field label="Wer bekommt Werbung?">
+        <Field label={t('Wer bekommt Werbung?')}>
           <Select
             value={s.policy}
             onChange={(v) => set({ policy: v })}
@@ -98,9 +98,9 @@ function Basics() {
       </div>
 
       <div className="card" data-tour="consent-doi">
-        <h2>Double-Opt-in</h2>
+        <h2>{t('Double-Opt-in')}</h2>
         <p className="muted">{t('Die Person bekommt eine E-Mail mit einem Bestätigungslink; erst ihr Klick macht die Einwilligung gültig. Der Link zeigt eine Seite mit Button – Mail-Scanner, die Links öffnen, bestätigen nichts.')}</p>
-        <Field label="Double-Opt-in verlangen bei">
+        <Field label={t('Double-Opt-in verlangen bei')}>
           <div>
             {SOURCES.map(([k, l, h]) => (
               <Check key={k} checked={!!doi.sources[k]} onChange={(v) => setDoi({ sources: { ...doi.sources, [k]: v } })} label={<><strong>{l}</strong> <span className="muted small">– {h}</span></>} />
@@ -110,7 +110,7 @@ function Basics() {
         <p className="muted small">{t('Pro Formular kannst du das überschreiben (Formulare → Einstellungen → Einwilligung).')}</p>
         <MoreFields id="consent-doi-texts" label={t('Bestätigungs-Mail, -Seite und Fristen')} values={[doi.page.redirect_url]}>
         <div className="grid2">
-          <Field label="Erinnerung nach … Stunden (0 = keine)">
+          <Field label={t('Erinnerung nach … Stunden (0 = keine)')}>
             <Input type="number" value={doi.reminder_hours} onChange={(v) => setDoi({ reminder_hours: Number(v) })} />
           </Field>
           <Field label={t('Link läuft ab nach … Stunden')}>
@@ -120,7 +120,7 @@ function Basics() {
         <Field label={t('Betreff der Bestätigungs-Mail')}>
           <Input value={doi.subject} onChange={(v) => setDoi({ subject: v })} />
         </Field>
-        <Field label={t('Text der Bestätigungs-Mail')} hint="Platzhalter: {{contact.first_name}}, {{location.name}}, {{confirm_url}}, {{purpose_text}}, {{expires}}, {{consent_text}}. Der Link {{confirm_url}} muss enthalten sein.">
+        <Field label={t('Text der Bestätigungs-Mail')} hint={t('Platzhalter: {{contact.first_name}}, {{location.name}}, {{confirm_url}}, {{purpose_text}}, {{expires}}, {{consent_text}}. Der Link {{confirm_url}} muss enthalten sein.')}>
           <Textarea rows={9} value={doi.body} onChange={(v) => setDoi({ body: v })} />
         </Field>
         <h3>{t('Bestätigungsseite')}</h3>
@@ -131,12 +131,12 @@ function Basics() {
         <Field label="Text"><Textarea value={doi.page.text} onChange={(v) => page({ text: v })} /></Field>
         <div className="grid2">
           <Field label={t('Nach der Bestätigung: Überschrift')}><Input value={doi.page.success_title} onChange={(v) => page({ success_title: v })} /></Field>
-          <Field label="…weiterleiten zu (optional)"><Input value={doi.page.redirect_url} onChange={(v) => page({ redirect_url: v })} placeholder="https://…" /></Field>
+          <Field label={t('…weiterleiten zu (optional)')}><Input value={doi.page.redirect_url} onChange={(v) => page({ redirect_url: v })} placeholder="https://…" /></Field>
         </div>
         <Field label={t('Nach der Bestätigung: Text')}><Textarea value={doi.page.success_text} onChange={(v) => page({ success_text: v })} /></Field>
         <div className="grid2">
           <Field label={t('Link abgelaufen: Überschrift')}><Input value={doi.page.expired_title} onChange={(v) => page({ expired_title: v })} /></Field>
-          <Field label="Link abgelaufen: Text"><Input value={doi.page.expired_text} onChange={(v) => page({ expired_text: v })} /></Field>
+          <Field label={t('Link abgelaufen: Text')}><Input value={doi.page.expired_text} onChange={(v) => page({ expired_text: v })} /></Field>
         </div>
         </MoreFields>
         <Check checked={s.footer_link} onChange={(v) => set({ footer_link: v })} label={t('Werbe-Mails verlinken die Einstellungsseite (Kanäle und Zwecke einzeln wählen) neben „Abmelden“')} />
@@ -149,22 +149,22 @@ function Basics() {
 
       <div className="card" data-tour="consent-log">
         <div className="row" style={{ justifyContent: 'space-between' }}>
-          <h2>Letzte Ereignisse</h2>
-          <Select value={action} onChange={setAction} placeholder="Alle Ereignisse" options={Object.entries(ACTION)} />
+          <h2>{t('Letzte Ereignisse')}</h2>
+          <Select value={action} onChange={setAction} placeholder={t('Alle Ereignisse')} options={Object.entries(ACTION)} />
         </div>
         {!rows.length ? (
           <Empty>{t('Noch keine Einwilligungsereignisse.')}</Empty>
         ) : (
           <div className="table-wrap">
             <table className="t">
-              <thead><tr><th>{t('Wann')}</th><th>{t('Kontakt')}</th><th>Kanal · Zweck</th><th>Ereignis</th><th>Quelle</th></tr></thead>
+              <thead><tr><th>{t('Wann')}</th><th>{t('Kontakt')}</th><th>{t('Kanal · Zweck')}</th><th>{t('Ereignis')}</th><th>{t('Quelle')}</th></tr></thead>
               <tbody>
                 {rows.map((e: any) => (
                   <tr key={e.id}>
                     <td className="small" style={{ whiteSpace: 'nowrap' }}>{dt(e.created_at)}</td>
                     <td><a href={`/app/contacts/${e.contact_id}`}>{[e.first_name, e.last_name].filter(Boolean).join(' ') || e.email || e.contact_id}</a></td>
                     <td className="small">{CHANNEL[e.channel] ?? e.channel} · {PURPOSE[e.purpose] ?? e.purpose}</td>
-                    <td><Badge tone={e.action === 'revoked' || e.action === 'expired' ? 'red' : e.action === 'granted' && e.doi_required ? 'yellow' : e.action === 'granted' || e.action === 'confirmed' ? 'green' : 'gray'}>{e.action === 'granted' && e.doi_required ? 'Angefragt' : ACTION[e.action] ?? e.action}</Badge></td>
+                    <td><Badge tone={e.action === 'revoked' || e.action === 'expired' ? 'red' : e.action === 'granted' && e.doi_required ? 'yellow' : e.action === 'granted' || e.action === 'confirmed' ? 'green' : 'gray'}>{e.action === 'granted' && e.doi_required ? t('Angefragt') : ACTION[e.action] ?? e.action}</Badge></td>
                     <td className="small">{e.source_label || e.source_kind}</td>
                   </tr>
                 ))}
@@ -175,14 +175,14 @@ function Basics() {
       </div>
 
       <div className="card">
-        <h2>Einwilligungstexte (Versionen)</h2>
+        <h2>{t('Einwilligungstexte (Versionen)')}</h2>
         <p className="muted small">{t('Jeder Wortlaut, den ein Besucher gesehen hat, wird unveränderlich mit Versionsnummer gespeichert und am Ereignis vermerkt. Ändert sich der Text, entsteht eine neue Version.')}</p>
         {!texts.data?.length ? (
           <Empty>{t('Noch keine Texte gespeichert.')}</Empty>
         ) : (
           <div className="table-wrap">
             <table className="t">
-              <thead><tr><th>Quelle</th><th>{t('Version')}</th><th>Seit</th><th>Wortlaut</th></tr></thead>
+              <thead><tr><th>{t('Quelle')}</th><th>{t('Version')}</th><th>{t('Seit')}</th><th>{t('Wortlaut')}</th></tr></thead>
               <tbody>
                 {texts.data.slice(0, 40).map((x: any) => (
                   <tr key={x.id}>
