@@ -80,6 +80,17 @@ export const perfIndexesModule: Module = {
       CREATE INDEX IF NOT EXISTS ix_contacts_loc_source ON contacts(location_id, source);
       `,
     ],
+    [
+      '004-opps-900k-indexes',
+      `
+      -- Large opportunity tables (500k–900k+ deals): covering index for dashboard pipeline stages, pipeline filters, and contact detail.
+      CREATE INDEX IF NOT EXISTS ix_opps_pipe_status_stage ON opportunities(pipeline_id, status, stage_id, value);
+      CREATE INDEX IF NOT EXISTS ix_opps_loc_pipe_updated ON opportunities(location_id, pipeline_id, updated_at DESC);
+      CREATE INDEX IF NOT EXISTS ix_opps_loc_pipe_status_updated ON opportunities(location_id, pipeline_id, status, updated_at DESC);
+      CREATE INDEX IF NOT EXISTS ix_opps_contact_updated ON opportunities(contact_id, updated_at DESC);
+      CREATE INDEX IF NOT EXISTS ix_appts_contact_start ON appointments(contact_id, start_at);
+      `,
+    ],
   ],
   register() {
     /* only indexes */
