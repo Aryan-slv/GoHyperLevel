@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { getLocale, useT } from '../i18n';
 import { ICONS, Icon, type IconName } from '../icons';
 import { Badge, Link } from '../ui';
 import { Later, lazyPages } from '../lazy';
@@ -14,10 +15,14 @@ export function PluginIcon({ name, size = 18 }: { name?: string; size?: number }
   return <Icon name={pluginIcon(name)} size={size} />;
 }
 
-export const usd = (v: number) => `${v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
+export const usd = (v: number) =>
+  getLocale() === 'en'
+    ? `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    : `${v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
 export const SCOPE_TONE: Record<PluginScope, 'gray' | 'blue' | 'purple' | 'green'> = { private: 'gray', location: 'blue', agency: 'purple', marketplace: 'green' };
 export function ScopeBadge({ scope }: { scope: PluginScope }) {
-  return <Badge tone={SCOPE_TONE[scope] ?? 'gray'}>{SCOPE_LABELS[scope] ?? scope}</Badge>;
+  const t = useT('panels');
+  return <Badge tone={SCOPE_TONE[scope] ?? 'gray'}>{t(SCOPE_LABELS[scope] ?? scope)}</Badge>;
 }
 
 export const STATUS_TONE: Record<string, 'gray' | 'green' | 'red' | 'blue' | 'yellow'> = { planning: 'blue', planned: 'yellow', awaiting_approval: 'yellow', building: 'blue', done: 'green', failed: 'red', cancelled: 'gray', rejected: 'red', undone: 'gray' };
