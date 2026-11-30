@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../icons';
 import { api } from '../api';
@@ -115,6 +116,7 @@ function summary(n: Node, meta: Meta): string {
 }
 
 function FlowTree({ flow, meta, issues, onOpen }: { flow: Flow; meta: Meta; issues: string[]; onOpen: (id: string) => void }) {
+  const t = useT('phone');
   const seen = new Set<string>();
   const card = (n: Node) => (
     <button type="button" className={`tl-node${n.id === flow.start ? ' start' : ''}${issues.some((i) => i.includes(`„${n.label}“`)) ? ' bad' : ''}`} onClick={() => onOpen(n.id)} data-tour={n.id === flow.start ? 'ivr-start' : undefined}>
@@ -149,7 +151,7 @@ function FlowTree({ flow, meta, issues, onOpen }: { flow: Flow; meta: Meta; issu
                   <span className="tl-edge-label">{e.label}</span>
                   {seen.has(e.to) ? (
                     <button type="button" className="tl-ref" onClick={() => onOpen(e.to)}>
-                      <Icon name="repeat" size={14} /> weiter bei „{flow.nodes[e.to].label}“
+                      <Icon name="repeat" size={14} />{' '}{t('weiter bei „')}{flow.nodes[e.to].label}“
                     </button>
                   ) : (
                     render(e.to)
@@ -169,7 +171,7 @@ function FlowTree({ flow, meta, issues, onOpen }: { flow: Flow; meta: Meta; issu
       {loose.length > 0 && (
         <>
           <p className="muted small" style={{ margin: '10px 0 0' }}>
-            Nicht angeschlossene Schritte (kein anderer Schritt führt hierher):
+            {t('Nicht angeschlossene Schritte (kein anderer Schritt führt hierher):')}
           </p>
           {loose.map((n) => (
             <div key={n.id}>{card(n)}</div>
@@ -182,9 +184,10 @@ function FlowTree({ flow, meta, issues, onOpen }: { flow: Flow; meta: Meta; issu
 
 /** Where a step leads next: an existing step, a new one, or nowhere (the normal flow continues). */
 function Target({ value, flow, self, onChange, required }: { value: string; flow: Flow; self: string; onChange: (v: string) => void; required?: boolean }) {
+  const t = useT('phone');
   return (
-    <select value={value || ''} onChange={(e) => onChange(e.target.value)} aria-label="Weiter bei">
-      <option value="">{required ? '— bitte wählen —' : '— nichts (normaler Ablauf) —'}</option>
+    <select value={value || ''} onChange={(e) => onChange(e.target.value)} aria-label={t('Weiter bei')}>
+      <option value="">{required ? t('— bitte wählen —') : t('— nichts (normaler Ablauf) —')}</option>
       {Object.values(flow.nodes)
         .filter((n) => n.id !== self)
         .map((n) => (
@@ -192,7 +195,7 @@ function Target({ value, flow, self, onChange, required }: { value: string; flow
             {n.label} ({TYPE[n.type]?.short})
           </option>
         ))}
-      <optgroup label="Neuer Schritt">
+      <optgroup label={t('Neuer Schritt')}>
         {Object.entries(TYPE).map(([k, t]) => (
           <option key={k} value={`__new:${k}`}>
             ＋ {t.short}
@@ -204,12 +207,14 @@ function Target({ value, flow, self, onChange, required }: { value: string; flow
 }
 
 function AudioSelect({ value, meta, onChange }: { value: string; meta: Meta; onChange: (v: string) => void }) {
+  const t = useT('phone');
   return (
-    <Select value={value} onChange={onChange} placeholder="Text vorlesen lassen" options={meta.audio.map((a) => [a.id, `${a.name} (${a.duration_s} s)`])} />
+    <Select value={value} onChange={onChange} placeholder={t('Text vorlesen lassen')} options={meta.audio.map((a) => [a.id, `${a.name} (${a.duration_s} s)`])} />
   );
 }
 
 function NodeEditor({ flowIn, nodeId, meta, onCommit, onClose }: { flowIn: Flow; nodeId: string; meta: Meta; onCommit: (f: Flow) => void; onClose: () => void }) {
+  const t = useT('phone');
   const [flow, setFlow] = useState<Flow>(() => JSON.parse(JSON.stringify(flowIn)));
   const n = flow.nodes[nodeId];
   const set = (p: Record<string, any>) => setFlow((f) => ({ ...f, nodes: { ...f.nodes, [nodeId]: { ...f.nodes[nodeId], ...p } } }));
@@ -256,31 +261,31 @@ function NodeEditor({ flowIn, nodeId, meta, onCommit, onClose }: { flowIn: Flow;
       footer={
         <>
           <button className="btn" onClick={() => onCommit(flow)}>
-            Übernehmen
+            {t('Übernehmen')}
           </button>
           {!isStart && (
             <button className="btn secondary" onClick={() => onCommit({ ...flow, start: nodeId })}>
-              Als Start festlegen
+              {t('Als Start festlegen')}
             </button>
           )}
           {!isStart && (
             <button className="btn danger" onClick={remove}>
-              <Icon name="trash" size={14} /> Schritt löschen
+              <Icon name="trash" size={14} />{' '}{t('Schritt löschen')}
             </button>
           )}
         </>
       }
     >
-      <Field label="Name des Schritts" hint="Steht im Anrufprotokoll („Hauptmenü › Taste 2 Support“).">
+      <Field label={t('Name des Schritts')} hint={t('Steht im Anrufprotokoll („Hauptmenü › Taste 2 Support“).')}>
         <Input value={n.label} onChange={(v) => set({ label: v })} maxLength={60} />
       </Field>
 
       {(n.type === 'menu' || n.type === 'say') && (
         <>
-          <Field label="Ansage" hint="Wird mit deutscher Stimme vorgelesen – oder lade unter „Audio“ eine eigene Aufnahme hoch.">
-            <Textarea value={n.say} onChange={(v) => set({ say: v })} rows={3} placeholder="Willkommen bei …" />
+          <Field label={t('Ansage')} hint={t('Wird mit deutscher Stimme vorgelesen – oder lade unter „Audio“ eine eigene Aufnahme hoch.')}>
+            <Textarea value={n.say} onChange={(v) => set({ say: v })} rows={3} placeholder={t('Willkommen bei …')} />
           </Field>
-          <Field label="oder eigene Aufnahme">
+          <Field label={t('oder eigene Aufnahme')}>
             <AudioSelect value={n.audio_id} meta={meta} onChange={(v) => set({ audio_id: v })} />
           </Field>
         </>
@@ -288,7 +293,7 @@ function NodeEditor({ flowIn, nodeId, meta, onCommit, onClose }: { flowIn: Flow;
 
       {n.type === 'menu' && (
         <>
-          <h4 style={{ margin: '12px 0 6px' }}>Tasten</h4>
+          <h4 style={{ margin: '12px 0 6px' }}>{t('Tasten')}</h4>
           <div className="cr-lines">
             {Object.keys(opts)
               .sort()
@@ -296,7 +301,7 @@ function NodeEditor({ flowIn, nodeId, meta, onCommit, onClose }: { flowIn: Flow;
                 <div className="cr-line" key={k}>
                   <strong style={{ width: 28, textAlign: 'center' }}>{k}</strong>
                   <div className="grow">
-                    <Input value={n.option_labels?.[k] ?? ''} onChange={(v) => set({ option_labels: { ...n.option_labels, [k]: v } })} placeholder="Wofür? (nur zur Übersicht)" aria-label={`Beschriftung Taste ${k}`} />
+                    <Input value={n.option_labels?.[k] ?? ''} onChange={(v) => set({ option_labels: { ...n.option_labels, [k]: v } })} placeholder={t('Wofür? (nur zur Übersicht)')} aria-label={`Beschriftung Taste ${k}`} />
                   </div>
                   <div className="grow">
                     <Target value={opts[k]} flow={flow} self={nodeId} onChange={(v) => link('options', v, k)} required />
@@ -317,7 +322,7 @@ function NodeEditor({ flowIn, nodeId, meta, onCommit, onClose }: { flowIn: Flow;
           </div>
           {freeKeys.length > 0 && (
             <div className="actions" style={{ margin: '10px 0' }}>
-              <Select value="" onChange={(k) => k && set({ options: { ...opts, [k]: '' } })} placeholder="＋ Taste hinzufügen" options={freeKeys} />
+              <Select value="" onChange={(k) => k && set({ options: { ...opts, [k]: '' } })} placeholder={t('＋ Taste hinzufügen')} options={freeKeys} />
             </div>
           )}
           <div className="cr-form-row">
@@ -325,10 +330,10 @@ function NodeEditor({ flowIn, nodeId, meta, onCommit, onClose }: { flowIn: Flow;
             {T('on_invalid', 'Wenn eine nicht belegte Taste gedrückt wird')}
           </div>
           <div className="cr-form-row">
-            <Field label="Wiederholungen">
+            <Field label={t('Wiederholungen')}>
               <Input type="number" min={0} max={5} value={n.retries} onChange={(v) => set({ retries: Number(v) })} />
             </Field>
-            <Field label="Sekunden auf eine Taste warten">
+            <Field label={t('Sekunden auf eine Taste warten')}>
               <Input type="number" min={3} max={20} value={n.timeout} onChange={(v) => set({ timeout: Number(v) })} />
             </Field>
           </div>
@@ -337,8 +342,8 @@ function NodeEditor({ flowIn, nodeId, meta, onCommit, onClose }: { flowIn: Flow;
 
       {n.type === 'schedule' && (
         <>
-          <Field label="Zeitplan" hint="Öffnungszeiten, Feiertage und Sonderzeiten legst du im Reiter „Zeitpläne“ an.">
-            <Select value={n.schedule_id} onChange={(v) => set({ schedule_id: v })} placeholder="Öffnungszeiten aus den Telefonie-Einstellungen" options={meta.schedules.map((s) => [s.id, s.name])} />
+          <Field label={t('Zeitplan')} hint={t('Öffnungszeiten, Feiertage und Sonderzeiten legst du im Reiter „Zeitpläne“ an.')}>
+            <Select value={n.schedule_id} onChange={(v) => set({ schedule_id: v })} placeholder={t('Öffnungszeiten aus den Telefonie-Einstellungen')} options={meta.schedules.map((s) => [s.id, s.name])} />
           </Field>
           {T('open', 'Wenn geöffnet', true)}
           {T('closed', 'Wenn geschlossen', true)}
@@ -350,20 +355,20 @@ function NodeEditor({ flowIn, nodeId, meta, onCommit, onClose }: { flowIn: Flow;
 
       {n.type === 'forward' && (
         <>
-          <Field label="Ansage vor dem Weiterleiten (optional)">
+          <Field label={t('Ansage vor dem Weiterleiten (optional)')}>
             <Input value={n.say} onChange={(v) => set({ say: v })} maxLength={500} />
           </Field>
-          <Field label="Nummern" hint="Mehrere mit Komma trennen – alle klingeln gleichzeitig. Format +49…">
+          <Field label={t('Nummern')} hint={t('Mehrere mit Komma trennen – alle klingeln gleichzeitig. Format +49…')}>
             <Input value={(n.numbers ?? []).join(', ')} onChange={(v) => set({ numbers: splitList(v) })} placeholder="+49151…" />
           </Field>
-          <Field label="Personen (Browser-Telefon)">
+          <Field label={t('Personen (Browser-Telefon)')}>
             <div className="cr-lines">
               {meta.users.map((u) => (
                 <Check key={u.id} checked={(n.users ?? []).includes(u.id)} onChange={(on) => set({ users: on ? [...(n.users ?? []), u.id] : (n.users ?? []).filter((x: string) => x !== u.id) })} label={u.name} />
               ))}
             </div>
           </Field>
-          <Field label="Klingeldauer (Sekunden)">
+          <Field label={t('Klingeldauer (Sekunden)')}>
             <Input type="number" min={5} max={60} value={n.timeout} onChange={(v) => set({ timeout: Number(v) })} />
           </Field>
           {T('on_fail', 'Wenn niemand abnimmt')}
@@ -372,8 +377,8 @@ function NodeEditor({ flowIn, nodeId, meta, onCommit, onClose }: { flowIn: Flow;
 
       {n.type === 'group' && (
         <>
-          <Field label="Ruf-Gruppe oder Warteschlange" hint="Mitglieder, Verteilung, Wartemusik und Überlauf stellst du im Reiter „Gruppen“ ein.">
-            <Select value={n.group_id} onChange={(v) => set({ group_id: v })} placeholder="— bitte wählen —" options={meta.groups.map((g) => [g.id, `${g.name} (${g.kind === 'queue' ? 'Warteschlange' : 'Ruf-Gruppe'})`])} />
+          <Field label={t('Ruf-Gruppe oder Warteschlange')} hint={t('Mitglieder, Verteilung, Wartemusik und Überlauf stellst du im Reiter „Gruppen“ ein.')}>
+            <Select value={n.group_id} onChange={(v) => set({ group_id: v })} placeholder={t('— bitte wählen —')} options={meta.groups.map((g) => [g.id, `${g.name} (${g.kind === 'queue' ? t('Warteschlange') : t('Ruf-Gruppe')})`])} />
           </Field>
           {T('on_fail', 'Wenn niemand erreichbar ist')}
         </>
@@ -381,16 +386,16 @@ function NodeEditor({ flowIn, nodeId, meta, onCommit, onClose }: { flowIn: Flow;
 
       {n.type === 'voicemail' && (
         <>
-          <Field label="Name des Postfachs" hint="Erscheint im Anrufprotokoll und in der Benachrichtigung („Vertrieb“).">
+          <Field label={t('Name des Postfachs')} hint={t('Erscheint im Anrufprotokoll und in der Benachrichtigung („Vertrieb“).')}>
             <Input value={n.box} onChange={(v) => set({ box: v })} maxLength={60} placeholder={n.label} />
           </Field>
-          <Field label="Ansage vor dem Signalton" hint="Leer: die Standardansage.">
+          <Field label={t('Ansage vor dem Signalton')} hint={t('Leer: die Standardansage.')}>
             <Textarea value={n.say} onChange={(v) => set({ say: v })} rows={3} />
           </Field>
-          <Field label="oder eigene Aufnahme">
+          <Field label={t('oder eigene Aufnahme')}>
             <AudioSelect value={n.audio_id} meta={meta} onChange={(v) => set({ audio_id: v })} />
           </Field>
-          <Field label="Rückruf-Aufgabe für" hint="Zu jeder Nachricht entsteht eine Aufgabe für diese Person.">
+          <Field label={t('Rückruf-Aufgabe für')} hint={t('Zu jeder Nachricht entsteht eine Aufgabe für diese Person.')}>
             <Select value={n.assign_user} onChange={(v) => set({ assign_user: v })} placeholder="niemanden" options={meta.users.map((u) => [u.id, u.name])} />
           </Field>
         </>
@@ -398,14 +403,14 @@ function NodeEditor({ flowIn, nodeId, meta, onCommit, onClose }: { flowIn: Flow;
 
       {n.type === 'ai' && (
         <>
-          <p className="muted">Der Anruf geht an den KI-Telefonagent (Einstellungen → KI-Telefonagent). Ist er nicht eingerichtet oder nicht erreichbar, geht es hier weiter:</p>
+          <p className="muted">{t('Der Anruf geht an den KI-Telefonagent (Einstellungen → KI-Telefonagent). Ist er nicht eingerichtet oder nicht erreichbar, geht es hier weiter:')}</p>
           {T('on_fail', 'Wenn die KI nicht antworten kann')}
         </>
       )}
 
       {n.type === 'hangup' && (
-        <Field label="Letzter Satz (optional)">
-          <Input value={n.say} onChange={(v) => set({ say: v })} maxLength={500} placeholder="Vielen Dank für Ihren Anruf." />
+        <Field label={t('Letzter Satz (optional)')}>
+          <Input value={n.say} onChange={(v) => set({ say: v })} maxLength={500} placeholder={t('Vielen Dank für Ihren Anruf.')} />
         </Field>
       )}
     </Modal>
@@ -425,6 +430,7 @@ const END_TEXT: Record<string, string> = {
 };
 
 function Simulator({ id, dirty }: { id: string; dirty: boolean }) {
+  const t = useT('phone');
   const [keys, setKeys] = useState('');
   const [at, setAt] = useState('');
   const [res, setRes] = useState<any>(null);
@@ -434,18 +440,18 @@ function Simulator({ id, dirty }: { id: string; dirty: boolean }) {
     if (r) setRes(r);
   };
   return (
-    <Panel title="Testlauf" sub="Geht den gespeicherten Ablauf durch, als würde jemand anrufen – es wird niemand angerufen." tour="ivr-test">
-      {dirty && <Callout tone="warn">Du hast ungespeicherte Änderungen. Der Testlauf nutzt den gespeicherten Stand.</Callout>}
+    <Panel title={t('Testlauf')} sub={t('Geht den gespeicherten Ablauf durch, als würde jemand anrufen – es wird niemand angerufen.')} tour="ivr-test">
+      {dirty && <Callout tone="warn">{t('Du hast ungespeicherte Änderungen. Der Testlauf nutzt den gespeicherten Stand.')}</Callout>}
       <div className="cr-form-row">
-        <Field label="Gedrückte Tasten" hint="In der Reihenfolge, z. B. 12 – ein Unterstrich steht für „nichts gedrückt“.">
-          <Input value={keys} onChange={setKeys} placeholder="z. B. 1" />
+        <Field label={t('Gedrückte Tasten')} hint={t('In der Reihenfolge, z. B. 12 – ein Unterstrich steht für „nichts gedrückt“.')}>
+          <Input value={keys} onChange={setKeys} placeholder={t('z. B. 1')} />
         </Field>
-        <Field label="Zeitpunkt des Anrufs" hint="Leer: jetzt. So prüfst du Feiertage und Abendstunden.">
+        <Field label={t('Zeitpunkt des Anrufs')} hint={t('Leer: jetzt. So prüfst du Feiertage und Abendstunden.')}>
           <Input type="datetime-local" value={at} onChange={setAt} />
         </Field>
       </div>
       <button className="btn" onClick={run}>
-        <Icon name="play" size={14} /> Testen
+        <Icon name="play" size={14} />{' '}{t('Testen')}
       </button>
       {res && (
         <>
@@ -460,7 +466,7 @@ function Simulator({ id, dirty }: { id: string; dirty: boolean }) {
             ))}
           </ol>
           <p className="small" style={{ marginTop: 10 }}>
-            <strong>Ergebnis:</strong> {END_TEXT[res.end] ?? res.end}
+            <strong>{t('Ergebnis:')}</strong> {END_TEXT[res.end] ?? res.end}
           </p>
         </>
       )}
@@ -469,6 +475,7 @@ function Simulator({ id, dirty }: { id: string; dirty: boolean }) {
 }
 
 function FlowEditor({ id, meta, onBack }: { id: string; meta: Meta; onBack: () => void }) {
+  const t = useT('phone');
   const data = useLoad(() => api.get(`/api/telephony/ivr/${id}`), [id]);
   const [flow, setFlow] = useState<Flow | null>(null);
   const [name, setName] = useState('');
@@ -484,7 +491,7 @@ function FlowEditor({ id, meta, onBack }: { id: string; meta: Meta; onBack: () =
   if (!data.data || !flow) return <Spinner />;
   const dirty = JSON.stringify([name, flow]) !== base;
   const save = async () => {
-    const r = await act(() => api.put(`/api/telephony/ivr/${id}`, { name, flow }), 'Gespeichert');
+    const r = await act(() => api.put(`/api/telephony/ivr/${id}`, { name, flow }), t('Gespeichert'));
     if (r) {
       setFlow(r.flow);
       setBase(JSON.stringify([r.name, r.flow]));
@@ -499,19 +506,19 @@ function FlowEditor({ id, meta, onBack }: { id: string; meta: Meta; onBack: () =
   return (
     <>
       <div className="tl-bar">
-        <button className="btn secondary" onClick={() => (!dirty || confirmAsk('Ungespeicherte Änderungen verwerfen?')) && onBack()}>
-          ← Alle Menüs
+        <button className="btn secondary" onClick={() => (!dirty || confirmAsk(t('Ungespeicherte Änderungen verwerfen?'))) && onBack()}>
+          {t('← Alle Menüs')}
         </button>
         <div className="grow">
-          <Input value={name} onChange={setName} aria-label="Name des Menüs" maxLength={80} />
+          <Input value={name} onChange={setName} aria-label={t('Name des Menüs')} maxLength={80} />
         </div>
         <button className="btn" disabled={!dirty} onClick={save} data-tour="ivr-save">
-          Speichern
+          {t('Speichern')}
         </button>
       </div>
       {data.data.issues.length > 0 && (
         <Callout tone="warn">
-          <strong>Das fällt auf:</strong>
+          <strong>{t('Das fällt auf:')}</strong>
           <ul>
             {data.data.issues.map((t: string) => (
               <li key={t}>{t}</li>
@@ -521,22 +528,22 @@ function FlowEditor({ id, meta, onBack }: { id: string; meta: Meta; onBack: () =
       )}
       {data.data.numbers.length === 0 && (
         <Callout>
-          Dieses Menü ist noch keiner Nummer zugeordnet. Unter „Nummern“ legst du fest, welche Nummer in dieses Menü führt.
+          {t('Dieses Menü ist noch keiner Nummer zugeordnet. Unter „Nummern“ legst du fest, welche Nummer in dieses Menü führt.')}
         </Callout>
       )}
       <div className="cr-panels two">
         <Panel
-          title="Ablauf"
-          sub="Klicke einen Schritt, um ihn zu bearbeiten. Die Linien zeigen, wohin welche Taste oder Bedingung führt."
+          title={t('Ablauf')}
+          sub={t('Klicke einen Schritt, um ihn zu bearbeiten. Die Linien zeigen, wohin welche Taste oder Bedingung führt.')}
           wide
           actions={
-            <Select value="" onChange={(t) => t && add(t)} placeholder="＋ Schritt hinzufügen" options={Object.entries(TYPE).map(([k, t]) => [k, t.short])} />
+            <Select value="" onChange={(t) => t && add(t)} placeholder={t('＋ Schritt hinzufügen')} options={Object.entries(TYPE).map(([k, t]) => [k, t.short])} />
           }
         >
           <FlowTree flow={flow} meta={meta} issues={data.data.issues} onOpen={setOpen} />
         </Panel>
         <Simulator id={id} dirty={dirty} />
-        <Panel title="Nummern in dieses Menü">
+        <Panel title={t('Nummern in dieses Menü')}>
           {data.data.numbers.length ? (
             data.data.numbers.map((n: any) => (
               <p key={n.id} style={{ margin: '0 0 6px' }}>
@@ -544,7 +551,7 @@ function FlowEditor({ id, meta, onBack }: { id: string; meta: Meta; onBack: () =
               </p>
             ))
           ) : (
-            <p className="muted">Noch keine.</p>
+            <p className="muted">{t('Noch keine.')}</p>
           )}
         </Panel>
       </div>
@@ -566,6 +573,7 @@ function FlowEditor({ id, meta, onBack }: { id: string; meta: Meta; onBack: () =
 }
 
 function FlowList({ onOpen }: { onOpen: (id: string) => void }) {
+  const t = useT('phone');
   const list = useLoad(() => api.get<any[]>('/api/telephony/ivr'), []);
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
@@ -573,12 +581,12 @@ function FlowList({ onOpen }: { onOpen: (id: string) => void }) {
   return (
     <>
       <Panel
-        title="Telefonmenüs"
-        sub="Ein Menü begrüßt Anrufer, lässt sie eine Taste drücken, prüft Öffnungszeiten und Feiertage und leitet an Personen, Gruppen, die KI oder die Voicemail weiter."
+        title={t('Telefonmenüs')}
+        sub={t('Ein Menü begrüßt Anrufer, lässt sie eine Taste drücken, prüft Öffnungszeiten und Feiertage und leitet an Personen, Gruppen, die KI oder die Voicemail weiter.')}
         wide
         actions={
           <button className="btn" onClick={() => setCreating(true)} data-tour="ivr-new">
-            <Icon name="plus" size={14} /> Neues Menü
+            <Icon name="plus" size={14} />{' '}{t('Neues Menü')}
           </button>
         }
       >
@@ -590,13 +598,13 @@ function FlowList({ onOpen }: { onOpen: (id: string) => void }) {
                 onClick={() => onOpen(f.id)}
                 side={
                   <>
-                    {f.issues.length > 0 && <Badge tone="yellow">{f.issues.length} Hinweis{f.issues.length > 1 ? 'e' : ''}</Badge>}
+                    {f.issues.length > 0 && <Badge tone="yellow">{f.issues.length}{' '}{t('Hinweis')}{f.issues.length > 1 ? 'e' : ''}</Badge>}
                     <button
                       className="icon-btn"
                       aria-label={`${f.name} löschen`}
                       onClick={async (e) => {
                         e.stopPropagation();
-                        if (confirmAsk(`Telefonmenü „${f.name}“ löschen?`) && (await act(() => api.del(`/api/telephony/ivr/${f.id}`), 'Gelöscht'))) void list.reload();
+                        if (confirmAsk(`Telefonmenü „${f.name}“ löschen?`) && (await act(() => api.del(`/api/telephony/ivr/${f.id}`), t('Gelöscht')))) void list.reload();
                       }}
                     >
                       <Icon name="trash" size={16} />
@@ -606,18 +614,18 @@ function FlowList({ onOpen }: { onOpen: (id: string) => void }) {
               >
                 <strong>{f.name}</strong>
                 <div className="cr-sub">
-                  {Object.keys(f.flow.nodes).length} Schritte · {f.numbers.length ? f.numbers.map((n: any) => n.label || n.number).join(', ') : 'noch keiner Nummer zugeordnet'}
+                  {Object.keys(f.flow.nodes).length}{' '}{t('Schritte ·')}{' '}{f.numbers.length ? f.numbers.map((n: any) => n.label || n.number).join(', ') : t('noch keiner Nummer zugeordnet')}
                 </div>
               </Item>
             ))}
           </div>
         ) : (
-          <Empty>Noch kein Telefonmenü. Lege eins an und ordne es unter „Nummern“ einer Rufnummer zu.</Empty>
+          <Empty>{t('Noch kein Telefonmenü. Lege eins an und ordne es unter „Nummern“ einer Rufnummer zu.')}</Empty>
         )}
       </Panel>
       {creating && (
         <Modal
-          title="Neues Telefonmenü"
+          title={t('Neues Telefonmenü')}
           onClose={() => setCreating(false)}
           footer={
             <button
@@ -632,11 +640,11 @@ function FlowList({ onOpen }: { onOpen: (id: string) => void }) {
                 }
               }}
             >
-              Anlegen
+              {t('Anlegen')}
             </button>
           }
         >
-          <Field label="Name" hint="Zum Beispiel „Hauptnummer“ oder „Support-Hotline“. Du startest mit einem Begrüßungsmenü und baust von dort aus weiter.">
+          <Field label="Name" hint={t('Zum Beispiel „Hauptnummer“ oder „Support-Hotline“. Du startest mit einem Begrüßungsmenü und baust von dort aus weiter.')}>
             <Input value={name} onChange={setName} maxLength={80} autoFocus />
           </Field>
         </Modal>
@@ -646,11 +654,12 @@ function FlowList({ onOpen }: { onOpen: (id: string) => void }) {
 }
 
 export function CallsFlows({ sub }: { sub?: string }) {
+  const t = useT('phone');
   const can = useCanSettings();
   const [tab, setTab] = useState(['menus', 'schedules', 'groups', 'audio'].includes(sub ?? '') ? sub! : 'menus');
   const [flowId, setFlowId] = useState('');
   const meta = useLoad(() => api.get<Meta>('/api/telephony/ivr/meta'), [tab, flowId]);
-  if (!can) return <Empty>Telefonmenüs, Gruppen und Nummern stellt die Agentur oder ein Mitglied mit Zugriff auf die Einstellungen ein.</Empty>;
+  if (!can) return <Empty>{t('Telefonmenüs, Gruppen und Nummern stellt die Agentur oder ein Mitglied mit Zugriff auf die Einstellungen ein.')}</Empty>;
   return (
     <Tl name="flows">
       <Tabs

@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../icons';
 import { api } from '../api';
@@ -41,6 +42,7 @@ function ConnSelect({ value, onChange, list, routed }: { value: string; onChange
 
 /** Voice: free text with the provider's own list as suggestions. */
 function VoiceField({ value, onChange, connectionId, language, tour, hint }: { value: string; onChange: (v: string) => void; connectionId: string; language: string; tour?: string; hint?: string }) {
+  const t = useT('panels');
   const [voices, setVoices] = useState<any[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -52,7 +54,7 @@ function VoiceField({ value, onChange, connectionId, language, tour, hint }: { v
       if (connectionId) q.set('connection_id', connectionId);
       const r = await api.get<any>(`/api/voice/voices?${q}`);
       setVoices(r.voices);
-      if (!r.voices.length) toast('Dieser Anbieter hat keine Stimmenliste – die Stimme als Text eintragen.');
+      if (!r.voices.length) toast(t('Dieser Anbieter hat keine Stimmenliste – die Stimme als Text eintragen.'));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -82,6 +84,7 @@ function VoiceField({ value, onChange, connectionId, language, tour, hint }: { v
 }
 
 function TtsTest({ s, d }: { s: any; d: any }) {
+  const t = useT('panels');
   const [text, setText] = useState('Guten Tag, hier spricht Ihr digitaler Assistent. Wie kann ich Ihnen helfen?');
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<any>(null);
@@ -99,7 +102,7 @@ function TtsTest({ s, d }: { s: any; d: any }) {
   };
   return (
     <div className="voice-test" data-tour="voice-test">
-      <Field label="Stimme testen" hint="Spricht diesen Text mit den Einstellungen oben (ungespeicherte Änderungen zählen schon).">
+      <Field label="Stimme testen" hint={t('Spricht diesen Text mit den Einstellungen oben (ungespeicherte Änderungen zählen schon).')}>
         <Textarea value={text} onChange={setText} rows={2} maxLength={300} />
       </Field>
       <div className="row">
@@ -118,6 +121,7 @@ function TtsTest({ s, d }: { s: any; d: any }) {
 }
 
 function MicTest({ s }: { s: any }) {
+  const t = useT('panels');
   const [state, setState] = useState<'idle' | 'recording' | 'working'>('idle');
   const [result, setResult] = useState<{ text?: string; error?: string; ms?: number; provider?: string }>({});
   const rec = useRef<RecordingHandle | null>(null);
@@ -151,14 +155,14 @@ function MicTest({ s }: { s: any }) {
       setResult({ error: micError(e) });
     }
   };
-  if (!canRecord()) return <p className="muted small">Dieser Browser kann keine Aufnahmen machen (Mikrofon-Test nicht möglich).</p>;
+  if (!canRecord()) return <p className="muted small">{t('Dieser Browser kann keine Aufnahmen machen (Mikrofon-Test nicht möglich).')}</p>;
   return (
     <div className="voice-test" data-tour="voice-mic-test">
       <div className="row">
         <button type="button" className={`btn small${state === 'recording' ? ' danger' : ' secondary'}`} onClick={toggle} disabled={state === 'working'}>
           <Icon name={state === 'recording' ? 'micOff' : 'mic'} size={14} /> {state === 'recording' ? 'Aufnahme beenden' : state === 'working' ? 'Erkenne …' : 'Mikrofon testen'}
         </button>
-        {state === 'recording' && <span className="voice-rec small">● Aufnahme läuft – sprich einen Satz</span>}
+        {state === 'recording' && <span className="voice-rec small">{t('● Aufnahme läuft – sprich einen Satz')}</span>}
         {result.text && (
           <span className="small">
             „{result.text}“ <span className="muted">· {result.provider} · {result.ms} ms</span>
@@ -171,8 +175,9 @@ function MicTest({ s }: { s: any }) {
 }
 
 function Latency({ l }: { l: any }) {
+  const t = useT('panels');
   const data = useLoad(() => api.get<any>('/api/voice/latency?limit=12'), []);
-  if (!l?.turns) return <p className="muted small">Noch keine Telefonate mit eigener Stimme – hier erscheinen die Antwortzeiten.</p>;
+  if (!l?.turns) return <p className="muted small">{t('Noch keine Telefonate mit eigener Stimme – hier erscheinen die Antwortzeiten.')}</p>;
   const ms = (v: number | null | undefined) => (v === null || v === undefined ? '–' : `${(v / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} s`);
   return (
     <div data-tour="voice-latency">
@@ -199,19 +204,19 @@ function Latency({ l }: { l: any }) {
         </div>
         <div>
           <strong>{l.interrupted}</strong>
-          <span className="muted small">von {l.turns} Runden unterbrochen</span>
+          <span className="muted small">{t('von')}{' '}{l.turns} Runden unterbrochen</span>
         </div>
       </SortableGrid>
       {data.data?.turns?.length > 0 && (
         <table className="voice-turns small">
           <thead>
             <tr>
-              <th>Wann</th>
-              <th>Weg</th>
+              <th>{t('Wann')}</th>
+              <th>{t('Weg')}</th>
               <th>Erkennen</th>
               <th>KI</th>
               <th>Stimme</th>
-              <th>Gesamt</th>
+              <th>{t('Gesamt')}</th>
             </tr>
           </thead>
           <tbody>
@@ -233,6 +238,7 @@ function Latency({ l }: { l: any }) {
 }
 
 export function VoiceSettingsPage() {
+  const t = useT('panels');
   const info = useLoad(() => api.get<any>('/api/voice/settings'), []);
   const [s, setS] = useState<any>();
   useEffect(() => setS(info.data?.settings), [info.data]);
@@ -244,7 +250,7 @@ export function VoiceSettingsPage() {
   const plan = d.phone.plan;
   const own = s.phone.engine === 'own';
   const save = async () => {
-    const r = await act(() => api.put('/api/voice/settings', s), 'Gespeichert');
+    const r = await act(() => api.put('/api/voice/settings', s), t('Gespeichert'));
     if (r) info.setData(r);
   };
   const noProviders = !tts.length && !stt.length;
@@ -252,15 +258,15 @@ export function VoiceSettingsPage() {
   return (
     <div className="voice-page" data-tour="voice-page">
       <p className="muted">
-        Sprich und höre mit deinem eigenen Anbieter (BYOK): Sprachausgabe für den KI-Agenten und das Telefon, Spracherkennung für die Mikrofon-Taste und Voicemails. Schlüssel liegen unter{' '}
+        {t('Sprich und höre mit deinem eigenen Anbieter (BYOK): Sprachausgabe für den KI-Agenten und das Telefon, Spracherkennung für die Mikrofon-Taste und Voicemails. Schlüssel liegen unter')}{' '}
         <a href="/app/settings/ai-providers" onClick={(e) => (e.preventDefault(), navigate('settings/ai-providers'))}>
           KI-Anbieter
         </a>
-        ; die Kosten laufen über dein Konto beim Anbieter.
+        {t('; die Kosten laufen über dein Konto beim Anbieter.')}
       </p>
       {noProviders && (
         <p className="voice-warn small">
-          Noch kein Anbieter für Sprache verbunden. Unter <a href="/app/settings/ai-providers" onClick={(e) => (e.preventDefault(), navigate('settings/ai-providers'))}>KI-Anbieter</a> z. B. OpenAI, ElevenLabs, Deepgram, Cartesia, Azure, Google oder einen lokalen Sprachserver (Kokoro, Whisper) hinzufügen – ohne Anbieter bleibt alles wie bisher.
+          {t('Noch kein Anbieter für Sprache verbunden. Unter')}{' '}<a href="/app/settings/ai-providers" onClick={(e) => (e.preventDefault(), navigate('settings/ai-providers'))}>KI-Anbieter</a>{' '}{t('z. B. OpenAI, ElevenLabs, Deepgram, Cartesia, Azure, Google oder einen lokalen Sprachserver (Kokoro, Whisper) hinzufügen – ohne Anbieter bleibt alles wie bisher.')}
         </p>
       )}
 
@@ -269,10 +275,10 @@ export function VoiceSettingsPage() {
           <h2>
             <Icon name="audio" size={18} /> Sprachausgabe
           </h2>
-          {d.routed.tts ? <Badge tone="green">{d.routed.tts.label}</Badge> : <Badge>nicht verbunden</Badge>}
+          {d.routed.tts ? <Badge tone="green">{d.routed.tts.label}</Badge> : <Badge>{t('nicht verbunden')}</Badge>}
         </div>
         <div className="grid2">
-          <Field label="Anbieter" hint="Automatisch nimmt die Zuordnung „Sprachausgabe“ unter KI-Anbieter.">
+          <Field label={t('Anbieter')} hint={t('Automatisch nimmt die Zuordnung „Sprachausgabe“ unter KI-Anbieter.')}>
             <ConnSelect value={s.tts.connection_id} onChange={(v) => set('tts', { connection_id: v })} list={tts} routed={d.routed.tts} />
           </Field>
           <Field label="Sprache">
@@ -282,10 +288,10 @@ export function VoiceSettingsPage() {
         <VoiceField value={s.tts.voice} onChange={(v) => set('tts', { voice: v })} connectionId={s.tts.connection_id} language={s.tts.language} tour="voice-voice" />
         <MoreFields id="voice-tts" values={[s.tts.model, s.tts.instructions, Number(s.tts.speed) !== 1]}>
           <div className="grid2">
-            <Field label="Modell (optional)" hint="Leer = Standard der Verbindung.">
+            <Field label="Modell (optional)" hint={t('Leer = Standard der Verbindung.')}>
               <Input value={s.tts.model} onChange={(v) => set('tts', { model: v })} placeholder="z. B. gpt-4o-mini-tts" />
             </Field>
-            <Field label={`Tempo: ${Number(s.tts.speed).toLocaleString('de-DE')}×`} hint="Nicht jeder Anbieter kann das Tempo ändern.">
+            <Field label={`Tempo: ${Number(s.tts.speed).toLocaleString('de-DE')}×`} hint={t('Nicht jeder Anbieter kann das Tempo ändern.')}>
               <input type="range" min={0.5} max={2} step={0.05} value={s.tts.speed} onChange={(e) => set('tts', { speed: Number(e.target.value) })} aria-label="Sprechtempo" />
             </Field>
           </div>
@@ -301,10 +307,10 @@ export function VoiceSettingsPage() {
           <h2>
             <Icon name="mic" size={18} /> Spracherkennung
           </h2>
-          {d.routed.stt ? <Badge tone="green">{d.routed.stt.label}</Badge> : <Badge>nicht verbunden</Badge>}
+          {d.routed.stt ? <Badge tone="green">{d.routed.stt.label}</Badge> : <Badge>{t('nicht verbunden')}</Badge>}
         </div>
         <div className="grid2">
-          <Field label="Anbieter" hint="Automatisch nimmt die Zuordnung „Transkription“ unter KI-Anbieter.">
+          <Field label={t('Anbieter')} hint={t('Automatisch nimmt die Zuordnung „Transkription“ unter KI-Anbieter.')}>
             <ConnSelect value={s.stt.connection_id} onChange={(v) => set('stt', { connection_id: v })} list={stt} routed={d.routed.stt} />
           </Field>
           <Field label="Sprache">
@@ -326,21 +332,21 @@ export function VoiceSettingsPage() {
           </h2>
           <Badge tone={plan.engine === 'own' && plan.transport !== 'twilio' ? 'green' : 'gray'}>{TRANSPORT_NAME[plan.transport]}</Badge>
         </div>
-        <Field label="Stimme und Zuhören am Telefon" tour="voice-phone-engine">
+        <Field label={t('Stimme und Zuhören am Telefon')} tour="voice-phone-engine">
           <Select value={s.phone.engine} onChange={(v) => set('phone', { engine: v })} options={[['twilio', 'Twilio (Standard) – deutsche Stimmen von Amazon Polly und Google'], ['own', 'Eigener Anbieter – deine Stimme und Spracherkennung']]} />
         </Field>
         {own && (
           <>
-            <Field label="Übertragung" hint="Live-Stream: Twilio öffnet eine WebSocket-Verbindung zu deinem Server (öffentliche https-Adresse nötig). Aufnahme-Runden: nach jedem Satz wird aufgenommen, erkannt und die Antwort abgespielt – ohne Unterbrechen.">
+            <Field label={t('Übertragung')} hint={t('Live-Stream: Twilio öffnet eine WebSocket-Verbindung zu deinem Server (öffentliche https-Adresse nötig). Aufnahme-Runden: nach jedem Satz wird aufgenommen, erkannt und die Antwort abgespielt – ohne Unterbrechen.')}>
               <Select value={s.phone.transport} onChange={(v) => set('phone', { transport: v })} options={TRANSPORTS} />
             </Field>
             <details className="voice-more">
-              <summary>Am Telefon andere Anbieter oder Stimme als oben</summary>
+              <summary>{t('Am Telefon andere Anbieter oder Stimme als oben')}</summary>
               <div className="grid2">
-                <Field label="Anbieter der Telefon-Stimme">
+                <Field label={t('Anbieter der Telefon-Stimme')}>
                   <ConnSelect value={s.phone.tts_connection_id} onChange={(v) => set('phone', { tts_connection_id: v })} list={tts} routed={s.tts.connection_id ? tts.find((c) => c.id === s.tts.connection_id) : d.routed.tts} />
                 </Field>
-                <Field label="Anbieter der Spracherkennung">
+                <Field label={t('Anbieter der Spracherkennung')}>
                   <ConnSelect value={s.phone.stt_connection_id} onChange={(v) => set('phone', { stt_connection_id: v })} list={stt} routed={s.stt.connection_id ? stt.find((c) => c.id === s.stt.connection_id) : d.routed.stt} />
                 </Field>
                 <Field label="Telefon-Stimme (optional)">
@@ -353,19 +359,19 @@ export function VoiceSettingsPage() {
                   </div>
                 </Field>
               </div>
-              {tts.find((c) => c.id === phoneVoiceConn)?.provider === 'elevenlabs' && <Check checked={s.phone.tts_ws} onChange={(v) => set('phone', { tts_ws: v })} label="ElevenLabs über WebSocket sprechen (noch schnellerer Start)" />}
+              {tts.find((c) => c.id === phoneVoiceConn)?.provider === 'elevenlabs' && <Check checked={s.phone.tts_ws} onChange={(v) => set('phone', { tts_ws: v })} label={t('ElevenLabs über WebSocket sprechen (noch schnellerer Start)')} />}
             </details>
-            <Field label={`Pause, bis der Agent antwortet: ${s.phone.endpoint_ms} ms`} hint="So lange muss der Anrufer still sein, damit der Agent annimmt, dass er fertig ist.">
+            <Field label={`Pause, bis der Agent antwortet: ${s.phone.endpoint_ms} ms`} hint={t('So lange muss der Anrufer still sein, damit der Agent annimmt, dass er fertig ist.')}>
               <input type="range" min={300} max={2500} step={100} value={s.phone.endpoint_ms} onChange={(e) => set('phone', { endpoint_ms: Number(e.target.value) })} aria-label="Pause bis zur Antwort" />
             </Field>
             <div className="row" style={{ gap: 18, flexWrap: 'wrap' }}>
-              <Check checked={s.phone.barge_in} onChange={(v) => set('phone', { barge_in: v })} label="Anrufer dürfen den Agenten unterbrechen" />
-              <Check checked={s.phone.filler} onChange={(v) => set('phone', { filler: v })} label="„Einen Moment bitte“, wenn die Antwort länger dauert" />
+              <Check checked={s.phone.barge_in} onChange={(v) => set('phone', { barge_in: v })} label={t('Anrufer dürfen den Agenten unterbrechen')} />
+              <Check checked={s.phone.filler} onChange={(v) => set('phone', { filler: v })} label={t('„Einen Moment bitte“, wenn die Antwort länger dauert')} />
             </div>
           </>
         )}
         <div className="voice-plan" data-tour="voice-phone-plan">
-          <strong className="small">Nächster Anruf <span className="muted">(mit den gespeicherten Einstellungen)</span></strong>
+          <strong className="small">{t('Nächster Anruf')}{' '}<span className="muted">{t('(mit den gespeicherten Einstellungen)')}</span></strong>
           <div className="small">
             {plan.engine === 'twilio' ? (
               'Twilio-Stimme (Standard).'
@@ -382,11 +388,11 @@ export function VoiceSettingsPage() {
               {p}
             </div>
           ))}
-          {own && !d.phone.twilio_ready && <div className="voice-warn small">Twilio-Zugang und Nummer fehlen noch (Einstellungen → Telefonie).</div>}
-          {own && !d.phone.agent_ready && <div className="voice-warn small">Der KI-Telefonagent braucht den eingeschalteten KI-Assistenten (Einstellungen → Telefonie).</div>}
-          <div className="muted small">Fällt der eigene Anbieter mitten im Gespräch aus, spricht Twilio weiter – der Anruf bleibt nie stumm.</div>
+          {own && !d.phone.twilio_ready && <div className="voice-warn small">{t('Twilio-Zugang und Nummer fehlen noch (Einstellungen → Telefonie).')}</div>}
+          {own && !d.phone.agent_ready && <div className="voice-warn small">{t('Der KI-Telefonagent braucht den eingeschalteten KI-Assistenten (Einstellungen → Telefonie).')}</div>}
+          <div className="muted small">{t('Fällt der eigene Anbieter mitten im Gespräch aus, spricht Twilio weiter – der Anruf bleibt nie stumm.')}</div>
         </div>
-        <h3 style={{ marginTop: 16 }}>Antwortzeiten der letzten Anrufe</h3>
+        <h3 style={{ marginTop: 16 }}>{t('Antwortzeiten der letzten Anrufe')}</h3>
         <Latency l={d.latency} />
       </div>
 
@@ -394,10 +400,10 @@ export function VoiceSettingsPage() {
         <h2>
           <Icon name="bot" size={18} /> HyperLevel Agent
         </h2>
-        <p className="muted small">Mikrofon-Taste im Agent-Fenster: aufnehmen, erkennen, Text prüfen und senden. Jede und jeder kann das für sich anders einstellen. Änderungen am CRM bestätigst du immer selbst – gesprochene Befehle bestätigen nichts.</p>
+        <p className="muted small">{t('Mikrofon-Taste im Agent-Fenster: aufnehmen, erkennen, Text prüfen und senden. Jede und jeder kann das für sich anders einstellen. Änderungen am CRM bestätigst du immer selbst – gesprochene Befehle bestätigen nichts.')}</p>
         <div className="row" style={{ gap: 18, flexWrap: 'wrap' }}>
-          <Check checked={s.agent.read_aloud} onChange={(v) => set('agent', { read_aloud: v })} label="Antworten des Agenten vorlesen (Standard für alle)" />
-          <Check checked={s.agent.auto_send} onChange={(v) => set('agent', { auto_send: v })} label="Erkannten Text sofort senden, ohne ihn vorher zu prüfen" />
+          <Check checked={s.agent.read_aloud} onChange={(v) => set('agent', { read_aloud: v })} label={t('Antworten des Agenten vorlesen (Standard für alle)')} />
+          <Check checked={s.agent.auto_send} onChange={(v) => set('agent', { auto_send: v })} label={t('Erkannten Text sofort senden, ohne ihn vorher zu prüfen')} />
         </div>
       </div>
 
@@ -406,23 +412,23 @@ export function VoiceSettingsPage() {
           <Icon name="phone" size={18} /> Voicemails
         </h2>
         <div className="row" style={{ gap: 18, flexWrap: 'wrap' }}>
-          <Check checked={s.voicemail_transcribe} onChange={(v) => setS({ ...s, voicemail_transcribe: v })} label="Voicemails mit der eigenen Spracherkennung transkribieren" />
-          <Check checked={s.call_summary} onChange={(v) => setS({ ...s, call_summary: v })} label="Kurze Zusammenfassung mit nächstem Schritt dazuschreiben (nutzt den KI-Assistenten)" />
+          <Check checked={s.voicemail_transcribe} onChange={(v) => setS({ ...s, voicemail_transcribe: v })} label={t('Voicemails mit der eigenen Spracherkennung transkribieren')} />
+          <Check checked={s.call_summary} onChange={(v) => setS({ ...s, call_summary: v })} label={t('Kurze Zusammenfassung mit nächstem Schritt dazuschreiben (nutzt den KI-Assistenten)')} />
         </div>
-        <p className="muted small">Der Text erscheint am Anruf und im Posteingang. Die Transkription von Twilio (Einstellungen → Telefonie) dann bitte ausschalten.</p>
+        <p className="muted small">{t('Der Text erscheint am Anruf und im Posteingang. Die Transkription von Twilio (Einstellungen → Telefonie) dann bitte ausschalten.')}</p>
       </div>
 
       <div className="card">
-        <h2>Nutzung der letzten {d.usage.days} Tage</h2>
+        <h2>{t('Nutzung der letzten')}{' '}{d.usage.days} Tage</h2>
         <p className="small">
-          {d.usage.tts_chars.toLocaleString('de-DE')} Zeichen gesprochen ({d.usage.tts_calls} Aufrufe) · {d.usage.stt_calls} Aufnahmen erkannt · {d.usage.phone_calls} Telefonate mit eigener Stimme ({Math.round(d.usage.phone_seconds / 60)} Min.)
+          {d.usage.tts_chars.toLocaleString('de-DE')} Zeichen gesprochen ({d.usage.tts_calls} Aufrufe) · {d.usage.stt_calls} Aufnahmen erkannt · {d.usage.phone_calls}{' '}{t('Telefonate mit eigener Stimme (')}{Math.round(d.usage.phone_seconds / 60)} Min.)
         </p>
         <p className="muted small">Abgerechnet wird beim Anbieter; hier siehst du nur, wie viel HyperLevel angefragt hat.</p>
       </div>
 
       <div className="row voice-save">
         <button className="btn" onClick={save}>
-          Speichern
+          {t('Speichern')}
         </button>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { DEPT_LEVELS, DEPT_PALETTES, ICON_PACKS, MODULE_SECTIONS, PREF_KEYS, hiddenForProfile, type DeptLevel, type DeptPalette, type IconPackId, type Mode, type Prefs, type Profile } from '../../../server/services/appearance-model';
 import { ICONS, Icon, type IconName } from '../icons';
@@ -128,6 +129,7 @@ function Themes({ p, lock }: { p: Prefs; lock: boolean }) {
 }
 
 function AccentPicker({ p, lock }: { p: Prefs; lock: boolean }) {
+  const t = useT('panels');
   const look = useLook();
   const dark = resolveDark(p.mode);
   const k = modeTokens(p.theme, dark);
@@ -151,10 +153,10 @@ function AccentPicker({ p, lock }: { p: Prefs; lock: boolean }) {
       </div>
       <div className="ap-accent-preview" data-tour="appearance-accent-preview">
         <button className="btn" type="button">
-          Speichern
+          {t('Speichern')}
         </button>
         <button className="btn secondary" type="button">
-          Abbrechen
+          {t('Abbrechen')}
         </button>
         <a href="#" onClick={(e) => e.preventDefault()}>
           Ein Link
@@ -162,7 +164,7 @@ function AccentPicker({ p, lock }: { p: Prefs; lock: boolean }) {
         <span className="tag">Tag</span>
         <input type="text" defaultValue="Fokus-Ring" style={{ width: 150 }} aria-label="Beispiel-Eingabefeld" />
         <span className="muted small">
-          Text auf der Farbe: {a.on === '#ffffff' ? 'Weiß' : 'Schwarz'} ({contrast(a.on, a.brand).toFixed(1)}:1) – Links {contrast(a.text, k.panel).toFixed(1)}:1
+          {t('Text auf der Farbe:')}{' '}{a.on === '#ffffff' ? t('Weiß') : 'Schwarz'} ({contrast(a.on, a.brand).toFixed(1)}:1) – Links {contrast(a.text, k.panel).toFixed(1)}:1
         </span>
       </div>
     </>
@@ -170,11 +172,12 @@ function AccentPicker({ p, lock }: { p: Prefs; lock: boolean }) {
 }
 
 function DeptSection({ p, lock }: { p: Prefs; lock: boolean }) {
+  const t = useT('panels');
   const look = useLook();
   const dark = resolveDark(p.mode);
   return (
     <Section title="Bereichsfarben" tour="appearance-dept" lock={lock} hint="Jeder Bereich hat seine eigene Farbe, damit du dich auf einen Blick zurechtfindest.">
-      <Seg label="Intensität" value={p.dept} options={DEPT_LEVELS.map((l) => [l, DEPT_LEVEL_LABEL[l]] as [DeptLevel, string])} onChange={(v) => void update({ dept: v })} disabled={lock} />
+      <Seg label={t('Intensität')} value={p.dept} options={DEPT_LEVELS.map((l) => [l, DEPT_LEVEL_LABEL[l]] as [DeptLevel, string])} onChange={(v) => void update({ dept: v })} disabled={lock} />
       <p className="muted small">{DEPT_LEVEL_HINT[p.dept]}</p>
       <div className="ap-pal" role="radiogroup" aria-label="Palette">
         {DEPT_PALETTES.map((id) => {
@@ -192,7 +195,7 @@ function DeptSection({ p, lock }: { p: Prefs; lock: boolean }) {
           );
         })}
       </div>
-      <Check checked={p.dept_tint} onChange={(v) => void update({ dept_tint: v })} label="Auch Buttons, Links und Reiter auf den Seiten eines Bereichs in dessen Farbe" tour="appearance-dept-tint" />
+      <Check checked={p.dept_tint} onChange={(v) => void update({ dept_tint: v })} label={t('Auch Buttons, Links und Reiter auf den Seiten eines Bereichs in dessen Farbe')} tour="appearance-dept-tint" />
       <div className="ap-dept-row">
         {DEPTS.map((d) => (
           <span key={d.id} className="ap-dept-chip" data-dept={d.id}>
@@ -221,6 +224,7 @@ function PackIcons({ id }: { id: IconPackId }) {
 }
 
 function Modules({ p, lock }: { p: Prefs; lock: boolean }) {
+  const t = useT('panels');
   const look = useLook();
   const [pick, setPick] = useState<Profile | null>(null);
   const hidden = new Set(p.hidden);
@@ -237,7 +241,7 @@ function Modules({ p, lock }: { p: Prefs; lock: boolean }) {
       lock={lock}
       hint={
         <>
-          Blende aus, was du nicht brauchst: ausgeblendete Bereiche verschwinden aus Menü, Suche, Strg K und Dashboard. Das ist nur eine Ansicht – <b>keine Berechtigung</b>: nichts wird gelöscht, die Rechte der Agentur bleiben gleich, und über „Alle Bereiche anzeigen“ unten im Menü (oder die Adresse) ist alles erreichbar.
+          {t('Blende aus, was du nicht brauchst: ausgeblendete Bereiche verschwinden aus Menü, Suche, Strg K und Dashboard. Das ist nur eine Ansicht –')}{' '}<b>keine Berechtigung</b>{t(': nichts wird gelöscht, die Rechte der Agentur bleiben gleich, und über „Alle Bereiche anzeigen“ unten im Menü (oder die Adresse) ist alles erreichbar.')}
         </>
       }
     >
@@ -248,10 +252,10 @@ function Modules({ p, lock }: { p: Prefs; lock: boolean }) {
           <ProfilePreview profile={pick} />
           <div className="actions" style={{ marginTop: 8 }}>
             <button className="btn" disabled={lock} onClick={async () => (await update({ hidden: hiddenForProfile(pick.id), profile: pick.id, asked: true }), setPick(null))} data-tour="profile-apply">
-              „{pick.label}“ übernehmen
+              „{pick.label}{t('“ übernehmen')}
             </button>
             <button className="btn secondary" onClick={() => setPick(null)}>
-              Abbrechen
+              {t('Abbrechen')}
             </button>
           </div>
         </div>
@@ -272,7 +276,7 @@ function Modules({ p, lock }: { p: Prefs; lock: boolean }) {
           Alle einblenden
         </button>
         <button className="btn secondary small" onClick={() => setShowAll(!look.showAll)}>
-          {look.showAll ? 'Ausgeblendete im Menü verbergen' : 'Im Menü vorübergehend alles zeigen'}
+          {look.showAll ? t('Ausgeblendete im Menü verbergen') : t('Im Menü vorübergehend alles zeigen')}
         </button>
       </div>
     </Section>
@@ -280,33 +284,34 @@ function Modules({ p, lock }: { p: Prefs; lock: boolean }) {
 }
 
 export function Appearance() {
+  const t = useT('panels');
   const look = useLook();
   const p = look.prefs;
   const L = look.locks;
   return (
     <div style={{ maxWidth: 1100 }}>
-      <p className="muted">Deine Darstellung gilt für dein Konto – auf jedem Gerät. Jede Änderung wirkt sofort{Object.values(L).some(Boolean) ? '; was deine Agentur festgelegt hat, ist gesperrt' : ''}.</p>
+      <p className="muted">{t('Deine Darstellung gilt für dein Konto – auf jedem Gerät. Jede Änderung wirkt sofort')}{Object.values(L).some(Boolean) ? '; was deine Agentur festgelegt hat, ist gesperrt' : ''}.</p>
 
       <GoalCard goals={p.goals} locked={!!L.modules} />
 
-      <Section title="Theme" tour="appearance-theme" lock={L.theme} hint="Jedes Theme gibt es hell und dunkel; links die helle, rechts die dunkle Ansicht.">
+      <Section title="Theme" tour="appearance-theme" lock={L.theme} hint={t('Jedes Theme gibt es hell und dunkel; links die helle, rechts die dunkle Ansicht.')}>
         <div data-tour="appearance-mode" style={{ marginBottom: 12 }}>
           <Seg label="Modus" value={p.mode} options={MODE_LABEL} onChange={(v) => void update({ mode: v })} disabled={L.theme} />
         </div>
         <Themes p={p} lock={!!L.theme} />
       </Section>
 
-      <Section title="Stil & Fenster" tour="appearance-style" lock={L.style} hint="Wie Fenster, Karten, Leisten und Hintergrund aussehen – unabhängig von den Farben. Ein Klick auf eine Voreinstellung, darunter fein abstimmen.">
+      <Section title="Stil & Fenster" tour="appearance-style" lock={L.style} hint={t('Wie Fenster, Karten, Leisten und Hintergrund aussehen – unabhängig von den Farben. Ein Klick auf eine Voreinstellung, darunter fein abstimmen.')}>
         <LookStyle p={p} lock={!!L.style} />
       </Section>
 
-      <Section title="Akzentfarbe" tour="appearance-accent" lock={L.accent} hint="Für Buttons, Links, Auswahl und Fokus. Hover-Farbe und lesbare Schrift (schwarz oder weiß) werden automatisch abgeleitet.">
+      <Section title="Akzentfarbe" tour="appearance-accent" lock={L.accent} hint={t('Für Buttons, Links, Auswahl und Fokus. Hover-Farbe und lesbare Schrift (schwarz oder weiß) werden automatisch abgeleitet.')}>
         <AccentPicker p={p} lock={!!L.accent} />
       </Section>
 
       <DeptSection p={p} lock={!!L.dept} />
 
-      <Section title="Seitenleiste" tour="appearance-sidebar" lock={L.sidebar} hint="„Nur Symbole“ macht die Leiste schmal – Namen erscheinen beim Darüberfahren. Umschalten mit Strg B (⌘ B). Am Handy bleibt das ausklappbare Menü.">
+      <Section title="Seitenleiste" tour="appearance-sidebar" lock={L.sidebar} hint={t('„Nur Symbole“ macht die Leiste schmal – Namen erscheinen beim Darüberfahren. Umschalten mit Strg B (⌘ B). Am Handy bleibt das ausklappbare Menü.')}>
         <Seg
           label="Seitenleiste"
           value={p.sidebar}
@@ -331,7 +336,7 @@ export function Appearance() {
         </div>
       </Section>
 
-      <Section title="Dichte und Schrift" tour="appearance-density" lock={L.density}>
+      <Section title={t('Dichte und Schrift')} tour="appearance-density" lock={L.density}>
         <div className="row">
           <div>
             <div className="small muted" style={{ marginBottom: 4 }}>
@@ -351,10 +356,10 @@ export function Appearance() {
           </div>
           <div>
             <div className="small muted" style={{ marginBottom: 4 }}>
-              Schriftgröße
+              {t('Schriftgröße')}
             </div>
             <Seg
-              label="Schriftgröße"
+              label={t('Schriftgröße')}
               value={p.font}
               options={[
                 ['small', 'Klein'],
@@ -378,9 +383,9 @@ export function Appearance() {
           className="btn secondary"
           onClick={() => void update(Object.fromEntries(PREF_KEYS.filter((k) => k !== 'asked' && k !== 'goal_asked' && k !== 'tile_order').map((k) => [k, null])) as { [K in keyof Prefs]?: null })}
         >
-          <Icon name="reset" size={15} /> Auf Standard zurücksetzen
+          <Icon name="reset" size={15} />{' '}{t('Auf Standard zurücksetzen')}
         </button>
-        <span className="muted small">Setzt alles zurück, was du selbst gewählt hast (nicht, was die Agentur festgelegt hat).</span>
+        <span className="muted small">{t('Setzt alles zurück, was du selbst gewählt hast (nicht, was die Agentur festgelegt hat).')}</span>
       </div>
     </div>
   );

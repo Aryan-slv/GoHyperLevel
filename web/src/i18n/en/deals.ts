@@ -138,4 +138,8 @@ export default {
   'Deal-Eigenschaften': 'Deal properties',
   'Eigenschaften gespeichert': 'Properties saved',
   'Eigenschaften speichern': 'Save properties',
+  '{n} Deals ändern?': 'Change {n} deals?',
+  'Wirklich {n} Deals löschen? Zum Bestätigen die Zahl eintippen.': 'Really delete {n} deals? Type the number to confirm.',
+  'Alle {n} passenden Deals sind ausgewählt.': 'All {n} matching deals are selected.',
+  'Alle {n} passenden Deals auswählen': 'Select all {n} matching deals',
 } satisfies Catalog;

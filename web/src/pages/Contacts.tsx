@@ -1,4 +1,6 @@
 import { cached } from '../api-cache';
+import { BATCH, BatchProgress, useBatches } from '../bulk';
+import { useSession } from '../session';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, channelIcon } from '../icons';
 import { api, d, dt, euro, msgStatus, name } from '../api';
@@ -148,12 +150,23 @@ function BulkBar({ ids, onDone, workflows }: { ids: string[]; onDone: () => void
   const t = useT('contacts');
   const [tag, setTag] = useState('');
   const [wf, setWf] = useState('');
+  const batches = useBatches();
+  const admin = useSession().user?.role === 'admin';
+  const many = ids.length > BATCH;
+  const count = (results: any[], key: string) => results.reduce((n, r) => n + (r?.[key] ?? 0), 0);
+  // Beyond one batch the person confirms the number: automations that react to the change run for every contact.
+  const sure = () => !many || confirmAsk(t('{n} Kontakte ändern? Automationen, die darauf reagieren, laufen für jeden davon.', { n: ids.length }));
   const bulk = async (action: string, extra: any = {}) => {
-    const r = await act(() => api.post('/api/contacts/bulk', { ids, action, tag, ...extra }));
+    const r = await batches.run(ids, (part) => api.post('/api/contacts/bulk', { ids: part, action, tag, ...extra }));
     if (r) {
-      toast(t.plural(r.count, { one: '{n} Kontakt aktualisiert', other: '{n} Kontakte aktualisiert' }));
+      toast(t.plural(count(r, 'count'), { one: '{n} Kontakt aktualisiert', other: '{n} Kontakte aktualisiert' }));
       onDone();
     }
+  };
+  const remove = () => {
+    if (!many) return confirmAsk(t.plural(ids.length, { one: '{n} Kontakt löschen?', other: '{n} Kontakte löschen?' })) && void bulk('delete');
+    const typed = window.prompt(t('Wirklich {n} Kontakte löschen? Zum Bestätigen die Zahl eintippen.', { n: ids.length }));
+    if (typed?.replace(/\D/g, '') === String(ids.length)) void bulk('delete');
   };
   return (
     <div className="card row" style={{ marginBottom: 12, alignItems: 'center' }}>
@@ -161,10 +174,10 @@ function BulkBar({ ids, onDone, workflows }: { ids: string[]; onDone: () => void
       <div style={{ width: 160 }}>
         <Input value={tag} onChange={setTag} placeholder={t('Tag')} aria-label={t('Tag')} />
       </div>
-      <button className="btn small secondary" disabled={!tag} onClick={() => bulk('add_tag')}>
+      <button className="btn small secondary" disabled={!tag || !!batches.progress} onClick={() => sure() && bulk('add_tag')}>
         + {t('Tag')}
       </button>
-      <button className="btn small secondary" disabled={!tag} onClick={() => bulk('remove_tag')}>
+      <button className="btn small secondary" disabled={!tag || !!batches.progress} onClick={() => sure() && bulk('remove_tag')}>
         − {t('Tag')}
       </button>
       {/* Einfach-Modus: workflow and "Nicht stören" behind one "Mehr" */}
@@ -175,23 +188,27 @@ function BulkBar({ ids, onDone, workflows }: { ids: string[]; onDone: () => void
           </div>
           <button
             className="btn small secondary"
-            disabled={!wf}
+            disabled={!wf || !!batches.progress}
             onClick={async () => {
-              const r = await act(() => api.post(`/api/workflows/${wf}/enroll`, { contact_ids: ids }));
-              if (r) toast(t('{n} aufgenommen', { n: r.enrolled }));
+              if (!sure()) return;
+              const r = await batches.run(ids, (part) => api.post(`/api/workflows/${wf}/enroll`, { contact_ids: part }));
+              if (r) toast(t('{n} aufgenommen', { n: count(r, 'enrolled') }));
             }}
           >
             {t('Starten')}
           </button>
-          <ContactBulkOwner ids={ids} onDone={onDone} />
-          <button className="btn small secondary" onClick={() => bulk('dnd', { value: true })}>
+          <ContactBulkOwner ids={ids} onDone={onDone} run={batches.run} confirm={sure} />
+          <button className="btn small secondary" disabled={!!batches.progress} onClick={() => sure() && bulk('dnd', { value: true })}>
             {t('Nicht stören')}
           </button>
         </MoreFields>
       </span>
-      <button className="btn small danger" onClick={() => confirmAsk(t.plural(ids.length, { one: '{n} Kontakt löschen?', other: '{n} Kontakte löschen?' })) && bulk('delete')}>
-        {t('Löschen')}
-      </button>
+      {(!many || admin) && (
+        <button className="btn small danger" disabled={!!batches.progress} onClick={remove}>
+          {t('Löschen')}
+        </button>
+      )}
+      <BatchProgress progress={batches.progress} onCancel={batches.cancel} />
     </div>
   );
 }
@@ -232,6 +249,8 @@ export function Contacts() {
   const qs = `q=${encodeURIComponent(debounced)}${tag ? `&tag=${encodeURIComponent(tag)}` : ''}${attrQs(attr)}${companyQs(company)}${scoreQs(score)}${health ? `&health=${health}` : ''}${followUpQs(followUp, !!debounced)}${sort ? `&sort=${encodeURIComponent(sort)}${dir ? `&dir=${dir}` : ''}` : ''}`;
   const { data, loading, reload } = useLoad(() => api.get(`/api/contacts?${qs}&limit=${pageSize}&offset=${page * pageSize}`), [qs, page, pageSize]);
   const all = data?.contacts ?? [];
+  // A selection belongs to the filter it was made with: never act on contacts the list no longer shows.
+  useEffect(() => setSel([]), [qs]);
   const leadScores = useLeadScores(all.map((c: any) => c.id));
   const scores = useHealthScores(all.map((c: any) => c.id));
   // Einfach-Modus: name, e-mail, phone and tags; the rest via the "Spalten" picker (web/src/areas/easy-core.ts).
@@ -300,6 +319,22 @@ export function Contacts() {
         {cols || !columns.picker ? <ColumnsButton fields={fields} value={visible} onChange={setCols} /> : columns.picker}
       </div>
       {sel.length > 0 && <BulkBar ids={sel} workflows={workflows.data ?? []} onDone={() => (setSel([]), reload())} />}
+      {data && all.length > 0 && data.total > all.length && all.every((c: any) => sel.includes(c.id)) && (
+        <p className="small" role="status">
+          {sel.length >= data.total ? (
+            <>
+              {t('Alle {n} passenden Kontakte sind ausgewählt.', { n: data.total })}{' '}
+              <button type="button" className="btn small ghost" onClick={() => setSel([])}>
+                {t('Auswahl aufheben')}
+              </button>
+            </>
+          ) : (
+            <button type="button" className="btn small secondary" onClick={async () => setSel((await act(() => api.get<{ ids: string[] }>(`/api/contacts?${qs}&only=ids`)))?.ids ?? sel)}>
+              {t('Alle {n} passenden Kontakte auswählen', { n: data.total })}
+            </button>
+          )}
+        </p>
+      )}
       {loading && !data ? (
         <Spinner />
       ) : all.length ? (
@@ -308,7 +343,7 @@ export function Contacts() {
             <thead>
               <tr>
                 <th style={{ width: 30 }}>
-                  <input type="checkbox" checked={sel.length === all.length} onChange={(e) => setSel(e.target.checked ? all.map((c: any) => c.id) : [])} aria-label={t('Alle wählen')} />
+                  <input type="checkbox" checked={all.every((c: any) => sel.includes(c.id))} onChange={(e) => setSel(e.target.checked ? all.map((c: any) => c.id) : [])} aria-label={t('Alle wählen')} />
                 </th>
                 <SortTh k="name" label={t('Name')} sort={sort} dir={dir} onSort={onSort} />
                 {col('email') && <SortTh k="email" label={t('E-Mail')} sort={sort} dir={dir} onSort={onSort} />}

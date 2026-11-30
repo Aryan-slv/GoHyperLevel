@@ -91,7 +91,11 @@ export const contactsModule: Module = {
       };
     };
 
-    router.get('/api/contacts', 'location', (ctx) => findContacts(app, ctx.locationId, listFilter(ctx)));
+    // `only=ids`: every id behind the same filters, for "select all" in the list.
+    router.get('/api/contacts', 'location', (ctx) => {
+      if (ctx.query.get('only') !== 'ids') return findContacts(app, ctx.locationId, listFilter(ctx));
+      return { ids: findContacts(app, ctx.locationId, { ...listFilter(ctx), idsOnly: true }).ids };
+    });
 
     router.post('/api/contacts', 'location', (ctx) => {
       const b = ctx.body;

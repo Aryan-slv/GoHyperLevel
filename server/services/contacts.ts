@@ -223,7 +223,7 @@ export function removeTags(app: App, locationId: string, contactId: string, tags
 }
 
 /** Contacts matching a smart-list style filter: tags (all of), any-of tags, search text. */
-export function findContacts(app: App, locationId: string, f: { tags?: string[]; anyTags?: string[]; excludeTags?: string[]; q?: string; limit?: number; offset?: number; sort?: string; /** asc | desc for `sort` (else the column's natural order). */ dir?: string; query?: URLSearchParams; extra?: Record<string, unknown>; noTotal?: boolean; /** The person asking: the record-access rules (docs/sales.md) narrow the list and hide fields. Without it: everything (automations). */ who?: Who }) {
+export function findContacts(app: App, locationId: string, f: { tags?: string[]; anyTags?: string[]; excludeTags?: string[]; q?: string; limit?: number; offset?: number; sort?: string; /** asc | desc for `sort` (else the column's natural order). */ dir?: string; query?: URLSearchParams; extra?: Record<string, unknown>; noTotal?: boolean; /** Only the ids of everything that matches ("select all"), without paging. */ idsOnly?: boolean; /** The person asking: the record-access rules (docs/sales.md) narrow the list and hide fields. Without it: everything (automations). */ who?: Who }) {
   const where = ['location_id = ?'];
   const params: any[] = [locationId];
   for (const t of f.tags ?? []) {
@@ -258,6 +258,7 @@ export function findContacts(app: App, locationId: string, f: { tags?: string[];
   // `noTotal`: callers that page through everything (the CSV export) skip the count – a full scan per page.
   // Memoize COUNT(*) so paging/sorting on 100k–500k+ contacts doesn't recount the whole table on every request.
   const whereSql = where.join(' AND ');
+  if (f.idsOnly) return { total: 0, contacts: [], ids: app.db.all<{ id: string }>(`SELECT id FROM contacts WHERE ${whereSql}`, ...params).map((r) => r.id) };
   const total = f.noTotal
     ? 0
     : app.db.memo(`contacts:count:${locationId}:${whereSql}:${JSON.stringify(params)}`, 30_000, () => app.db.get<{ n: number }>(`SELECT COUNT(*) n FROM contacts WHERE ${whereSql}`, ...params)!.n);

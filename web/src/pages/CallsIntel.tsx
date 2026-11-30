@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
@@ -25,61 +26,62 @@ const sentimentBadge = (s: any) => (s?.overall ? <Badge tone={TONE[s.overall] ??
 // --- settings ---------------------------------------------------------------------------------------------------------------------
 
 function SettingsDialog({ onClose }: { onClose: () => void }) {
+  const t = useT('phone');
   const data = useLoad(() => api.get('/api/call-intel/settings'), []);
   const [s, setS] = useState<any>(null);
   useEffect(() => {
     if (data.data && !s) setS({ ...data.data.settings });
   }, [data.data]);
-  if (!data.data || !s) return <Modal title="Einstellungen der Gesprächsauswertung" onClose={onClose}><Spinner /></Modal>;
+  if (!data.data || !s) return <Modal title={t('Einstellungen der Gesprächsauswertung')} onClose={onClose}><Spinner /></Modal>;
   const d = data.data;
   const set = (p: any) => setS({ ...s, ...p });
   const save = async () => {
-    if (await act(() => api.put('/api/call-intel/settings', s), 'Gespeichert')) onClose();
+    if (await act(() => api.put('/api/call-intel/settings', s), t('Gespeichert'))) onClose();
   };
   return (
     <Modal
-      title="Einstellungen der Gesprächsauswertung"
+      title={t('Einstellungen der Gesprächsauswertung')}
       wide
       onClose={onClose}
       footer={
         <button className="btn" onClick={save}>
-          Speichern
+          {t('Speichern')}
         </button>
       }
     >
-      {!d.stt_ready && <Callout tone="warn">Für die Transkription fehlt eine Sprach-Verbindung (Einstellungen → KI-Verbindungen, Art „Sprache zu Text“).</Callout>}
-      {d.ai_problem && <Callout tone="warn">Für Zusammenfassung und Aufgaben fehlt der KI-Assistent: {d.ai_problem} Ohne ihn zählt die Auswertung nur Redeanteile, Füllwörter und Stichwörter.</Callout>}
-      <Check checked={s.auto_calls} onChange={(v) => set({ auto_calls: v })} label="Jedes aufgezeichnete Gespräch automatisch auswerten" tour="intel-auto" />
+      {!d.stt_ready && <Callout tone="warn">{t('Für die Transkription fehlt eine Sprach-Verbindung (Einstellungen → KI-Verbindungen, Art „Sprache zu Text“).')}</Callout>}
+      {d.ai_problem && <Callout tone="warn">{t('Für Zusammenfassung und Aufgaben fehlt der KI-Assistent:')}{' '}{d.ai_problem}{' '}{t('Ohne ihn zählt die Auswertung nur Redeanteile, Füllwörter und Stichwörter.')}</Callout>}
+      <Check checked={s.auto_calls} onChange={(v) => set({ auto_calls: v })} label={t('Jedes aufgezeichnete Gespräch automatisch auswerten')} tour="intel-auto" />
       <p className="muted small" style={{ margin: '0 0 12px 32px' }}>
-        Dafür wird die Aufnahme an deinen Sprachanbieter gesendet. Schalte das nur ein, wenn die Aufzeichnung rechtmäßig ist (Hinweis am Telefon, Einwilligung) und der Anbieter in deiner Datenschutzerklärung und im Auftragsverarbeitungsvertrag steht. Einzelne Gespräche kannst du auch von Hand auswerten.
+        {t('Dafür wird die Aufnahme an deinen Sprachanbieter gesendet. Schalte das nur ein, wenn die Aufzeichnung rechtmäßig ist (Hinweis am Telefon, Einwilligung) und der Anbieter in deiner Datenschutzerklärung und im Auftragsverarbeitungsvertrag steht. Einzelne Gespräche kannst du auch von Hand auswerten.')}
       </p>
       <div className="cr-form-row">
-        <Field label="Kürzere Aufnahmen auslassen (Sekunden)">
+        <Field label={t('Kürzere Aufnahmen auslassen (Sekunden)')}>
           <Input type="number" min={5} max={3600} value={s.min_seconds} onChange={(v) => set({ min_seconds: Number(v) })} />
         </Field>
-        <Field label="Sprache der Gespräche">
+        <Field label={t('Sprache der Gespräche')}>
           <Input value={s.language} onChange={(v) => set({ language: v })} maxLength={5} placeholder="de" />
         </Field>
-        <Field label="Aufbewahrung der Auswertungen (Tage, 0 = unbegrenzt)">
+        <Field label={t('Aufbewahrung der Auswertungen (Tage, 0 = unbegrenzt)')}>
           <Input type="number" min={0} max={3650} value={s.retention_days} onChange={(v) => set({ retention_days: Number(v) })} />
         </Field>
       </div>
       {d.stt_connections.length > 1 && (
-        <Field label="Sprachanbieter">
+        <Field label={t('Sprachanbieter')}>
           <Select value={s.stt_connection_id} onChange={(v) => set({ stt_connection_id: v })} placeholder="Standard" options={d.stt_connections.map((c: any) => [c.id, `${c.label} (${c.provider})`])} />
         </Field>
       )}
-      <Check checked={s.ai} onChange={(v) => set({ ai: v })} label="KI fasst zusammen und findet Aufgaben, Themen und Einwände" />
-      <Check checked={s.timeline} onChange={(v) => set({ timeline: v })} label="Zusammenfassung in den Verlauf des Kontakts schreiben" />
-      <Check checked={s.auto_tasks} onChange={(v) => set({ auto_tasks: v })} label="Aufgaben der eigenen Seite sofort als Aufgabe anlegen" />
-      <Check checked={s.channel_swap} onChange={(v) => set({ channel_swap: v })} label="Mitarbeiter und Gegenüber vertauschen (falls die Zuordnung der Tonspuren bei dir umgekehrt ist)" />
-      <Field label="Standard-Scorecard" hint="Wird nach jeder Auswertung automatisch von der KI vorbewertet.">
+      <Check checked={s.ai} onChange={(v) => set({ ai: v })} label={t('KI fasst zusammen und findet Aufgaben, Themen und Einwände')} />
+      <Check checked={s.timeline} onChange={(v) => set({ timeline: v })} label={t('Zusammenfassung in den Verlauf des Kontakts schreiben')} />
+      <Check checked={s.auto_tasks} onChange={(v) => set({ auto_tasks: v })} label={t('Aufgaben der eigenen Seite sofort als Aufgabe anlegen')} />
+      <Check checked={s.channel_swap} onChange={(v) => set({ channel_swap: v })} label={t('Mitarbeiter und Gegenüber vertauschen (falls die Zuordnung der Tonspuren bei dir umgekehrt ist)')} />
+      <Field label={t('Standard-Scorecard')} hint={t('Wird nach jeder Auswertung automatisch von der KI vorbewertet.')}>
         <Select value={s.default_scorecard_id} onChange={(v) => set({ default_scorecard_id: v })} placeholder="keine" options={d.scorecards.map((c: any) => [c.id, c.name])} />
       </Field>
-      <Field label="Eigene Füllwörter" hint="Kommen zur eingebauten Liste (äh, ähm, also, quasi …) dazu.">
-        <TagInput value={s.fillers} onChange={(v) => set({ fillers: v })} placeholder="Wort + Enter" />
+      <Field label={t('Eigene Füllwörter')} hint={t('Kommen zur eingebauten Liste (äh, ähm, also, quasi …) dazu.')}>
+        <TagInput value={s.fillers} onChange={(v) => set({ fillers: v })} placeholder={t('Wort + Enter')} />
       </Field>
-      <Field label="Namen und Fachbegriffe" hint="Hilft der Spracherkennung, z. B. Produktnamen richtig zu schreiben.">
+      <Field label={t('Namen und Fachbegriffe')} hint={t('Hilft der Spracherkennung, z. B. Produktnamen richtig zu schreiben.')}>
         <Input value={s.glossary} onChange={(v) => set({ glossary: v })} maxLength={500} />
       </Field>
     </Modal>
@@ -89,6 +91,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
 // --- upload ----------------------------------------------------------------------------------------------------------------------------
 
 function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: string) => void }) {
+  const t = useT('phone');
   const file = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState('audio');
   const [title, setTitle] = useState('');
@@ -102,10 +105,10 @@ function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: s
       const f = file.current?.files?.[0];
       if (!f) {
         setBusy(false);
-        return toast('Bitte eine Audiodatei wählen.');
+        return toast(t('Bitte eine Audiodatei wählen.'));
       }
-      r = await act(() => uploadRaw(`/api/call-intel/upload?title=${encodeURIComponent(title)}&consent=${consent ? '1' : '0'}`, f), 'Wird ausgewertet …');
-    } else r = await act(() => api.post('/api/call-intel/text', { title, transcript: text }), 'Wird ausgewertet …');
+      r = await act(() => uploadRaw(`/api/call-intel/upload?title=${encodeURIComponent(title)}&consent=${consent ? '1' : '0'}`, f), t('Wird ausgewertet …'));
+    } else r = await act(() => api.post('/api/call-intel/text', { title, transcript: text }), t('Wird ausgewertet …'));
     setBusy(false);
     if (r) {
       onDone(r.id);
@@ -114,31 +117,31 @@ function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: s
   };
   return (
     <Modal
-      title="Gespräch auswerten"
+      title={t('Gespräch auswerten')}
       onClose={onClose}
       footer={
         <button className="btn" disabled={busy || (mode === 'audio' ? !consent : text.trim().length < 20)} onClick={send}>
-          {busy ? 'Wird hochgeladen …' : 'Auswerten'}
+          {busy ? t('Wird hochgeladen …') : t('Auswerten')}
         </button>
       }
     >
-      <Field label="Was hast du?">
+      <Field label={t('Was hast du?')}>
         <Select value={mode} onChange={setMode} options={[['audio', 'Eine Aufnahme (MP3, WAV, M4A, WebM …)'], ['text', 'Ein fertiges Transkript (Teams, Zoom, Meet)']]} />
       </Field>
-      <Field label="Titel (optional)">
-        <Input value={title} onChange={setTitle} maxLength={120} placeholder="z. B. Erstgespräch Müller GmbH" />
+      <Field label={t('Titel (optional)')}>
+        <Input value={title} onChange={setTitle} maxLength={120} placeholder={t('z. B. Erstgespräch Müller GmbH')} />
       </Field>
       {mode === 'audio' ? (
         <>
-          <Field label="Aufnahme" hint="Mit einer Tonspur je Gesprächspartner (z. B. aus einer Konferenz-Aufzeichnung) lässt sich auch der Redeanteil messen.">
+          <Field label={t('Aufnahme')} hint={t('Mit einer Tonspur je Gesprächspartner (z. B. aus einer Konferenz-Aufzeichnung) lässt sich auch der Redeanteil messen.')}>
             <input ref={file} type="file" accept="audio/*,.mp3,.wav,.m4a,.webm,.ogg,.flac,.aac" />
           </Field>
-          <Check checked={consent} onChange={setConsent} label="Alle Beteiligten wurden über die Aufzeichnung informiert und haben zugestimmt (§ 201 StGB, DSGVO)." />
-          <p className="muted small">Die Aufnahme geht zur Transkription an deinen Sprachanbieter und wird danach gelöscht; behalten wird das Transkript.</p>
+          <Check checked={consent} onChange={setConsent} label={t('Alle Beteiligten wurden über die Aufzeichnung informiert und haben zugestimmt (§ 201 StGB, DSGVO).')} />
+          <p className="muted small">{t('Die Aufnahme geht zur Transkription an deinen Sprachanbieter und wird danach gelöscht; behalten wird das Transkript.')}</p>
         </>
       ) : (
-        <Field label="Transkript">
-          <Textarea value={text} onChange={setText} rows={10} placeholder="Sprecher: Text …" />
+        <Field label={t('Transkript')}>
+          <Textarea value={text} onChange={setText} rows={10} placeholder={t('Sprecher: Text …')} />
         </Field>
       )}
     </Modal>

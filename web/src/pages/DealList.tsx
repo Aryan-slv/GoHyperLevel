@@ -1,9 +1,11 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { BATCH, BatchProgress, useBatches } from '../bulk';
 import { amount, api, dt, name } from '../api';
 import { useT } from '../i18n';
 import { TagChips } from '../tag-chip';
 import { useTags } from '../tags';
-import { act, Badge, confirmAsk, Input, Select, useLoad } from '../ui';
+import { act, Badge, confirmAsk, Input, Select, toast, useLoad } from '../ui';
+import { useSession } from '../session';
 import { closeInfo, LOST_TEXT, sums } from './deal-kit';
 import { BulkBar, cleanFilters, ColumnsModal, DataTable, FilterRows, ListPager, SmartListTabs, usePageSize, type ListField, type ListViewConfig } from './ListKit';
 import './deals.css';
@@ -23,6 +25,7 @@ const STATUS_TEXT: Record<string, string> = { open: 'Offen', won: 'Gewonnen', lo
 
 export function DealList({ pipelines, onOpen, version = 0 }: { pipelines: any[]; onOpen: (o: any) => void; version?: number }) {
   const t = useT('deals');
+  const admin = useSession().user?.role === 'admin';
   const tags = useTags();
   // Einfach-Modus starts with five columns – name, contact, stage, value, expected close; "Spalten" adds the rest.
   const simple = useSimple();
@@ -77,6 +80,16 @@ export function DealList({ pipelines, onOpen, version = 0 }: { pipelines: any[];
   const total = rows.data?.total ?? 0;
   const shown = list;
   const chosen = list.filter((o) => sel.includes(o.id));
+  // Contacts of "all matching deals" (the page only knows its own rows).
+  const [allContacts, setAllContacts] = useState<string[]>([]);
+  useEffect(() => setSel([]), [qs]);
+  const batches = useBatches();
+  const everything = sel.length > list.length;
+  const selectAll = async () => {
+    const r = await act(() => api.get<{ ids: string[]; contact_ids: string[] }>(`/api/opportunities?${qs}&only=ids`));
+    if (r) (setAllContacts(r.contact_ids), setSel(r.ids));
+  };
+  const sure = () => sel.length <= BATCH || confirmAsk(t('{n} Deals ändern?', { n: sel.length }));
 
   const cell = (o: any, f: ListField) => {
     if (f.key.startsWith('props.')) {
@@ -134,28 +147,31 @@ export function DealList({ pipelines, onOpen, version = 0 }: { pipelines: any[];
     return n;
   };
   const bulk = async (body: Record<string, unknown>, ok: string) => {
-    const r = await act(() => api.post<{ count: number; skipped: number }>('/api/opportunities/bulk', { ids: sel, ...body }), ok);
-    if (r) done(r.count);
+    const r = await batches.run(sel, (part) => api.post<{ count: number; skipped: number }>('/api/opportunities/bulk', { ids: part, ...body }));
+    if (r) (toast(ok), done());
   };
   const moveStage = (v: string) => {
     setBulkStage('');
-    if (!v) return;
+    if (!v || !sure()) return;
     const [pipeline_id, stage_id] = v.split(':');
     void bulk({ action: 'stage', pipeline_id, stage_id }, t('Stufe geändert'));
   };
   const setOwner = (v: string) => {
     setBulkOwner('');
-    if (!v) return;
+    if (!v || !sure()) return;
     void bulk({ action: 'owner', assigned_to: v === '-' ? null : v }, t('Zuständigkeit geändert'));
   };
   const tagContacts = async (action: 'add_tag' | 'remove_tag') => {
     const tag = bulkTag.trim();
-    if (!tag) return;
-    const ids = [...new Set(chosen.map((o) => o.contact_id))];
-    if (await act(() => api.post('/api/contacts/bulk', { action, tag, ids }), action === 'add_tag' ? t('Tag hinzugefügt') : t('Tag entfernt'))) (setBulkTag(''), done());
+    if (!tag || !sure()) return;
+    const ids = everything ? allContacts : [...new Set(chosen.map((o) => o.contact_id))];
+    if (await batches.run(ids, (part) => api.post('/api/contacts/bulk', { action, tag, ids: part }))) (toast(action === 'add_tag' ? t('Tag hinzugefügt') : t('Tag entfernt')), setBulkTag(''), done());
   };
   const remove = async () => {
-    if (!confirmAsk(t.plural(sel.length, { one: '{n} Deal löschen?', other: '{n} Deals löschen?' }))) return;
+    if (sel.length > BATCH) {
+      const typed = window.prompt(t('Wirklich {n} Deals löschen? Zum Bestätigen die Zahl eintippen.', { n: sel.length }));
+      if (typed?.replace(/\D/g, '') !== String(sel.length)) return;
+    } else if (!confirmAsk(t.plural(sel.length, { one: '{n} Deal löschen?', other: '{n} Deals löschen?' }))) return;
     await bulk({ action: 'delete' }, t('Gelöscht – im Verlauf rückgängig zu machen'));
   };
   const loc = encodeURIComponent(localStorage.getItem('pghl.location') ?? '');
@@ -207,13 +223,27 @@ export function DealList({ pipelines, onOpen, version = 0 }: { pipelines: any[];
             − {t('Tag')}
           </button>
         </span>
-        <a className="btn small secondary" href={exportHref(sel)}>
+        <a className="btn small secondary" href={exportHref(everything ? undefined : sel)}>
           {t('CSV exportieren')}
         </a>
-        <button className="btn small danger" onClick={remove}>
-          {t('Löschen')}
-        </button>
+        {(sel.length <= BATCH || admin) && (
+          <button className="btn small danger" disabled={!!batches.progress} onClick={remove}>
+            {t('Löschen')}
+          </button>
+        )}
+        <BatchProgress progress={batches.progress} onCancel={batches.cancel} />
       </BulkBar>
+      {total > list.length && list.length > 0 && list.every((o) => sel.includes(o.id)) && (
+        <p className="small" role="status">
+          {sel.length >= total ? (
+            t('Alle {n} passenden Deals sind ausgewählt.', { n: total })
+          ) : (
+            <button type="button" className="btn small secondary" onClick={selectAll}>
+              {t('Alle {n} passenden Deals auswählen', { n: total })}
+            </button>
+          )}
+        </p>
+      )}
       {rows.data && !list.length ? (
         <p className="muted">{filters.length || view.q ? t('Keine Deals für diese Filter.') : t('Noch keine Deals.')}</p>
       ) : (

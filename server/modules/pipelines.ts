@@ -174,6 +174,11 @@ export const pipelinesModule: Module = {
             .map((r) => (hideValue ? { ...r, value: 0 } : r)),
         };
       }
+      // "Select all" in the list: every deal behind the filters, with its contact (for tagging).
+      if (ctx.query.get('only') === 'ids') {
+        const rows = db.all<{ id: string; contact_id: string }>(`SELECT o.id, o.contact_id FROM ${fromSql} WHERE ${allWhere}`, ...allParams);
+        return { ids: rows.map((r) => r.id), contact_ids: [...new Set(rows.map((r) => r.contact_id))] };
+      }
       const paged = ctx.query.get('paged') === '1';
       const limit = paged ? clampLimit(ctx.query.get('limit'), 50, 500) : clampLimit(ctx.query.get('limit'), 2000, 2000);
       const offset = paged ? Math.max(0, num(ctx.query.get('offset'), 0)) : 0;

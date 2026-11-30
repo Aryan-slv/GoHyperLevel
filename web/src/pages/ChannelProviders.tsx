@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api, dt } from '../api';
@@ -38,6 +39,7 @@ const WEBHOOK_HINT: Record<string, string> = {
 };
 
 export function ProviderPanel({ kind, provider, onSaved }: { kind: 'mail' | 'sms'; provider: string; onSaved: (patch: Record<string, string>) => void }) {
+  const t = useT('panels');
   const s = useLoad(() => api.get(`/api/settings/channels/${kind}`), [kind]);
   const [f, setF] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{ ok: boolean; text: string }>();
@@ -72,7 +74,7 @@ export function ProviderPanel({ kind, provider, onSaved }: { kind: 'mail' | 'sms
       <div className="row" style={{ alignItems: 'center', gap: 8 }}>
         <strong>{d.label}</strong>
         <SignupLink id={provider} />
-        {d.configured ? <Badge tone="green">eingerichtet</Badge> : <Badge>unvollständig</Badge>}
+        {d.configured ? <Badge tone="green">eingerichtet</Badge> : <Badge>{t('unvollständig')}</Badge>}
         {s.data.active === provider && <Badge tone="blue">aktiv</Badge>}
       </div>
       <div className="grid2">
@@ -91,7 +93,7 @@ export function ProviderPanel({ kind, provider, onSaved }: { kind: 'mail' | 'sms
             <Field label="Absendername">
               <Input value={f.fromName ?? ''} onChange={(v) => set('fromName', v)} />
             </Field>
-            <Field label="Absender-E-Mail (beim Anbieter bestätigt)">
+            <Field label={t('Absender-E-Mail (beim Anbieter bestätigt)')}>
               <Input value={f.fromEmail ?? ''} onChange={(v) => set('fromEmail', v)} placeholder="info@deine-domain.de" />
             </Field>
             <Field label="Antwort an (optional)">
@@ -101,22 +103,22 @@ export function ProviderPanel({ kind, provider, onSaved }: { kind: 'mail' | 'sms
         )}
       </div>
       {d.webhook_url ? (
-        <Field label={kind === 'mail' ? (d.inbound ? 'Webhook für Zustell-Meldungen und eingehende Mails' : 'Webhook für Zustell-Meldungen') : 'Webhook für Zustellberichte und eingehende SMS'} hint={<>{WEBHOOK_HINT[provider]} Prüfung: {d.signed}.</>}>
+        <Field label={kind === 'mail' ? (d.inbound ? t('Webhook für Zustell-Meldungen und eingehende Mails') : t('Webhook für Zustell-Meldungen')) : t('Webhook für Zustellberichte und eingehende SMS')} hint={<>{WEBHOOK_HINT[provider]}{' '}{t('Prüfung:')}{' '}{d.signed}.</>}>
           <CodeBox text={d.webhook_url} />
         </Field>
       ) : (
-        <p className="muted small">Die Webhook-Adresse erscheint nach dem ersten Speichern.</p>
+        <p className="muted small">{t('Die Webhook-Adresse erscheint nach dem ersten Speichern.')}</p>
       )}
       <div className="row">
         <button className="btn" onClick={save}>
-          Speichern & aktivieren
+          {t('Speichern & aktivieren')}
         </button>
         <button className="btn secondary" disabled={!d.configured} onClick={test}>
           Verbindung testen
         </button>
         {d.configured && (
-          <button className="btn ghost danger-text" onClick={async () => confirmAsk(`${d.label}-Zugang löschen?`) && (await act(() => api.del(`/api/settings/channels/${kind}/${provider}`), 'Gelöscht')) && (s.reload(), s.data.active === provider && onSaved({ provider: 'log' }))}>
-            Zugang löschen
+          <button className="btn ghost danger-text" onClick={async () => confirmAsk(`${d.label}-Zugang löschen?`) && (await act(() => api.del(`/api/settings/channels/${kind}/${provider}`), t('Gelöscht'))) && (s.reload(), s.data.active === provider && onSaved({ provider: 'log' }))}>
+            {t('Zugang löschen')}
           </button>
         )}
       </div>
