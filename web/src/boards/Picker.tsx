@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useT } from '../i18n';
 import { Icon } from '../icons';
 import { Modal } from '../ui';
 import { openBuild } from '../werkstatt/shared';
@@ -9,6 +10,7 @@ const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 
 /** "Widget hinzufügen": every widget type, searchable, grouped by purpose. */
 export function Picker({ catalogue, onPick, onClose, full }: { catalogue: Catalogue; onPick: (t: WidgetType) => void; onClose: () => void; full: boolean }) {
+  const t = useT('panels');
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
   const found = useMemo(() => {
@@ -30,15 +32,15 @@ export function Picker({ catalogue, onPick, onClose, full }: { catalogue: Catalo
         <b>{w.label}</b>
         <span>{w.description}</span>
         <span className="bd-pick-tags">
-          {w.access_label && <i title="Wer das Widget sieht, braucht dieses Recht">Recht: {w.access_label}</i>}
-          {w.risk === 'high' && <i className="warn">zeigt Externes / startet Aktionen</i>}
-          {w.source !== 'core' && <i>Modul: {w.source}</i>}
+          {w.access_label && <i title={t('Wer das Widget sieht, braucht dieses Recht')}>{t('Recht: {label}', { label: w.access_label })}</i>}
+          {w.risk === 'high' && <i className="warn">{t('zeigt Externes / startet Aktionen')}</i>}
+          {w.source !== 'core' && <i>{t('Modul: {source}', { source: w.source })}</i>}
         </span>
       </span>
     </button>
   );
   return (
-    <Modal title="Widget hinzufügen" onClose={onClose} wide className="bd-picker-modal">
+    <Modal title={t('Widget hinzufügen')} onClose={onClose} wide className="bd-picker-modal">
       <div className="bd-picker" data-tour="board-picker">
         <div className="bd-picker-bar">
           <label className="bd-search">
@@ -53,13 +55,13 @@ export function Picker({ catalogue, onPick, onClose, full }: { catalogue: Catalo
                   onPick(found[0]);
                 }
               }}
-              placeholder="Suchen: Umsatz, Aufgaben, Pipeline, Kalender …"
-              aria-label="Widgets durchsuchen"
+              placeholder={t('Suchen: Umsatz, Aufgaben, Pipeline, Kalender …')}
+              aria-label={t('Widgets durchsuchen')}
             />
           </label>
-          <div className="chips" role="group" aria-label="Kategorie">
+          <div className="chips" role="group" aria-label={t('Kategorie')}>
             <button type="button" className={`chip${cat === '' ? ' on' : ''}`} onClick={() => setCat('')}>
-              Alle
+              {t('Alle')}
             </button>
             {catalogue.categories.map((c) => (
               <button key={c.key} type="button" className={`chip${cat === c.key ? ' on' : ''}`} onClick={() => setCat(cat === c.key ? '' : c.key)}>
@@ -68,7 +70,7 @@ export function Picker({ catalogue, onPick, onClose, full }: { catalogue: Catalo
             ))}
           </div>
         </div>
-        {full && <p className="bd-callout">Das Board hat schon {catalogue.limits.widgets} Widgets – entferne eines, um ein neues hinzuzufügen.</p>}
+        {full && <p className="bd-callout">{t('Das Board hat schon {n} Widgets – entferne eines, um ein neues hinzuzufügen.', { n: catalogue.limits.widgets })}</p>}
         {groups.map((g) => (
           <section key={g.key} className="bd-pick-group">
             <h4>{g.label}</h4>
@@ -78,10 +80,10 @@ export function Picker({ catalogue, onPick, onClose, full }: { catalogue: Catalo
         {!groups.length && (
           <div className="bd-pick-none">
             <p>
-              Kein Widget passt zu „{q}“.
+              {t('Kein Widget passt zu „{q}“.', { q })}
             </p>
-            <button type="button" className="btn secondary" onClick={() => openBuild({ title: `Board-Widget: ${q.slice(0, 60)}`, text: `Ich hätte gern ein Widget für Living Boards: ${q}` })}>
-              <Icon name="hammer" size={15} /> In der Werkstatt bauen lassen
+            <button type="button" className="btn secondary" onClick={() => openBuild({ title: t('Board-Widget: {q}', { q: q.slice(0, 60) }), text: t('Ich hätte gern ein Widget für Living Boards: {q}', { q }) })}>
+              <Icon name="hammer" size={15} /> {t('In der Werkstatt bauen lassen')}
             </button>
           </div>
         )}
