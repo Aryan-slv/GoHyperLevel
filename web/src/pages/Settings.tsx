@@ -640,6 +640,9 @@ function GhlImport() {
     return () => clearInterval(timer);
   }, [job?.id, job?.status]);
 
+  const [parts, setParts] = useState<string[]>(['contacts', 'opportunities', 'calendars']);
+  // Fields and tags always come along; pipelines go with opportunities, appointments with calendars.
+  const apiParts = ['custom_fields', 'tags', ...parts, ...(parts.includes('opportunities') ? ['pipelines'] : []), ...(parts.includes('calendars') ? ['appointments'] : [])];
   const locId = ghlLoc || manualLoc;
   const companyId = probe?.locations.find((l: any) => l.id === locId)?.companyId || savedCompanyId;
   const canAuth = !!token || hasSavedToken;
@@ -649,7 +652,7 @@ function GhlImport() {
   const startImport = async (resume: boolean) => {
     const started = await act(() =>
       api
-        .post('/api/import/ghl', { token: token || undefined, ghl_location_id: locId, company_id: companyId || undefined, resume })
+        .post('/api/import/ghl', { token: token || undefined, ghl_location_id: locId, company_id: companyId || undefined, resume, parts: apiParts })
         .then((r) => api.get(`/api/import/jobs/${r.id}`)),
     );
     if (started) {
@@ -685,6 +688,14 @@ function GhlImport() {
       <Field label={t('GHL Location-ID (aus der GHL-URL: /location/<ID>/…)')}>
         <Input value={manualLoc} onChange={setManualLoc} placeholder="e.g. ve9EPM428h8vShlRW1KT" />
       </Field>
+      <Field label={t('Was soll importiert werden?')} hint={t('Eigene Felder und Tags kommen immer mit. Notizen brauchen eine Abfrage je Kontakt und dauern lange.')}>
+        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+          {([['contacts', t('Kontakte')], ['opportunities', t('Opportunities mit Pipelines')], ['calendars', t('Kalender und Termine')], ['notes', t('Notizen')]] as [string, string][]).map(([k, label]) => (
+            <Check key={k} label={label} checked={parts.includes(k)} onChange={(on) => setParts(on ? [...parts, k] : parts.filter((x) => x !== k))} />
+          ))}
+        </div>
+      </Field>
+      {!canStart && job?.status !== 'running' && <p className="muted small">{t('Zum Starten Token und Location-ID eintragen.')}</p>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
         <button
           className="btn secondary"

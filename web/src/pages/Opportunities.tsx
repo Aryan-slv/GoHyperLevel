@@ -9,8 +9,9 @@ import { PluginPanels } from '../werkstatt/PluginFrame';
 import './quickwins.css';
 import { useT } from '../i18n';
 import { ColorPick } from '../color-pick';
-import { DealBoard, PipelineOrder } from './DealBoard';
+import { DealBoard, PipelineOrder, type StageTotal } from './DealBoard';
 import { DealList } from './DealList';
+import { NotesPanel } from './NotesPlus';
 import { Icon } from '../icons';
 import { sums } from './deal-kit';
 import { MoreFields, useSimple } from '../areas/fields';
@@ -228,6 +229,12 @@ function OppModal({ opp, pipeline, onClose, onSaved }: { opp?: any; pipeline: an
       )}
       {opp && <DealProperties oppId={opp.id} />}
       {opp && (
+        <details className="prop-folder">
+          <summary>{t('Notizen zum Kontakt')}</summary>
+          <NotesPanel contactId={opp.contact_id} />
+        </details>
+      )}
+      {opp && (
         // Einfach-Modus: line items, quotes and call notes fold away – open by themselves when the deal has line items
         <MoreFields key={simple && locked ? 'lines' : 'none'} id="opp-sales" label={t('Positionen, Angebote & Notizen')} values={[locked]}>
           <DealSales deal={opp} onLock={setLocked} />
@@ -280,21 +287,27 @@ export function Opportunities() {
   };
   // Without an explicit choice, open the pipeline that actually has deals in it.
   const pipeline = pipelines.data?.find((p) => p.id === pid) ?? [...(pipelines.data ?? [])].sort((a, b) => (b.open_count ?? 0) - (a.open_count ?? 0))[0];
-  const opps = useLoad(() => (pipeline && mode === 'board' ? api.get<any[]>(`/api/opportunities?pipeline_id=${pipeline.id}&status=${status}&q=${encodeURIComponent(q)}&limit=200`) : Promise.resolve([])), [pipeline?.id, status, q, mode]);
+  // Stages with more than the first 50 cards loaded ("Mehr laden").
+  const [more, setMore] = useState<Record<string, number>>({});
+  const moreQs = Object.entries(more).map(([k, v]) => `${k}:${v}`).join(',');
+  const empty = { opportunities: [] as any[], totals: [] as StageTotal[] };
+  const opps = useLoad(() => (pipeline && mode === 'board' ? api.get<typeof empty>(`/api/opportunities?board=1&per_stage=50&pipeline_id=${pipeline.id}&status=${status}&q=${encodeURIComponent(q)}&more=${encodeURIComponent(moreQs)}`) : Promise.resolve(empty)), [pipeline?.id, status, q, mode, moreQs]);
   if (!pipelines.data) return <Spinner />;
   if (!pipeline) return <p>{t('Keine Pipeline.')}</p>;
-  const list = opps.data ?? [];
+  const list = opps.data?.opportunities ?? [];
+  const totals = opps.data?.totals ?? [];
 
   const drop = async (stageId: string, oppId: string) => {
     const o = list.find((x) => x.id === oppId);
     if (!o || o.stage_id === stageId) return;
-    opps.setData(list.map((x) => (x.id === oppId ? { ...x, stage_id: stageId } : x)));
+    opps.setData({ totals, opportunities: list.map((x) => (x.id === oppId ? { ...x, stage_id: stageId } : x)) });
     await act(() => api.patch(`/api/opportunities/${oppId}`, { stage_id: stageId }));
+    await opps.reload(); // stage counts and sums come from the server
   };
 
   return (
     <>
-      <PageHead title={t('Opportunities')} sub={mode === 'board' ? `${list.length} · ${sums(list)}` : undefined}>
+      <PageHead title={t('Opportunities')} sub={mode === 'board' ? `${totals.reduce((n, x) => n + x.n, 0)} · ${sums(totals)}` : undefined}>
         <div className="view-toggle" role="group" aria-label={t('Ansicht')} data-tour="opps-view">
           <button type="button" aria-pressed={mode === 'board'} onClick={() => setMode('board')}>
             <Icon name="kanban" size={15} /> {t('Board')}
@@ -335,7 +348,7 @@ export function Opportunities() {
       )}
       <DealForecastPanel pipelineId={mode === 'board' ? pipeline.id : ''} />
       {pipelines.data.every((p) => !p.open_count) && <ElsewhereHint kind="opportunities" />}
-      {mode === 'board' ? <DealBoard pipeline={pipeline} list={list} onOpen={(o) => setModal({ kind: 'opp', opp: o })} onMove={drop} /> : <DealList pipelines={pipelines.data} version={version} onOpen={(o) => setModal({ kind: 'opp', opp: o })} />}
+      {mode === 'board' ? <DealBoard pipeline={pipeline} list={list} totals={totals} onMore={(stage, shown) => setMore({ ...more, [stage]: shown + 50 })} onOpen={(o) => setModal({ kind: 'opp', opp: o })} onMove={drop} /> : <DealList pipelines={pipelines.data} version={version} onOpen={(o) => setModal({ kind: 'opp', opp: o })} />}
       {modal?.kind === 'pipeline' && <PipelineEditor pipeline={modal.pipeline} onClose={() => setModal(null)} onSaved={() => (setModal(null), pipelines.reload(), opps.reload())} />}
       {modal?.kind === 'order' && <PipelineOrder pipelines={pipelines.data} onClose={() => setModal(null)} onSaved={() => (setModal(null), pipelines.reload())} />}
       {modal?.kind === 'opp' && <OppModal opp={modal.opp} pipeline={pipelines.data.find((p) => p.id === modal.opp?.pipeline_id) ?? pipeline} onClose={() => (setModal(null), opps.reload(), setVersion(version + 1))} onSaved={() => (setModal(null), opps.reload(), setVersion(version + 1))} />}

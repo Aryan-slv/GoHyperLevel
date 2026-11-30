@@ -606,6 +606,8 @@ function App() {
 initViewport();
 registerPwa();
 resumeFocus();
+// Loaded on its own, so the first download stays within its budget.
+void import('./i18n/auto-en').then((m) => m.startAutoEnglish());
 createRoot(document.getElementById('root')!).render(
   <RootBoundary>
     {/* Texts of a language that are still loading (e.g. the login page after signing out in English): the start spinner. */}

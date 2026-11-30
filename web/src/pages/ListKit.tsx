@@ -361,6 +361,30 @@ export function BulkBar({ count, onClear, children }: { count: number; onClear: 
   );
 }
 
+const PAGE_SIZES = [50, 100];
+const PAGE_SIZE_KEY = 'pghl.pageSize';
+
+/** Rows per page of the contact and deal lists, remembered in this browser. */
+export function usePageSize() {
+  const [size, setSize] = useState(() => {
+    try {
+      const n = Number(localStorage.getItem(PAGE_SIZE_KEY));
+      return PAGE_SIZES.includes(n) ? n : PAGE_SIZES[0];
+    } catch {
+      return PAGE_SIZES[0];
+    }
+  });
+  const save = (n: number) => {
+    setSize(n);
+    try {
+      localStorage.setItem(PAGE_SIZE_KEY, String(n));
+    } catch {
+      /* storage blocked: not remembered */
+    }
+  };
+  return [size, save] as const;
+}
+
 export function ListPager({
   total,
   page,
@@ -432,7 +456,7 @@ export function ListPager({
         <label className="row small muted" style={{ gap: 6, alignItems: 'center' }}>
           Per page
           <select value={size} onChange={(e) => onSize(Number(e.target.value))} style={{ width: 'auto', padding: '3px 8px' }}>
-            {[25, 50, 100, 200].map((n) => (
+            {PAGE_SIZES.map((n) => (
               <option key={n} value={n}>
                 {n}
               </option>

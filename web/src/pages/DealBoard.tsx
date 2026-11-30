@@ -43,7 +43,14 @@ function savePrefs(key: string, p: BoardPrefs) {
   }
 }
 
-export function DealBoard({ pipeline, list, onOpen, onMove }: { pipeline: any; list: any[]; onOpen: (o: any) => void; onMove: (stageId: string, oppId: string) => void }) {
+export interface StageTotal {
+  stage_id: string;
+  currency: string;
+  n: number;
+  value: number;
+}
+
+export function DealBoard({ pipeline, list, totals, onMore, onOpen, onMove }: { pipeline: any; list: any[]; totals: StageTotal[]; onMore: (stageId: string, shown: number) => void; onOpen: (o: any) => void; onMove: (stageId: string, oppId: string) => void }) {
   const t = useT('deals');
   const session = useSession();
   const key = `pghl.board.${session.user?.id ?? ''}.${pipeline.id}`;
@@ -65,6 +72,8 @@ export function DealBoard({ pipeline, list, onOpen, onMove }: { pipeline: any; l
     <div className="kanban deal-board" data-tour="opps-board">
       {pipeline.stages.map((s: any) => {
         const items = list.filter((o) => o.stage_id === s.id);
+        const mine = totals.filter((x) => x.stage_id === s.id);
+        const count = mine.reduce((n, x) => n + x.n, 0);
         const folded = prefs.collapsed.includes(s.id);
         const width = prefs.widths[s.id] ?? DEF_W;
         const style = { '--stage': s.color || 'var(--line)', ...(folded ? {} : { flexBasis: width, width }) } as CSSProperties;
@@ -86,8 +95,8 @@ export function DealBoard({ pipeline, list, onOpen, onMove }: { pipeline: any; l
                 {folded ? '»' : '«'}
               </button>
               <div className="stage-stats muted">
-                <span className="stage-count">{t.plural(items.length, { one: '{n} Deal', other: '{n} Deals' })}</span>
-                <span className="stage-sum">{sums(items)}</span>
+                <span className="stage-count">{t.plural(count, { one: '{n} Deal', other: '{n} Deals' })}</span>
+                <span className="stage-sum">{sums(mine)}</span>
               </div>
             </div>
             {!folded && (
@@ -95,6 +104,11 @@ export function DealBoard({ pipeline, list, onOpen, onMove }: { pipeline: any; l
                 {items.map((o) => (
                   <DealCard key={o.id} o={o} pipeline={pipeline} onOpen={onOpen} onMove={onMove} />
                 ))}
+                {count > items.length && (
+                  <button type="button" className="btn small secondary" onClick={() => onMore(s.id, items.length)}>
+                    {t('Mehr laden')} ({items.length} / {count})
+                  </button>
+                )}
               </div>
             )}
             {!folded && <Resizer name={s.name} width={width} onChange={(w, save) => setWidth(s.id, w, save)} />}

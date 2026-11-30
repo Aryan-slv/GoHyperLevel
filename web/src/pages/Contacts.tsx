@@ -1,3 +1,4 @@
+import { cached } from '../api-cache';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, channelIcon } from '../icons';
 import { api, d, dt, euro, msgStatus, name } from '../api';
@@ -13,14 +14,14 @@ import { messageText } from './EmailBuilder';
 import { useIntent } from '../onboarding/plan';
 import { MailEngagement } from './MailEngagement';
 import { PluginPanels } from '../werkstatt/PluginFrame';
-import { AssociationsPanel, CompanyFilter, companyQs, pickCompany, type CompanyFilterValue } from './ObjectKit';
+import { AssociationsPanel, CompanyFilter, FieldFolders, companyQs, pickCompany, type CompanyFilterValue } from './ObjectKit';
 import { ContactLeadScore, LeadScoreFilter, ScoreBadge, pickScore, scoreQs, useLeadScores, type ScoreFilterValue } from './LeadScoring';
 import { ContactService, HealthBadge, HealthFilter, useHealthScores } from './HealthScore';
 import { ContactFollowUp, FollowUpFilter, followUpQs, type FollowUpView } from './ContactFollowUp';
 import { useTags } from '../tags';
 import { ContactTagInput, TagChips } from '../tag-chip';
 import { NotesPanel } from './NotesPlus';
-import { Later, PageSuspense, lazyPages } from '../lazy';
+import { Later, PageSuspense, lazyPages, preload, whenIdle } from '../lazy';
 import { IMPORT_CONSENT_DEFAULT, ImportConsentFields, type ImportConsent } from './ConsentKit';
 import { useT } from '../i18n';
 import { readCsvFile } from '../csv-file';
@@ -28,7 +29,7 @@ import { MoreFields, useSimple, useSimpleColumns } from '../areas/fields';
 import { CONTACT_COLUMNS, CONTACT_ESSENTIAL, CONTACT_MAIN_FIELDS } from '../areas/easy-core';
 import '../areas/easy-core.css';
 import { ContactBulkOwner } from './ContactBulkOwner';
-import { ListPager } from './ListKit';
+import { ListPager, usePageSize } from './ListKit';
 import { DraftNote, DraftOffer, finishDraft, useDraftFill, type ComposerDraft } from './MsgDrafts';
 import { ColumnsButton, ExtraCells, ExtraHeads, SmartListBar, SortTh, useColumnFields, type ContactView, type SmartList } from './SmartLists';
 
@@ -214,13 +215,15 @@ export function Contacts() {
   // Contacts put aside until a date ("Wiedervorlage") are out of the list until then.
   const [followUp, setFollowUp] = useState<FollowUpView>('hide');
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(50);
+  const [pageSize, setPageSize] = usePageSize();
+  // The parts of a contact's page come before the first click, not after it.
+  useEffect(() => whenIdle(() => preload(ContactDupeBanner, ContactSequences), { delay: 1500 }), []);
   const [sel, setSel] = useState<string[]>([]);
   // `?import=1` (welcome wizard, "Erste Schritte"): the CSV import opens right away
   const importNow = useIntent('import');
   const [modal, setModal] = useState<'' | 'new' | 'import'>(importNow ? 'import' : '');
   const tags = useTags();
-  const workflows = useLoad(() => api.get<any[]>('/api/workflows'), []);
+  const workflows = useLoad(() => cached<any[]>('/api/workflows'), []);
   const [debounced, setDebounced] = useState('');
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(q), 250);
@@ -478,13 +481,13 @@ function PrivacyErase({ contact, onClose }: { contact: any; onClose: () => void 
 export function ContactDetail({ id }: { id: string }) {
   const t = useT('contacts');
   const { data: c, reload, setData } = useLoad(() => api.get(`/api/contacts/${id}`), [id]);
-  const fields = useLoad(() => api.get<any[]>('/api/custom-fields'), []);
+  const fields = useLoad(() => cached<any[]>('/api/custom-fields'), []);
   const msgs = useLoad(() => api.get<any[]>(`/api/contacts/${id}/messages`), [id]);
   const opps = useLoad(() => api.get<any[]>(`/api/opportunities?contact_id=${id}&status=all`), [id]);
   const appts = useLoad(() => api.get<any[]>(`/api/appointments?contact_id=${id}&from=2000-01-01&to=2100-01-01`), [id]);
-  const workflows = useLoad(() => api.get<any[]>('/api/workflows'), []);
-  const pipelines = useLoad(() => api.get<any[]>('/api/pipelines'), []);
-  const templates = useLoad(() => api.get<any[]>('/api/templates'), []);
+  const workflows = useLoad(() => cached<any[]>('/api/workflows'), []);
+  const pipelines = useLoad(() => cached<any[]>('/api/pipelines'), []);
+  const templates = useLoad(() => cached<any[]>('/api/templates'), []);
   const tags = useTags();
   const [tab, setTab] = useState('activity');
   const [task, setTask] = useState({ title: '', due_at: '' });
@@ -492,6 +495,10 @@ export function ContactDetail({ id }: { id: string }) {
   const [edit, setEdit] = useState<any>(null);
   const [erase, setErase] = useState(false);
   const meta = useMetaComposer(c, msgs.data);
+  // Notes from GoHighLevel, so the tab shows their number right away.
+  useEffect(() => {
+    api.post<{ added: number }>(`/api/contacts/${id}/ghl-notes`).then((r) => void (r.added && reload())).catch(() => undefined);
+  }, [id]);
   const simple = useSimple();
   if (!c) return <Spinner />;
 
@@ -559,7 +566,12 @@ export function ContactDetail({ id }: { id: string }) {
               <MoreFields id="contact-edit" values={[...FIELDS.filter(([k]) => !isMain(k) && k !== 'source').map(([k]) => edit[k]), ...Object.values(edit.custom ?? {})]} count={FIELDS.filter(([k]) => !isMain(k)).length + (fields.data ?? []).length}>
                 {FIELDS.filter(([k]) => !isMain(k)).map(([k, l]) => fieldInput(k, l))}
                 {(fields.data ?? []).length > 0 && <hr />}
-                {(fields.data ?? []).map((f) => (
+                <FieldFolders
+                  object="contact"
+                  fields={fields.data ?? []}
+                  render={(list) => (
+                    <>
+                {list.map((f) => (
                   <Field key={f.id} label={f.label}>
                     {f.type === 'select' ? (
                       <Select value={edit.custom[f.key]} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} placeholder="–" options={f.options} />
@@ -570,6 +582,9 @@ export function ContactDetail({ id }: { id: string }) {
                     )}
                   </Field>
                 ))}
+                    </>
+                  )}
+                />
               </MoreFields>
             </>
           ) : (
@@ -583,7 +598,12 @@ export function ContactDetail({ id }: { id: string }) {
                 ) : null,
               )}
               {(fields.data ?? []).some((f) => c.custom?.[f.key] !== undefined && c.custom?.[f.key] !== '') && <hr />}
-              {(fields.data ?? []).map((f) =>
+              <FieldFolders
+                object="contact"
+                fields={(fields.data ?? []).filter((f) => c.custom?.[f.key] !== undefined && c.custom?.[f.key] !== '')}
+                render={(list) => (
+                  <>
+              {list.map((f) =>
                 c.custom?.[f.key] !== undefined && c.custom?.[f.key] !== '' ? (
                   <div key={f.id} style={{ marginBottom: 8 }}>
                     <div className="muted small">{f.label}</div>
@@ -591,6 +611,9 @@ export function ContactDetail({ id }: { id: string }) {
                   </div>
                 ) : null,
               )}
+                  </>
+                )}
+              />
             </>
           )}
           <hr />

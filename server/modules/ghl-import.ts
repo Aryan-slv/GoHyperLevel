@@ -4,7 +4,9 @@ import { openIfSealed, sealSecret } from '../core/secrets.js';
 import { id, now } from '../core/util.js';
 import {
   GhlClient,
+  DEFAULT_PARTS,
   IMPORT_PARTS,
+  importContactNotes,
   importFromGhl,
   locationTokenFromAgency,
   probeGhl,
@@ -199,7 +201,7 @@ export const ghlImportModule: Module = {
       const companyId = str(ctx.body?.company_id, 'Company ID') || savedRow?.company_id || '';
       saveConfig(ctx.locationId, { token: typeof ctx.body?.token === 'string' && ctx.body.token.trim() ? ctx.body.token.trim() : undefined, ghlLocationId: ghlLoc, companyId });
 
-      const parts = (Array.isArray(ctx.body?.parts) && ctx.body.parts.length ? ctx.body.parts : IMPORT_PARTS).filter((p: string) => (IMPORT_PARTS as readonly string[]).includes(p)) as ImportPart[];
+      const parts = (Array.isArray(ctx.body?.parts) && ctx.body.parts.length ? ctx.body.parts : DEFAULT_PARTS).filter((p: string) => (IMPORT_PARTS as readonly string[]).includes(p)) as ImportPart[];
       const resume = ctx.body?.resume !== false;
       const savedCursor = resume ? parseJson<ImportCursor>(savedRow?.cursor, {}) : {};
       const savedProgress = resume ? parseJson<ImportProgress>(savedRow?.progress, { part: 'start', done: 0, log: [], counts: {} }) : { part: 'start', done: 0, log: [], counts: {} };
@@ -240,6 +242,23 @@ export const ghlImportModule: Module = {
           saveRunState(ctx.locationId, 'failed', job.progress, job.cursor ?? {}, job.error);
         });
       return { id: job.id };
+    });
+
+    // Notes of one contact, fetched when it is opened (at most every 10 minutes per contact).
+    const fetched = new Map<string, number>();
+    router.post('/api/contacts/:id/ghl-notes', 'location', async (ctx) => {
+      const c = db.get<{ id: string; external_id: string | null }>('SELECT id, external_id FROM contacts WHERE id = ? AND location_id = ?', ctx.params.id, ctx.locationId);
+      if (!c) throw notFound();
+      const row = getState(ctx.locationId);
+      const token = row?.token_enc ? openIfSealed(app, row.token_enc) : '';
+      if (!c.external_id || !token || Date.now() - (fetched.get(c.id) ?? 0) < 600_000) return { added: 0 };
+      fetched.set(c.id, Date.now());
+      if (fetched.size > 5000) fetched.delete(fetched.keys().next().value!);
+      try {
+        return { added: await importContactNotes(app, ctx.locationId, new GhlClient(token, fetch, 0), c.id, c.external_id) };
+      } catch (e) {
+        return { added: 0, error: (e as Error).message };
+      }
     });
 
     router.get('/api/import/jobs', 'location', (ctx) => {

@@ -123,13 +123,18 @@ export const contactDuplicatesModule: Module = {
       const scope = scopeClause(access, 'contacts', 'c');
       const digits = String(c.phone ?? '').replace(/\D/g, '');
       const tail = digits.length >= 7 ? digits.slice(-7) : '';
-      const clauses = [`(c.email != '' AND lower(c.email) = lower(?))`, `(c.company != '' AND lower(c.company) = lower(?))`, `(c.last_name != '' AND lower(c.last_name) = lower(?))`];
-      const params: string[] = [c.email, c.company, c.last_name];
-      if (tail) {
-        clauses.push(`REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(c.phone, ' ', ''), '-', ''), '/', ''), '(', ''), ')', '') LIKE ?`);
-        params.push(`%${tail}`);
-      }
-      const pool = db.all<DupRow>(`SELECT ${COLS} FROM contacts c WHERE c.location_id = ? AND c.id != ? AND (${clauses.join(' OR ')})${scope ? ` AND ${scope.sql}` : ''} LIMIT 200`, ctx.locationId, c.id, ...params, ...(scope?.params ?? []));
+      const rules: [string, string][] = [
+        ['lower(c.email) = lower(?)', c.email],
+        ['lower(c.company) = lower(?)', c.company],
+        ['lower(c.last_name) = lower(?)', c.last_name],
+        // Same expression as the index ix_contacts_phone_tail.
+        ["substr(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(c.phone, ' ', ''), '-', ''), '/', ''), '(', ''), ')', ''), -7) = ?", tail],
+      ];
+      const used = rules.filter(([, v]) => v);
+      const branch = (cond: string) => `SELECT id FROM (SELECT c.id FROM contacts c WHERE c.location_id = ? AND ${cond}${scope ? ` AND ${scope.sql}` : ''} LIMIT 200)`;
+      const pool = used.length
+        ? db.all<DupRow>(`SELECT ${COLS} FROM contacts c WHERE c.id IN (${used.map(([cond]) => branch(cond)).join(' UNION ')}) AND c.id != ? LIMIT 200`, ...used.flatMap(([, v]) => [ctx.locationId, v, ...(scope?.params ?? [])]), c.id)
+        : [];
       const me = db.get<DupRow>(`SELECT ${COLS} FROM contacts c WHERE c.id = ?`, c.id)!;
       const skip = ignored(ctx.locationId);
       return pool

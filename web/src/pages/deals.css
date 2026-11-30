@@ -26,3 +26,7 @@
 .view-toggle button[aria-pressed='true'] { background: var(--brand-soft); color: var(--brand-text, var(--brand)); font-weight: 600; }
 .stage-color-row { display: flex; align-items: center; }
 .stage-cell { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Custom fields in folders (imported from GoHighLevel). */
+.prop-folder { margin: 6px 0; }
+.prop-folder > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }

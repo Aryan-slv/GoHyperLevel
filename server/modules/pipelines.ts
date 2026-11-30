@@ -146,26 +146,41 @@ export const pipelinesModule: Module = {
       const list = asHttp(() => dealListSql(app, ctx.locationId, ctx.query, deniedDealFields(access)));
       const allWhere = [...where, ...list.where].join(' AND ');
       const allParams = [...params, ...(list.params as any[])];
+      const select = (cond: string, args: any[], limit: number, offset: number, props = 'rp.props') => {
+        const rows = parseRows(
+          db.all(
+            `SELECT o.*, c.first_name, c.last_name, c.email, c.phone, c.company AS contact_company, c.tags AS contact_tags, ${props} AS props
+             FROM ${DEAL_FROM}
+             WHERE ${cond} ORDER BY ${list.order} LIMIT ? OFFSET ?`,
+            ...args,
+            limit,
+            offset,
+          ),
+          ['contact_tags', 'props'],
+        );
+        return access ? rows.map((r) => maskContactFields(access, maskRow(access, 'deals', r))) : rows;
+      };
+      const fromSql = /\b(c|rp)\./.test(allWhere) ? DEAL_FROM : 'opportunities o';
+      // Board: the first `per_stage` deals of every stage plus count and sum of all of them. `more=stage:150,…` raises single stages.
+      if (ctx.query.get('board') === '1' && pid) {
+        const perStage = clampLimit(ctx.query.get('per_stage'), 50, 100);
+        const more = new Map((ctx.query.get('more') ?? '').split(',').map((x) => x.split(':') as [string, string]));
+        const stages: { id: string }[] = getPipeline(app, ctx.locationId, pid)?.stages ?? [];
+        const hideValue = access?.hidden.deals?.has('value');
+        return {
+          opportunities: stages.flatMap((s) => select(`${allWhere} AND o.stage_id = ?`, [...allParams, s.id], clampLimit(more.get(s.id) ?? null, perStage, 2000), 0, 'NULL')),
+          totals: db
+            .all(`SELECT o.stage_id, o.currency, COUNT(*) AS n, SUM(o.value) AS value FROM ${fromSql} WHERE ${allWhere} GROUP BY o.stage_id, o.currency`, ...allParams)
+            .map((r) => (hideValue ? { ...r, value: 0 } : r)),
+        };
+      }
       const paged = ctx.query.get('paged') === '1';
       const limit = paged ? clampLimit(ctx.query.get('limit'), 50, 500) : clampLimit(ctx.query.get('limit'), 2000, 2000);
       const offset = paged ? Math.max(0, num(ctx.query.get('offset'), 0)) : 0;
-      const rows = parseRows(
-        db.all(
-          `SELECT o.*, c.first_name, c.last_name, c.email, c.phone, c.company AS contact_company, c.tags AS contact_tags, rp.props AS props
-           FROM ${DEAL_FROM}
-           WHERE ${allWhere} ORDER BY ${list.order} LIMIT ? OFFSET ?`,
-          ...allParams,
-          limit,
-          offset,
-        ),
-        ['contact_tags', 'props'],
-      );
-      const out = access ? rows.map((r) => maskContactFields(access, maskRow(access, 'deals', r))) : rows;
+      const out = select(allWhere, allParams, limit, offset);
       if (!paged) return out;
       // Memoize COUNT(*) so paging through 900k deals doesn't recount on every page turn.
       const total = db.memo(`opps:count:${ctx.locationId}:${allWhere}:${JSON.stringify(allParams)}`, 30_000, () => {
-        const needsJoin = /\b(c|rp)\./.test(allWhere);
-        const fromSql = needsJoin ? DEAL_FROM : 'opportunities o';
         return db.get<{ n: number }>(`SELECT COUNT(*) n FROM ${fromSql} WHERE ${allWhere}`, ...allParams)!.n;
       });
       return { opportunities: out, total };

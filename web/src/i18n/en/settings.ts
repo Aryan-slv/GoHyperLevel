@@ -370,4 +370,11 @@ export default {
   'Mit Microsoft (Outlook) verbinden': 'Connect with Microsoft (Outlook)',
   // accessibility: names of controls without a visible label
   Feldtyp: 'Field type',
+  'Was soll importiert werden?': 'What should be imported?',
+  'Eigene Felder und Tags kommen immer mit. Notizen brauchen eine Abfrage je Kontakt und dauern lange.': 'Custom fields and tags always come along. Notes need one request per contact and take a long time.',
+  'Opportunities mit Pipelines': 'Opportunities with pipelines',
+  'Kalender und Termine': 'Calendars and appointments',
+  'Zum Starten Token und Location-ID eintragen.': 'Enter the token and location ID to start.',
+  'Kontakte': 'Contacts',
+  'Notizen': 'Notes',
 } satisfies Catalog;
