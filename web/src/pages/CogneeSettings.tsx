@@ -14,6 +14,7 @@ import './cognee.css';
  */
 
 export function CogneeSettings() {
+  const t = useT('panels');
   const info = useLoad(() => api.get<Json>('/api/cognee/info'), []);
   const cfg = useLoad(() => api.get<Json>('/api/cognee/admin/settings'), []);
   const status = useLoad(() => api.get<Json>('/api/cognee/admin/status'), []);
@@ -35,14 +36,16 @@ export function CogneeSettings() {
   return (
     <>
       <div className="card" data-tour="cognee-intro">
-        <h2>Wissensgedächtnis (Cognee)</h2>
+        <h2>{t('Wissensgedächtnis (Cognee)')}</h2>
         <p className="muted small">
-          Ein Wissensgraph aus dem, was dieser Sub-Account freigibt – zum Fragen („Wie läuft unser Onboarding ab?“), für den KI-Agenten und für MCP-Clients wie Claude. Es wird nur geteilt, was du unten ausdrücklich einschaltest; Standard ist <strong>aus</strong>. Die Daten liegen auf dem Cognee-Server der Agentur, getrennt in eigenen Datasets dieses Sub-Accounts. Alles, was gesendet, durchsucht oder gelöscht wird, steht im Protokoll (nur Anzahlen, nie Inhalte).
+          {t('Ein Wissensgraph aus dem, was dieser Sub-Account freigibt – zum Fragen („Wie läuft unser Onboarding ab?“), für den KI-Agenten und für MCP-Clients wie Claude. Es wird nur geteilt, was du unten ausdrücklich einschaltest; Standard ist')}{' '}
+          <strong>{t('aus')}</strong>.{' '}
+          {t('Die Daten liegen auf dem Cognee-Server der Agentur, getrennt in eigenen Datasets dieses Sub-Accounts. Alles, was gesendet, durchsucht oder gelöscht wird, steht im Protokoll (nur Anzahlen, nie Inhalte).')}
         </p>
         {!cfg.data.connection.configured && (
           <Note level="warning">
-            Die Agentur hat den Cognee-Server noch nicht eingerichtet.{' '}
-            {session.user.role === 'admin' ? <Link to="agency/integrations/setup">Jetzt einrichten</Link> : 'Bitte dort nachfragen – bis dahin wird nichts übertragen.'}
+            {t('Die Agentur hat den Cognee-Server noch nicht eingerichtet.')}{' '}
+            {session.user.role === 'admin' ? <Link to="agency/integrations/setup">{t('Jetzt einrichten')}</Link> : t('Bitte dort nachfragen – bis dahin wird nichts übertragen.')}
           </Note>
         )}
       </div>
@@ -218,36 +221,36 @@ function Status({ status, labels, onChange, onPurge }: { status: Json; labels: R
       ))}
       <p className="muted small">
         {status.access_control.hint}
-        {status.access_control.checked_at ? ` (geprüft ${dt(status.access_control.checked_at)})` : ''}
+        {status.access_control.checked_at ? ` (${t('geprüft {date}', { date: dt(status.access_control.checked_at) })})` : ''}
       </p>
       <div className="table-wrap">
         <table className="t cg-status">
           <thead>
             <tr>
-              <th>Daten</th>
-              <th>Zustand</th>
+              <th>{t('Daten')}</th>
+              <th>{t('Zustand')}</th>
               <th>{t('Einträge')}</th>
-              <th>Letzter Abgleich</th>
-              <th>Dataset in Cognee</th>
+              <th>{t('Letzter Abgleich')}</th>
+              <th>{t('Dataset in Cognee')}</th>
             </tr>
           </thead>
           <tbody>
-            {(status.types as Json[]).map((t) => (
-              <tr key={t.key}>
+            {(status.types as Json[]).map((row) => (
+              <tr key={row.key}>
                 <td>
-                  {t.label}
-                  {t.redact && t.active && <div className="muted small">geschwärzt</div>}
+                  {row.label}
+                  {row.redact && row.active && <div className="muted small">{t('geschwärzt')}</div>}
                 </td>
                 <td>
-                  {phaseBadge(t)}
-                  {t.last_error && <div className="small" style={{ color: 'var(--red)', maxWidth: 360 }}>{t.last_error}</div>}
-                  {t.retry_at && <div className="muted small">nächster Versuch {dt(t.retry_at)}</div>}
-                  {t.skipped > 0 && <div className="muted small">{t.skipped} Eintrag/Einträge von Cognee abgelehnt</div>}
+                  {phaseBadge(row)}
+                  {row.last_error && <div className="small" style={{ color: 'var(--red)', maxWidth: 360 }}>{row.last_error}</div>}
+                  {row.retry_at && <div className="muted small">{t('nächster Versuch {date}', { date: dt(row.retry_at) })}</div>}
+                  {row.skipped > 0 && <div className="muted small">{t('{n} Eintrag/Einträge von Cognee abgelehnt', { n: row.skipped })}</div>}
                 </td>
-                <td>{t.items}</td>
-                <td>{t.last_sync_at ? dt(t.last_sync_at) : '–'}</td>
+                <td>{row.items}</td>
+                <td>{row.last_sync_at ? dt(row.last_sync_at) : '–'}</td>
                 <td>
-                  <code>{t.dataset}</code>
+                  <code>{row.dataset}</code>
                 </td>
               </tr>
             ))}

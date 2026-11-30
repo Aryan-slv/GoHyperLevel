@@ -54,9 +54,9 @@ export function TeamInboxSettings({ tab: initial, embedded }: { tab?: string; em
   const session = useSession();
   const admin = can(session, 'settings');
   const tabs: [string, string][] = [
-    ...(admin ? ([['assign', 'Zuweisung'], ['sla', 'Antwortfristen'], ['hours', 'Zeiten & Aufräumen']] as [string, string][]) : []),
-    ['people', 'Verfügbarkeit'],
-    ...(can(session, 'reports') ? ([['stats', 'Auswertung']] as [string, string][]) : []),
+    ...(admin ? ([['assign', t('Zuweisung')], ['sla', t('Antwortfristen')], ['hours', t('Zeiten & Aufräumen')]] as [string, string][]) : []),
+    ['people', t('Verfügbarkeit')],
+    ...(can(session, 'reports') ? ([['stats', t('Auswertung')]] as [string, string][]) : []),
   ];
   const [tab, setTab] = useState(tabs.some(([k]) => k === initial) ? initial! : tabs[0][0]);
   return (
@@ -170,7 +170,7 @@ function Rules({ tab }: { tab: string }) {
                     </Field>
                   )}
                   <Field label={t('Priorität setzen')}>
-                    <Select value={r.priority} onChange={(v) => edit((d) => (d.assignment.rules[i].priority = v))} options={[['', 'Unverändert'], ['low', 'Niedrig'], ['normal', 'Normal'], ['high', 'Hoch'], ['urgent', 'Dringend']]} />
+                    <Select value={r.priority} onChange={(v) => edit((d) => (d.assignment.rules[i].priority = v))} options={[['', t('Unverändert')], ['low', t('Niedrig')], ['normal', t('Normal')], ['high', t('Hoch')], ['urgent', t('Dringend')]]} />
                   </Field>
                 </div>
               </div>
@@ -322,7 +322,7 @@ function People() {
         </div>
       )}
       {edit && (
-        <Modal title={`Verfügbarkeit: ${list.data?.find((p) => p.id === edit)?.name ?? ''}`} onClose={() => (setEdit(''), list.reload())}>
+        <Modal title={t('Verfügbarkeit: {name}', { name: list.data?.find((p) => p.id === edit)?.name ?? '' })} onClose={() => (setEdit(''), list.reload())}>
           <div className="tx-set">
             <Availability userId={edit} onChanged={list.reload} />
           </div>

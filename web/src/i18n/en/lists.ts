@@ -48,6 +48,10 @@ export default {
   '{n} ausgewählt': { one: '{n} selected', other: '{n} selected' },
   'Auswahl aufheben': 'Clear selection',
   Zurück: 'Back',
-  'Seite {page} von {pages}': 'Page {page} of {pages}',
+  'Erste Seite': 'First page',
+  'Letzte Seite': 'Last page',
+  Seite: 'Page',
+  Seitenzahl: 'Page number',
+  'Pro Seite': 'Per page',
   Weiter: 'Next',
 } satisfies Catalog;

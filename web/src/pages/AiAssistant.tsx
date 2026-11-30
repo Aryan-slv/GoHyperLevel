@@ -91,11 +91,11 @@ export function AiSettings() {
       <div className="card ai-status" data-tour="ai-status">
         <Icon name="ai" size={20} />
         <div className="grow">
-          <strong>KI-Assistent {d.settings.enabled ? <Badge tone="green">an</Badge> : <Badge>aus</Badge>}</strong>
+          <strong>{t('KI-Assistent')} {d.settings.enabled ? <Badge tone="green">{t('an')}</Badge> : <Badge>{t('aus')}</Badge>}</strong>
           <div className="muted small">
             {d.settings.enabled
-              ? `${savedOpenai ? `OpenAI · ${d.provider.model}` : (d.models.find((m: any) => m.id === d.settings.model)?.label ?? d.settings.model)} · Live-Chat-Bot: ${MODES.find(([k]) => k === d.settings.bot_mode)?.[1]}${d.settings.bot_mode !== 'off' ? (d.bot_active_now ? ' (antwortet gerade)' : ' (schweigt gerade)') : ''}`
-              : `Vorschläge, Zusammenfassungen und Chat-Bot mit ${savedOpenai ? 'OpenAI (GPT)' : 'Claude'} – mit deinem eigenen ${savedOpenai ? 'OpenAI' : 'Anthropic'}-Schlüssel.`}
+              ? `${savedOpenai ? `OpenAI · ${d.provider.model}` : (d.models.find((m: any) => m.id === d.settings.model)?.label ?? d.settings.model)} · ${t('Live-Chat-Bot')}: ${t(MODES.find(([k]) => k === d.settings.bot_mode)?.[1] ?? '')}${d.settings.bot_mode !== 'off' ? (d.bot_active_now ? ` (${t('antwortet gerade')})` : ` (${t('schweigt gerade')})`) : ''}`
+              : t('Vorschläge, Zusammenfassungen und Chat-Bot mit {provider} – mit deinem eigenen {keyType}-Schlüssel.', { provider: savedOpenai ? 'OpenAI (GPT)' : 'Claude', keyType: savedOpenai ? 'OpenAI' : 'Anthropic' })}
           </div>
         </div>
         <div className="ai-usage-mini">

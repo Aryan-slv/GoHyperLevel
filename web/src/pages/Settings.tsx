@@ -662,7 +662,7 @@ function GhlImport() {
   };
 
   const saveCreds = async () => {
-    const res = await act(() => api.put('/api/import/ghl/config', { token: token || undefined, ghl_location_id: locId || undefined, company_id: companyId || undefined }), 'Saved');
+    const res = await act(() => api.put('/api/import/ghl/config', { token: token || undefined, ghl_location_id: locId || undefined, company_id: companyId || undefined }), t('Gespeichert'));
     if (res) {
       setHasSavedToken(!!res.hasToken);
       setSavedTokenHint(res.tokenHint ?? '');
@@ -674,7 +674,7 @@ function GhlImport() {
     <div className="card" style={{ maxWidth: 760 }} data-tour="settings-import">
       <h2>{t('Von GoHighLevel umziehen')}</h2>
       <p className="muted">
-        Pulls contacts (with tags & custom fields), pipelines, opportunities, calendars, and appointments from GHL into the current sub-account. Credentials are stored encrypted and imports can be resumed anytime.
+        {t('Holt Kontakte (mit Tags & eigenen Feldern), Pipelines, Opportunities, Kalender und Termine aus GHL in den aktuellen Sub-Account. Zugangsdaten werden verschlüsselt gespeichert und Importe lassen sich jederzeit fortsetzen.')}
       </p>
       <ol className="muted small">
         <li>{t('In GHL im Sub-Account (nicht Agentur): Einstellungen → Private Integrationen → „Neue Integration“.')}</li>
@@ -682,11 +682,12 @@ function GhlImport() {
         <li>{t('Scopes anhaken:')} contacts.readonly, locations.readonly, locations/customFields.readonly, locations/tags.readonly, opportunities.readonly, calendars.readonly, calendars/events.readonly.</li>
         <li>{t('Token (pit-…) hier einfügen.')}</li>
       </ol>
-      <Field label={t('GHL Private Integration Token')} hint={hasSavedToken ? `Saved token: ${savedTokenHint} (leave blank to reuse)` : undefined}>
-        <Input type="password" value={token} onChange={setToken} placeholder={hasSavedToken ? 'Saved (enter new token to replace)' : 'pit-…'} autoComplete="off" />
+      <Field label={t('GHL Private Integration Token')} hint={hasSavedToken ? t('Gespeicherter Token: {hint} (leer lassen zum Weiterverwenden)', { hint: savedTokenHint }) : undefined}>
+        <Input type="password" value={token} onChange={setToken} placeholder={hasSavedToken ? t('Gespeichert (neuen Token eingeben zum Ersetzen)') : 'pit-…'} autoComplete="off" />
       </Field>
       <Field label={t('GHL Location-ID (aus der GHL-URL: /location/<ID>/…)')}>
-        <Input value={manualLoc} onChange={setManualLoc} placeholder="e.g. ve9EPM428h8vShlRW1KT" />
+        {/* i18n-ignore (sample id) */}
+        <Input value={manualLoc} onChange={setManualLoc} placeholder="ve9EPM428h8vShlRW1KT" />
       </Field>
       <Field label={t('Was soll importiert werden?')} hint={t('Eigene Felder und Tags kommen immer mit. Notizen brauchen eine Abfrage je Kontakt und dauern lange.')}>
         <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
@@ -711,16 +712,16 @@ function GhlImport() {
           {t('Verbindung prüfen')}
         </button>
         <button className="btn secondary" disabled={!token && !locId} onClick={saveCreds}>
-          Save Token & Location
+          {t('Token & Location speichern')}
         </button>
         {canStart && (
           <button className="btn" onClick={() => startImport(true)}>
-            {job?.status === 'paused' || job?.status === 'failed' ? 'Resume Import' : t('Import starten')}
+            {job?.status === 'paused' || job?.status === 'failed' ? t('Import fortsetzen') : t('Import starten')}
           </button>
         )}
         {canStart && (job?.status === 'paused' || job?.status === 'failed' || job?.status === 'done') && (
           <button className="btn secondary" onClick={() => startImport(false)}>
-            Restart from Beginning
+            {t('Von vorn starten')}
           </button>
         )}
       </div>
@@ -749,9 +750,9 @@ function GhlImport() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
             <strong>
               {job.status === 'running'
-                ? `Running… (${job.progress.part}${job.progress.total ? `: ${job.progress.done.toLocaleString()} / ${job.progress.total.toLocaleString()}` : job.progress.done ? `: ${job.progress.done.toLocaleString()}` : ''})`
+                ? `${t('Läuft…')} (${job.progress.part}${job.progress.total ? `: ${job.progress.done.toLocaleString()} / ${job.progress.total.toLocaleString()}` : job.progress.done ? `: ${job.progress.done.toLocaleString()}` : ''})`
                 : job.status === 'paused'
-                  ? `Paused (${job.progress.part || 'saved'}${job.progress.done ? `: ${job.progress.done.toLocaleString()}` : ''}) — Ready to Resume`
+                  ? t('Pausiert ({part}{count}) – bereit zum Fortsetzen', { part: job.progress.part || t('gespeichert'), count: job.progress.done ? `: ${job.progress.done.toLocaleString()}` : '' })
                   : job.status === 'done'
                     ? t('Fertig ✅')
                     : t('Fehler: {error}', { error: job.error })}

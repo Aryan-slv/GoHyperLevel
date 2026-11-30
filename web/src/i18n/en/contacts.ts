@@ -61,7 +61,6 @@ export default {
   Angelegt: 'Created',
   'Ersten Kontakt anlegen': 'Create the first contact',
   'Keine Kontakte gefunden.': 'No contacts found.',
-  'Seite {page} von {pages}': 'Page {page} of {pages}',
   // composer
   'Kontakt hat „Nicht stören“. Trotzdem senden?': 'This contact has “Do not disturb” on. Send anyway?',
   'Nicht gesendet: {error}': 'Not sent: {error}',

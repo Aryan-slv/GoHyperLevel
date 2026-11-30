@@ -19,39 +19,40 @@ const DELIVERY: Record<string, [string, 'green' | 'yellow' | 'red' | 'gray' | 'b
 };
 
 function NewHook({ triggers, onClose, onDone }: { triggers: any[]; onClose: () => void; onDone: () => void }) {
+  const t = useT('panels');
   const [f, setF] = useState<any>({ event: 'contact.created', target_url: '', label: '', filters: {} });
-  const t = triggers.find((x) => x.key === f.event);
+  const tr = triggers.find((x) => x.key === f.event);
   const save = async () => {
-    const r = await act(() => api.post('/api/hooks', { ...f, source: 'api' }), 'Abo angelegt');
+    const r = await act(() => api.post('/api/hooks', { ...f, source: 'api' }), t('Abo angelegt'));
     if (r) onDone();
   };
   return (
     <Modal
-      title="Neues Abo"
+      title={t('Neues Abo')}
       onClose={onClose}
       footer={
         <button className="btn" disabled={!f.target_url} onClick={save}>
-          Abonnieren
+          {t('Abonnieren')}
         </button>
       }
     >
       <p className="muted small" style={{ marginTop: 0 }}>
-        Zapier, Make und n8n legen ihre Abos selbst an. Hier kannst du eine eigene URL von Hand eintragen.
+        {t('Zapier, Make und n8n legen ihre Abos selbst an. Hier kannst du eine eigene URL von Hand eintragen.')}
       </p>
-      <Field label="Auslöser">
+      <Field label={t('Auslöser')}>
         <Select value={f.event} onChange={(v) => setF({ ...f, event: v, filters: {} })} options={triggers.map((x) => [x.key, x.label])} />
       </Field>
-      {t && <p className="muted small">{t.description}</p>}
-      <Field label="Ziel-URL">
+      {tr && <p className="muted small">{tr.description}</p>}
+      <Field label={t('Ziel-URL')}>
         <Input value={f.target_url} onChange={(v) => setF({ ...f, target_url: v })} placeholder="https://…" autoFocus />
       </Field>
-      <MoreFields id="resthook-new" label="Filter und Bezeichnung">
-        {(t?.filters ?? []).map((flt: any) => (
+      <MoreFields id="resthook-new" label={t('Filter und Bezeichnung')}>
+        {(tr?.filters ?? []).map((flt: any) => (
           <Field key={flt.key} label={flt.label}>
             <Input value={f.filters[flt.key] ?? ''} onChange={(v) => setF({ ...f, filters: { ...f.filters, [flt.key]: v } })} />
           </Field>
         ))}
-        <Field label="Bezeichnung (optional)">
+        <Field label={t('Bezeichnung (optional)')}>
           <Input value={f.label} onChange={(v) => setF({ ...f, label: v })} />
         </Field>
       </MoreFields>

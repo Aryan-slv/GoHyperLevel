@@ -180,7 +180,7 @@ export function GoogleReviewsPanel() {
       )}
       <p className="muted small" style={{ marginBottom: 0 }}>
         {business
-          ? `Über das verbundene Unternehmensprofil (${g.business.account_email}): alle Rezensionen, täglich aktualisiert. Antworten erscheinen sofort öffentlich auf Google.`
+          ? t('Über das verbundene Unternehmensprofil ({email}): alle Rezensionen, täglich aktualisiert. Antworten erscheinen sofort öffentlich auf Google.', { email: g.business.account_email })
           : t('Google gibt pro Abruf höchstens 5 Rezensionen heraus (die relevantesten); neue sammeln sich hier täglich an. Antworten geht im Google-Unternehmensprofil – oder hier, wenn es unter Einstellungen → Bewertungen verbunden ist.')}
       </p>
     </div>

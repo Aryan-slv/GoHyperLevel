@@ -94,7 +94,6 @@ export default {
   Filter: 'Filters',
   Spalten: 'Columns',
   'CSV exportieren': 'Export CSV',
-  'die ersten 2.000 – Filter eingrenzen': 'the first 2,000 – narrow the filters',
   'Stufe ändern…': 'Change stage…',
   'Stufe der gewählten Deals ändern': 'Change the stage of the selected deals',
   'Zuständig…': 'Owner…',

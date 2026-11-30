@@ -414,20 +414,20 @@ export function ListPager({
       </span>
       {total > size && (
         <div className="row" style={{ gap: 6, alignItems: 'center' }}>
-          <button type="button" className="btn small secondary" disabled={page <= 0} onClick={() => go(0)} aria-label="First page">
+          <button type="button" className="btn small secondary" disabled={page <= 0} onClick={() => go(0)} aria-label={t('Erste Seite')}>
             «
           </button>
           <button type="button" className="btn small secondary" disabled={page <= 0} onClick={() => go(page - 1)}>
             ← {t('Zurück')}
           </button>
           <span className="row small muted" style={{ gap: 4, alignItems: 'center' }}>
-            Page
+            {t('Seite')}
             <input
               type="number"
               min={1}
               max={pages}
               value={jump}
-              aria-label="Page number"
+              aria-label={t('Seitenzahl')}
               style={{ width: 68, textAlign: 'center', padding: '3px 6px' }}
               onChange={(e) => setJump(e.target.value)}
               onKeyDown={(e) => {
@@ -447,14 +447,14 @@ export function ListPager({
           <button type="button" className="btn small secondary" disabled={page + 1 >= pages} onClick={() => go(page + 1)}>
             {t('Weiter')} →
           </button>
-          <button type="button" className="btn small secondary" disabled={page + 1 >= pages} onClick={() => go(pages - 1)} aria-label="Last page">
+          <button type="button" className="btn small secondary" disabled={page + 1 >= pages} onClick={() => go(pages - 1)} aria-label={t('Letzte Seite')}>
             »
           </button>
         </div>
       )}
       {onSize && (
         <label className="row small muted" style={{ gap: 6, alignItems: 'center' }}>
-          Per page
+          {t('Pro Seite')}
           <select value={size} onChange={(e) => onSize(Number(e.target.value))} style={{ width: 'auto', padding: '3px 8px' }}>
             {PAGE_SIZES.map((n) => (
               <option key={n} value={n}>
