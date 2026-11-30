@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { METRICS, headline, metricValue, money, waterfall, type CalcInput, type MetricKey, type RunResult } from '../../../server/services/calc-engine';
-import { useT } from '../i18n';
+import { METRICS, metricValue, waterfall, type CalcInput, type MetricKey, type RunResult } from '../../../server/services/calc-engine';
+import { getLocale, useT } from '../i18n';
 import { Stat, Tabs } from '../ui';
 import { ProjectionCharts, TornadoChart, Waterfall } from './CalcCharts';
 import { SortableGrid } from '../sortable/Sortable';
@@ -17,9 +17,16 @@ export interface Focus {
   cell: { row: number; col: number } | null;
 }
 
-const de = (v: number, d = 0) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: d }).format(v);
-const eur = (v: number | null | undefined, d = 0) => (v === null || v === undefined || !Number.isFinite(v) ? '–' : money(v, d).replace(/^-/, '−'));
-const pctS = (v: number | null | undefined) => (v === null || v === undefined ? '–' : `${de(v, 1)} %`);
+const isEn = () => getLocale() === 'en';
+const de = (v: number, d = 0) => new Intl.NumberFormat(isEn() ? 'en-US' : 'de-DE', { maximumFractionDigits: d }).format(v);
+const eur = (v: number | null | undefined, d = 0) => {
+  if (v === null || v === undefined || !Number.isFinite(v)) return '–';
+  const sign = v < 0 ? '−' : '';
+  const num = new Intl.NumberFormat(isEn() ? 'en-US' : 'de-DE', { minimumFractionDigits: Number.isInteger(v) ? 0 : d, maximumFractionDigits: d }).format(Math.abs(v));
+  return isEn() ? `${sign}$${num}` : `${sign}${num} €`;
+};
+const colLabel = (lbl: string) => (isEn() ? lbl.replace(/^([\d.,]+)\s*€$/, (_, n) => `$${n.replace(/\./g, ',')}`).replace(/^Aktuelle Preise$/, 'Current prices') : lbl);
+const pctS = (v: number | null | undefined) => (v === null || v === undefined ? '–' : isEn() ? `${de(v, 1)}%` : `${de(v, 1)} %`);
 const neg = (v: number | null | undefined) => (typeof v === 'number' && v < 0 ? ' neg' : '');
 
 // --- headline and key figures --------------------------------------------------------------------------------------------------
@@ -31,12 +38,26 @@ export function Headline({ input, res }: { input: CalcInput; res: RunResult }) {
   const u = f.unit;
   const mrr = f.customers * u.arpu_net;
   const be = u.breakeven;
+  const priceText = f.column.price === null ? '' : t(' zu {price}', { price: eur(f.column.price) });
+  const summaryText = t('Bei {customers} Kunden{price}: Umsatz netto {revM}/Monat ({revY}/Jahr), nach variablen Kosten {contrib}, EBIT {ebit}/Monat, Nettogewinn {netM}/Monat ({netY}/Jahr{margin}). Break-even {be}. {disclaimer}.', {
+    customers: de(f.customers),
+    price: priceText,
+    revM: eur(c.m.revenue_net),
+    revY: eur(c.y.revenue_net),
+    contrib: eur(c.m.contribution),
+    ebit: eur(c.m.ebit),
+    netM: eur(c.m.net_profit),
+    netY: eur(c.y.net_profit),
+    margin: c.margin === null ? '' : t(', Marge {pct}', { pct: pctS(c.margin) }),
+    be: be.customers === null ? t('nie bei diesen Preisen') : be.customers === 1 ? t('ab 1 Kunde') : t('ab {n} Kunden', { n: de(be.customers) }),
+    disclaimer: t('Schätzung, keine Steuerberatung'),
+  });
   return (
     <section className="calc-head card" data-tour="calc-headline">
-      <p className="calc-answer">{headline(input, f)}</p>
+      <p className="calc-answer">{summaryText}</p>
       {res.warnings.map((w) => (
         <p className="calc-callout" key={w} role="note">
-          {w}
+          {t(w)}
         </p>
       ))}
       <SortableGrid id="calc-results.stats" className="stats calc-stats">
@@ -115,7 +136,7 @@ export function Matrix({ res, metric, setMetric, period, setPeriod, focus, setFo
               <th scope="col">{t('Kunden')}</th>
               {res.columns.map((c) => (
                 <th scope="col" key={c.key}>
-                  {c.label}
+                  {colLabel(c.label)}
                 </th>
               ))}
             </tr>
@@ -128,7 +149,7 @@ export function Matrix({ res, metric, setMetric, period, setPeriod, focus, setFo
                   const on = sel?.row === ri && sel?.col === ci;
                   return (
                     <td key={ci} style={{ background: heat(v, max, diverging) }} className={on ? 'sel' : ''}>
-                      <button type="button" className="calc-cell" aria-pressed={on} aria-label={`${de(n)} ${t('Kunden zu')} ${res.columns[ci].label}: ${t(meta.label)}${unit} ${show(v)}`} onClick={() => setFocus({ cell: on ? null : { row: ri, col: ci } })}>
+                      <button type="button" className="calc-cell" aria-pressed={on} aria-label={`${de(n)} ${t('Kunden zu')} ${colLabel(res.columns[ci].label)}: ${t(meta.label)}${unit} ${show(v)}`} onClick={() => setFocus({ cell: on ? null : { row: ri, col: ci } })}>
                         {show(v)}
                       </button>
                     </td>
@@ -226,7 +247,7 @@ export function Detail({ input, res, period, focusLabel, onReset, isCell }: { in
         value={tab}
         onChange={setTab}
       />
-      {tab === 'waterfall' && <Waterfall steps={steps} title={t('Von der Zahlung zum Nettogewinn {per}', { per })} caption={`${t('{n} Kunden', { n: de(f.customers) })} · ${f.column.label}`} />}
+      {tab === 'waterfall' && <Waterfall steps={steps} title={t('Von der Zahlung zum Nettogewinn {per}', { per })} caption={`${t('{n} Kunden', { n: de(f.customers) })} · ${colLabel(f.column.label)}`} />}
       {tab === 'levers' && f.sensitivity && <TornadoChart t={f.sensitivity} title={t('Was den Nettogewinn pro Jahr am meisten bewegt (± {pct} %)', { pct: de(f.sensitivity.pct) })} caption={t('Jeder Balken: dieser Wert um den Prozentsatz kleiner und größer, alles andere bleibt.')} />}
       {tab === 'projection' && (
         <>
@@ -259,7 +280,7 @@ export function Detail({ input, res, period, focusLabel, onReset, isCell }: { in
           </SortableGrid>
           <Table
             head={[t('Preisvariante'), t('Umsatz/Kunde'), t('Bleibt/Kunde'), 'LTV/CAC', t('Amortisation'), t('Break-even')]}
-            rows={res.columns.map((c, i) => [c.label, eur(res.unit[i].arpu_net, 2), eur(res.unit[i].contribution, 2), res.unit[i].ltv_cac === null ? '–' : `${de(res.unit[i].ltv_cac!, 1)}×`, res.unit[i].payback_months === null ? t('nie') : t('{n} Mon.', { n: de(res.unit[i].payback_months!, 1) }), res.unit[i].breakeven.customers === null ? t('nie') : t('ab {n}', { n: de(res.unit[i].breakeven.customers!) })])}
+            rows={res.columns.map((c, i) => [colLabel(c.label), eur(res.unit[i].arpu_net, 2), eur(res.unit[i].contribution, 2), res.unit[i].ltv_cac === null ? '–' : `${de(res.unit[i].ltv_cac!, 1)}×`, res.unit[i].payback_months === null ? t('nie') : t('{n} Mon.', { n: de(res.unit[i].payback_months!, 1) }), res.unit[i].breakeven.customers === null ? t('nie') : t('ab {n}', { n: de(res.unit[i].breakeven.customers!) })])}
           />
         </>
       )}

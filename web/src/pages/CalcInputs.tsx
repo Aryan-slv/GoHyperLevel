@@ -40,7 +40,7 @@ function Plans() {
     });
     setOpen([i + d]);
   };
-  const price = (v: number) => t('{v} €', { v: new Intl.NumberFormat(t.locale, { maximumFractionDigits: 2 }).format(v) });
+  const price = (v: number) => t.locale === 'en' ? `$${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(v)}` : t('{v} €', { v: new Intl.NumberFormat(t.locale, { maximumFractionDigits: 2 }).format(v) });
   return (
     <>
       {plans.map((pl, i) => (
