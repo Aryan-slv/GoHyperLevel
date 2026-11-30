@@ -1,4 +1,4 @@
-import {
+﻿import {
   benefits,
   calendarBlock,
   card,
@@ -37,8 +37,8 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
   // ------------------------------------------------------------------------------------------------------------------ Coach
   {
     id: 'coach',
-    name: 'Coach & Beratung',
-    category: 'Dienstleistung',
+    name: 'Coach & Consulting',
+    category: 'Services',
     kind: 'website',
     description: 'Persönliche Website für Coaches, Trainer und Berater: Angebot, Erstgespräch buchen, Kundenstimmen.',
     tags: ['Coaching', 'Beratung', 'Termin', 'Kundenstimmen'],
@@ -79,7 +79,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
         ],
       },
       {
-        name: 'Über mich',
+        name: 'About me',
         slug: 'ueber-mich',
         seo: { title: 'Über mich – {{firma}}', description: 'Wer hinter dem Coaching steckt, wie ich arbeite und wofür ich stehe.' },
         blocks: [
@@ -89,7 +89,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
         ],
       },
       {
-        name: 'Angebot',
+        name: 'Offer',
         slug: 'angebot',
         seo: { title: 'Angebot & Preise – {{firma}}', description: 'Einzelcoaching, Programm und Intensiv-Tag im Überblick – mit transparenten Preisen.' },
         blocks: [
@@ -103,13 +103,13 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
         ],
       },
       {
-        name: 'Termin',
+        name: 'Appointment',
         slug: 'termin',
         seo: { title: 'Kostenloses Erstgespräch buchen – {{firma}}' },
         blocks: [heroCenter({ title: 'Erstgespräch buchen', lead: '30 Minuten, kostenlos und unverbindlich. Such dir einen Termin aus, der dir passt.', pad: 64 }), section(row([col(12, [calendarBlock({ title: 'Terminbuchung Erstgespräch' })])]), { pad_y: 24, width: 'wide' })],
       },
       {
-        name: 'Kontakt',
+        name: 'Contact',
         slug: 'kontakt',
         seo: { title: 'Kontakt – {{firma}}' },
         blocks: [contact('Schreib mir', 'Ich melde mich in der Regel innerhalb von zwei Werktagen.\n\nLieber telefonieren? Hinterlasse deine Nummer in der Nachricht.', formBlock('Deine Nachricht'))],
@@ -121,8 +121,8 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
   // -------------------------------------------------------------------------------------------------------------- Handwerk
   {
     id: 'handwerk',
-    name: 'Handwerksbetrieb',
-    category: 'Handwerk & Lokal',
+    name: 'Trades Business',
+    category: 'Trades & Local',
     kind: 'website',
     description: 'Meisterbetrieb mit Leistungen, Referenzen und schneller Anfrage – für Maler, Elektro, Sanitär, Dach, Tischlerei.',
     tags: ['Handwerk', 'Referenzen', 'Anfrage', 'Notdienst'],
@@ -132,7 +132,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
     footer: standardFooter([{ title: 'Leistungen', links: [['Alle Leistungen', 'leistungen'], ['Referenzen', 'referenzen']] }]),
     needs: ['form'],
     form: 'contact',
-    collections: [{ preset: 'projects', name: 'Referenzen', slug: 'referenzen-projekte', singular: 'Referenz', samples: true }, { preset: 'testimonials', samples: true }],
+    collections: [{ preset: 'projects', name: 'References', slug: 'referenzen-projekte', singular: 'Referenz', samples: true }, { preset: 'testimonials', samples: true }],
     legal: ['impressum', 'datenschutz'],
     pages: [
       {
@@ -161,7 +161,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
         ],
       },
       {
-        name: 'Leistungen',
+        name: 'Services',
         slug: 'leistungen',
         seo: { title: 'Leistungen – {{firma}}', description: 'Unsere Leistungen im Überblick: Neubau, Sanierung, Reparatur und Wartung.' },
         blocks: [
@@ -179,13 +179,13 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
         ],
       },
       {
-        name: 'Referenzen',
+        name: 'References',
         slug: 'referenzen',
         seo: { title: 'Referenzen – {{firma}}', description: 'Ausgewählte Projekte aus den letzten Jahren.' },
         blocks: [heroCenter({ title: 'Unsere Referenzen', lead: 'Eine Auswahl abgeschlossener Projekte.', pad: 64 }), section(row([col(12, [collectionBlock('projects', { show_filters: true, paginate: true, columns: 3 })])]), { pad_y: 24, width: 'wide' })],
       },
       {
-        name: 'Kontakt',
+        name: 'Contact',
         slug: 'kontakt',
         seo: { title: 'Kontakt & Angebot – {{firma}}' },
         blocks: [contact('Wir freuen uns auf Ihre Anfrage', '**Erreichbarkeit**\n\nMo–Fr 7:00–17:00 Uhr\n\nNotdienst außerhalb der Zeiten nach Absprache.\n\nSie erhalten innerhalb von 24 Stunden eine Antwort.', formBlock('Ihre Anfrage'))],
@@ -198,7 +198,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
   {
     id: 'agentur',
     name: 'Agentur',
-    category: 'Dienstleistung',
+    category: 'Services',
     kind: 'website',
     description: 'Moderne Agentur-Website mit Leistungen, Projekten, Team und Anfrage – für Marketing, Design und Web.',
     tags: ['Agentur', 'Portfolio', 'Team', 'Projekte'],
@@ -230,7 +230,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
         ],
       },
       {
-        name: 'Leistungen',
+        name: 'Services',
         slug: 'leistungen',
         seo: { title: 'Leistungen – {{firma}}' },
         blocks: [
@@ -245,7 +245,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
       },
       { name: 'Projekte', slug: 'projekte-seite', seo: { title: 'Projekte – {{firma}}' }, blocks: [heroCenter({ title: 'Projekte', lead: 'Arbeiten, auf die wir stolz sind.', pad: 64 }), section(row([col(12, [collectionBlock('projects', { show_filters: true, paginate: true })])]), { pad_y: 24, width: 'wide' })] },
       { name: 'Team', slug: 'team-seite', seo: { title: 'Team – {{firma}}' }, blocks: [heroCenter({ title: 'Das Team', lead: 'Menschen, die gerne gute Arbeit machen.', pad: 64 }), section(row([col(12, [collectionBlock('team', { show_filters: true, columns: 3 })])]), { pad_y: 24, width: 'wide' })] },
-      { name: 'Kontakt', slug: 'kontakt', seo: { title: 'Kontakt – {{firma}}' }, blocks: [contact('Erzählen Sie uns von Ihrem Projekt', 'Wir antworten innerhalb eines Werktags.\n\n**Was hilft uns?** Ziel, Zeitrahmen und grobes Budget.', formBlock('Projektanfrage'))] },
+      { name: 'Contact', slug: 'kontakt', seo: { title: 'Kontakt – {{firma}}' }, blocks: [contact('Erzählen Sie uns von Ihrem Projekt', 'Wir antworten innerhalb eines Werktags.\n\n**Was hilft uns?** Ziel, Zeitrahmen und grobes Budget.', formBlock('Projektanfrage'))] },
       ...legalPages(),
     ],
   },
@@ -254,7 +254,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
   {
     id: 'saas',
     name: 'SaaS & Software',
-    category: 'Dienstleistung',
+    category: 'Services',
     kind: 'website',
     description: 'Produktseite für Software mit Nutzenversprechen, Funktionen, Preisen, FAQ und Demo-Anfrage.',
     tags: ['Software', 'Preise', 'Demo', 'Produkt'],
@@ -268,7 +268,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
     legal: ['impressum', 'datenschutz'],
     pages: [
       {
-        name: 'Produkt',
+        name: 'Product',
         slug: 'home',
         seo: { title: '{{firma}} – Die Software, die Ihre Arbeit leichter macht', description: 'Weniger Aufwand, mehr Überblick: Testen Sie {{firma}} 14 Tage kostenlos.' },
         blocks: [
@@ -288,7 +288,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
         ],
       },
       {
-        name: 'Preise',
+        name: 'Pricing',
         slug: 'preise',
         seo: { title: 'Preise – {{firma}}', description: 'Faire Preise pro Team – ohne Aufpreis pro Nutzer.' },
         blocks: [
@@ -301,7 +301,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
           section(row([col(12, [h('Häufige Fragen', 2, { align: 'center' }), collectionBlock('faq', { layout: 'list', limit: 12 })])]), { width: 'narrow' }),
         ],
       },
-      { name: 'Kontakt', slug: 'kontakt', seo: { title: 'Testen oder Demo anfragen – {{firma}}' }, blocks: [contact('Kostenlos testen oder Demo anfragen', 'Schreiben Sie uns kurz, was Sie vorhaben – wir richten Ihnen den Zugang ein und zeigen Ihnen, wie es geht.\n\n**Antwort in der Regel innerhalb von 4 Stunden** (Mo–Fr).', formBlock('Ihre Anfrage'))] },
+      { name: 'Contact', slug: 'kontakt', seo: { title: 'Testen oder Demo anfragen – {{firma}}' }, blocks: [contact('Kostenlos testen oder Demo anfragen', 'Schreiben Sie uns kurz, was Sie vorhaben – wir richten Ihnen den Zugang ein und zeigen Ihnen, wie es geht.\n\n**Antwort in der Regel innerhalb von 4 Stunden** (Mo–Fr).', formBlock('Ihre Anfrage'))] },
       ...legalPages(),
     ],
   },
@@ -310,7 +310,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
   {
     id: 'restaurant',
     name: 'Restaurant & Café',
-    category: 'Handwerk & Lokal',
+    category: 'Trades & Local',
     kind: 'website',
     description: 'Einladende Seite für Gastronomie: Speisekarte, Öffnungszeiten, Reservierung und Anfahrt.',
     tags: ['Gastronomie', 'Speisekarte', 'Reservierung'],
@@ -334,7 +334,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
         ],
       },
       {
-        name: 'Speisekarte',
+        name: 'Menu',
         slug: 'speisekarte',
         seo: { title: 'Speisekarte – {{firma}}' },
         blocks: [
@@ -343,7 +343,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
         ],
       },
       { name: 'Reservierung', slug: 'reservierung', seo: { title: 'Tisch reservieren – {{firma}}' }, blocks: [heroCenter({ title: 'Tisch reservieren', lead: 'Wählen Sie Ihren Termin. Für Gruppen ab 8 Personen rufen Sie uns bitte an.', pad: 64 }), section(row([col(12, [calendarBlock({ title: 'Tischreservierung' })])]), { pad_y: 16, width: 'wide' })] },
-      { name: 'Kontakt', slug: 'kontakt', seo: { title: 'Kontakt & Anfahrt – {{firma}}' }, blocks: [contact('So finden Sie uns', '**{{firma}}**\n\nParkplätze direkt am Haus, Haltestelle in 2 Minuten Entfernung.\n\nFragen zu Feiern, Allergenen oder Gutscheinen? Schreiben Sie uns.', formBlock('Ihre Nachricht'))] },
+      { name: 'Contact', slug: 'kontakt', seo: { title: 'Kontakt & Anfahrt – {{firma}}' }, blocks: [contact('So finden Sie uns', '**{{firma}}**\n\nParkplätze direkt am Haus, Haltestelle in 2 Minuten Entfernung.\n\nFragen zu Feiern, Allergenen oder Gutscheinen? Schreiben Sie uns.', formBlock('Ihre Nachricht'))] },
       ...legalPages(),
     ],
   },
@@ -351,8 +351,8 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
   // -------------------------------------------------------------------------------------------------------------------- Praxis
   {
     id: 'praxis',
-    name: 'Praxis & Therapie',
-    category: 'Gesundheit',
+    name: 'Practice & Therapy',
+    category: 'Health',
     kind: 'website',
     description: 'Ruhige, vertrauenswürdige Seite für Arzt-, Therapie- oder Physiopraxis mit Leistungen, Team und Terminbuchung.',
     tags: ['Praxis', 'Therapie', 'Termin', 'Team'],
@@ -377,7 +377,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
         ],
       },
       {
-        name: 'Leistungen',
+        name: 'Services',
         slug: 'leistungen',
         seo: { title: 'Leistungen – {{firma}}' },
         blocks: [
@@ -387,8 +387,8 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
         ],
       },
       { name: 'Team', slug: 'team-seite', seo: { title: 'Team – {{firma}}' }, blocks: [heroCenter({ title: 'Unser Team', lead: 'Die Menschen hinter der Praxis.', pad: 64 }), section(row([col(12, [collectionBlock('team', { show_filters: true })])]), { pad_y: 24, width: 'wide' })] },
-      { name: 'Termin', slug: 'termin', seo: { title: 'Termin buchen – {{firma}}' }, blocks: [heroCenter({ title: 'Termin online buchen', lead: 'Wählen Sie einen freien Termin. Bei Akutbeschwerden rufen Sie uns bitte direkt an. Im Notfall wählen Sie 112.', pad: 56 }), section(row([col(12, [calendarBlock({ title: 'Terminbuchung Praxis' })])]), { pad_y: 16, width: 'wide' })] },
-      { name: 'Kontakt', slug: 'kontakt', seo: { title: 'Kontakt – {{firma}}' }, blocks: [contact('Kontakt', 'Rezepte, Überweisungen und Rückfragen: Schreiben Sie uns – wir melden uns innerhalb eines Werktags.\n\n**Bitte senden Sie über dieses Formular keine Gesundheitsdaten.**', formBlock('Ihre Nachricht'))] },
+      { name: 'Appointment', slug: 'termin', seo: { title: 'Termin buchen – {{firma}}' }, blocks: [heroCenter({ title: 'Termin online buchen', lead: 'Wählen Sie einen freien Termin. Bei Akutbeschwerden rufen Sie uns bitte direkt an. Im Notfall wählen Sie 112.', pad: 56 }), section(row([col(12, [calendarBlock({ title: 'Terminbuchung Praxis' })])]), { pad_y: 16, width: 'wide' })] },
+      { name: 'Contact', slug: 'kontakt', seo: { title: 'Kontakt – {{firma}}' }, blocks: [contact('Kontakt', 'Rezepte, Überweisungen und Rückfragen: Schreiben Sie uns – wir melden uns innerhalb eines Werktags.\n\n**Bitte senden Sie über dieses Formular keine Gesundheitsdaten.**', formBlock('Ihre Nachricht'))] },
       ...legalPages(),
     ],
   },
@@ -396,8 +396,8 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
   // -------------------------------------------------------------------------------------------------------------- Immobilien
   {
     id: 'immobilien',
-    name: 'Immobilienmakler',
-    category: 'Immobilien',
+    name: 'Real Estate Agent',
+    category: 'Real Estate',
     kind: 'website',
     description: 'Seriöser Auftritt für Makler: Objekte, Ablauf, Wertermittlung als Formular und Kontakt.',
     tags: ['Immobilien', 'Objekte', 'Wertermittlung'],
@@ -425,7 +425,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
       },
       { name: 'Objekte', slug: 'objekte-seite', seo: { title: 'Objekte – {{firma}}' }, blocks: [heroCenter({ title: 'Aktuelle Objekte', lead: 'Unser Angebot im Überblick.', pad: 64 }), section(row([col(12, [collectionBlock('projects', { show_filters: true, paginate: true })])]), { pad_y: 24, width: 'wide' })] },
       { name: 'Bewertung', slug: 'bewertung', seo: { title: 'Kostenlose Immobilienbewertung – {{firma}}' }, blocks: [contact('Was ist Ihre Immobilie wert?', 'Beschreiben Sie Ihre Immobilie kurz (Art, Lage, Größe, Baujahr). Wir melden uns innerhalb von 24 Stunden mit einer ersten Einschätzung.\n\n✔ kostenlos  ✔ unverbindlich  ✔ diskret', formBlock('Ihre Angaben'))] },
-      { name: 'Kontakt', slug: 'kontakt', seo: { title: 'Kontakt – {{firma}}' }, blocks: [contact('Kontakt', 'Beratungstermine auch abends und am Wochenende nach Absprache.', formBlock('Ihre Nachricht'))] },
+      { name: 'Contact', slug: 'kontakt', seo: { title: 'Kontakt – {{firma}}' }, blocks: [contact('Kontakt', 'Beratungstermine auch abends und am Wochenende nach Absprache.', formBlock('Ihre Nachricht'))] },
       ...legalPages(),
     ],
   },
@@ -433,8 +433,8 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
   // --------------------------------------------------------------------------------------------------------------- Kanzlei
   {
     id: 'kanzlei',
-    name: 'Kanzlei & Steuerberatung',
-    category: 'Dienstleistung',
+    name: 'Law Firm & Tax Consulting',
+    category: 'Services',
     kind: 'website',
     description: 'Sachlich-moderner Auftritt für Steuerberater, Rechtsanwälte und Kanzleien mit Leistungen, Team und Erstberatung.',
     tags: ['Kanzlei', 'Steuerberater', 'Anwalt', 'Beratung'],
@@ -458,9 +458,9 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
           ctaBand('Wir hören Ihnen zu', 'Kostenlose Erstberatung – unverbindlich und vertraulich.', ['Erstberatung anfragen', 'page:kontakt']),
         ],
       },
-      { name: 'Leistungen', slug: 'leistungen', seo: { title: 'Leistungen – {{firma}}' }, blocks: [heroCenter({ title: 'Leistungen', lead: 'Was wir für Sie übernehmen.', pad: 64 }), benefits('Unser Angebot', [['📈', 'Finanzbuchhaltung', 'Belege, Buchungen, Umsatzsteuer-Voranmeldung.'], ['🧾', 'Jahresabschluss', 'Bilanz bzw. Einnahmenüberschussrechnung und Steuererklärungen.'], ['🧑‍💼', 'Lohn & Personal', 'Lohnabrechnung, Meldungen, Beratung zu Arbeitsverträgen.'], ['🤝', 'Gründung & Nachfolge', 'Rechtsform, Finanzplanung und Übergabe.']], { bg: 'token:bg' }), section(row([col(12, [h('Häufige Fragen', 2, { align: 'center' }), collectionBlock('faq', { layout: 'list' })])]), { width: 'narrow', bg: 'token:surface' })] },
+      { name: 'Services', slug: 'leistungen', seo: { title: 'Leistungen – {{firma}}' }, blocks: [heroCenter({ title: 'Leistungen', lead: 'Was wir für Sie übernehmen.', pad: 64 }), benefits('Unser Angebot', [['📈', 'Finanzbuchhaltung', 'Belege, Buchungen, Umsatzsteuer-Voranmeldung.'], ['🧾', 'Jahresabschluss', 'Bilanz bzw. Einnahmenüberschussrechnung und Steuererklärungen.'], ['🧑‍💼', 'Lohn & Personal', 'Lohnabrechnung, Meldungen, Beratung zu Arbeitsverträgen.'], ['🤝', 'Gründung & Nachfolge', 'Rechtsform, Finanzplanung und Übergabe.']], { bg: 'token:bg' }), section(row([col(12, [h('Häufige Fragen', 2, { align: 'center' }), collectionBlock('faq', { layout: 'list' })])]), { width: 'narrow', bg: 'token:surface' })] },
       { name: 'Team', slug: 'team-seite', seo: { title: 'Team – {{firma}}' }, blocks: [heroCenter({ title: 'Unser Team', lead: 'Ihre Ansprechpartner.', pad: 64 }), section(row([col(12, [collectionBlock('team', { show_filters: true })])]), { pad_y: 24, width: 'wide' })] },
-      { name: 'Kontakt', slug: 'kontakt', seo: { title: 'Kontakt – {{firma}}' }, blocks: [contact('Erstberatung anfragen', 'Schildern Sie uns kurz Ihr Anliegen. Wir melden uns innerhalb eines Werktags.\n\n**Bitte keine vertraulichen Unterlagen über das Formular senden.**', formBlock('Ihre Anfrage'))] },
+      { name: 'Contact', slug: 'kontakt', seo: { title: 'Kontakt – {{firma}}' }, blocks: [contact('Erstberatung anfragen', 'Schildern Sie uns kurz Ihr Anliegen. Wir melden uns innerhalb eines Werktags.\n\n**Bitte keine vertraulichen Unterlagen über das Formular senden.**', formBlock('Ihre Anfrage'))] },
       ...legalPages(),
     ],
   },
@@ -468,8 +468,8 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
   // ---------------------------------------------------------------------------------------------------------------- Fitness
   {
     id: 'fitness',
-    name: 'Fitnessstudio & Personal Trainer',
-    category: 'Gesundheit',
+    name: 'Fitness Studio & Personal Trainer',
+    category: 'Health',
     kind: 'website',
     description: 'Kraftvolle Seite für Studios und Trainer: Angebote, Preise, Probetraining buchen.',
     tags: ['Fitness', 'Probetraining', 'Mitgliedschaft'],
@@ -495,7 +495,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
         ],
       },
       {
-        name: 'Preise',
+        name: 'Pricing',
         slug: 'preise',
         seo: { title: 'Preise & Mitgliedschaft – {{firma}}' },
         blocks: [heroCenter({ title: 'Preise', lead: 'Faire Mitgliedschaften, monatlich kündbar.', pad: 64 }), pricing('Wähle dein Paket', [{ name: 'Basic', price: '29 €/Monat', features: 'Zugang zur Trainingsfläche\nEinweisung & Trainingsplan\nMonatlich kündbar', button: 'Probetraining', to: 'page:probetraining' }, { name: 'Plus', price: '39 €/Monat', features: 'Alles aus Basic\nAlle Kurse inklusive\nSauna', button: 'Probetraining', to: 'page:probetraining' }, { name: 'Personal', price: 'ab 59 €/Einheit', features: 'Persönliches Training 1:1\nErnährungs-Check\nIndividueller Plan', button: 'Anfragen', to: 'page:probetraining' }])],
@@ -508,8 +508,8 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
   // -------------------------------------------------------------------------------------------------------------- Fotograf
   {
     id: 'fotograf',
-    name: 'Fotograf & Portfolio',
-    category: 'Persönlich',
+    name: 'Photographer & Portfolio',
+    category: 'Personal',
     kind: 'website',
     description: 'Reduziertes Portfolio für Fotografen und Kreative: Arbeiten, Pakete, Anfrage.',
     tags: ['Portfolio', 'Fotografie', 'Pakete'],
@@ -534,7 +534,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
         ],
       },
       { name: 'Pakete', slug: 'pakete', seo: { title: 'Pakete & Preise – {{firma}}' }, blocks: [heroCenter({ title: 'Pakete', lead: 'Transparent, damit du vorher weißt, was dich erwartet.', pad: 64 }), pricing('Meine Pakete', [{ name: 'Portrait', price: '190 €', features: '1 Stunde Shooting\n15 bearbeitete Bilder\nOnline-Galerie', button: 'Anfragen', to: 'page:kontakt' }, { name: 'Business', price: '390 €', features: '2 Stunden Shooting\n30 bearbeitete Bilder\nNutzungsrechte für Web und Print', button: 'Anfragen', to: 'page:kontakt' }, { name: 'Hochzeit', price: 'ab 1.490 €', features: 'Ganztägige Begleitung\n400+ bearbeitete Bilder\nBildband optional', button: 'Anfragen', to: 'page:kontakt' }])] },
-      { name: 'Kontakt', slug: 'kontakt', seo: { title: 'Kontakt – {{firma}}' }, blocks: [contact('Erzähl mir von deinem Vorhaben', 'Datum, Ort und Art des Shootings reichen für den Anfang. Ich antworte innerhalb von zwei Werktagen.', formBlock('Deine Anfrage'))] },
+      { name: 'Contact', slug: 'kontakt', seo: { title: 'Kontakt – {{firma}}' }, blocks: [contact('Erzähl mir von deinem Vorhaben', 'Datum, Ort und Art des Shootings reichen für den Anfang. Ich antworte innerhalb von zwei Werktagen.', formBlock('Deine Anfrage'))] },
       ...legalPages(),
     ],
   },
@@ -543,7 +543,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
   {
     id: 'salon',
     name: 'Friseur & Beauty',
-    category: 'Handwerk & Lokal',
+    category: 'Trades & Local',
     kind: 'website',
     description: 'Freundliche Seite für Friseure, Kosmetik und Nagelstudios mit Preisliste und Online-Termin.',
     tags: ['Friseur', 'Beauty', 'Terminbuchung', 'Preisliste'],
@@ -571,8 +571,8 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
         seo: { title: 'Leistungen & Preise – {{firma}}' },
         blocks: [heroCenter({ title: 'Leistungen & Preise', lead: 'Alle Preise inkl. MwSt. Bei langem Haar oder Spezialwünschen kann der Preis abweichen – wir sagen es dir vorher.', pad: 64 }), section(row([col(6, [h('Haare', 2), p('**Waschen, Schneiden, Föhnen** · ab 49 €\n\n**Herrenschnitt** · ab 29 €\n\n**Kinderschnitt** · ab 18 €\n\n**Färben / Strähnen** · ab 65 €')], { bg: 'token:surface', pad: 24, radius: 24 }), col(6, [h('Pflege & Beauty', 2), p('**Intensivkur** · 19 €\n\n**Augenbrauen & Wimpern färben** · ab 15 €\n\n**Maniküre** · 29 €\n\n**Make-up** · ab 35 €')], { bg: 'token:surface', pad: 24, radius: 24 })], { stack: 'tablet' }), { width: 'wide' })],
       },
-      { name: 'Termin', slug: 'termin', seo: { title: 'Termin buchen – {{firma}}' }, blocks: [heroCenter({ title: 'Termin online buchen', lead: 'Wähle deine Zeit – die Bestätigung kommt per E-Mail.', pad: 56 }), section(row([col(12, [calendarBlock({ title: 'Terminbuchung Salon' })])]), { pad_y: 16, width: 'wide' })] },
-      { name: 'Kontakt', slug: 'kontakt', seo: { title: 'Kontakt – {{firma}}' }, blocks: [contact('Wir freuen uns auf dich', 'Fragen zu Behandlungen oder Gutscheinen? Schreib uns einfach.', formBlock('Deine Nachricht'))] },
+      { name: 'Appointment', slug: 'termin', seo: { title: 'Termin buchen – {{firma}}' }, blocks: [heroCenter({ title: 'Termin online buchen', lead: 'Wähle deine Zeit – die Bestätigung kommt per E-Mail.', pad: 56 }), section(row([col(12, [calendarBlock({ title: 'Terminbuchung Salon' })])]), { pad_y: 16, width: 'wide' })] },
+      { name: 'Contact', slug: 'kontakt', seo: { title: 'Kontakt – {{firma}}' }, blocks: [contact('Wir freuen uns auf dich', 'Fragen zu Behandlungen oder Gutscheinen? Schreib uns einfach.', formBlock('Deine Nachricht'))] },
       ...legalPages(),
     ],
   },
@@ -581,7 +581,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
   {
     id: 'verein',
     name: 'Verein & Non-Profit',
-    category: 'Persönlich',
+    category: 'Personal',
     kind: 'website',
     description: 'Warme Seite für Vereine und Initiativen: Mitmachen, Termine, Spenden und Kontakt.',
     tags: ['Verein', 'Spenden', 'Mitmachen'],
@@ -607,7 +607,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
       },
       { name: 'Mitmachen', slug: 'mitmachen', seo: { title: 'Mitmachen – {{firma}}' }, blocks: [contact('Werde Teil von uns', 'Ob als Mitglied, Helferin oder Unterstützer: Schreib uns kurz, wie du dich einbringen möchtest.\n\nWir laden dich zu einem unverbindlichen Kennenlernen ein.', formBlock('Ich möchte mitmachen'))] },
       { name: 'Spenden', slug: 'spenden', seo: { title: 'Spenden – {{firma}}' }, blocks: [heroCenter({ title: 'Spenden', lead: 'Mit deiner Spende finanzieren wir Projekte, Material und Veranstaltungen. Auf Wunsch erhältst du eine Zuwendungsbestätigung.', pad: 64 }), section(row([col(12, [productBlock({ heading: 'Unterstützen' })])]), { pad_y: 16 })] },
-      { name: 'Kontakt', slug: 'kontakt', seo: { title: 'Kontakt – {{firma}}' }, blocks: [contact('Kontakt', 'Fragen, Ideen oder Pressekontakt? Wir freuen uns über deine Nachricht.', formBlock('Deine Nachricht'))] },
+      { name: 'Contact', slug: 'kontakt', seo: { title: 'Kontakt – {{firma}}' }, blocks: [contact('Kontakt', 'Fragen, Ideen oder Pressekontakt? Wir freuen uns über deine Nachricht.', formBlock('Deine Nachricht'))] },
       ...legalPages(true),
     ],
   },
@@ -616,7 +616,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
   {
     id: 'karriere',
     name: 'Karriere & Recruiting',
-    category: 'Dienstleistung',
+    category: 'Services',
     kind: 'website',
     description: 'Arbeitgeber-Seite mit Benefits, offenen Stellen als Liste und Bewerbungsformular.',
     tags: ['Karriere', 'Stellen', 'Recruiting'],
