@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { Db, Param } from '../core/db.js';
 import { addDaysYmd, localDayStart, tzOffsetMinutes, ymdInTz, zonedToUtc } from '../core/time.js';
 import { csvSafe } from '../core/csv.js';
+import { getDefaultCurrency } from '../core/util.js';
 
 /**
  * Report engine: turns a declarative report query (source, measures, group-by, filters, date range)
@@ -894,8 +895,10 @@ const nf = (digits: number) => new Intl.NumberFormat('de-DE', { maximumFractionD
 export function formatValue(v: number | null | undefined, format: Format): string {
   if (v === null || v === undefined || Number.isNaN(v)) return '–';
   switch (format) {
-    case 'money':
-      return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: Math.abs(v) >= 1000 ? 0 : 2 }).format(v);
+    case 'money': {
+      const cur = getDefaultCurrency();
+      return new Intl.NumberFormat(cur === 'EUR' ? 'de-DE' : 'en-US', { style: 'currency', currency: cur, maximumFractionDigits: Math.abs(v) >= 1000 ? 0 : 2 }).format(v);
+    }
     case 'percent':
       return `${nf(1).format(v)} %`;
     case 'days':
