@@ -164,7 +164,7 @@ export function attributePurchase(app: App, locationId: string, d: { contactId?:
     if (!w || t?.type !== 'product' || t.product_id !== d.productId) continue;
     const cents = Math.max(0, Math.round(Number(d.amount_cents) || 0));
     app.db.run('UPDATE webinar_registrations SET purchased_at = COALESCE(purchased_at, ?), purchase_cents = purchase_cents + ?, purchase_count = purchase_count + 1 WHERE id = ?', nowOf(app).toISOString(), cents, reg.id);
-    note(app, w, reg, 'webinar.purchased', `Nach dem Webinar „${w.title}“ gekauft (${(cents / 100).toFixed(2).replace('.', ',')} €)`, w.settings.tags.purchased, { amount_cents: cents });
+    note(app, w, reg, 'webinar.purchased', `Nach dem Webinar „${w.title}“ gekauft (${(cents / 100).toFixed(2).replace('.', ',')} $)`, w.settings.tags.purchased, { amount_cents: cents });
     return true;
   }
   return false;

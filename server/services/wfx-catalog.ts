@@ -34,7 +34,7 @@ const STEPS: Row[] = [
   ['associate_records', 'Datensätze verknüpfen', 'crm', 'link', 'Verknüpft Datensätze miteinander (z. B. Kontakt mit Firma).', 'Mit optionalem Label (z. B. „Geschäftsführer“).'],
   ['ticket_create', 'Ticket anlegen', 'crm', 'ticket', 'Legt ein Support-Ticket für den Kontakt an.', 'Betreff, Priorität, Kategorie und Team; SLA-Zeiten laufen ab Anlage.'],
   ['ticket_update', 'Ticket ändern / eskalieren', 'crm', 'ticket', 'Ändert Status, Priorität, Team oder Bearbeiter eines Tickets.', 'Mit Notiz und Benachrichtigung des Bearbeiters; Round-Robin für Bearbeiter möglich.'],
-  ['create_opportunity', 'Opportunity anlegen', 'sales', 'deal', 'Legt einen Deal in einer Pipeline an.', 'Pipeline, Stufe, Name und Wert (€). Der Name ist leer = Name des Kontakts.'],
+  ['create_opportunity', 'Opportunity anlegen', 'sales', 'deal', 'Legt einen Deal in einer Pipeline an.', 'Pipeline, Stufe, Name und Wert ($). Der Name ist leer = Name des Kontakts.'],
   ['move_opportunity', 'Opportunity verschieben', 'sales', 'move', 'Verschiebt den offenen Deal in eine andere Stufe.', 'Legt den Deal an, wenn noch keiner offen ist (abschaltbar).'],
   ['set_opportunity_status', 'Opportunity-Status', 'sales', 'flag', 'Setzt einen Deal auf gewonnen, verloren, aufgegeben oder offen.', 'Optional nur in einer bestimmten Pipeline.'],
   ['webhook', 'Webhook aufrufen', 'integration', 'webhook', 'Schickt Kontakt- und Ereignisdaten per HTTP an eine URL.', 'POST mit JSON {contact, event, location} oder GET. Für eigene Header, Body, Antwort-Zuordnung und Wiederholungen: „HTTP-Anfrage“.', 'http api'],

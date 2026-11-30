@@ -9,10 +9,10 @@ import { MoreFields } from '../areas/fields';
 
 type T = ReturnType<typeof useT>;
 const getMetrics = (t: T): [string, string, string][] => [
-  ['cpl', t('Kosten pro Lead'), '€'],
-  ['cpc', t('Kosten pro Klick'), '€'],
+  ['cpl', t('Kosten pro Lead'), '$'],
+  ['cpc', t('Kosten pro Klick'), '$'],
   ['ctr', t('Klickrate (CTR)'), '%'],
-  ['spend', t('Ausgaben'), '€'],
+  ['spend', t('Ausgaben'), '$'],
   ['leads', t('Leads'), t('Stück')],
 ];
 
@@ -36,7 +36,7 @@ export function AdsRules() {
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
           <div>
             <h2 style={{ margin: 0 }}>{t('Regeln für laufende Kampagnen')}</h2>
-            <p className="muted small" style={{ margin: '4px 0 0' }}>{t('Beispiel: „Pausieren, wenn die Kosten pro Lead über 25 € liegen“. Geprüft alle 30 Minuten mit frischen Zahlen. Regeln können nur pausieren oder benachrichtigen – nie aktivieren oder Budget erhöhen.')}</p>
+            <p className="muted small" style={{ margin: '4px 0 0' }}>{t('Beispiel: „Pausieren, wenn die Kosten pro Lead über 25 $ liegen“. Geprüft alle 30 Minuten mit frischen Zahlen. Regeln können nur pausieren oder benachrichtigen – nie aktivieren oder Budget erhöhen.')}</p>
           </div>
           <div className="actions">
             <button className="btn secondary" disabled={busy || !rules.length} onClick={probe}>
@@ -197,18 +197,18 @@ function RuleModal({ rule, onClose, onDone }: { rule: any; onClose: () => void; 
       {/* Einfach-Modus: name, time window and minimum spend keep their defaults behind one toggle */}
       <MoreFields id="ads-rule" values={[f.name, f.window_days !== '3' && f.window_days, f.min_spend && Number(String(f.min_spend).replace(',', '.')) > 0]}>
         <Field label={t('Name (optional)')}>
-          <Input value={f.name} onChange={(v) => set('name', v)} placeholder={t('z. B. CPL über 25 € pausieren')} />
+          <Input value={f.name} onChange={(v) => set('name', v)} placeholder={t('z. B. CPL über 25 $ pausieren')} />
         </Field>
         <div className="grid2">
           <Field label={t('Zeitraum (Tage)')} hint={t('Die letzten 1–30 Tage')}>
             <Input inputMode="numeric" value={f.window_days} onChange={(v) => set('window_days', v)} />
           </Field>
-          <Field label="Erst ab Ausgaben (€)" hint="Verhindert Entscheidungen auf zu wenig Daten">
+          <Field label="Erst ab Ausgaben ($)" hint="Verhindert Entscheidungen auf zu wenig Daten">
             <Input inputMode="decimal" value={f.min_spend} onChange={(v) => set('min_spend', v)} placeholder="0" />
           </Field>
         </div>
       </MoreFields>
-      {f.metric === 'cpl' && <p className="muted small">Leads zählen aus dem CRM (Attribution), sonst laut Plattform. Ohne Lead gelten die bisherigen Ausgaben als Kosten – „über 25 €“ greift also auch bei 25 € ohne Lead.</p>}
+      {f.metric === 'cpl' && <p className="muted small">Leads zählen aus dem CRM (Attribution), sonst laut Plattform. Ohne Lead gelten die bisherigen Ausgaben als Kosten – „über 25 $“ greift also auch bei 25 $ ohne Lead.</p>}
     </AdsModal>
   );
 }

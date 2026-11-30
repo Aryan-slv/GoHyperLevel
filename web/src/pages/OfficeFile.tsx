@@ -156,7 +156,7 @@ function AiBox({ file, status, lockedByOther }: { file: OfficeDetail; status: Of
       <p className="muted small">{t('Beschreibe, was der KI-Agent an der Datei ändern soll. Er speichert das Ergebnis als neue Version – du kannst jederzeit zurück.')}</p>
       {!status.engines[file.kind] && <p className="of-note small">{t('Ohne Office-Engine kann der Agent die Datei nur lesen, nicht ändern.')}</p>}
       {lockedByOther && <p className="of-note small">{t('{name} bearbeitet die Datei gerade – Änderungen des Agenten werden abgelehnt, bis die Sperre frei ist.', { name: lockedByOther })}</p>}
-      <Textarea value={text} onChange={setText} rows={4} placeholder={t('z. B. „Ersetze im Angebot den Preis durch 4.900 € und mache die Überschrift fett“')} aria-label={t('Auftrag an den KI-Agenten')} maxLength={2000} />
+      <Textarea value={text} onChange={setText} rows={4} placeholder={t('z. B. „Ersetze im Angebot den Preis durch 4.900 $ und mache die Überschrift fett“')} aria-label={t('Auftrag an den KI-Agenten')} maxLength={2000} />
       <button className="btn" disabled={!text.trim()} onClick={send}>
         <Sparkles size={16} aria-hidden="true" /> {t('An den KI-Agenten geben')}
       </button>

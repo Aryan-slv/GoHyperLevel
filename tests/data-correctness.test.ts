@@ -29,7 +29,7 @@ beforeAll(async () => {
 afterAll(async () => t.close());
 
 describe('line totals on the printed invoice equal the line amounts the totals are made of', () => {
-  // 1,15 Std. × 29,90 € = 34,385 € → 34,39 € (half away from zero). In floating point 1.15 × 2990 is 3438.4999…, which used to print 34,38 €.
+  // 1,15 Std. × 29,90 $ = 34,385 $ → 34,39 $ (half away from zero). In floating point 1.15 × 2990 is 3438.4999…, which used to print 34,38 $.
   const items = [{ name: 'Beratung', qty: 1.15, price_cents: 2990, tax_rate: 19 }];
 
   it('the PDF prints the line amount of the invoice maths', () => {
@@ -81,7 +81,7 @@ describe('dunning: the minimum amount is about what is still open', () => {
     const inv = (await t.api.patch(`/api/invoices/${draft.id}`, { status: 'sent' })).data;
     const due = async () => ((await t.api.post('/api/dunning/run', { dry_run: true })).data.due as any[]).filter((d) => d.invoice_id === inv.id);
     expect(await due()).toHaveLength(1);
-    // the customer paid 118,50 €: 0,50 € are open – below the minimum of 1 €
+    // the customer paid 118,50 $: 0,50 $ are open – below the minimum of 1 $
     expect((await t.api.post(`/api/invoices/${inv.id}/payments`, { amount_cents: 11850 })).status).toBe(200);
     expect(await due()).toHaveLength(0);
     await t.api.put('/api/dunning/settings', { inv: { mode: 'off' } });
@@ -145,7 +145,7 @@ describe('buy links charge what the invoice of the purchase says', () => {
     expect(grossOf(p)).toEqual({ tax: 19, gross: 11900 });
     await t.api.put('/api/invoice-settings', { small_business: true });
     try {
-      // the invoice of the purchase is written without VAT (§ 19) – the checkout must ask for the same 100 €, not 119 €
+      // the invoice of the purchase is written without VAT (§ 19) – the checkout must ask for the same 100 $, not 119 $
       const inv = (await t.api.post('/api/invoices', { contact_id: contactId, items: [{ name: 'Kurs', qty: 1, price_cents: 10000, tax_rate: 19 }] })).data;
       expect(inv.total_cents).toBe(10000);
       expect(grossOf(p)).toEqual({ tax: 0, gross: 10000 });
@@ -283,7 +283,7 @@ describe('affiliate commission on partial and final invoices', () => {
 });
 
 describe('time billing bills the minutes that were worked', () => {
-  it('three entries of 20 minutes at 90 €/h are 90 € (not 3 × 0,33 h = 89,10 €), as the unbilled preview said', async () => {
+  it('three entries of 20 minutes at 90 $/h are 90 $ (not 3 × 0,33 h = 89,10 $), as the unbilled preview said', async () => {
     await t.api.put('/api/pm/settings', { round_up_minutes: 0 });
     const proj = (await t.api.post('/api/pm/projects', { name: 'Support Oktober', contact_id: contactId, hourly_rate_cents: 9000 })).data;
     for (let i = 0; i < 3; i++) expect((await t.api.post('/api/pm/time', { project_id: proj.id, minutes: 20, date: '2026-09-1' + i })).status).toBe(200);
@@ -301,8 +301,8 @@ describe('CSV files from German Excel keep their umlauts', () => {
   it('a Windows-1252 file (Excel "CSV (Trennzeichen-getrennt)") is read as such, UTF-8 (with BOM) stays UTF-8 (without the BOM)', async () => {
     const ansi = Buffer.from('Vorname;Nachname;Ort\r\nJörg;Müller;Straße 1, Köln\r\n', 'latin1');
     expect(await readCsvFile(new Blob([ansi]))).toBe('Vorname;Nachname;Ort\r\nJörg;Müller;Straße 1, Köln\r\n');
-    // "€" is 0x80 in Windows-1252 (not in Latin-1)
-    expect(await readCsvFile(new Blob([Buffer.from([0x50, 0x72, 0x65, 0x69, 0x73, 0x3b, 0x31, 0x30, 0x20, 0x80])]))).toBe('Preis;10 €');
+    // "$" is 0x80 in Windows-1252 (not in Latin-1)
+    expect(await readCsvFile(new Blob([Buffer.from([0x50, 0x72, 0x65, 0x69, 0x73, 0x3b, 0x31, 0x30, 0x20, 0x80])]))).toBe('Preis;10 $');
     const utf8 = Buffer.from('\uFEFFVorname;Nachname\nJörg;Müller\n', 'utf8');
     expect(await readCsvFile(new Blob([utf8]))).toBe('Vorname;Nachname\nJörg;Müller\n');
     // and the import takes the names as they are
@@ -377,7 +377,7 @@ describe('phone numbers in the common "+49 (0)" notation', () => {
 });
 
 describe('the Stornorechnung of a final invoice refunds what the final invoice asked for', () => {
-  it('PDF and XRechnung say 833 € (1 190 € less the 357 € partial invoice that stays valid), like the online document', async () => {
+  it('PDF and XRechnung say 833 $ (1 190 $ less the 357 $ partial invoice that stays valid), like the online document', async () => {
     const p0 = (await t.api.post('/api/invoices', { contact_id: contactId, inv_type: 'partial', items: [{ name: 'Abschlag', qty: 1, price_cents: 30000, tax_rate: 19 }] })).data;
     const partial = (await t.api.post(`/api/invoices/${p0.id}/finalise`)).data;
     const f0 = (await t.api.post('/api/invoices', { contact_id: contactId, inv_type: 'final', deduct_ids: [partial.id], items: [{ name: 'Projekt', qty: 1, price_cents: 100000, tax_rate: 19 }] })).data;
@@ -419,7 +419,7 @@ describe('an invoice paid through a bank statement is paid on the day of the ban
 });
 
 describe('a line with a negative quantity is a deduction, not nothing', () => {
-  it('"Rabatt, Menge −1, 10 €" lowers the invoice by 10 € instead of silently becoming 0', async () => {
+  it('"Rabatt, Menge −1, 10 $" lowers the invoice by 10 $ instead of silently becoming 0', async () => {
     const inv = (await t.api.post('/api/invoices', { contact_id: contactId, items: [{ name: 'Leistung', qty: 1, price_cents: 10000, tax_rate: 19 }, { name: 'Rabatt', qty: -1, price_cents: 1000, tax_rate: 19 }] })).data;
     expect(inv.subtotal_cents).toBe(9000);
     expect(inv.total_cents).toBe(10710);

@@ -17,7 +17,7 @@ const getStatus = (t: T): Record<string, [string, any]> => ({
 
 const getStarter = (t: T) =>
   t(
-    '# Dienstleistungsvertrag\n\nzwischen **{{location.name}}** (Auftragnehmer) und **{{contact.full_name}}**{{contact.company| }} (Auftraggeber).\n\n## 1. Leistungen\n- Erstellung einer Website mit bis zu 5 Seiten\n- Einrichtung von Kontaktformular und Terminbuchung\n\n## 2. Vergütung\nDie Vergütung beträgt 1.490 € zzgl. USt. 50 % sind bei Auftragserteilung fällig, der Rest bei Abnahme.\n\n## 3. Laufzeit\nDer Vertrag beginnt mit Unterschrift und endet mit Abnahme der Leistungen.\n\nOrt, Datum: ________________',
+    '# Dienstleistungsvertrag\n\nzwischen **{{location.name}}** (Auftragnehmer) und **{{contact.full_name}}**{{contact.company| }} (Auftraggeber).\n\n## 1. Leistungen\n- Erstellung einer Website mit bis zu 5 Seiten\n- Einrichtung von Kontaktformular und Terminbuchung\n\n## 2. Vergütung\nDie Vergütung beträgt 1.490 $ zzgl. USt. 50 % sind bei Auftragserteilung fällig, der Rest bei Abnahme.\n\n## 3. Laufzeit\nDer Vertrag beginnt mit Unterschrift und endet mit Abnahme der Leistungen.\n\nOrt, Datum: ________________',
   );
 
 export function Contracts() {

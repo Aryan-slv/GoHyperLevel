@@ -17,7 +17,7 @@ Menü **Firmen** (unter Kontakte).
   - Änderungen ohne Ereignis (CSV-Import, Workflow „Feld setzen“) holt der Hintergrund-Job in wenigen Minuten nach.
 - **Automatisch per E-Mail-Domain:** Kontakte mit `…@firma.de` werden mit der Firma `firma.de` verknüpft (beim Anlegen des Kontakts und wenn eine Firma ihre Domain bekommt) – nie bei Freemail-Adressen (gmail.com, web.de, gmx.de, t-online.de, outlook.com, icloud.com …). Optional legt HyperLevel für unbekannte Firmen-Domains selbst eine Firma an. Einstellungen über das Zahnrad in der Firmenliste („Alle Kontakte jetzt abgleichen“ prüft danach alle Kontakte).
 - **Deals:** neue Opportunities werden mit der primären Firma ihres Kontakts verknüpft; weitere Firmen lassen sich im Deal-Dialog verknüpfen.
-- **Firmenseite:** Eigenschaften (nach Gruppen), Kennzahlen (Kontakte, Deal-Wert ohne verlorene, offene Aufgaben), **Aktivität** aus Firmen-Änderungen *und* allen verknüpften Kontakten, Notizen, Aufgaben (erscheinen auch unter *Aufgaben*), alle Verknüpfungen mit Labels.
+- **Firmenseite:** Eigenschaften (nach Gruppen), Kennzahlen (Kontakte, Deal-Wert ohne verlorene, offene Aufgaben), **Aktivität** aus Firmen-Änderungen _und_ allen verknüpften Kontakten, Notizen, Aufgaben (erscheinen auch unter _Aufgaben_), alle Verknüpfungen mit Labels.
 - **Liste:** Suche, Filter auf jedes Feld (auch eigene Eigenschaften, Anzahl Kontakte/Deals, Deal-Wert), Spalten wählen und sortieren, **gespeicherte Ansichten** je Nutzer (optional fürs Team sichtbar), CSV-Import (Spalten werden erkannt, gleiche Domain – sonst gleicher Name – aktualisiert; Dateien in UTF-8 oder – wie aus Excel „CSV (Trennzeichen-getrennt)“ – Windows-1252) und CSV-Export.
 - **Kontaktlisten & Smart Lists** filtern nach Eigenschaften der verknüpften Firmen (Kontakte → „Firma: …“), z. B. alle Kontakte von Firmen der Branche „Software“; das Filter landet mit in der Smart List und damit auch in Kampagnen.
 
@@ -26,7 +26,7 @@ Menü **Firmen** (unter Kontakte).
 Menü **Objekte** zeigt alle Objekte; eigene Objekte stehen zusätzlich direkt darunter in der Seitenleiste.
 
 - **Objekt anlegen:** Name in Einzahl und Mehrzahl, Symbol, Beschreibung und die **Anzeige-Eigenschaft** (der Name eines Datensatzes in Listen und Verknüpfungen, z. B. „Kennzeichen“ – optional eindeutig). Weitere Eigenschaften gleich im selben Dialog oder später. Der interne Name beginnt immer mit `p_` (z. B. `p_fahrzeuge`) und kollidiert so nie mit Typen anderer Module.
-- **Eigenschaften** haben einen Typ: Text, mehrzeiliger Text, Zahl, Währung (€), Datum, Datum & Uhrzeit, Auswahl, Mehrfachauswahl, Checkbox, URL, E-Mail, Telefon, Nutzer, Datei (Upload) – und optional **Pflichtfeld** und **eindeutig**. Werte werden beim Speichern je Typ geprüft und vereinheitlicht (z. B. „1.234,50“ → 1234.5, „03.10.2026“ → 2026-10-03, „24.12.2026 18:00“ → 18 Uhr in der Zeitzone des Sub-Accounts, Optionen ohne Groß-/Kleinschreibung; einen Tag wie den 31.02. gibt es nicht).
+- **Eigenschaften** haben einen Typ: Text, mehrzeiliger Text, Zahl, Währung ($), Datum, Datum & Uhrzeit, Auswahl, Mehrfachauswahl, Checkbox, URL, E-Mail, Telefon, Nutzer, Datei (Upload) – und optional **Pflichtfeld** und **eindeutig**. Werte werden beim Speichern je Typ geprüft und vereinheitlicht (z. B. „1.234,50“ → 1234.5, „03.10.2026“ → 2026-10-03, „24.12.2026 18:00“ → 18 Uhr in der Zeitzone des Sub-Accounts, Optionen ohne Groß-/Kleinschreibung; einen Tag wie den 31.02. gibt es nicht).
 - **Datensätze:** Liste mit Suche, Filtern (je Typ passende Vergleiche), Spalten, Sortierung und gespeicherten Ansichten je Nutzer; Datensatzseite mit Eigenschaften, Aktivität (jede Änderung mit alt → neu), Notizen und Verknüpfungen; CSV-Import (Spaltenköpfe = Namen der Eigenschaften, eindeutige Eigenschaften aktualisieren statt doppelt anzulegen, Fehler mit Zeilennummer) und Export.
 - Ein Objekt löschen entfernt auch seine Datensätze, Eigenschaften, Ansichten und Verknüpfungen (die Oberfläche fragt nach).
 
@@ -34,13 +34,13 @@ Menü **Objekte** zeigt alle Objekte; eigene Objekte stehen zusätzlich direkt d
 
 Jeder Datensatz kann mit jedem anderen verknüpft werden: Kontakte, Firmen, Deals, Aufgaben, Datensätze eigener Objekte, **Tickets** des Helpdesks – und Typen, die andere Module anmelden. Das Feld **Verknüpfungen** steht auf Kontakt-, Firmen- und Datensatzseiten und im Deal-Dialog: suchen, verknüpfen, Labels setzen, primär markieren, lösen.
 
-- **Labels** beschreiben die Beziehung, z. B. Kontakt ↔ Firma „Entscheider“, „Rechnungsempfänger“, Kontakt ↔ Fahrzeug „Fahrer“. Labels legt man unter *Eigenschaften* beim jeweiligen Objekt an; ein gelöschtes Label verschwindet von allen Verknüpfungen.
+- **Labels** beschreiben die Beziehung, z. B. Kontakt ↔ Firma „Entscheider“, „Rechnungsempfänger“, Kontakt ↔ Fahrzeug „Fahrer“. Labels legt man unter _Eigenschaften_ beim jeweiligen Objekt an; ein gelöschtes Label verschwindet von allen Verknüpfungen.
 - Wird ein Datensatz gelöscht (Kontakt, Deal, Aufgabe, Firma, Datensatz, auch über einen gelöschten Sub-Account oder eine gelöschte Pipeline), verschwinden seine Verknüpfungen automatisch.
 - Ereignisse `association.created` / `association.removed` gehen an Webhooks.
 
 ## Eigenschaften
 
-Menü **Objekte → Eigenschaften** (oder *Einstellungen → Felder & Tags → Alle Eigenschaften*): eine Seite für die eigenen Felder von **Kontakten** (die bisherigen eigenen Felder – unverändert nutzbar, jetzt mit Gruppe und Beschreibung), **Firmen**, **Deals** und jedem **eigenen Objekt**.
+Menü **Objekte → Eigenschaften** (oder _Einstellungen → Felder & Tags → Alle Eigenschaften_): eine Seite für die eigenen Felder von **Kontakten** (die bisherigen eigenen Felder – unverändert nutzbar, jetzt mit Gruppe und Beschreibung), **Firmen**, **Deals** und jedem **eigenen Objekt**.
 
 - Eigenschaften in **Gruppen** ordnen (die Gruppen gliedern die Eigenschaften auf Firmen- und Datensatzseiten), Bezeichnung, Typ, Optionen, Beschreibung (Hilfetext unter dem Feld), Pflicht, eindeutig. Standard-Eigenschaften werden zum Nachschlagen angezeigt.
 - Kontakt-Eigenschaften bieten die Typen, die die Kontaktseite kann (Text, mehrzeilig, Zahl, Datum, Auswahl, Checkbox, E-Mail, Telefon, URL); Pflicht/eindeutig gibt es dort nicht.
@@ -69,9 +69,9 @@ Menü **Lead-Scoring** (Marketing). Ein oder mehrere **Modelle** je Sub-Account;
 ## Snapshots, Supabase, Berichte, Import
 
 - **Snapshots** nehmen die **Definitionen** mit: eigene Objekte, alle Eigenschaften mit Gruppen, Gruppen/Beschreibungen der Kontaktfelder, Verknüpfungs-Labels und Lead-Scoring-Modelle – nie Firmen, Datensätze oder Scores.
-- **Supabase-Spiegel:** zusätzliche Tabellen `ghl_companies` (mit `custom` als JSON), `ghl_object_records` (`object_type` = Schlüssel wie `p_fahrzeuge`, `object_label`, `display`, `properties` als JSON) und `ghl_associations` (mit Label-Namen). Das SQL steht wie gewohnt unter *Agentur → Integrationen → Supabase-Spiegel* (einmal neu ausführen).
+- **Supabase-Spiegel:** zusätzliche Tabellen `ghl_companies` (mit `custom` als JSON), `ghl_object_records` (`object_type` = Schlüssel wie `p_fahrzeuge`, `object_label`, `display`, `properties` als JSON) und `ghl_associations` (mit Label-Namen). Das SQL steht wie gewohnt unter _Agentur → Integrationen → Supabase-Spiegel_ (einmal neu ausführen).
 - **Berichte:** Datenquellen „Firmen“ (Branche, Größe, Phase, Zuständig, Ort, Angelegt am, Deal-Wert gesamt/gewonnen/offen, Anzahl Kontakte/Deals, eigene Firmen-Eigenschaften), je eigenem Objekt eine Quelle „<Mehrzahl> (Objekt)“ mit seinen Eigenschaften als Gruppierungen und Kennzahlen und „Lead-Scores“ (Modell, Schwelle, Score, Ø Score, Anteil über einer Schwelle, Kontaktfelder).
-- **HubSpot-Import** (*Apps → HubSpot*): Firmen landen in diesem Modul (ohne Dubletten auch beim erneuten Import – über die HubSpot-ID, sonst die Domain), ihre Kontakte werden verknüpft (erste Firma = primär).
+- **HubSpot-Import** (_Apps → HubSpot_): Firmen landen in diesem Modul (ohne Dubletten auch beim erneuten Import – über die HubSpot-ID, sonst die Domain), ihre Kontakte werden verknüpft (erste Firma = primär).
 
 ## Rechte
 
@@ -90,7 +90,7 @@ curl -X POST https://crm.example.com/api/companies -H "Authorization: Bearer $KE
 curl -X POST https://crm.example.com/api/objects/p_fahrzeuge/records -H "Authorization: Bearer $KEY" -H 'content-type: application/json' \
   -d '{"properties":{"name":"HH-AB 123","marke":"VW","kilometer":"12.000"},"associations":[{"type":"contact","id":"…","label":"Fahrer"}]}'
 
-# Filtern: Firmen der Branche Software mit mehr als 10.000 € Deal-Wert, nach Deal-Wert absteigend
+# Filtern: Firmen der Branche Software mit mehr als 10.000 $ Deal-Wert, nach Deal-Wert absteigend
 curl -G https://crm.example.com/api/companies -H "Authorization: Bearer $KEY" \
   --data-urlencode 'filters=[{"field":"industry","op":"eq","value":"Software"},{"field":"deals_value","op":"gt","value":10000}]' --data-urlencode 'sort=-deals_value'
 ```

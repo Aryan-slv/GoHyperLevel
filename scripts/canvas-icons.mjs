@@ -102,7 +102,7 @@ const ICONS = [
   ['globe', 'Website', 'web welt'],
   ['wifi', 'WLAN', 'internet'],
   ['link', 'Link', 'verknüpfung'],
-  ['share-2', 'Teilen', 'social'],
+  ['share-2', 'Split', 'social'],
   ['qr-code', 'QR-Code', 'scan'],
   ['mouse-pointer-click', 'Klick', 'cursor'],
   ['search', 'Suche', 'lupe'],

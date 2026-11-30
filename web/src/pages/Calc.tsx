@@ -282,7 +282,7 @@ export function Calc({ id }: { id?: string }) {
                 {[
                   'Was bleibt bei 300 Kunden im HyperLevel Standort-Modell nach allen Kosten und Steuern übrig?',
                   'Ab wie vielen Kunden bin ich mit der HyperLevel Staffel im Plus?',
-                  'Welcher Grundpreis bringt bei 200 Kunden 5.000 € Nettogewinn im Monat?',
+                  'Welcher Grundpreis bringt bei 200 Kunden 5.000 $ Nettogewinn im Monat?',
                   'Vergleiche meine gespeicherten Szenarien im Gewinnrechner.',
                 ].map((q) => (
                   <button key={q} type="button" className="chip" onClick={() => window.dispatchEvent(new CustomEvent('pghl:agent', { detail: { prompt: t(q) } }))}>

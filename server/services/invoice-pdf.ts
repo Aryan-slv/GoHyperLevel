@@ -46,7 +46,7 @@ export function invoicePdf(d: DocSnapshot, o: PdfOptions = {}): Buffer {
 export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[]; images: Map<string, PdfImage>; title: string } {
   const pages: Page[] = [];
   const images = new Map<string, PdfImage>();
-  const cur = d.currency === 'EUR' ? '€' : d.currency;
+  const cur = d.currency === 'EUR' ? '$' : d.currency;
   const money = (c: number) => t(`${deAmount(c)} ${cur}`);
   const credit = d.kind === 'credit_note';
   const quote = d.kind === 'estimate';

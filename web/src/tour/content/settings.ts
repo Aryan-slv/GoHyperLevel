@@ -59,7 +59,7 @@ export const SETTINGS_TOURS: Tour[] = [
     learned: ['Die App auf Handy oder Computer installieren', 'Push je Gerät einschalten', 'Auswählen, worüber du benachrichtigt wirst'],
     docs: { label: 'Handy-App & Push', file: 'app.de' },
     steps: [
-      { title: 'Als App installieren', text: 'Im Browser: Menü → „App installieren“ bzw. auf dem iPhone „Teilen → Zum Home-Bildschirm“. Dann startet {brand} wie eine normale App.' },
+      { title: 'Als App installieren', text: 'Im Browser: Menü → „App installieren“ bzw. auf dem iPhone „Split → Zum Home-Bildschirm“. Dann startet {brand} wie eine normale App.' },
       { title: 'Benachrichtigungen', route: 'settings/account', target: 'account-push', text: 'Push ist pro Gerät: Schalte es auf jedem Handy und Computer ein, auf dem du benachrichtigt werden willst.' },
       { title: 'Worüber?', target: 'account-push', text: 'Neue Nachrichten, Website nicht erreichbar, zugewiesene oder heute fällige Aufgaben, Zahlungen und Käufe – einzeln abwählbar.' },
       { title: 'Mehrere Geräte', target: 'account-push', text: 'Jedes eingeschaltete Gerät erscheint in der Liste. Alte Handys oder Computer entfernst du dort.' },
@@ -217,7 +217,7 @@ export const SETTINGS_TOURS: Tour[] = [
       { title: 'Neuer Zugang', target: 'team-new', kind: 'click', text: 'Ein Zugang für Mitarbeiter oder Kunden – jeder bekommt seinen eigenen.', do: 'Klicke auf **+ Benutzer**.' },
       { title: 'Rolle', target: 'team-role', text: '„Mitarbeiter“ sieht nur die gewählten Sub-Accounts und Bereiche. „Admin“ sieht alles, auch die Agentur.' },
       { title: 'Bereiche', target: 'team-areas', optional: true, text: 'Welche Bereiche der Zugang nutzen darf – z. B. nur Kontakte, Kalender und Posteingang. Alles andere ist ausgeblendet.' },
-      { title: 'Ein Hinweis zu Passwörtern', text: 'Schick Passwörter nie per E-Mail im Klartext. Besser: Passwort-Manager teilen oder telefonisch durchgeben – und um Änderung bitten.' },
+      { title: 'Ein Hinweis zu Passwörtern', text: 'Schick Passwörter nie per E-Mail im Klartext. Besser: Passwort-Manager Split oder telefonisch durchgeben – und um Änderung bitten.' },
       { title: 'Sub-Accounts', route: 'settings/locations', target: 'settings-locations', text: 'Getrennte Firmen bzw. Kunden mit eigenen Daten. Löschen entfernt **alle** Daten des Sub-Accounts – vorher ein Backup ziehen.' },
     ],
   },

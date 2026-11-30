@@ -358,7 +358,7 @@ function EmployeeSensitive({ employee, canSensitive, onDeleted }: { employee: an
         <span>{t('Verschlüsselt gespeichert. Das Ansehen und jede Änderung steht im Protokoll (ohne die Werte).')}</span>
       </div>
       <div className="grid3">
-        <Field label={t('Gehalt (€)')}>
+        <Field label={t('Gehalt ($)')}>
           <EuroInput value={f.salary} onChange={set('salary')} />
         </Field>
         <Field label={t('je')}>

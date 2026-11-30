@@ -384,8 +384,8 @@ describe('wiki: share links', () => {
   });
 
   it('is only for editors, stops for trashed pages and unknown tokens', async () => {
-    const p = await mkPage('Teilen-Rechte');
-    const ro = (await admin('POST', '/api/wiki/spaces', { name: 'Nur lesen (Teilen)', team_access: 'view' })).data.id;
+    const p = await mkPage('Split-Rechte');
+    const ro = (await admin('POST', '/api/wiki/spaces', { name: 'Nur lesen (Split)', team_access: 'view' })).data.id;
     const rp = (await admin('POST', '/api/wiki/pages', { space_id: ro, title: 'Schreibgeschützt' })).data;
     expect((await reader('POST', `/api/wiki/pages/${rp.id}/shares`, {})).status).toBe(403);
     const sh = (await member('POST', `/api/wiki/pages/${p.id}/shares`, {})).data;

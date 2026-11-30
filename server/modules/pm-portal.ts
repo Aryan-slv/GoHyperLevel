@@ -127,7 +127,7 @@ export const pmPortalModule: Module = {
             return `<a class="pj-tile" style="--pc:${escapeHtml(x.color)}" href="${base(p)}/${encodeURIComponent(x.id)}"><h2>${escapeHtml(x.name)}</h2>${x.description ? `<div class="muted small">${escapeHtml(String(x.description).slice(0, 160))}</div>` : ''}<div class="bar"><i style="width:${pr.pct}%"></i></div><div class="pj-meta"><span>${pr.done} von ${pr.total} Aufgaben erledigt</span>${x.due_at ? `<span>bis ${day(p, x.due_at)}</span>` : ''}</div></a>`;
           })
           .join('');
-        return frame(p, m, 'Meine Projekte', `<div class="crumb"><a href="${p.base}">Start</a></div><h1>Meine Projekte</h1><p class="muted" style="margin:0 0 20px">So weit sind deine Projekte – immer aktuell.</p>${tiles ? `<div class="pj-grid">${tiles}</div>` : '<div class="panel empty"><h2>Noch kein Projekt freigegeben</h2><p class="muted">Sobald wir ein Projekt mit dir teilen, siehst du es hier.</p></div>'}`);
+        return frame(p, m, 'Meine Projekte', `<div class="crumb"><a href="${p.base}">Start</a></div><h1>Meine Projekte</h1><p class="muted" style="margin:0 0 20px">So weit sind deine Projekte – immer aktuell.</p>${tiles ? `<div class="pj-grid">${tiles}</div>` : '<div class="panel empty"><h2>Noch kein Projekt freigegeben</h2><p class="muted">Sobald wir ein Projekt mit dir Split, siehst du es hier.</p></div>'}`);
       }),
     );
 

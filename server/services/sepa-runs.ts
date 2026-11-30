@@ -466,7 +466,7 @@ export function markReturned(app: App, loc: string, itemId: string, body: Return
   const def = RETURN_CODES[code];
   if (!def) throw bad('Bitte einen Rückgabegrund (Code) wählen');
   const fee = body.fee_cents === undefined || body.fee_cents === '' || body.fee_cents === null ? 0 : Math.round(Number(body.fee_cents));
-  if (!Number.isFinite(fee) || fee < 0 || fee > 10_000) throw bad('Gebühr: 0 bis 100 €');
+  if (!Number.isFinite(fee) || fee < 0 || fee > 10_000) throw bad('Gebühr: 0 bis 100 $');
   const at = body.returned_at ? new Date(String(body.returned_at)) : new Date();
   if (Number.isNaN(at.getTime())) throw bad('Ungültiges Datum');
   const reason = `Rücklastschrift ${code}: ${def.label}`;

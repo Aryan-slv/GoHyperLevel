@@ -88,7 +88,7 @@ export const ANGEBOT: GalleryTemplate[] = [
       brand(t),
       hero(t, { tone: 'deep', kicker: 'Nur bis Sonntag', title: '20 % auf alles', text: 'Als Dankeschön für deine Treue: Spare diese Woche auf unser gesamtes Angebot.', button: ['Jetzt sparen', 'https://example.com/shop'], padY: 44 }),
       panel(t, [couponBlock(t, 'soft', 'HERBST20', 'Im Warenkorb eingeben – gültig bis Sonntag, 23:59 Uhr.')], 'soft', 18),
-      bullets(t, ['Kostenloser Versand ab 50 €', '30 Tage Rückgaberecht', 'Persönliche Beratung per Telefon'], { title: 'Dein Vorteil', mark: '✓' }),
+      bullets(t, ['Kostenloser Versand ab 50 $', '30 Tage Rückgaberecht', 'Persönliche Beratung per Telefon'], { title: 'Dein Vorteil', mark: '✓' }),
       foot(t),
     ],
   ),
@@ -108,7 +108,7 @@ export const ANGEBOT: GalleryTemplate[] = [
     (t) => [
       brand(t),
       copy(t, 'Hallo {{contact.first_name|du}}, wir haben unsere Leistungen in drei Pakete gebündelt – damit du genau das bekommst, was du brauchst.', { title: 'Drei Pakete. Ein klarer Preis.', level: 1, align: 'center' }),
-      stats(t, [['49 €', 'Basis – der schnelle Einstieg'], ['99 €', 'Plus – für alle, die mehr wollen'], ['199 €', 'Premium – rundum betreut']], { tone: 'soft' }),
+      stats(t, [['49 $', 'Basis – der schnelle Einstieg'], ['99 $', 'Plus – für alle, die mehr wollen'], ['199 $', 'Premium – rundum betreut']], { tone: 'soft' }),
       bullets(t, ['Alle Pakete monatlich kündbar', 'Einrichtung ist immer inklusive', 'Wechsel zwischen den Paketen jederzeit möglich'], { title: 'Für alle Pakete gilt', mark: '✓' }),
       action(t, 'Pakete vergleichen', 'https://example.com/pakete'),
       foot(t),
@@ -128,7 +128,7 @@ export const ANGEBOT: GalleryTemplate[] = [
     { key: 'angebot-gutschein', name: 'Geschenkgutschein', category: 'angebot', description: 'Gutschein-Box mit Code und Einlösehinweis – auch als Geburtstagsgruß', subject: 'Ein kleines Geschenk für dich', preheader: 'Dein persönlicher Gutschein wartet.', theme: 'berry', tags: 'gutschein geschenk geburtstag code voucher' },
     (t) => [
       brand(t),
-      hero(t, { tone: 'soft', kicker: 'Ein Geschenk', title: 'Für dich, {{contact.first_name|von uns}}', text: 'Weil du uns am Herzen liegst, schenken wir dir 10 € auf deinen nächsten Einkauf.', padY: 36 }),
+      hero(t, { tone: 'soft', kicker: 'Ein Geschenk', title: 'Für dich, {{contact.first_name|von uns}}', text: 'Weil du uns am Herzen liegst, schenken wir dir 10 $ auf deinen nächsten Einkauf.', padY: 36 }),
       panel(t, [couponBlock(t, 'plain', 'GESCHENK10', 'Einlösbar bis zum Ende des Monats.')], 'plain', 16),
       steps(t, [['Code kopieren', 'Markiere den Code oben und kopiere ihn.'], ['Einkaufen', 'Such dir aus, was dir gefällt.'], ['Code eingeben', 'Gib ihn an der Kasse oder im Warenkorb ein.']], { title: 'So löst du ihn ein' }),
       action(t, 'Jetzt einlösen', 'https://example.com/shop'),

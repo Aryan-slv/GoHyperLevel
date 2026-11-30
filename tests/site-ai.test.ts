@@ -90,7 +90,7 @@ describe('block schema', () => {
     const less = new Set([...registry].filter((x) => x !== 'pricing'));
     expect(blockCatalogText(less)).not.toContain('- pricing');
     expect(blockCatalogText(registry)).toMatch(/- hero · Hero – .*heading\*:text≤110/);
-    expect(checkBlock({ type: 'pricing', items: [{ name: 'A', price: '1 €' }] }, env({ registry: less }), 'X').errors[0]).toContain('unbekannter Block-Typ „pricing“');
+    expect(checkBlock({ type: 'pricing', items: [{ name: 'A', price: '1 $' }] }, env({ registry: less }), 'X').errors[0]).toContain('unbekannter Block-Typ „pricing“');
   });
 
   it('checks fields, lengths, links and account ids – and names every problem', () => {

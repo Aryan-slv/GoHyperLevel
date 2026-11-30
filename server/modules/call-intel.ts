@@ -350,7 +350,7 @@ export const callIntelModule: Module = {
         const ordered = ['customer', 'agent'].flatMap((sp) => utterances.filter((u) => u.speaker === sp));
         return { text: ordered.map((u) => `${label(u.speaker)}: ${u.text}`).join('\n'), utterances, separated: true, talk, roles, provider, seconds: Math.round(talk.total_ms / 1000) };
       }
-      if (audio.length > MAX_STT_BYTES) throw new HttpError(413, `Die Aufnahme ist größer als ${Math.round(MAX_STT_BYTES / 1024 / 1024)} MB – bitte in kleinere Teile aufteilen oder als WAV hochladen`);
+      if (audio.length > MAX_STT_BYTES) throw new HttpError(413, `Die Aufnahme ist größer als ${Math.round(MAX_STT_BYTES / 1024 / 1024)} MB – bitte in kleinere Teile aufSplit oder als WAV hochladen`);
       const t = await transcribe(app, { ...common, audio, hint: sniff(audio, 'audio/') });
       return { text: t.text, utterances: [], separated: false, talk: null, roles: null, provider: t.provider, seconds: 0 };
     }

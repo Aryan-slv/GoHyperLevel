@@ -369,7 +369,7 @@ function ProgramModal({ p, onClose, onSaved }: { p: any; onClose: () => void; on
             ]}
           />
         </Field>
-        <Field label={f.commission_type === 'fixed' ? t('Betrag (€)') : t('Prozent')}>
+        <Field label={f.commission_type === 'fixed' ? t('Betrag ($)') : t('Prozent')}>
           <Input value={f.value} onChange={(v) => set('value', v)} inputMode="decimal" />
         </Field>
         <Field label={t('Es zählt der')}>
@@ -385,7 +385,7 @@ function ProgramModal({ p, onClose, onSaved }: { p: any; onClose: () => void; on
         <Field label={t('Cookie-Laufzeit (Tage)')} hint={t('So alt darf der Klick beim Lead sein')}>
           <Input type="number" min={1} max={365} value={f.cookie_days} onChange={(v) => set('cookie_days', v)} />
         </Field>
-        <Field label={t('Auszahlung ab (€)')}>
+        <Field label={t('Auszahlung ab ($)')}>
           <Input value={f.threshold} onChange={(v) => set('threshold', v)} inputMode="decimal" />
         </Field>
         <Field label={t('Haltefrist (Tage)')} hint={t('0 = Provisionen von Hand freigeben')}>
@@ -523,7 +523,7 @@ function ManualCommission({ affiliates, onClose, onSaved }: { affiliates: any[];
       <Field label={t('Affiliate')}>
         <Select value={f.affiliate_id} onChange={(v) => setF({ ...f, affiliate_id: v })} options={affiliates.map((a) => [a.id, `${a.name || a.email} (${a.code})`] as [string, string])} />
       </Field>
-      <Field label={t('Betrag (€)')} hint={t('negativ für eine Belastung, z. B. -25')}>
+      <Field label={t('Betrag ($)')} hint={t('negativ für eine Belastung, z. B. -25')}>
         <Input value={f.amount} onChange={(v) => setF({ ...f, amount: v })} inputMode="decimal" />
       </Field>
       <Field label={t('Grund')}>

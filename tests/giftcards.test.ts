@@ -37,7 +37,7 @@ describe('codes', () => {
 describe('admin', () => {
   it('issues, lists, checks, adjusts and switches off cards; the ledger cannot be changed', async () => {
     const contact = (await t.api.post('/api/contacts', { first_name: 'Greta', email: 'greta@example.com' })).data;
-    expect((await t.api.post('/api/gift-cards', { amount_cents: 50 })).data.error).toMatch(/1 € bis/);
+    expect((await t.api.post('/api/gift-cards', { amount_cents: 50 })).data.error).toMatch(/1 $ bis/);
     expect((await t.api.post('/api/gift-cards', { amount_cents: 1000, expires_at: '2020-01-01' })).data.error).toMatch(/Zukunft/);
     const r = await t.api.post('/api/gift-cards', { amount_cents: 5000, contact_id: contact.id, recipient_name: 'Greta', recipient_email: 'greta@example.com', message: 'Viel Spaß!', send: true });
     expect(r.status, JSON.stringify(r.data)).toBe(200);

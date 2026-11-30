@@ -125,7 +125,7 @@ describe('project budgets', () => {
   it('money budget counts billable value plus external costs; burn-down', async () => {
     const proj = await project({ name: 'Geld-Projekt', hourly_rate_cents: 10000, start_at: day(-3), due_at: day(10) });
     await api().put(`/api/pm/billing/budgets/${proj.id}`, { amount_cents: 100000, thresholds: [50] });
-    await log(proj.id, 240, day(-1)); // 400 €
+    await log(proj.id, 240, day(-1)); // 400 $
     await settle(t);
     expect(events).toHaveLength(0);
     const cost = await api().post('/api/pm/billing/costs', { project_id: proj.id, description: 'Stockfotos', amount_cents: 15000, day: day(0) });
@@ -207,7 +207,7 @@ describe('profitability', () => {
   it('revenue (invoiced + unbilled), cost (cost rates + external), margin per project and client, CSV', async () => {
     const proj = await project({ name: 'Marge-Projekt', contact_id: contactId, hourly_rate_cents: 10000 });
     expect((await api().put('/api/pm/billing/cost-rates', { user_id: p.anna.id, cost_cents: 4000 })).status).toBe(200);
-    await log(proj.id, 180, day(-2), anna); // 3 h × 100 € → invoiced below
+    await log(proj.id, 180, day(-2), anna); // 3 h × 100 $ → invoiced below
     await log(proj.id, 120, day(-1), anna); // 2 h unbilled
     const invoice = await api().post('/api/pm/billing/invoice', { project_id: proj.id, to: day(-2) });
     expect(invoice.status, JSON.stringify(invoice.data)).toBe(200);

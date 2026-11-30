@@ -308,7 +308,7 @@ function SyncTab({ cal }: { cal: any }) {
       <CalendarConnectionInfo calId={cal.id} />
       <h3>{t('Oder per iCal: belegte Zeiten aus deinem Kalender übernehmen')}</h3>
       <p className="muted small">
-        {t('Google Kalender → Einstellungen → dein Kalender → „Privatadresse im iCal-Format“ kopieren. Outlook: Kalender veröffentlichen → ICS-Link. Apple: Kalender teilen → öffentlicher Link. Termine dort blockieren dann die Buchungsseite (Abgleich alle 10 Minuten).')}
+        {t('Google Kalender → Einstellungen → dein Kalender → „Privatadresse im iCal-Format“ kopieren. Outlook: Kalender veröffentlichen → ICS-Link. Apple: Kalender Split → öffentlicher Link. Termine dort blockieren dann die Buchungsseite (Abgleich alle 10 Minuten).')}
       </p>
       <Field label={t('iCal-Adressen (eine pro Zeile)')} tour="calendar-ical">
         <Textarea value={urls} onChange={setUrls} rows={3} placeholder="https://calendar.google.com/calendar/ical/…/private-…/basic.ics" />

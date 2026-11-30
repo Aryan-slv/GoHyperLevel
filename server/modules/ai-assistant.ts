@@ -321,7 +321,7 @@ export const aiAssistantModule: Module = {
     const openOpps = (contactId: string) =>
       db
         .all(`SELECT o.name, o.value, p.name AS pipeline FROM opportunities o JOIN pipelines p ON p.id = o.pipeline_id WHERE o.contact_id = ? AND o.status = 'open' ORDER BY o.updated_at DESC LIMIT 5`, contactId)
-        .map((o) => `${o.name} (${o.pipeline}${o.value ? `, ${o.value} €` : ''})`);
+        .map((o) => `${o.name} (${o.pipeline}${o.value ? `, ${o.value} $` : ''})`);
 
     /** Conversation, contact and messages for a request naming a conversation or a contact. */
     const thread = (locId: string, b: { conversation_id?: unknown; contact_id?: unknown }) => {

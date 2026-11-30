@@ -435,6 +435,6 @@ export async function seedCommunity(k: Kit) {
   if (!group?.id) return;
   for (const [i, [title, body]] of (posts[k.plan.key] ?? []).entries()) {
     const p = await k.call('POST', `/api/community/groups/${group.id}/posts`, { title, body, pinned: i === 0 });
-    if (p?.id && i > 0) await k.call('POST', `/api/community/posts/${p.id}/comments`, { body: pickOf(k, ['Danke fürs Teilen – das hilft uns direkt weiter!', 'Machen wir genauso, funktioniert gut.', 'Spannend, mehr davon bitte 👍']) });
+    if (p?.id && i > 0) await k.call('POST', `/api/community/posts/${p.id}/comments`, { body: pickOf(k, ['Danke fürs Split – das hilft uns direkt weiter!', 'Machen wir genauso, funktioniert gut.', 'Spannend, mehr davon bitte 👍']) });
   }
 }

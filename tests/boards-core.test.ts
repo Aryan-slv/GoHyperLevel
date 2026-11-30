@@ -192,7 +192,7 @@ describe('board patch', () => {
     expect(r.risk).toBe('normal');
   });
 
-  it('turns the example request into a patch: deals over 5.000 € on top, tasks beside, bigger revenue curve', () => {
+  it('turns the example request into a patch: deals over 5.000 $ on top, tasks beside, bigger revenue curve', () => {
     const start = patch(base(), [{ op: 'add', type: 'chart', ref: 'c', config: { preset: 'revenue_by_month' } }]).state;
     const chart = start.spec.widgets[0];
     const r = patch(start, [
@@ -273,7 +273,7 @@ describe('board patch', () => {
     const r = patch(s, [{ op: 'configure', id, config: { min_value: 5000, mine: null } }]);
     expect(r.ok, r.errors.join('|')).toBe(true);
     expect(r.state.spec.widgets[0].config).toMatchObject({ min_value: 5000, mine: false, entity: 'deals' });
-    expect(r.changes[0].text).toContain('Mindestwert (€): 5.000');
+    expect(r.changes[0].text).toContain('Mindestwert ($): 5.000');
     expect(r.changes[0].text).toContain('Nur meine: Nein');
   });
 

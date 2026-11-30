@@ -39,7 +39,7 @@ export const PRESETS: CalcPreset[] = [
   {
     key: 'gohigh-staffel',
     name: 'HyperLevel Staffel (Vorschlag)',
-    description: 'Preisstaffeln nach Teamgröße (Solo 49 €, Team 99 €, Firma 199 €) und Agentur-Stufen (Start 99 €, Pro 249 €, SaaS 449 €), je mit enthaltenen Standorten, Stufenpreis und Deckel. Der Kunden-Mix verteilt auf die Tarife; alle Preise sind frei änderbar.',
+    description: 'Preisstaffeln nach Teamgröße (Solo 49 $, Team 99 $, Firma 199 $) und Agentur-Stufen (Start 99 $, Pro 249 $, SaaS 449 $), je mit enthaltenen Standorten, Stufenpreis und Deckel. Der Kunden-Mix verteilt auf die Tarife; alle Preise sind frei änderbar.',
     input: merge(GOHIGH_BASE, {
       pricing: {
         plans: [
@@ -57,8 +57,8 @@ export const PRESETS: CalcPreset[] = [
   },
   {
     key: 'gohigh-standort',
-    name: 'HyperLevel Standort-Modell (49 € inkl. 3 Standorte, +10 €, Deckel 499 €)',
-    description: '49 € pro Firma und Monat mit 3 Standorten inklusive, jeder weitere Standort 10 €, höchstens 499 €. Die Verteilung der Standorte pro Kunde zeigt, wie der Deckel wirkt.',
+    name: 'HyperLevel Standort-Modell (49 $ inkl. 3 Standorte, +10 $, Deckel 499 $)',
+    description: '49 $ pro Firma und Monat mit 3 Standorten inklusive, jeder weitere Standort 10 $, höchstens 499 $. Die Verteilung der Standorte pro Kunde zeigt, wie der Deckel wirkt.',
     input: merge(GOHIGH_BASE, {
       pricing: { plans: [{ name: 'HyperLevel Cloud', mix: 100, base_price: 49, included_units: 3, unit_price: 10, cap: 499, users: 4, note: 'pro Firma, unbegrenzt Nutzer' }] },
       customers: {
@@ -80,7 +80,7 @@ export const PRESETS: CalcPreset[] = [
   {
     key: 'saas-pro-nutzer',
     name: 'SaaS pro Nutzer',
-    description: 'Klassisches Abo pro Platz: 12 € pro Nutzer und Monat, im Schnitt 8 Nutzer pro Kunde, Kosten steigen mit der Nutzerzahl (KI, Hosting). Die Spalten verändern den Preis pro Nutzer.',
+    description: 'Klassisches Abo pro Platz: 12 $ pro Nutzer und Monat, im Schnitt 8 Nutzer pro Kunde, Kosten steigen mit der Nutzerzahl (KI, Hosting). Die Spalten verändern den Preis pro Nutzer.',
     input: {
       pricing: { plans: [{ name: 'Pro Nutzer', mix: 100, base_price: 0, included_units: 0, unit_price: 12, avg_units: 8, users: 8, note: 'Preis pro Nutzer und Monat' }], annual: { share: 40, discount: 16.7 } },
       customers: { count: 200, churn: 2, b2b_share: 90, eu_share: 20, growth: { start: 0, monthly_new: 12, monthly_new_growth: 1, months: 36 } },
@@ -96,7 +96,7 @@ export const PRESETS: CalcPreset[] = [
   {
     key: 'agentur-retainer',
     name: 'Agentur-Retainer',
-    description: 'Monatliche Betreuung für Kunden: Basis 1.500 €, Standard 2.500 €, Premium 4.500 € plus Einrichtungsgebühr. Der Betreuungsaufwand läuft als Stunden pro Kunde in den Kosten (Support-Minuten × Stundensatz). Spalten sind die Pakete.',
+    description: 'Monatliche Betreuung für Kunden: Basis 1.500 $, Standard 2.500 $, Premium 4.500 $ plus Einrichtungsgebühr. Der Betreuungsaufwand läuft als Stunden pro Kunde in den Kosten (Support-Minuten × Stundensatz). Spalten sind die Pakete.',
     input: {
       pricing: {
         price_basis: 'net',
@@ -126,7 +126,7 @@ export const PRESETS: CalcPreset[] = [
   {
     key: 'kurs-community',
     name: 'Kurs/Community',
-    description: 'Mitgliedschaft für Privatkunden zu 29 € (Endpreis inkl. USt), 40 % zahlen jährlich mit Rabatt, etwas Kunden aus der EU, Zahlung per Karte, PayPal und Lastschrift, Coaching-Call als Add-on. Höhere Kündigungsquote als bei Firmenkunden.',
+    description: 'Mitgliedschaft für Privatkunden zu 29 $ (Endpreis inkl. USt), 40 % zahlen jährlich mit Rabatt, etwas Kunden aus der EU, Zahlung per Karte, PayPal und Lastschrift, Coaching-Call als Add-on. Höhere Kündigungsquote als bei Firmenkunden.',
     input: {
       pricing: { price_basis: 'gross', plans: [{ name: 'Mitgliedschaft', mix: 100, base_price: 29, users: 1, note: 'Community + Kursarchiv' }], annual: { share: 40, discount: 16.7 }, addons: [{ name: '1:1-Coaching-Call', price: 60, take_rate: 5, per_unit: false }] },
       customers: { count: 250, avg_units: 1, churn: 6, b2b_share: 10, eu_share: 10, growth: { start: 0, monthly_new: 40, monthly_new_growth: 0, months: 36 } },

@@ -288,7 +288,7 @@ export default {
   'Meine Meldungen & Wünsche (Antworten, Status)': 'My reports & wishes (answers, status)',
   'Canvas: Erwähnungen in Kommentaren': 'Canvas: mentions in comments',
   'Erst zum Home-Bildschirm hinzufügen': 'Add to the home screen first',
-  'iPhone und iPad schicken Mitteilungen nur an Apps vom Home-Bildschirm: Teilen → „Zum Home-Bildschirm“, die App von dort öffnen und hier „Mitteilungen aktivieren“ tippen.':
+  'iPhone und iPad schicken Mitteilungen nur an Apps vom Home-Bildschirm: Split → „Zum Home-Bildschirm“, die App von dort öffnen und hier „Mitteilungen aktivieren“ tippen.':
     'iPhone and iPad only send notifications to apps on the home screen: Share → “Add to Home Screen”, open the app from there and tap “Turn on notifications” here.',
   'Dafür braucht es iOS 16.4 oder neuer': 'This needs iOS 16.4 or newer',
   'Mitteilungen von Web-Apps gibt es auf iPhone und iPad ab iOS/iPadOS 16.4. Die App läuft auch ohne – Nachrichten siehst du dann beim Öffnen.':
@@ -330,10 +330,10 @@ export default {
   'Adresse zum Öffnen auf dem iPhone oder iPad (in Safari):': 'Address to open on the iPhone or iPad (in Safari):',
   'Anleitung mit Bild zeigen': 'Show illustrated instructions',
   'Öffne diese Seite in Safari (Link kopieren oder „In Safari öffnen“ im Menü dieser App).': 'Open this page in Safari (copy the link or “Open in Safari” in the menu of this app).',
-  'Danach: Teilen → „Zum Home-Bildschirm“.': 'Then: Share → “Add to Home Screen”.',
-  'Tippe oben rechts auf Teilen (Quadrat mit Pfeil nach oben).': 'Tap Share at the top right (square with an arrow pointing up).',
-  'Tippe unten auf Teilen (Quadrat mit Pfeil nach oben). Fehlt es, steht es unter ⋯.': 'Tap Share at the bottom (square with an arrow pointing up). If it is missing, it is under ⋯.',
-  'Tippe im Browser auf Teilen (Quadrat mit Pfeil nach oben) oder ⋯.': 'In the browser, tap Share (square with an arrow pointing up) or ⋯.',
+  'Danach: Split → „Zum Home-Bildschirm“.': 'Then: Share → “Add to Home Screen”.',
+  'Tippe oben rechts auf Split (Quadrat mit Pfeil nach oben).': 'Tap Share at the top right (square with an arrow pointing up).',
+  'Tippe unten auf Split (Quadrat mit Pfeil nach oben). Fehlt es, steht es unter ⋯.': 'Tap Share at the bottom (square with an arrow pointing up). If it is missing, it is under ⋯.',
+  'Tippe im Browser auf Split (Quadrat mit Pfeil nach oben) oder ⋯.': 'In the browser, tap Share (square with an arrow pointing up) or ⋯.',
   'Wische nach unten und wähle „Zum Home-Bildschirm“.': 'Swipe down and choose “Add to Home Screen”.',
   'Lass „Als Web-App öffnen“ eingeschaltet und tippe auf „Hinzufügen“.': 'Leave “Open as Web App” on and tap “Add”.',
   'Öffne die App künftig vom Home-Bildschirm – nur dort gibt es Mitteilungen und Badge.': 'From now on, open the app from the home screen – only there do notifications and the badge work.',

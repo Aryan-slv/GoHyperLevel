@@ -7,7 +7,7 @@ import { HQ_MAILS, type HqMailKey } from './hq-template-mails.js';
  * helpdesk settings). modules/hq-template.ts loads it into a sub-account in one click; docs/company-playbook.md explains
  * how to work with it. Ids here are template-local – applySnapshot gives everything new ids and rewires the references.
  *
- * The company it describes sells HyperLevel Cloud (Solo 49,99 €, Team & Company 99,99 €, Agency 199 € per month;
+ * The company it describes sells HyperLevel Cloud (Solo 49,99 $, Team & Company 99,99 $, Agency 199 $ per month;
  * self-hosting is free). Everything is a starting point: workflows arrive as drafts, help articles as drafts.
  */
 
@@ -81,7 +81,7 @@ const SOURCES = ['Landingpage', 'Warteliste', 'Empfehlung', 'Agentur-Partner', '
 
 const custom_fields: SnapshotData['custom_fields'] = [
   { key: 'plan', label: 'Tarif', type: 'select', options: PLANS, position: 0 },
-  { key: 'mrr', label: 'MRR (€ / Monat)', type: 'number', options: [], position: 1 },
+  { key: 'mrr', label: 'MRR ($ / Monat)', type: 'number', options: [], position: 1 },
   { key: 'quelle', label: 'Quelle', type: 'select', options: SOURCES, position: 2 },
   { key: 'betrieb', label: 'Betrieb', type: 'select', options: ['Cloud', 'Self-hosted'], position: 3 },
   { key: 'testphase_ende', label: 'Testphase endet am', type: 'date', options: [], position: 4 },
@@ -230,7 +230,7 @@ const workflows: SnapshotData['workflows'] = [
     send('trialOffer'),
     task('Testphase endet: {{contact.first_name}} nachfassen', 'Hat das Angebot gepasst? Bei Fragen anrufen, sonst Status setzen (Kunde oder Gekündigt).', 2),
   ]),
-  flow('w-customer', 'Kunde geworden → Pipeline & Tags aufräumen', { type: 'contact.tag_added', config: { tag: TAG.customer } }, [removeTag(TAG.trial, TAG.wait, TAG.churn), stage(STAGE.customer), notify('Neuer Kunde: {{contact.first_name}} {{contact.last_name}}', 'Tarif: {{contact.custom.plan|unbekannt}} – MRR: {{contact.custom.mrr|?}} €')]),
+  flow('w-customer', 'Kunde geworden → Pipeline & Tags aufräumen', { type: 'contact.tag_added', config: { tag: TAG.customer } }, [removeTag(TAG.trial, TAG.wait, TAG.churn), stage(STAGE.customer), notify('Neuer Kunde: {{contact.first_name}} {{contact.last_name}}', 'Tarif: {{contact.custom.plan|unbekannt}} – MRR: {{contact.custom.mrr|?}} $')]),
   flow('w-churn', 'Kündigung → Danke, Grund erfragen, Rückgewinnung nach 45 Tagen', { type: 'contact.tag_added', config: { tag: TAG.churn } }, [
     removeTag(TAG.customer),
     stage(STAGE.churn),
@@ -305,8 +305,8 @@ const kb: TemplateExtras['kb'] = [
     articles: [
       article(
         'Was kostet HyperLevel?',
-        'Solo 49,99 €, Team & Company 99,99 €, Agency 199 € pro Monat. Selbst hosten ist kostenlos.',
-        `| Tarif | Preis pro Monat | Für wen |\n| --- | --- | --- |\n| Solo | 49,99 € | Selbstständige |\n| Team & Company | 99,99 € | Teams und kleine Firmen |\n| Agency | 199 € | Agenturen mit Kunden-Sub-Accounts |\n| Self-hosted | 0 € | Wer selbst betreibt |\n\nBitte vor dem Veröffentlichen prüfen: Netto oder brutto, Jahresrabatt, Kündigungsfrist – so, wie es auf deiner Preisseite steht.\n\n## Testphase\n\n14 Tage kostenlos, ohne Kreditkarte. Danach entscheidest du.`,
+        'Solo 49,99 $, Team & Company 99,99 $, Agency 199 $ pro Monat. Selbst hosten ist kostenlos.',
+        `| Tarif | Preis pro Monat | Für wen |\n| --- | --- | --- |\n| Solo | 49,99 $ | Selbstständige |\n| Team & Company | 99,99 $ | Teams und kleine Firmen |\n| Agency | 199 $ | Agenturen mit Kunden-Sub-Accounts |\n| Self-hosted | 0 $ | Wer selbst betreibt |\n\nBitte vor dem Veröffentlichen prüfen: Netto oder brutto, Jahresrabatt, Kündigungsfrist – so, wie es auf deiner Preisseite steht.\n\n## Testphase\n\n14 Tage kostenlos, ohne Kreditkarte. Danach entscheidest du.`,
         ['preise'],
       ),
     ],

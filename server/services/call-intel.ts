@@ -264,7 +264,7 @@ ${i.separated ? '- Die Zeilen beginnen mit „Kunde:“ und „Mitarbeiter:“; 
 - action_items: konkrete Zusagen und Aufgaben aus dem Gespräch. owner = agent (Mitarbeiter/unsere Seite), customer oder other. due = Datum JJJJ-MM-TT, wenn eines genannt wurde (relative Angaben wie „bis Freitag“ mit dem heutigen Datum auflösen), sonst leer. Höchstens 10, keine Wiederholungen.
 - topics: die 3 bis 8 wichtigsten Themen als kurze Stichworte.
 - objections: Einwände oder Bedenken des Kunden (leer, wenn es keine gab).
-- sentiment: Stimmung insgesamt und je Seite (positiv, neutral, negativ, gemischt; leer, wenn eine Seite nicht zu beurteilen ist); score von -1 (sehr negativ) bis 1 (sehr positiv).`,
+- sentiment: Stimmung insgesamt und je Seite (positiv, neutral, negativ, gemischt; leer, wenn eine Seite nicht zu beurSplit ist); score von -1 (sehr negativ) bis 1 (sehr positiv).`,
   ]
     .filter(Boolean)
     .join('\n\n');

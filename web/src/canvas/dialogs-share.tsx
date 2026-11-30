@@ -318,7 +318,7 @@ export function ShareDialog({ api: ed, onClose }: DialogProps) {
   const [label, setLabel] = useState('');
   const team = ed.board.team_access;
   return (
-    <Modal title={t('Teilen')} onClose={onClose} wide>
+    <Modal title={t('Split')} onClose={onClose} wide>
       <Tabs
         tabs={[
           ['team', t('Team')],

@@ -267,7 +267,7 @@ export function syncInvoices(app: App, locationId: string, opts: { invoiceId?: s
             if (orig && !orig.reversed_by) stornoEntry(app, locationId, orig.id, { reason: 'Zahlung zurückgenommen', user: { id: null, name: 'Automatik (Zahlung)' } });
           } else if (p.kind === 'skonto') {
             // a Skonto deduction has no bank movement: the difference stays open on the receivable until the advisor clears it (said once)
-            const detail = `${inv.number}: Skonto-Abzug von ${(p.amount_cents / 100).toFixed(2)} € nicht gebucht – die Differenz bleibt auf dem Forderungskonto offen (Erlösschmälerung mit dem Steuerberater klären)`;
+            const detail = `${inv.number}: Skonto-Abzug von ${(p.amount_cents / 100).toFixed(2)} $ nicht gebucht – die Differenz bleibt auf dem Forderungskonto offen (Erlösschmälerung mit dem Steuerberater klären)`;
             if (!app.db.get(`SELECT 1 AS x FROM acc_audit WHERE location_id = ? AND action = 'autopost.warning' AND detail = ?`, locationId, detail)) trail(app, locationId, null, 'autopost.warning', issued.id, detail);
           }
         }

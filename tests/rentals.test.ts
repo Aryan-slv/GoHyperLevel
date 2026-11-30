@@ -194,7 +194,7 @@ describe('price and payment', () => {
   it('a paid item holds the range while the customer pays; the payment confirms with an invoice', async () => {
     const r = await pub('/api/public/rentals/ferienwohnung-seeblick/book', { from: '2027-06-10', to: '2027-06-13', ...person('pay') });
     expect(r.status, JSON.stringify(r.data)).toBe(200);
-    // 3 nights × 80 € + 200 € Kaution
+    // 3 nights × 80 $ + 200 $ Kaution
     expect(r.data).toMatchObject({ status: 'payment_required', due_cents: 44000, currency: 'EUR' });
     expect(r.data.booking).toMatchObject({ rent_cents: 24000, deposit_cents: 20000, total_cents: 44000, status: 'pending' });
     expect(r.data.checkout_url).toMatch(/\/pay\/ps_/);

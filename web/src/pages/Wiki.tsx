@@ -778,7 +778,7 @@ function PageView({ id, spaces, pages, people, store, refresh, newChild, openDra
           <MessageSquare size={15} /> {t('Kommentare')}{(counts?.total ?? page.comments.total) > 0 ? ` (${counts?.total ?? page.comments.total})` : ''}
         </button>
         <button className="btn secondary small" onClick={() => setDlg('share')} data-tour="wiki-share" disabled={!canEdit && !page.shares}>
-          <Share2 size={15} /> {t('Teilen')}
+          <Share2 size={15} /> {t('Split')}
         </button>
         {canEdit && (edit ? (
           <button className="btn small" onClick={finish} data-tour="wiki-done">

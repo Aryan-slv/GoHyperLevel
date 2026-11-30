@@ -146,7 +146,7 @@ function CogneeOverview() {
     <div style={{ marginTop: 16 }} data-tour="cognee-overview">
       <h3 style={{ marginBottom: 4 }}>Sub-Accounts im Überblick</h3>
       <p className="muted small">
-        {active} von {rows.length} Sub-Accounts teilen Daten. Eingeschaltet wird in den Einstellungen des Sub-Accounts (Reiter „Gedächtnis“); hier siehst du den Stand und kannst ausschalten.
+        {active} von {rows.length} Sub-Accounts Split Daten. Eingeschaltet wird in den Einstellungen des Sub-Accounts (Reiter „Gedächtnis“); hier siehst du den Stand und kannst ausschalten.
       </p>
       <div className="table-wrap">
         <table className="t cg-status">
@@ -188,7 +188,7 @@ function CogneeOverview() {
                     <button
                       className="btn small secondary"
                       onClick={async () => {
-                        if (!confirmAsk(`Teilen für „${r.name}“ ausschalten? Es wird nichts mehr übertragen; die vorhandenen Daten in Cognee kannst du danach löschen.`)) return;
+                        if (!confirmAsk(`Split für „${r.name}“ ausschalten? Es wird nichts mehr übertragen; die vorhandenen Daten in Cognee kannst du danach löschen.`)) return;
                         const res = await act(() => api.put<Json>(`/api/agency/cognee/locations/${r.id}/settings`, { enabled: false }), 'Ausgeschaltet');
                         if (res) {
                           const labels = Object.fromEntries((res.settings.catalog as Json[]).map((c) => [c.key, c.label]));

@@ -55,7 +55,7 @@ describe('waitlist mode: when it is on', () => {
       expect(whyWaitlist('highlevel', lang, WHY_SWITCH.highlevel[lang])).not.toMatch(/[Hh]osting in Frankfurt/);
     }
     expect(waitlistNote('Cloud in Frankfurt (DE); self-hosted an jedem Standort', 'de')).toContain('(Cloud: geplant, noch nicht verfügbar)');
-    expect(waitlistNote('Im Agentur-Plan (199 €/Monat) enthalten', 'en')).toContain('(cloud: planned, not available yet)');
+    expect(waitlistNote('Im Agentur-Plan (199 $/Monat) enthalten', 'en')).toContain('(cloud: planned, not available yet)');
     expect(waitlistNote('WhatsApp Cloud API: Vorlagen, Kampagnen', 'de')).toBe('WhatsApp Cloud API: Vorlagen, Kampagnen');
   });
 });
@@ -121,7 +121,7 @@ describe('cloud mode without Stripe (waitlist on by itself)', () => {
     expect(de).not.toContain('Danke! Wir melden uns');
     expect(de).toContain('Kann ich die Cloud schon nutzen?');
     expect(de).toContain('<meta name="description" content="Das freie Open-Source-Wachstums-Betriebssystem für agentische Solopreneure, Agenturen, kleine Unternehmen und Startups: CRM, Postfach, Funnels, Automationen und ein KI-Business-Developer – kostenlos selbst gehostet');
-    expect(de).toContain('0 € · Cloud geplant');
+    expect(de).toContain('0 $ · Cloud geplant');
     expect(de).toContain('<meta property="og:image" content="http://localhost/landing/og-waitlist-de.png">');
     // a plan button preselects the plan
     expect((await page('/de?plan=agency')).body).toContain('<option value="agency" selected>');
@@ -131,7 +131,7 @@ describe('cloud mode without Stripe (waitlist on by itself)', () => {
     for (const p of ['/vergleich', '/de/vergleich', '/vergleich/highlevel', '/de/vergleich/highlevel']) {
       const { status, body } = await page(p);
       expect(status, p).toBe(200);
-      expect(body, p).not.toMatch(/Hosting in Frankfurt|hosting in Frankfurt|White-Label kostet in der Cloud|White-label costs €199 in the cloud|White-Label in der Cloud ab 199|white-label in the cloud from €199|Cloud Solo 49,99 €<\/td>/);
+      expect(body, p).not.toMatch(/Hosting in Frankfurt|hosting in Frankfurt|White-Label kostet in der Cloud|White-label costs $199 in the cloud|White-Label in der Cloud ab 199|white-label in the cloud from $199|Cloud Solo 49,99 $<\/td>/);
     }
   });
 

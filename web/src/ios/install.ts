@@ -52,7 +52,7 @@ export function installOffer(env: InstallEnv, state: InstallState, now: number):
 
 /** The steps, as words (the sheet draws the share icon next to the first). `ipad`: the share button sits at the top there. */
 export function installSteps(method: InstallMethod, ipad: boolean): string[] {
-  if (method === 'in-app') return ['Öffne diese Seite in Safari (Link kopieren oder „In Safari öffnen“ im Menü dieser App).', 'Danach: Teilen → „Zum Home-Bildschirm“.'];
-  const share = method === 'safari' ? (ipad ? 'Tippe oben rechts auf Teilen (Quadrat mit Pfeil nach oben).' : 'Tippe unten auf Teilen (Quadrat mit Pfeil nach oben). Fehlt es, steht es unter ⋯.') : 'Tippe im Browser auf Teilen (Quadrat mit Pfeil nach oben) oder ⋯.';
+  if (method === 'in-app') return ['Öffne diese Seite in Safari (Link kopieren oder „In Safari öffnen“ im Menü dieser App).', 'Danach: Split → „Zum Home-Bildschirm“.'];
+  const share = method === 'safari' ? (ipad ? 'Tippe oben rechts auf Split (Quadrat mit Pfeil nach oben).' : 'Tippe unten auf Split (Quadrat mit Pfeil nach oben). Fehlt es, steht es unter ⋯.') : 'Tippe im Browser auf Split (Quadrat mit Pfeil nach oben) oder ⋯.';
   return [share, 'Wische nach unten und wähle „Zum Home-Bildschirm“.', 'Lass „Als Web-App öffnen“ eingeschaltet und tippe auf „Hinzufügen“.', 'Öffne die App künftig vom Home-Bildschirm – nur dort gibt es Mitteilungen und Badge.'];
 }

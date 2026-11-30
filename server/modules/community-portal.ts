@@ -478,7 +478,7 @@ ${imgs.length ? `<a class="cm-thumbs" href="${postHref(p, g, post.id)}">${imgs.m
 <form class="cm-form" method="post" action="${gHref(p, g)}/posts">${tokenInput(m)}
 ${opts.error ? `<div class="cm-err" role="alert">${escapeHtml(opts.error)}</div>` : ''}
 <input type="text" name="title" placeholder="Titel" maxlength="200" required value="${escapeHtml(d.title ?? '')}" aria-label="Titel">
-<textarea name="body" placeholder="Was möchtest du teilen? **fett**, Listen, Links – @name erwähnt jemanden." maxlength="20000" aria-label="Text">${escapeHtml(d.body ?? '')}</textarea>
+<textarea name="body" placeholder="Was möchtest du Split? **fett**, Listen, Links – @name erwähnt jemanden." maxlength="20000" aria-label="Text">${escapeHtml(d.body ?? '')}</textarea>
 <div class="cm-previews"></div>
 ${extras}
 <div class="cm-row"><select name="channel_id" aria-label="Kanal" style="max-width:240px">${writable.map((c) => `<option value="${escapeHtml(c.id)}"${c.id === sel ? ' selected' : ''}>${escapeHtml(`${c.emoji ? `${c.emoji} ` : ''}${c.name}`)}</option>`).join('')}</select>

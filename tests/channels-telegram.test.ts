@@ -161,7 +161,7 @@ describe('Telegram: settings, webhook, inbox, workflows', () => {
     const c = t.app.db.get(`SELECT * FROM contacts WHERE location_id = ? AND first_name = 'Tina'`, loc);
     const st = await t.api.get(`/api/messages/channels/status?contact_id=${c.id}`);
     expect(st.data.channels.telegram).toMatchObject({ configured: true, reachable: true, handle: '@tina_t' });
-    let r = await t.api.post('/api/messages', { contact_id: c.id, channel: 'telegram', body: 'Ab 290 € pro Zimmer.' });
+    let r = await t.api.post('/api/messages', { contact_id: c.id, channel: 'telegram', body: 'Ab 290 $ pro Zimmer.' });
     expect(r.data).toMatchObject({ channel: 'telegram', status: 'sent' });
     r = await t.api.post('/api/messages', { contact_id: c.id, channel: 'telegram', body: 'Unser Angebot', media_url: 'https://example.com/angebot.pdf' });
     expect(r.data.status).toBe('sent');

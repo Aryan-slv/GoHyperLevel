@@ -9,9 +9,9 @@ import './creator.css';
  * 44 px, clear hover and focus states) and lays out as panels that spread over ultrawide screens (creator.css).
  */
 
-/** "99", "99,50", "99.50", "1.234,56", "1 234,56 €" → cents, or null when it is no amount. */
+/** "99", "99,50", "99.50", "1.234,56", "1 234,56 $" → cents, or null when it is no amount. */
 export function parseEuro(input: string): number | null {
-  let s = String(input ?? '').replace(/[€\s]/g, '');
+  let s = String(input ?? '').replace(/[$\s]/g, '');
   if (!s || !/^\d[\d.,]*$/.test(s)) return null;
   const comma = s.lastIndexOf(',');
   const dot = s.lastIndexOf('.');

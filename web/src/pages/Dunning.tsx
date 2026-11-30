@@ -618,7 +618,7 @@ function SettingsTab() {
             <Field label={t('Mindestabstand zwischen zwei Schreiben (Tage)')}>
               <Input type="number" min={1} max={60} value={inv.min_gap_days} onChange={(v) => setInv({ min_gap_days: Math.max(1, Number(v) || 7) })} />
             </Field>
-            <Field label={t('Nur Rechnungen ab (€)')} hint={t('Kleinbeträge nicht mahnen – zählt der noch offene Betrag')}>
+            <Field label={t('Nur Rechnungen ab ($)')} hint={t('Kleinbeträge nicht mahnen – zählt der noch offene Betrag')}>
               <Input inputMode="decimal" value={euroText(inv.min_amount_cents)} onChange={(v) => setInv({ min_amount_cents: parseEuro(v) ?? 0 })} />
             </Field>
           </div>
@@ -633,7 +633,7 @@ function SettingsTab() {
                 <Field label={t('Tage nach Fälligkeit')}>
                   <Input type="number" min={1} max={365} value={l.days} onChange={(v) => setLevel(i, { days: Math.max(1, Number(v) || 1) })} />
                 </Field>
-                <Field label={t('Mahngebühr (€)')}>
+                <Field label={t('Mahngebühr ($)')}>
                   <Input inputMode="decimal" value={euroText(l.fee_cents)} onChange={(v) => setLevel(i, { fee_cents: parseEuro(v) ?? 0 })} />
                 </Field>
                 <Field label={t('Zahlungsfrist (Tage)')}>
@@ -674,7 +674,7 @@ function SettingsTab() {
                 </Field>
               </div>
               <div className="cr-form-row">
-                <Field label={t('Pauschale bei Unternehmen (€)')} hint={t('§ 288 Abs. 5 BGB: 40 €, nur gegenüber Unternehmen')}>
+                <Field label={t('Pauschale bei Unternehmen ($)')} hint={t('§ 288 Abs. 5 BGB: 40 $, nur gegenüber Unternehmen')}>
                   <Input inputMode="decimal" value={euroText(inv.b2b_flat_fee_cents)} onChange={(v) => setInv({ b2b_flat_fee_cents: parseEuro(v) ?? 0 })} />
                 </Field>
                 <Field label={t('Pauschale ab Stufe')}>

@@ -671,7 +671,7 @@ export function Autopilot({ publicBase, layouts, subtitles }: { publicBase: bool
           </button>
         )}
         <p className="muted small">
-          {t('YouTube: die Kanal-ID steht unter „Teilen → Kanal-ID kopieren“ (@Namen gehen nicht). Podcasts brauchen Video-Folgen oder einen YouTube-Link – reine Audio-Folgen werden übersprungen. Beim ersten Abruf merkt sich der Autopilot die vorhandenen Videos; verarbeitet werden nur neue.')}
+          {t('YouTube: die Kanal-ID steht unter „Split → Kanal-ID kopieren“ (@Namen gehen nicht). Podcasts brauchen Video-Folgen oder einen YouTube-Link – reine Audio-Folgen werden übersprungen. Beim ersten Abruf merkt sich der Autopilot die vorhandenen Videos; verarbeitet werden nur neue.')}
         </p>
 
         <h3>{t('Freigabe')}</h3>

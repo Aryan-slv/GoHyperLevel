@@ -419,7 +419,7 @@ function SettingsTab({ onSaved }: { onSaved: () => void }) {
           </Field>
         </div>
         <Check checked={f.batch_booking} onChange={set('batch_booking')} label={t('Sammelbuchung: einen Betrag je Lauf auf dem Kontoauszug (sonst jede Lastschrift einzeln – leichter abzugleichen)')} />
-        <Field label={t('Vorschlag Rücklastschrift-Gebühr (€)')} hint={t('Steht im Rückgabe-Dialog vor; nur die echten Bankkosten weitergeben.')}>
+        <Field label={t('Vorschlag Rücklastschrift-Gebühr ($)')} hint={t('Steht im Rückgabe-Dialog vor; nur die echten Bankkosten weitergeben.')}>
           <Input value={fee} onChange={setFee} placeholder={t('0,00')} inputMode="decimal" />
         </Field>
       </Panel>

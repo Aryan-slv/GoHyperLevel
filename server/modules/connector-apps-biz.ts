@@ -356,7 +356,7 @@ export const connectorAppsBizModule: Module = {
             if (!manual && String(err.code) === 'TAKEN') return saveResult(setVars({ result: `Shopify: Rabattcode ${code} gab es schon (Wiederholung)`, output: { code } }, { discount_code: code }), step, code);
             throw new Error(`Shopify: ${short(err.message, 200)}`);
           }
-          return saveResult(setVars({ result: `Shopify: Rabattcode ${code} erstellt (${kind === 'percent' ? `${value} %` : `${decimal(value)} €`})`, output: { code, id: res?.codeDiscountNode?.id } }, { discount_code: code, discount_id: res?.codeDiscountNode?.id ?? '' }), step, code);
+          return saveResult(setVars({ result: `Shopify: Rabattcode ${code} erstellt (${kind === 'percent' ? `${value} %` : `${decimal(value)} $`})`, output: { code, id: res?.codeDiscountNode?.id } }, { discount_code: code, discount_id: res?.codeDiscountNode?.id ?? '' }), step, code);
         },
         shopify_get_order: async (a, cfg, run, step, vars) => {
           const ref = shopifyOrderRef(text(step.order, vars));

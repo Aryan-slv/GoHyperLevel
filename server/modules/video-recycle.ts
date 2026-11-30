@@ -493,7 +493,7 @@ export const videoRecycleModule: Module = {
           let url = raw;
           if (type === 'youtube') {
             const feed = rc.youtubeFeedUrl(raw);
-            if (!feed) throw bad('YouTube: Kanal-ID (UC…) oder einen Link mit /channel/UC… angeben – @Namen gehen nicht (Kanal-ID steht unter „Teilen → Kanal-ID kopieren“)');
+            if (!feed) throw bad('YouTube: Kanal-ID (UC…) oder einen Link mit /channel/UC… angeben – @Namen gehen nicht (Kanal-ID steht unter „Split → Kanal-ID kopieren“)');
             url = feed;
           } else if (!/^https:\/\/\S+$/i.test(raw)) throw bad('Podcast: RSS-Adresse mit https:// angeben');
           return { id: typeof f?.id === 'string' && /^[A-Za-z0-9]{6,20}$/.test(f.id) ? f.id : id(10), type, url, label: str(f?.label, 'Name', { max: 80 }) || (type === 'youtube' ? 'YouTube-Kanal' : 'Podcast') };

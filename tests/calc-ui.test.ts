@@ -13,7 +13,7 @@ describe('number fields take German input', () => {
     expect(parseNum('1.234,5')).toBe(1234.5);
     expect(parseNum('1.234.567')).toBe(1234567);
     expect(parseNum('12.5')).toBe(12.5);
-    expect(parseNum(' 49 € ')).toBe(49);
+    expect(parseNum(' 49 $ ')).toBe(49);
     expect(parseNum('16,7 %')).toBe(16.7);
     expect(parseNum('-3')).toBe(-3);
     for (const bad of ['', '-', ',', 'abc', '1,2,3', '12x']) expect(parseNum(bad), bad).toBeNull();
@@ -41,7 +41,7 @@ describe('editing the input by path', () => {
 
   it('finds the limits and the unit of every path the panel edits', () => {
     expect(leafOf('customers.churn')).toMatchObject({ unit: '% pro Monat', min: 0, max: 100 });
-    expect(leafOf('pricing.plans.3.cap')).toMatchObject({ kind: 'number', unit: '€/Monat' });
+    expect(leafOf('pricing.plans.3.cap')).toMatchObject({ kind: 'number', unit: '$/Monat' });
     expect(leafOf('costs.variable.payment.methods.1.pct')?.desc).toMatch(/Prozent vom Bruttobetrag/);
     expect(leafOf('matrix.customers.4')).toMatchObject({ kind: 'number', max: 100_000_000 });
     expect(leafOf('tax.est.grundfreibetrag')?.desc).toMatch(/Grundfreibetrag/);

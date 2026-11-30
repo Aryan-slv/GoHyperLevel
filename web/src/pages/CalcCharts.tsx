@@ -29,12 +29,12 @@ const fit = (s: string, px: number, bold = false) => {
   const n = Math.max(6, Math.floor((px - 10) / (bold ? 8.2 : 7.1)));
   return s.length > n ? `${s.slice(0, n - 1)}…` : s;
 };
-/** "$−1,234" or "−1.234 €" with a real minus sign. */
+/** "$−1,234" or "−1.234 $" with a real minus sign. */
 const eur = (v: number) => {
   const en = getLocale() === 'en';
   const sign = v < 0 ? '−' : '';
   const num = new Intl.NumberFormat(en ? 'en-US' : 'de-DE', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }).format(Math.abs(v));
-  return en ? `${sign}$${num}` : `${sign}${num} €`;
+  return en ? `${sign}$${num}` : `${sign}${num} $`;
 };
 
 /** Short axis label: 1.200 · 12 Tsd. · 1,2 Mio. (or 1,200 · 12K · 1.2M in English). */

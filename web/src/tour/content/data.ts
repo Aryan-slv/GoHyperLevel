@@ -5,7 +5,7 @@ export const DATA_TOURS: Tour[] = [
   {
     id: 'reports',
     title: 'Berichte & Dashboards',
-    summary: 'Dashboard aus Vorlage, Zeitraum und Filter, teilen, per E-Mail verschicken – und eigene Berichte bauen.',
+    summary: 'Dashboard aus Vorlage, Zeitraum und Filter, Split, per E-Mail verschicken – und eigene Berichte bauen.',
     icon: 'reports',
     group: 'crm',
     perm: 'dashboard',
@@ -13,7 +13,7 @@ export const DATA_TOURS: Tour[] = [
     routes: ['reports'],
     practice: true,
     keywords: 'bericht report dashboard auswertung vorlage widget diagramm kennzahl zeitplan e-mail tv modus prognose',
-    learned: ['Ein Dashboard mit einem Klick aus einer Vorlage anlegen', 'Zeitraum, Vergleich und Filter setzen', 'Dashboards teilen und per E-Mail verschicken', 'Geplante Berichte verwalten', 'Einen eigenen Bericht bauen und speichern'],
+    learned: ['Ein Dashboard mit einem Klick aus einer Vorlage anlegen', 'Zeitraum, Vergleich und Filter setzen', 'Dashboards Split und per E-Mail verschicken', 'Geplante Berichte verwalten', 'Einen eigenen Bericht bauen und speichern'],
     docs: { label: 'Berichte & Dashboards', file: 'reports.de', anchor: 'dashboards' },
     steps: [
       { title: 'Eigene Auswertungen', route: 'reports', target: 'page-head', text: 'Unter Berichte wertest du alle Bereiche aus – Kontakte, Deals, Umsatz, Termine, Anrufe, Tickets … – als Dashboard, als einzelnen Bericht oder als regelmäßige E-Mail.' },
@@ -22,7 +22,7 @@ export const DATA_TOURS: Tour[] = [
       { title: 'Dashboard aus Vorlage', target: 'report-template-use', kind: 'wait', wait: { toast: 'erstellt' }, text: 'Ein Klick legt das Dashboard an. Danach kannst du alles anpassen.', do: 'Klicke bei einer Vorlage auf **Dashboard aus Vorlage**.' },
       { title: 'Dein Dashboard', target: 'report-dash-head', text: 'Oben links wechselst du zwischen allen Dashboards, die du sehen darfst. „Bearbeiten“ verschiebt und vergrößert Widgets, „TV-Modus“ zeigt es als Vollbild für den Bildschirm im Büro.' },
       { title: 'Zeitraum & Filter', target: 'report-filters', text: 'Der Zeitraum gilt für alle Widgets ohne festen Zeitraum. Dazu: Vergleich mit der Vorperiode und automatisches Aktualisieren.' },
-      { title: 'Teilen', target: 'report-share', text: 'Nur ich, das Team dieses Sub-Accounts oder alle Admins. Jede Person sieht dabei nur Zahlen aus Bereichen, auf die sie selbst Zugriff hat.' },
+      { title: 'Split', target: 'report-share', text: 'Nur ich, das Team dieses Sub-Accounts oder alle Admins. Jede Person sieht dabei nur Zahlen aus Bereichen, auf die sie selbst Zugriff hat.' },
       { title: 'Per E-Mail', target: 'report-schedule', text: 'Täglich, wöchentlich oder monatlich an bis zu 20 Adressen – mit Kennzahlen, Vergleich zur Vorperiode und Link zum Dashboard. Gesendet wird über den E-Mail-Versand des Sub-Accounts.' },
       { title: 'Geplante Berichte', route: 'reports/schedules', target: 'reports-schedules', text: 'Alle Zeitpläne mit Empfängern und letztem Versand: Vorschau, jetzt senden, bearbeiten, pausieren oder löschen.' },
       { title: 'Eigener Bericht', route: 'reports/new', target: 'report-config', text: 'Datenquelle wählen (z. B. Deals, Kontakte, Rechnungen, Tickets), dann Darstellung (Kennzahl, Linie, Balken, Torte, Tabelle, Trichter …), Gruppierung, Filter und Zeitraum.' },

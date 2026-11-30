@@ -71,7 +71,7 @@ ${field('street', 'Straße und Hausnummer', { value: c?.address ?? '', auto: 'st
 <div class="row"><div>${field('postal_code', 'PLZ', { value: c?.postal_code ?? '', max: 16, auto: 'postal-code' })}</div><div>${field('city', 'Ort', { value: c?.city ?? '', max: 35, auto: 'address-level2' })}</div><div>${field('country', 'Land (Kürzel)', { value: /^[A-Z]{2}$/i.test(c?.country ?? '') ? String(c.country).toUpperCase() : 'DE', max: 2, auto: 'country' })}</div></div>
 ${field('signed_place', 'Ort der Unterschrift', { value: c?.city ?? '', max: 60 })}
 <label class="check" style="margin-top:16px"><input type="checkbox" name="agree" value="1" required> <span>Ich erteile dieses SEPA-Lastschriftmandat. Ich bin berechtigt, über das Konto zu verfügen, und meine Angaben stimmen.</span></label>
-<p style="margin-top:16px"><button type="submit" style="width:100%;min-height:48px">Mandat verbindlich erteilen</button></p>
+<p style="margin-top:16px"><button type="submit" style="width:100%;min-height:48px">Mandat verbindlich erSplit</button></p>
 </form>
 <p class="muted small">Als Nachweis speichern wir den Zeitpunkt, das IP-Netz (nicht die volle Adresse), einen Fingerabdruck des Browsers und eine Prüfsumme dieses Textes. Der Link gilt nur für dieses Mandat.</p>`;
       return shell(loc, 'SEPA-Lastschriftmandat', inner, error ? 400 : 200);

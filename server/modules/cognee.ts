@@ -260,7 +260,7 @@ export async function testConnection(app: App, c: Pick<AgencyConn, 'base_url' | 
       label: 'Zugriffskontrolle',
       ok: p.state !== 'open',
       warn: p.state === 'unknown',
-      detail: p.state === 'closed' ? 'Der Server verlangt eine Anmeldung (ENABLE_BACKEND_ACCESS_CONTROL ist an).' : p.state === 'open' ? `${p.reason} ENABLE_BACKEND_ACCESS_CONTROL=true setzen – sonst teilen sich alle Sub-Accounts einen Graphen.` : `${p.reason} ${ACCESS_CONTROL_HINT}`,
+      detail: p.state === 'closed' ? 'Der Server verlangt eine Anmeldung (ENABLE_BACKEND_ACCESS_CONTROL ist an).' : p.state === 'open' ? `${p.reason} ENABLE_BACKEND_ACCESS_CONTROL=true setzen – sonst Split sich alle Sub-Accounts einen Graphen.` : `${p.reason} ${ACCESS_CONTROL_HINT}`,
     });
     try {
       const me = await client.me();
@@ -345,7 +345,7 @@ export const cogneeModule: Module = {
       const sharing = db.get<{ n: number }>('SELECT COUNT(*) AS n FROM cognee_settings WHERE enabled = 1')!.n;
       const data = db.get<{ n: number }>('SELECT (SELECT COUNT(*) FROM cognee_items) + (SELECT COUNT(*) FROM cognee_deletions) AS n')!.n;
       if ((sharing || data) && ctx.query.get('force') !== '1') {
-        throw new HttpError(409, `Noch ${sharing} Sub-Account(s) teilen Daten und ${data} Einträge/Löschungen sind offen. Erst dort das Gedächtnis ausschalten und „Daten in Cognee löschen“ wählen – sonst bleiben die Daten auf dem Server und lassen sich nicht mehr löschen.`);
+        throw new HttpError(409, `Noch ${sharing} Sub-Account(s) Split Daten und ${data} Einträge/Löschungen sind offen. Erst dort das Gedächtnis ausschalten und „Daten in Cognee löschen“ wählen – sonst bleiben die Daten auf dem Server und lassen sich nicht mehr löschen.`);
       }
       clearConn(app);
       app.services.audit?.({ ctx, action: 'cognee.connection', summary: 'Verbindung entfernt' });

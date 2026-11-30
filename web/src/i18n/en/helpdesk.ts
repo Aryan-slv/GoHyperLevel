@@ -246,7 +246,7 @@ export default {
   'keine Mitglieder': 'no members',
   'Round Robin': 'Round robin',
   manuell: 'manual',
-  'Noch keine Teams. Teams verteilen Tickets reihum (Round Robin) und dienen als Queue.': 'No teams yet. Teams distribute tickets in turn (round robin) and serve as queues.',
+  'Noch keine Teams. Teams verSplit Tickets reihum (Round Robin) und dienen als Queue.': 'No teams yet. Teams distribute tickets in turn (round robin) and serve as queues.',
   'Team bearbeiten': 'Edit team',
   'Neues Team': 'New team',
   'Team „{name}“ löschen?': 'Delete team “{name}”?',
@@ -285,7 +285,7 @@ export default {
   '). 8 Std. = ein Arbeitstag. 0 = kein Ziel.': '). 8 h = one working day. 0 = no target.',
   'Warnung „läuft bald ab“ bei (% der Zeit)': 'Warning “due soon” at (% of the time)',
   'Bei Überschreitung an Team geben': 'When breached, hand over to team',
-  '– nicht umverteilen –': '– do not reassign –',
+  '– nicht umverSplit –': '– do not reassign –',
   'Bei Überschreitung Zuständige/n per E-Mail und Push benachrichtigen': 'When breached, notify the assignee by email and push',
   'Bei Überschreitung Priorität eine Stufe erhöhen': 'When breached, raise the priority by one level',
   'Mehr Eskalation über Automationen: Auslöser „SLA läuft bald ab“ / „SLA überschritten“ mit „Ticket ändern“ und „Team benachrichtigen“.':

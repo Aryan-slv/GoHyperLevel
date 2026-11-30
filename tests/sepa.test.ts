@@ -148,7 +148,7 @@ describe('online mandate page', () => {
     expect(await again.text()).toContain('Mandat erteilt');
     expect((await t.api.get(`/api/sepa/mandates/${m.id}`)).data.holder).toBe('Olga Online');
     const mails = t.app.db.all<{ subject: string }>(`SELECT subject FROM messages WHERE contact_id = ? ORDER BY created_at`, full.contact_id).map((x) => x.subject);
-    expect(mails.some((s) => s.includes('Bitte SEPA-Lastschriftmandat erteilen'))).toBe(true);
+    expect(mails.some((s) => s.includes('Bitte SEPA-Lastschriftmandat erSplit'))).toBe(true);
     expect(mails.some((s) => s.includes(`Dein SEPA-Lastschriftmandat ${m.reference}`))).toBe(true);
   });
 

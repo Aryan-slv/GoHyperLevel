@@ -69,7 +69,7 @@ export function quoteFigures(doc: QuoteDoc, mode: TaxMode = 'standard'): { max_n
   return { max_net_cents: net, max_discount_percent: r1(disc) };
 }
 
-const eur = (c: number) => `${(c / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+const eur = (c: number) => `${(c / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
 const pct = (n: number) => `${String(r1(n)).replace('.', ',')} %`;
 
 /** Why a quote needs approval under a rule (empty: it does not). */

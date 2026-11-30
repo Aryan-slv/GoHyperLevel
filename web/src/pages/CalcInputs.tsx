@@ -40,7 +40,7 @@ function Plans() {
     });
     setOpen([i + d]);
   };
-  const price = (v: number) => t.locale === 'en' ? `$${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(v)}` : t('{v} €', { v: new Intl.NumberFormat(t.locale, { maximumFractionDigits: 2 }).format(v) });
+  const price = (v: number) => t.locale === 'en' ? `$${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(v)}` : t('{v} $', { v: new Intl.NumberFormat(t.locale, { maximumFractionDigits: 2 }).format(v) });
   return (
     <>
       {plans.map((pl, i) => (
@@ -282,7 +282,7 @@ function CostLine({ p, title }: { p: string; title: string }) {
   const t = useT('panels');
   return (
     <>
-      <h5>{t('{title} (€ pro Monat)', { title })}</h5>
+      <h5>{t('{title} ($ pro Monat)', { title })}</h5>
       <div className="calc-grid-f three">
         <N p={`${p}.per_customer`} label={t('je Kunde')} unit="" compact />
         <N p={`${p}.per_user`} label={t('je Nutzer')} unit="" compact />

@@ -517,7 +517,7 @@ export function pickEnding(endings: Ending[] | undefined, values: Record<string,
 export function formatValue(v: number, format: 'number' | 'currency' | 'percent' = 'number'): string {
   const n = Math.round(v * 100) / 100;
   const base = new Intl.NumberFormat('de-DE', { minimumFractionDigits: format === 'currency' ? 2 : 0, maximumFractionDigits: 2 }).format(n);
-  return format === 'currency' ? `${base} €` : format === 'percent' ? `${base} %` : base;
+  return format === 'currency' ? `${base} $` : format === 'percent' ? `${base} %` : base;
 }
 
 /** "{{score}}" and "{{name}}" in an ending's text become the numbers; unknown names disappear. */

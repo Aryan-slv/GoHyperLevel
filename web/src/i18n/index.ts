@@ -216,7 +216,7 @@ export function setDefaultCurrency(currency: unknown): void {
 }
 
 export const fmtNumber = (n: number, opts?: Intl.NumberFormatOptions) => new Intl.NumberFormat(intlLocale(), opts).format(n || 0);
-/** Cents → "$1,234.50" / "1.234,50 €". */
+/** Cents → "$1,234.50" / "1.234,50 $". */
 export const fmtMoney = (cents: number, currency = defaultCurrency, opts?: Intl.NumberFormatOptions) => new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: currency || defaultCurrency, ...opts }).format((cents || 0) / 100);
 export const fmtDate = (v: string | number | Date, opts?: Intl.DateTimeFormatOptions) => new Date(v).toLocaleDateString(intlLocale(), opts);
 export const fmtDateTime = (v: string | number | Date, opts?: Intl.DateTimeFormatOptions) => new Date(v).toLocaleString(intlLocale(), opts);

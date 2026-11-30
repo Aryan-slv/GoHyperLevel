@@ -13,7 +13,7 @@ export const METRIC_KEYS = METRICS.map((m) => m.key) as MetricKey[];
 /** The figures a scenario is judged by (stored with the scenario, shown in lists and the comparison). */
 export interface Kpis {
   customers: number;
-  /** Price variant of the focus cell ("49 €", "Aktuelle Preise"). */
+  /** Price variant of the focus cell ("49 $", "Aktuelle Preise"). */
   price: string;
   arpu_net: number;
   revenue_net_month: number;
@@ -94,13 +94,13 @@ export function kpisOf(d: Detail): Kpis {
   };
 }
 
-/** "12,50 €" / "7,5 %" / "3,2" / "14 Monate" / "–" for a key figure. */
+/** "12,50 $" / "7,5 %" / "3,2" / "14 Monate" / "–" for a key figure. */
 export function formatKpi(v: number | null | undefined, unit: KpiUnit): string {
   if (v === null || v === undefined || !Number.isFinite(v)) return '–';
   const n = (x: number, digits = 0) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: digits }).format(x);
   switch (unit) {
     case 'eur':
-      return `${n(v, Math.abs(v) < 100 ? 2 : 0)} €`;
+      return `${n(v, Math.abs(v) < 100 ? 2 : 0)} $`;
     case 'pct':
       return `${n(v, 1)} %`;
     case 'ratio':
@@ -197,7 +197,7 @@ export function compactRun(input: CalcInput, r: RunResult, opts: { metric?: Metr
       metric: `${meta.label}${metric === 'margin' ? '' : period === 'year' ? ' pro Jahr' : ' pro Monat'}`,
       metric_key: metric,
       period,
-      unit: meta.unit === 'pct' ? '%' : '€',
+      unit: meta.unit === 'pct' ? '%' : '$',
       customers: r.rows,
       columns: r.columns.map((c) => c.label),
       values: r.matrix.map((row) => row.map((c) => metricValue(c, metric, period))),
@@ -207,7 +207,7 @@ export function compactRun(input: CalcInput, r: RunResult, opts: { metric?: Metr
   });
 }
 
-// --- targets: "how many customers / which price for X € net profit?" ----------------------------------------------------
+// --- targets: "how many customers / which price for X $ net profit?" ----------------------------------------------------
 
 /** Smallest number of customers whose net profit per month (after taxes and Vorsorge) reaches `target`; null: never at these prices. */
 export function customersForNetProfit(input: CalcInput, target: number): number | null {
@@ -225,7 +225,7 @@ export function customersForNetProfit(input: CalcInput, target: number): number 
   return hi;
 }
 
-/** Lowest base price of the reference plan (matrix.plan_index) at which `customers` customers earn `target` net per month; null: not within 100 000 €. */
+/** Lowest base price of the reference plan (matrix.plan_index) at which `customers` customers earn `target` net per month; null: not within 100 000 $. */
 export function priceForNetProfit(input: CalcInput, customers: number, target: number): number | null {
   const plans = input.pricing.plans;
   const ref = Math.min(input.matrix.plan_index, plans.length - 1);
@@ -245,7 +245,7 @@ export function priceForNetProfit(input: CalcInput, customers: number, target: n
 
 /**
  * Break-even report: where the business stops losing money – per price variant (matrix column), plus the optional
- * target ("what do I need for 3 000 € net per month?"). Rounded to cents.
+ * target ("what do I need for 3 000 $ net per month?"). Rounded to cents.
  */
 export function breakevenReport(input: CalcInput, customers: number, target?: number) {
   const { columns, inputs } = columnsOf(input);

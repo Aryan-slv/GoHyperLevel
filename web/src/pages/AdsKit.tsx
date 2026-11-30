@@ -138,7 +138,7 @@ export function AdsModal({ title, onClose, children, wide, footer }: { title: st
   );
 }
 
-/** €-input: shows euros, hands out cents. */
+/** $-input: shows euros, hands out cents. */
 export const toCents = (v: string) => {
   const n = Number(String(v).replace(',', '.'));
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0;

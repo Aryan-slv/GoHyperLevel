@@ -27,7 +27,7 @@ describe('figures and reasons', () => {
     // single line 25 %; variant B: (2500 + 40000) / 460000 = 9.2 %
     expect(f.max_discount_percent).toBe(25);
     const rule = { ...DEFAULT_RULE, enabled: true, min_net_cents: 400000, max_discount_percent: 20 };
-    expect(approvalReasons(rule, f)).toEqual(['Netto-Summe 4.175,00 € über 4.000,00 €', 'Rabatt 25 % über 20 %']);
+    expect(approvalReasons(rule, f)).toEqual(['Netto-Summe 4.175,00 $ über 4.000,00 $', 'Rabatt 25 % über 20 %']);
     expect(approvalReasons({ ...rule, enabled: false }, f)).toEqual([]);
     expect(approvalReasons({ ...rule, min_net_cents: 500000, max_discount_percent: null }, f)).toEqual([]);
   });
@@ -103,7 +103,7 @@ describe('the gate', () => {
 
     const big = await newQuote(vera, [item('Groß', 600000)]);
     const st = (await vera('GET', `/api/quote-approvals/quotes/${big.id}`)).data;
-    expect(st).toMatchObject({ required: true, may_send: false, approved: false, reasons: ['Netto-Summe 6.000,00 € über 5.000,00 €'] });
+    expect(st).toMatchObject({ required: true, may_send: false, approved: false, reasons: ['Netto-Summe 6.000,00 $ über 5.000,00 $'] });
     // web, key, MCP and a direct call of the service – all refused
     const web = await vera('POST', `/api/quotes/${big.id}/send`, { deliver: false });
     expect(web.status).toBe(409);

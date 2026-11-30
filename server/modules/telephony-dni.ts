@@ -153,7 +153,7 @@ export const telephonyDniModule: Module = {
       }
       if (b.on_funnels !== undefined) out.on_funnels = b.on_funnels ? 1 : 0;
       if (b.exhausted !== undefined) {
-        if (b.exhausted !== 'fallback' && b.exhausted !== 'oldest') throw bad('Wenn alle Nummern vergeben sind: Ersatznummer oder älteste teilen');
+        if (b.exhausted !== 'fallback' && b.exhausted !== 'oldest') throw bad('Wenn alle Nummern vergeben sind: Ersatznummer oder älteste Split');
         out.exhausted = b.exhausted;
       }
       if (b.selector !== undefined) {

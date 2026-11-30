@@ -22,7 +22,7 @@ erlaubt man HyperLevel „Apps aus dieser Quelle installieren“.
 - **Web-App im Vollbild** (`/app`): Login bleibt gespeichert, Datei-Upload, Downloads (auch Exporte), Mikrofon für
   das Browser-Telefon und die Mikrofon-Taste des KI-Agenten (Einstellungen → Stimme, [docs/voice.md](voice.md): die Berechtigung fragt die App beim ersten Mal, Wiedergabe ohne Extra-Tipp), externe Links im Browser-Tab, Zurück-Taste blättert zurück.
 - **Links** auf `https://crm.example.com/app/…` (Mails, Chat) öffnen direkt in der App (App Links).
-- **Schnellmenü** (runder Knopf unten links): Aufgabe, Kontakt, Notiz, Sprach-Notiz, Anruf, Neu laden, Link teilen,
+- **Schnellmenü** (runder Knopf unten links): Aufgabe, Kontakt, Notiz, Sprach-Notiz, Anruf, Neu laden, Link Split,
   Fehler melden, App-Einstellungen. Lange auf das App-Symbol drücken: Neue Aufgabe, Sprach-Notiz, Neuer Kontakt,
   Posteingang, Fehler melden.
 - **App-Einstellungen**: Konto und Geräte (andere Geräte abmelden), Mitteilungen je Art, Widget-Aktualisierung
@@ -54,6 +54,7 @@ Seit Version 1.0.3 nutzt die App den ganzen Bildschirm: Die Web-Ansicht reicht b
 sagt es, wenn nicht.
 
 **„Die Seite lädt nicht“** (nativer Bildschirm über der Web-Ansicht) erscheint, wenn
+
 - die Seite geladen wurde, aber nach etwa 6 Sekunden nichts anzeigt (die Web-App ist nicht gestartet),
 - die Web-App selbst „Die App konnte nicht starten“ meldet,
 - eine Seite auch nach 30 Sekunden nicht fertig geladen ist,
@@ -65,12 +66,12 @@ sagt es, wenn nicht.
 Der Bildschirm nennt den Grund, die **letzten Fehler** (Konsolenfehler der Seite, fehlgeschlagene Anfragen, Prüfungen)
 und die **WebView-Version**. Kommt die Seite doch noch, verschwindet er von selbst. Vier Knöpfe:
 
-| Knopf | Was passiert |
-| --- | --- |
-| Neu laden | lädt die Seite neu – oder die Startseite, wenn es keine Seite zum Neuladen gibt |
-| Cache & Offline-Daten löschen | leert Cache, Web-Speicher und Service Worker der Web-Ansicht (die Anmeldung bleibt) und lädt neu |
-| Im Browser öffnen | öffnet die Seite im Browser-Tab – läuft sie dort, liegt es an der WebView des Handys |
-| Diagnose senden | schickt Gerät, App- und WebView-Version, Status und letzte Fehler als Fehlermeldung an das Team („Fehler & Wünsche“, Schwere hoch); ist die App nicht verbunden, öffnet sich stattdessen „Teilen“ |
+| Knopf                         | Was passiert                                                                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Neu laden                     | lädt die Seite neu – oder die Startseite, wenn es keine Seite zum Neuladen gibt                                                                                                                  |
+| Cache & Offline-Daten löschen | leert Cache, Web-Speicher und Service Worker der Web-Ansicht (die Anmeldung bleibt) und lädt neu                                                                                                 |
+| Im Browser öffnen             | öffnet die Seite im Browser-Tab – läuft sie dort, liegt es an der WebView des Handys                                                                                                             |
+| Diagnose senden               | schickt Gerät, App- und WebView-Version, Status und letzte Fehler als Fehlermeldung an das Team („Fehler & Wünsche“, Schwere hoch); ist die App nicht verbunden, öffnet sich stattdessen „Split“ |
 
 **Veraltete WebView.** Die Web-Oberfläche ist für Chrome/WebView **92 oder neuer** gebaut (2021). Ist die
 installierte Version älter, zeigt der Bildschirm einen Hinweis mit Knopf zur Play-Store-Seite von
@@ -105,21 +106,21 @@ oder ein Sub-Account) und je nach Widget weitere Optionen; später über „Widg
 sofort die zuletzt geladenen Daten („vor 3 Min.“), aktualisieren sich im Hintergrund, nach jeder Aktion, beim Öffnen
 der App und über den ↻-Knopf.
 
-| Widget | Größen | Was es kann |
-| --- | --- | --- |
-| Cockpit | 2×2 – 5×3 | Neue Leads heute, offene Deals €, Umsatz Monat, ungelesen, Aufgaben fällig, Termine, Umsatzkurve 30 Tage |
-| Posteingang | 3×2 – 5×4 | Neueste Unterhaltungen mit Kanal-Symbol und Ungelesen-Punkt; Tipp öffnet die Unterhaltung, ↩ antwortet direkt (Kanal wählbar). Option: nur ungelesene |
-| Aufgaben | 2×2 – 5×4 | Heute & überfällig (oder Woche / alle offenen) mit echten Häkchen; „+“ legt eine Aufgabe an (Fälligkeit, Projekt, Diktat) |
-| Termine | 3×2 – 5×3 | Heute und morgen; Tipp: anrufen, navigieren, Meeting öffnen, bestätigen, erschienen/nicht erschienen, absagen |
-| Pipeline | 4×2 – 5×3 | Phasen mit Anzahl und Wert, Top-Deals; Tipp: Phase wechseln, gewonnen/verloren |
-| Projekte | 3×2 – 5×4 | Alle Projekte mit Website-Status (grün/rot), offenen Aufgaben, ungelesenen Nachrichten |
-| Schnellaktionen | 4×1, 2×2, 4×2 | Kontakt, Aufgabe, Notiz, Anruf, Sprach-Notiz, Rechnung, Posteingang – Auswahl einstellbar |
-| Umsatz | 2×2 – 4×2 | Monat, heute, offene Rechnungen (überfällige), Kurve |
-| Anrufe | 3×2 – 5×3 | Verpasste Anrufe mit Mailbox-Hinweis und Rückruf (Handy oder über HyperLevel/Twilio) |
-| Bewertungen | 2×2 – 4×2 | Sterne, Anzahl, Veränderung 30 Tage, neue Bewertungen, neueste Bewertung |
-| Sprach-Notiz | 1×1, 2×1 | Ein Tipp, sprechen – wird Aufgabe (mit Fälligkeit) oder Notiz am genannten Kontakt |
-| Zahl | 1×1, 2×1 | Eine Kennzahl nach Wahl mit Trendpfeil (z. B. Leads heute, Umsatz Monat, ungelesen) |
-| Social | 3×2 – 4×3 | Nächste geplante Beiträge mit Zeit und Kanälen |
+| Widget          | Größen        | Was es kann                                                                                                                                           |
+| --------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cockpit         | 2×2 – 5×3     | Neue Leads heute, offene Deals $, Umsatz Monat, ungelesen, Aufgaben fällig, Termine, Umsatzkurve 30 Tage                                              |
+| Posteingang     | 3×2 – 5×4     | Neueste Unterhaltungen mit Kanal-Symbol und Ungelesen-Punkt; Tipp öffnet die Unterhaltung, ↩ antwortet direkt (Kanal wählbar). Option: nur ungelesene |
+| Aufgaben        | 2×2 – 5×4     | Heute & überfällig (oder Woche / alle offenen) mit echten Häkchen; „+“ legt eine Aufgabe an (Fälligkeit, Projekt, Diktat)                             |
+| Termine         | 3×2 – 5×3     | Heute und morgen; Tipp: anrufen, navigieren, Meeting öffnen, bestätigen, erschienen/nicht erschienen, absagen                                         |
+| Pipeline        | 4×2 – 5×3     | Phasen mit Anzahl und Wert, Top-Deals; Tipp: Phase wechseln, gewonnen/verloren                                                                        |
+| Projekte        | 3×2 – 5×4     | Alle Projekte mit Website-Status (grün/rot), offenen Aufgaben, ungelesenen Nachrichten                                                                |
+| Schnellaktionen | 4×1, 2×2, 4×2 | Kontakt, Aufgabe, Notiz, Anruf, Sprach-Notiz, Rechnung, Posteingang – Auswahl einstellbar                                                             |
+| Umsatz          | 2×2 – 4×2     | Monat, heute, offene Rechnungen (überfällige), Kurve                                                                                                  |
+| Anrufe          | 3×2 – 5×3     | Verpasste Anrufe mit Mailbox-Hinweis und Rückruf (Handy oder über HyperLevel/Twilio)                                                                  |
+| Bewertungen     | 2×2 – 4×2     | Sterne, Anzahl, Veränderung 30 Tage, neue Bewertungen, neueste Bewertung                                                                              |
+| Sprach-Notiz    | 1×1, 2×1      | Ein Tipp, sprechen – wird Aufgabe (mit Fälligkeit) oder Notiz am genannten Kontakt                                                                    |
+| Zahl            | 1×1, 2×1      | Eine Kennzahl nach Wahl mit Trendpfeil (z. B. Leads heute, Umsatz Monat, ungelesen)                                                                   |
+| Social          | 3×2 – 4×3     | Nächste geplante Beiträge mit Zeit und Kanälen                                                                                                        |
 
 Abgemeldet zeigen Widgets „In HyperLevel anmelden“, nach einem Widerruf (Passwortwechsel, „Alle abmelden“, Gerät
 entfernt) „Neu anmelden“ – ein Tipp öffnet die App; ist der Web-Login noch gültig, verbindet sie sich sofort wieder.
@@ -144,7 +145,7 @@ alten Meldungen.
 
 - **App Links**: der Server liefert `/.well-known/assetlinks.json` für die Paket-ID deines Builds (Standard
   `org.gohigh.android`, sonst `PGHL_ANDROID_PACKAGE` bzw. Agentur-Einstellung) mit dem SHA-256 deines
-  Signatur-Zertifikats (`PGHL_ANDROID_CERT_SHA256` oder *Agentur → Android-App*). Ohne Fingerabdruck bleibt die Datei
+  Signatur-Zertifikats (`PGHL_ANDROID_CERT_SHA256` oder _Agentur → Android-App_). Ohne Fingerabdruck bleibt die Datei
   leer und Links öffnen im Browser. Eigenen Build: siehe [android/README.md](../android/README.md).
 - **APK hochladen**: `PUT /api/mobile/app` mit `x-version-code`, `x-version-name`, `x-changelog`, optional
   `x-min-supported-code` (ältere Versionen müssen dann aktualisieren).

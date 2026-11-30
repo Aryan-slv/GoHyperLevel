@@ -14,13 +14,13 @@ class FormatTest {
     private val now = Instant.parse("2026-10-04T08:00:00Z").toEpochMilli()
 
     @Test fun money() {
-        assertEquals("1.234 €", Fmt.money(123_400))
-        assertEquals("12,50 €", Fmt.money(1_250))
-        assertEquals("0 €", Fmt.money(0))
-        assertEquals("980 €", Fmt.moneyShort(98_000))
-        assertEquals("1,2k €", Fmt.moneyShort(123_400))
-        assertEquals("48k €", Fmt.moneyShort(4_812_300))
-        assertEquals("1,5 Mio. €", Fmt.moneyShort(150_000_000))
+        assertEquals("1.234 $", Fmt.money(123_400))
+        assertEquals("12,50 $", Fmt.money(1_250))
+        assertEquals("0 $", Fmt.money(0))
+        assertEquals("980 $", Fmt.moneyShort(98_000))
+        assertEquals("1,2k $", Fmt.moneyShort(123_400))
+        assertEquals("48k $", Fmt.moneyShort(4_812_300))
+        assertEquals("1,5 Mio. $", Fmt.moneyShort(150_000_000))
         assertEquals("12 $", Fmt.moneyShort(1_200, "USD"))
     }
 

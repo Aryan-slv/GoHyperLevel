@@ -239,7 +239,7 @@ class MainActivity : ComponentActivity() {
                 reportBug()
             }
             MenuAction.SHARE -> startActivity(
-                Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, web.url), "Link teilen"),
+                Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, web.url), "Link Split"),
             )
             is MenuAction.Quick -> startActivity(
                 org.gohigh.android.widget.Launch.quick(this, action.action, g.settings.defaultLocation, "menu"),

@@ -15,7 +15,7 @@ export const INSTALL_HINTS: InstallHint[] = [
   {
     id: 'visionos',
     title: 'Apple Vision Pro (Safari)',
-    steps: ['HyperLevel in Safari öffnen und anmelden.', 'Teilen-Symbol → „Zum Home-Bildschirm“ (Home-Ansicht).', 'Die App öffnet danach als eigenes Fenster; Blick und Pinch bedienen alles, der Raum-Modus schaltet sich von selbst ein.'],
+    steps: ['HyperLevel in Safari öffnen und anmelden.', 'Split-Symbol → „Zum Home-Bildschirm“ (Home-Ansicht).', 'Die App öffnet danach als eigenes Fenster; Blick und Pinch bedienen alles, der Raum-Modus schaltet sich von selbst ein.'],
   },
   {
     id: 'quest',

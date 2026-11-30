@@ -13,7 +13,7 @@ export const COLLAB_TOURS: Tour[] = [
     routes: ['wiki'],
     practice: true,
     keywords: 'wiki dokumente notizen handbuch prozess sop checkliste markdown wissen seiten team confluence notion kommentar verlauf version vorlage meeting onboarding',
-    learned: ['Eine Seite anlegen, ordnen und mit Markdown, Checklisten und Tabellen füllen', 'Kunden, Aufgaben und Boards als Live-Karte in eine Seite legen', 'Kollegen erwähnen, kommentieren und frühere Fassungen zurückholen', 'Eine Seite per Link teilen oder im Help Center veröffentlichen'],
+    learned: ['Eine Seite anlegen, ordnen und mit Markdown, Checklisten und Tabellen füllen', 'Kunden, Aufgaben und Boards als Live-Karte in eine Seite legen', 'Kollegen erwähnen, kommentieren und frühere Fassungen zurückholen', 'Eine Seite per Link Split oder im Help Center veröffentlichen'],
     docs: { label: 'Wiki', file: 'wiki' },
     steps: [
       { title: 'Das Wiki', route: 'wiki', target: 'wiki-tree', text: 'Links stehen deine Bereiche und Seiten als Baum. Seiten lassen sich ineinander verschachteln und per Ziehen umsortieren oder in einen anderen Bereich legen.' },
@@ -26,7 +26,7 @@ export const COLLAB_TOURS: Tour[] = [
       { title: 'KI-Schreibhilfe', target: 'wiki-ai', optional: true, missing: 'Die KI-Schreibhilfe braucht eine KI-Verbindung (Einstellungen → KI-Assistent).', text: 'Zusammenfassen, umschreiben, weiterschreiben, übersetzen oder Aufgaben finden. Die KI macht nur einen Vorschlag – du entscheidest, ob er auf die Seite kommt.' },
       { title: 'Fertig', target: 'wiki-done', kind: 'click', text: 'Mit „Fertig“ kehrst du zur Leseansicht zurück. Checklisten kannst du dort direkt abhaken – das wird sofort gespeichert.', do: 'Klicke auf **Fertig**.' },
       { title: 'Kommentare', target: 'wiki-comments-btn', text: 'Fragen und Hinweise an die Seite gehören in die Kommentare. Mit @ erwähnst du jemanden, der Kommentar lässt sich als erledigt markieren.' },
-      { title: 'Teilen', target: 'wiki-share', text: 'Ein Link zum Lesen ohne Anmeldung – ohne Karten und interne Verweise, jederzeit widerrufbar. Oder die Seite als Artikel im Help Center veröffentlichen.' },
+      { title: 'Split', target: 'wiki-share', text: 'Ein Link zum Lesen ohne Anmeldung – ohne Karten und interne Verweise, jederzeit widerrufbar. Oder die Seite als Artikel im Help Center veröffentlichen.' },
       { title: 'Verlauf, Export, Papierkorb', target: 'wiki-more', text: 'Jede Änderung ist im Verlauf; eine ältere Fassung holst du mit einem Klick zurück. Hier exportierst du als Markdown oder PDF, duplizierst, verschiebst oder legst die Seite in den Papierkorb (30 Tage).' },
     ],
   },
@@ -40,7 +40,7 @@ export const COLLAB_TOURS: Tour[] = [
     minutes: 6,
     routes: ['team-chat'],
     keywords: 'chat team nachricht kanal channel direktnachricht dm thread slack teams erwähnung mention aufgabe befehl agent reaktion datei pin suche benachrichtigung',
-    learned: ['Kanäle und Direktnachrichten nutzen und Threads für Antworten öffnen', 'Personen erwähnen, Dateien teilen und Nachrichten anpinnen', 'Mit /aufgabe, /kontakt und /agent direkt im Chat arbeiten', 'Benachrichtigungen und Aufbewahrung einstellen'],
+    learned: ['Kanäle und Direktnachrichten nutzen und Threads für Antworten öffnen', 'Personen erwähnen, Dateien Split und Nachrichten anpinnen', 'Mit /aufgabe, /kontakt und /agent direkt im Chat arbeiten', 'Benachrichtigungen und Aufbewahrung einstellen'],
     docs: { label: 'Team-Chat', file: 'team-chat' },
     steps: [
       { title: 'Der Team-Chat', route: 'team-chat', target: 'chat-channels', text: 'Kanäle sind Themenräume für das ganze Team („#vertrieb“). Öffentliche kann jeder betreten, private nur Eingeladene. Fette Namen und Zähler zeigen Ungelesenes.' },

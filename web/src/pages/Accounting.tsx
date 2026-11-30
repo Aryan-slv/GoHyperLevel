@@ -380,13 +380,13 @@ function ReceiptEditor({ id, accounts, onClose }: { id: string; accounts: any[];
           </Field>
         </div>
         <div className="grid3">
-          <Field label={t('Netto (€)')}>
+          <Field label={t('Netto ($)')}>
             <EuroInput value={f.net} onChange={set('net')} />
           </Field>
-          <Field label={t('Steuer (€)')}>
+          <Field label={t('Steuer ($)')}>
             <EuroInput value={f.vat} onChange={set('vat')} />
           </Field>
-          <Field label={t('Brutto (€)')}>
+          <Field label={t('Brutto ($)')}>
             <EuroInput value={f.gross} onChange={set('gross')} />
           </Field>
         </div>
@@ -566,7 +566,7 @@ function NewEntry({ accounts, lockedThrough, onClose, onDone }: { accounts: any[
             <tr>
               <th>{t('Soll')}</th>
               <th>{t('Haben')}</th>
-              <th>{t('Betrag (€, brutto)')}</th>
+              <th>{t('Betrag ($, brutto)')}</th>
               <th>{t('Steuer')}</th>
               <th />
             </tr>

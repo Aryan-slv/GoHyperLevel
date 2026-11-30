@@ -44,7 +44,7 @@ const ownerFor = (app: App, locationId: string): string | null =>
   null;
 
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 : 0);
-const euro = (cents: number) => `${Math.round(cents / 100).toLocaleString('de-DE')} €`;
+const euro = (cents: number) => `${Math.round(cents / 100).toLocaleString('de-DE')} $`;
 
 /** The "Learnings" page: what worked, by numbers – read by people and by agents (wiki is agent knowledge). */
 export function learningsMarkdown(app: App, locationId: string): string {

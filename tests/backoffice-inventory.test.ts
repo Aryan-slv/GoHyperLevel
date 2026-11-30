@@ -104,7 +104,7 @@ describe('stock movements, moving-average cost and valuation', () => {
     const places = (await t.api.get('/api/inventory/places')).data;
     const main = places.find((p: any) => p.is_default);
     const lager2 = (await t.api.post('/api/inventory/places', { name: 'Außenlager' })).data;
-    // 10 @ 10,00 € then 10 @ 20,00 € → 20 pieces at 15,00 €.
+    // 10 @ 10,00 $ then 10 @ 20,00 $ → 20 pieces at 15,00 $.
     expect((await move({ article_id: a.id, type: 'receipt', qty: 10, unit_cost_cents: 1000, place_id: main.id })).data.balance).toBe(10);
     const r2 = await move({ article_id: a.id, type: 'receipt', qty: 10, unit_cost_cents: 2000, place_id: main.id });
     expect(r2.data.balance).toBe(20);

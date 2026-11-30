@@ -52,7 +52,7 @@ const TOOLS = [
     name: 'ghl_ads_create_campaign',
     title: 'Anzeigenkampagne anlegen (pausiert)',
     description:
-      'Legt eine Anzeigenkampagne für Meta (Facebook/Instagram) oder Google Ads als ENTWURF an und liefert die Prüfung (Einstellungen, Warnungen, Fehler). Alles wird PAUSIERT angelegt – es wird kein Geld ausgegeben. Mit publish_paused=true wird die geprüfte Kampagne zusätzlich pausiert bei der Plattform angelegt; aktiviert wird sie nur von einer Person (ghl_ads_update_status erzeugt nur eine Freigabe). Beträge in der Währung des Kontos (z. B. 20 = 20 €). Meta: goal leads mit kind lead_form braucht lead_form_id, website-Anzeigen ein Bild (media_upload_ids aus der Mediathek). Google: kind search (keywords, headlines ≥3 à ≤30 Zeichen, descriptions ≥2 à ≤90) oder pmax.',
+      'Legt eine Anzeigenkampagne für Meta (Facebook/Instagram) oder Google Ads als ENTWURF an und liefert die Prüfung (Einstellungen, Warnungen, Fehler). Alles wird PAUSIERT angelegt – es wird kein Geld ausgegeben. Mit publish_paused=true wird die geprüfte Kampagne zusätzlich pausiert bei der Plattform angelegt; aktiviert wird sie nur von einer Person (ghl_ads_update_status erzeugt nur eine Freigabe). Beträge in der Währung des Kontos (z. B. 20 = 20 $). Meta: goal leads mit kind lead_form braucht lead_form_id, website-Anzeigen ein Bild (media_upload_ids aus der Mediathek). Google: kind search (keywords, headlines ≥3 à ≤30 Zeichen, descriptions ≥2 à ≤90) oder pmax.',
     inputSchema: obj(
       {
         ...LOC,
@@ -148,7 +148,7 @@ const TOOLS = [
     name: 'ghl_ads_update_budget',
     title: 'Budget ändern (Freigabe nötig)',
     description:
-      'Beantragt eine Budgetänderung einer Kampagne (Betrag in Kontowährung, z. B. 35 = 35 €). Läuft NIE direkt: es entsteht eine Freigabe, die eine Person in der Oberfläche (Anzeigen → Freigaben) bestätigen muss. Das Tageslimit des Sub-Accounts gilt.',
+      'Beantragt eine Budgetänderung einer Kampagne (Betrag in Kontowährung, z. B. 35 = 35 $). Läuft NIE direkt: es entsteht eine Freigabe, die eine Person in der Oberfläche (Anzeigen → Freigaben) bestätigen muss. Das Tageslimit des Sub-Accounts gilt.',
     inputSchema: obj({ ...LOC, campaign_id: { type: 'string' }, daily_budget: { type: 'number' }, lifetime_budget: { type: 'number' } }, ['location_id', 'campaign_id']),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     run: (call: Caller, a: any) => {

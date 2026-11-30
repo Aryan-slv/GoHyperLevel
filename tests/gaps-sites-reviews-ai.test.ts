@@ -97,7 +97,7 @@ describe('prompt optimizer', () => {
       const sys = JSON.stringify(body.system ?? '');
       if (sys.includes('prüfst streng')) return JSON.stringify(body.messages[0].content.includes('kostenlos') ? { pass: false, score: 2, reason: 'Nennt einen Preis' } : { pass: true, score: 9, reason: 'ok' });
       if (sys.includes('verbesserst')) return JSON.stringify({ instructions: 'Du beantwortest Fragen von Kunden. Das Erstgespräch ist kostenlos.', changes: ['Regel zum Erstgespräch ergänzt'] });
-      return 'Das kostet 99 €.';
+      return 'Das kostet 99 $.';
     };
     calls.length = 0;
     const run = (await t.api.post(`/api/prompt-lab/${suite.id}/run`)).data;

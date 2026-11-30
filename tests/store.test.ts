@@ -64,7 +64,7 @@ beforeAll(async () => {
   // products: a mug with two colours in stock, an e-book (7 %), a gift card
   ids.mug = (await t.api.post('/api/products', { name: 'Tasse', description: 'Steingut, **spülmaschinenfest**', price_cents: 1000, tax_rate: 19 })).data.id;
   ids.book = (await t.api.post('/api/products', { name: 'E-Book', price_cents: 934, tax_rate: 7 })).data.id;
-  ids.gift = (await t.api.post('/api/products', { name: 'Geschenkgutschein 25 €', price_cents: 2500, tax_rate: 19 })).data.id;
+  ids.gift = (await t.api.post('/api/products', { name: 'Geschenkgutschein 25 $', price_cents: 2500, tax_rate: 19 })).data.id;
   const main = (await t.api.post('/api/inventory/articles', { sku: 'TASSE', name: 'Tasse', product_id: ids.mug })).data;
   ids.red = (await t.api.post('/api/inventory/articles', { sku: 'TASSE-ROT', name: 'Tasse rot', variant: 'Rot', parent_id: main.id, initial_qty: 5 })).data.id;
   ids.blue = (await t.api.post('/api/inventory/articles', { sku: 'TASSE-BLAU', name: 'Tasse blau', variant: 'Blau', parent_id: main.id, initial_qty: 0 })).data.id;
@@ -283,7 +283,7 @@ describe('cart, quote and checkout', () => {
     expect(t.app.db.get<any>('SELECT balance_cents FROM gift_cards WHERE id = ?', card.id)!.balance_cents).toBe(501);
     expect(t.app.db.get<any>('SELECT method, amount_cents FROM invoice_payments WHERE invoice_id = ?', o.invoice_id)).toMatchObject({ method: 'Gutschein', amount_cents: 999 });
     expect(t.app.db.get<any>('SELECT status FROM invoices WHERE id = ?', o.invoice_id)!.status).toBe('paid');
-    // a part: 5,01 € left on the card, the rest through Mollie; held until paid, released when the payment lapses
+    // a part: 5,01 $ left on the card, the rest through Mollie; held until paid, released when the payment lapses
     const part = await pub('/checkout', buyer({ items: [{ product_id: ids.mug, article_id: ids.red, qty: 1 }], gift_code: card.code }));
     const o2 = order(part.data.order.number);
     const s2 = t.app.db.get<any>('SELECT * FROM pay_sessions WHERE id = ?', o2.pay_session_id)!;
@@ -372,7 +372,7 @@ describe('pages and blocks', () => {
     expect(html).toContain(`name="add_product" value="${ids.mug}"`);
     expect(html).toContain(`value="${ids.red}"`);
     expect(html).toContain('Blau – ausverkauft');
-    expect(html).toMatch(/ab 11,90\s€/u);
+    expect(html).toMatch(/ab 11,90\s$/u);
     expect(html.match(/\.sgrid\{display:grid/g)).toHaveLength(1);
     expect(html).toContain('inkl. 19 % USt., zzgl. Versand');
     expect(html).toContain('/p/x/produkt?product=tasse');
@@ -390,7 +390,7 @@ describe('snapshots and DSGVO', () => {
     const other = (await t.api.post('/api/locations', { name: 'Filiale' })).data.id;
     applySnapshot(t.app, other, data);
     const products = t.app.db.all<any>('SELECT p.name, s.published, s.collection_ids FROM store_products s JOIN products p ON p.id = s.product_id WHERE s.location_id = ? ORDER BY p.name', other);
-    expect(products.map((p) => p.name)).toEqual(expect.arrayContaining(['Tasse', 'E-Book', 'Geschenkgutschein 25 €']));
+    expect(products.map((p) => p.name)).toEqual(expect.arrayContaining(['Tasse', 'E-Book', 'Geschenkgutschein 25 $']));
     const col = t.app.db.get<any>('SELECT id FROM store_collections WHERE location_id = ?', other)!;
     expect(JSON.parse(products.find((p) => p.name === 'Tasse').collection_ids)).toEqual([col.id]);
     expect(JSON.parse(t.app.db.get<any>('SELECT data FROM store_settings WHERE location_id = ?', other)!.data)).toMatchObject({ enabled: false, name: 'Kaffeeladen' });

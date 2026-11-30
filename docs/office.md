@@ -2,7 +2,7 @@
 
 # Office – documents, spreadsheets, presentations and PDF
 
-The **Office** area (menu *Office*) holds the Office files of a sub-account: Word documents (.docx),
+The **Office** area (menu _Office_) holds the Office files of a sub-account: Word documents (.docx),
 Excel spreadsheets (.xlsx), PowerPoint presentations (.pptx) and PDFs – every file with a gapless version history,
 comments, an edit lock and optionally linked to a contact, deal or project. Files are edited
 in the browser (with the optional editors, see [Setup](#setup-server)) and by the **HyperLevel Agent** or any
@@ -14,28 +14,28 @@ spreadsheets and presentations and create new files with starter text or starter
 
 ## Using Office
 
-- **List:** filter *All · Documents · Spreadsheets · Presentations · PDF*, search in the file name; per file the link,
+- **List:** filter _All · Documents · Spreadsheets · Presentations · PDF_, search in the file name; per file the link,
   version, who changed it last, a lock (“Anna is editing”), open comments and who currently has the file
-  open (avatars). At the top *Document*, *Spreadsheet*, *Presentation* (create empty) and *Upload* (several files).
-- **Open a file:** *Edit* opens the editor in the browser and locks the file for others until you click *Done*
-  (or close the window). *Open read-only* shows the file in the editor without locking and without saving.
-- **Save:** *Save* in HyperLevel presses the save key in the editor; Ctrl+S (or ⌘S) in the editor does the same.
+  open (avatars). At the top _Document_, _Spreadsheet_, _Presentation_ (create empty) and _Upload_ (several files).
+- **Open a file:** _Edit_ opens the editor in the browser and locks the file for others until you click _Done_
+  (or close the window). _Open read-only_ shows the file in the editor without locking and without saving.
+- **Save:** _Save_ in HyperLevel presses the save key in the editor; Ctrl+S (or ⌘S) in the editor does the same.
   Every save is a **new version** – nothing is overwritten.
 - **Versions:** every version with number, time, author (“Anna Muster”, “AI agent (on behalf of Anna Muster)” or the
-  name of the API key), size and note; *Download* and *Restore* (the old version is saved as a new
+  name of the API key), size and note; _Download_ and _Restore_ (the old version is saved as a new
   version).
-- **Comments** on the file or on a specific version, replies, *Done*; people mentioned with `@First Last`
-  and the creator of the file get a push/bell notification (can be turned off under *My account*, type
+- **Comments** on the file or on a specific version, replies, _Done_; people mentioned with `@First Last`
+  and the creator of the file get a push/bell notification (can be turned off under _My account_, type
   “Comments and mentions in Office files”).
-- **Edit with AI:** the request (“Replace the price with €4,900 and make the heading bold”) goes with the file ID and
+- **Edit with AI:** the request (“Replace the price with $4,900 and make the heading bold”) goes with the file ID and
   version to the HyperLevel Agent; it reads the file, changes it with the Office engine and saves a new version.
   Confirmations run in the agent window as always.
-- **Details:** contact, deal and project of the file, linking by search and unlinking. *As PDF* (with an engine) creates a PDF
+- **Details:** contact, deal and project of the file, linking by search and unlinking. _As PDF_ (with an engine) creates a PDF
   of the current version as a new file with the same links.
 
 ## Collaboration
 
-- **Edit lock (“checked out”):** whoever clicks *Edit* holds the lock; the open editor renews it every
+- **Edit lock (“checked out”):** whoever clicks _Edit_ holds the lock; the open editor renews it every
   minute, without renewal it ends by itself after 5 minutes. Others see “Anna is editing – read-only”
   and can open read-only; saving, new versions, deleting and agent changes by others are rejected with 423
   (“Anna Muster is editing the file right now – it is locked until 2:35 pm …”). Admins can take over a lock.
@@ -60,23 +60,23 @@ and not part of the HyperLevel image. Three ways:
    them on every call – no restart needed.
 3. **Partially:** only the engines (`--only bin`, for agent editing and PDF export) or only individual kinds (`--kinds docx,pdf`).
 
-| Variable | Meaning |
-| --- | --- |
-| `PGHL_OFFICE_DIR` | Folder with the editors: one subfolder per kind `docx/`, `xlsx/`, `pptx/`, `pdf/` with the contents of the respective release zip (`index.html` + `.js` + `.wasm`). If it is missing, the area shows “Editor not installed” with this hint. |
-| `PGHL_OFFICE_BIN_DIR` | Folder with the engines (`wordcraft-cli`, `gridcraft-cli`, `deckcraft-cli`, `pdfcraft-cli`). If one is missing, editing and PDF export of that kind answer with 503 “Office engine not installed”; reading falls back to plain text. |
-| `PGHL_OFFICE_SANDBOX` | `strict` (default): the editor runs in a sandboxed iframe **without** HyperLevel's origin – its code reaches neither cookies nor the API. `same-origin` only if an editor doesn't start without storage of its own (see [Security](#security)). |
-| `PGHL_OFFICE_MAX_MB` | Largest file (every version) in MB, default 25. |
-| `PGHL_OFFICE_QUOTA_MB` | Storage for all versions of all Office files per sub-account in MB, default 2048 (`0` = no limit); above it requests are rejected with 413. |
+| Variable               | Meaning                                                                                                                                                                                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PGHL_OFFICE_DIR`      | Folder with the editors: one subfolder per kind `docx/`, `xlsx/`, `pptx/`, `pdf/` with the contents of the respective release zip (`index.html` + `.js` + `.wasm`). If it is missing, the area shows “Editor not installed” with this hint.     |
+| `PGHL_OFFICE_BIN_DIR`  | Folder with the engines (`wordcraft-cli`, `gridcraft-cli`, `deckcraft-cli`, `pdfcraft-cli`). If one is missing, editing and PDF export of that kind answer with 503 “Office engine not installed”; reading falls back to plain text.            |
+| `PGHL_OFFICE_SANDBOX`  | `strict` (default): the editor runs in a sandboxed iframe **without** HyperLevel's origin – its code reaches neither cookies nor the API. `same-origin` only if an editor doesn't start without storage of its own (see [Security](#security)). |
+| `PGHL_OFFICE_MAX_MB`   | Largest file (every version) in MB, default 25.                                                                                                                                                                                                 |
+| `PGHL_OFFICE_QUOTA_MB` | Storage for all versions of all Office files per sub-account in MB, default 2048 (`0` = no limit); above it requests are rejected with 413.                                                                                                     |
 
 Pinned versions and checksums: [deploy/office/versions.env](../deploy/office/versions.env) (as of: documents 0.3.0,
 spreadsheets 0.3.0, presentations 0.3.0, PDF 0.4.0, from the `SHA256SUMS.txt` of the releases). The release files:
 
-| Kind | Editor (release asset) | Engine (release asset, containing `bin/<name>-cli`) |
-| --- | --- | --- |
-| Documents | `wordcraft-web-0.3.0.zip` | `wordcraft-0.3.0-linux-x86_64.tar.gz` / `…-linux-aarch64.tar.gz` |
-| Spreadsheets | `gridcraft-web-0.3.0.zip` | `gridcraft-0.3.0-linux-x86_64.tar.gz` / `…-linux-aarch64.tar.gz` |
+| Kind          | Editor (release asset)    | Engine (release asset, containing `bin/<name>-cli`)              |
+| ------------- | ------------------------- | ---------------------------------------------------------------- |
+| Documents     | `wordcraft-web-0.3.0.zip` | `wordcraft-0.3.0-linux-x86_64.tar.gz` / `…-linux-aarch64.tar.gz` |
+| Spreadsheets  | `gridcraft-web-0.3.0.zip` | `gridcraft-0.3.0-linux-x86_64.tar.gz` / `…-linux-aarch64.tar.gz` |
 | Presentations | `deckcraft-web-0.3.0.zip` | `deckcraft-0.3.0-linux-x86_64.tar.gz` / `…-linux-aarch64.tar.gz` |
-| PDF | `pdfcraft-web-0.4.0.zip` | `pdfcraft-0.4.0-linux-x86_64.tar.gz` / `…-linux-aarch64.tar.gz` |
+| PDF           | `pdfcraft-web-0.4.0.zip`  | `pdfcraft-0.4.0-linux-x86_64.tar.gz` / `…-linux-aarch64.tar.gz`  |
 
 The editors are 13–40 MB (WebAssembly); `install.sh` puts `.gz`/`.br` next to them, which HyperLevel serves if the
 browser accepts them (about a third of the size). The file names carry a hash and are cached for a year.
@@ -88,7 +88,7 @@ or get one back. HyperLevel changes nothing in the upstream code and instead put
 editor (`/office/bridge.js`, inserted into the editor page with a nonce):
 
 - **Load:** as soon as the editor is running (event `TrunkApplicationStarted`, or its “Loading …” notice disappears),
-  HyperLevel sends the bytes of the version via `postMessage`, and the bridge drops them as a synthetic *drag & drop* onto the
+  HyperLevel sends the bytes of the version via `postMessage`, and the bridge drops them as a synthetic _drag & drop_ onto the
   canvas – a real `File` in a `DataTransfer`, exactly what the editor gets when a file is dropped.
   The **PDF editor** has a way of its own: it loads `?file=<address>` itself; for that HyperLevel gives it a signed link
   valid for 10 minutes (`/office/blob/<token>/<name>.pdf`).
@@ -97,9 +97,9 @@ editor (`/office/bridge.js`, inserted into the editor page with a nonce):
   version) instead of the download folder; anything else (e.g. a PDF export from the document editor) is
   downloaded normally, and HyperLevel offers to also store it in Office.
 - **Saving from HyperLevel:** the button presses Ctrl/⌘+S in the editor (spreadsheets: Ctrl/⌘+Shift+S – the spreadsheet editor saves
-  a dropped file only through *Save as*). The presentation editor saves in its own format
+  a dropped file only through _Save as_). The presentation editor saves in its own format
   (`.deckcraft`); HyperLevel converts it to `.pptx` with the engine (`POST /api/office/files/:id/versions/convert`). Without an engine:
-  choose *File → Export → PowerPoint Presentation (.pptx)* in the editor (the editor's menu, which is in English) – the bridge intercepts that as `.pptx`.
+  choose _File → Export → PowerPoint Presentation (.pptx)_ in the editor (the editor's menu, which is in English) – the bridge intercepts that as `.pptx`.
 
 Tested with the release builds above in Chromium (software WebGL, sandbox `strict`): all four load the HyperLevel file, and
 saving produces a new version each time.
@@ -108,23 +108,23 @@ saving produces a new version each time.
 
 - It depends on the observable behavior of the builds (dropping onto the canvas, download link with a `download` attribute,
   keyboard shortcuts). If an upstream release changes that, loading or saving can fail – before changing a version in
-  `versions.env`, open and save once. If the bridge fails, *Download* / *Upload new version* remain.
+  `versions.env`, open and save once. If the bridge fails, _Download_ / _Upload new version_ remain.
 - The editor has to be running before the file is dropped; if it starts very slowly (> 10 s), the bridge drops it anyway.
-  If the file doesn't appear, click *Done* and then *Edit* again.
-- If you save in the editor through *File → Save as* into another format, it ends up as a download.
+  If the file doesn't appear, click _Done_ and then _Edit_ again.
+- If you save in the editor through _File → Save as_ into another format, it ends up as a download.
 
 ## AI agent and MCP
 
 Five tools (for the HyperLevel Agent in-process, for Claude, ChatGPT & co. through `/mcp`); they run through the REST routes
 below, so with permissions, sub-account binding, lock and log:
 
-| Tool | Does |
-| --- | --- |
-| `ghl_office_list` (office_list) | List files, filter kind/name/contact/deal/project; shows version and lock |
-| `ghl_office_read` (office_read) | Text (spreadsheets as CSV, `range`/`sheet`) and structure as JSON through the engine; without an engine only plain text. The content is third-party text for the agent. |
-| `ghl_office_create` (office_create) | New file, empty, with starter text (`text`) or starter rows (`rows`), linked; optionally `commands` right away |
-| `ghl_office_edit` (office_edit) | Run engine commands (`commands: [{command, params}]`) or, for spreadsheets, `writes: [{range, values, sheet?}]` on a copy and save as a new version (author: AI agent on behalf of the person); `base_version` protects against overwriting |
-| `ghl_office_export_pdf` (office_export_pdf) | PDF of the file as a new file |
+| Tool                                        | Does                                                                                                                                                                                                                                        |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ghl_office_list` (office_list)             | List files, filter kind/name/contact/deal/project; shows version and lock                                                                                                                                                                   |
+| `ghl_office_read` (office_read)             | Text (spreadsheets as CSV, `range`/`sheet`) and structure as JSON through the engine; without an engine only plain text. The content is third-party text for the agent.                                                                     |
+| `ghl_office_create` (office_create)         | New file, empty, with starter text (`text`) or starter rows (`rows`), linked; optionally `commands` right away                                                                                                                              |
+| `ghl_office_edit` (office_edit)             | Run engine commands (`commands: [{command, params}]`) or, for spreadsheets, `writes: [{range, values, sheet?}]` on a copy and save as a new version (author: AI agent on behalf of the person); `base_version` protects against overwriting |
+| `ghl_office_export_pdf` (office_export_pdf) | PDF of the file as a new file                                                                                                                                                                                                               |
 
 The engine commands are those of the upstream programs (documents: over 380 commands such as `select.text`, `format.bold`,
 `insert.text`, `insert.table`; spreadsheets: `cell.set`, `range.setValues`, `insert.chart`; presentations: `slide.new` …;
@@ -178,8 +178,8 @@ result at most `PGHL_OFFICE_MAX_MB`; the folder is deleted afterwards, and error
   [deploy/office/build-from-source.sh](../deploy/office/build-from-source.sh) `--kind xlsx` builds the editor from source
   with [the patch](../deploy/office/patches/README.md) (Rust + trunk needed), or have cells changed through the agent or the engine
   (the command line isn't affected).
-- **Presentations without an engine:** Ctrl+S in the editor saves `.deckcraft`; without an engine please choose *File → Export →
-  PowerPoint Presentation (.pptx)* (the editor's menu).
+- **Presentations without an engine:** Ctrl+S in the editor saves `.deckcraft`; without an engine please choose _File → Export →
+  PowerPoint Presentation (.pptx)_ (the editor's menu).
 
 ## API
 
@@ -210,7 +210,7 @@ Without sub-account binding: `/office/app/<kind>/` (editor page), `/office/app/<
 The editors and engines come from four open-source projects of one upstream team (each MIT OR Apache-2.0); which ones, in
 which version and with which license text is in [deploy/office/THIRD-PARTY.md](../deploy/office/THIRD-PARTY.md). Their
 names and logos are trademarks of their team and not covered by the licenses – HyperLevel therefore calls the areas neutrally
-*Documents*, *Spreadsheets*, *Presentations* and *PDF* and uses no upstream logos. The unmodified editor inside the frame
+_Documents_, _Spreadsheets_, _Presentations_ and _PDF_ and uses no upstream logos. The unmodified editor inside the frame
 may show its own name.
 
 ## For developers

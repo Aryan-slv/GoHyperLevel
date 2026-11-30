@@ -118,7 +118,7 @@ export function CloudSettingsForm() {
     const disc = Number(f.yearly_discount_percent) || 0;
     if (!Number.isFinite(m) || m <= 0) return '–';
     const y = Math.round((m * 12 * (1 - disc / 100)) / 100);
-    return `${euro(m)} € im Monat · ${y.toLocaleString('de-DE')} € im Jahr (${euro(Math.round((y * 100) / 12))} € je Monat)`;
+    return `${euro(m)} $ im Monat · ${y.toLocaleString('de-DE')} $ im Jahr (${euro(Math.round((y * 100) / 12))} $ je Monat)`;
   };
   const copy = (t: string) => {
     void navigator.clipboard?.writeText(t).then(() => toast('Kopiert'), () => undefined);
@@ -133,7 +133,7 @@ export function CloudSettingsForm() {
         </p>
         <div className="grid3">
           {PLANS.map(([k, label]) => (
-            <Field key={k} label={`Cloud ${label} (€ pro Monat)`} hint={preview(k)}>
+            <Field key={k} label={`Cloud ${label} ($ pro Monat)`} hint={preview(k)}>
               <Input value={f.prices[k]} onChange={(v) => set({ prices: { ...f.prices, [k]: v } })} inputMode="decimal" />
             </Field>
           ))}
@@ -311,7 +311,7 @@ export function CloudSettingsForm() {
           <Field label="Status-Seite">
             <Input value={f.status_url} onChange={text('status_url')} placeholder="https://status.example.com" />
           </Field>
-          <Field label="Anleitung zum Selbst-Hosten (0 €)">
+          <Field label="Anleitung zum Selbst-Hosten (0 $)">
             <Input value={f.docs_url} onChange={text('docs_url')} placeholder="https://github.com/…" />
           </Field>
         </div>

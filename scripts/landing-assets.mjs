@@ -143,13 +143,13 @@ if (!args.includes('--no-shots')) {
 // --- social cards ----------------------------------------------------------------------------------------------------------
 const font = readFileSync(join(out, 'inter-tight-latin-wght-normal.woff2')).toString('base64');
 const CARDS = {
-  en: { eyebrow: 'Open source · Self-host free · Cloud from €49.99', h1: 'The free, open-source growth OS for agentic solopreneurs, agencies, small businesses & startups', sub: 'CRM, funnels, automations and your AI assistant as business developer.', badges: ['Self-host: $0', 'Cloud from €49.99', 'MCP: Claude, ChatGPT, Codex, Cursor'] },
-  de: { eyebrow: 'Open Source · Selbst gehostet kostenlos · Cloud ab 49,99 €', h1: 'Das freie Open-Source-Wachstums-Betriebssystem für agentische Solopreneure, Agenturen, kleine Unternehmen und Startups', sub: 'CRM, Funnels, Automationen und dein KI-Assistent als Business-Developer.', badges: ['Selbst gehostet: 0 €', 'Cloud ab 49,99 €', 'Gehostet in Frankfurt'] },
+  en: { eyebrow: 'Open source · Self-host free · Cloud from $49.99', h1: 'The free, open-source growth OS for agentic solopreneurs, agencies, small businesses & startups', sub: 'CRM, funnels, automations and your AI assistant as business developer.', badges: ['Self-host: $0', 'Cloud from $49.99', 'MCP: Claude, ChatGPT, Codex, Cursor'] },
+  de: { eyebrow: 'Open Source · Selbst gehostet kostenlos · Cloud ab 49,99 $', h1: 'Das freie Open-Source-Wachstums-Betriebssystem für agentische Solopreneure, Agenturen, kleine Unternehmen und Startups', sub: 'CRM, Funnels, Automationen und dein KI-Assistent als Business-Developer.', badges: ['Selbst gehostet: 0 $', 'Cloud ab 49,99 $', 'Gehostet in Frankfurt'] },
 };
 // Cloud waitlist mode (docs/landing.md#cloud-waitlist-mode): the cloud is not on offer yet, so no cloud price and no "hosted in".
 const CARDS_WAITLIST = {
   en: { ...CARDS.en, eyebrow: 'Open source · Self-host free · Cloud coming soon', badges: ['Self-host: $0', 'Cloud: waitlist open', 'MCP: Claude, ChatGPT, Codex, Cursor'] },
-  de: { ...CARDS.de, eyebrow: 'Open Source · Selbst gehostet kostenlos · Cloud bald verfügbar', badges: ['Selbst gehostet: 0 €', 'Cloud: Warteliste offen', 'Dein Server, deine Daten'] },
+  de: { ...CARDS.de, eyebrow: 'Open Source · Selbst gehostet kostenlos · Cloud bald verfügbar', badges: ['Selbst gehostet: 0 $', 'Cloud: Warteliste offen', 'Dein Server, deine Daten'] },
 };
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 for (const [prefix, lang, c] of [...Object.entries(CARDS).map(([l, x]) => ['', l, x]), ...Object.entries(CARDS_WAITLIST).map(([l, x]) => ['waitlist-', l, x])]) {
@@ -197,7 +197,7 @@ th{font-weight:550}i{font-style:normal;border:1px solid #cfccc0;border-radius:99
 .bar .ar{font:500 34px D;color:#f3c983;align-self:center}.bar .us{background:#12204a}.bar .us strong{color:#f3c983}
 .foot{font-size:12px;color:#545a66;margin-top:6px}
 </style></head><body><h1>${lang === 'de' ? 'Ersetzt deinen <span>Tool-Stack</span>' : 'Replaces your <span>stack</span>'}</h1><table>${tr}</table>
-<div class="bar"><div><small>${lang === 'de' ? `Tool-Stack · alle ${st.totals?.rows_priced ?? ''} Funktionen mit Preis · günstigstes Tool je Zeile` : `Tool stack · all ${st.totals?.rows_priced ?? ''} priced functions · cheapest tool per row`}</small><strong>${total}</strong>${lang === 'de' ? ' / Monat' : ' / month'}</div><div class="ar">→</div><div class="us"><small>HyperLevel</small><strong>${lang === 'de' ? '0 €' : '$0'}</strong> ${lang === 'de' ? '(selbst gehostet) · Cloud ab 49,99 €' : '(self-hosted) · cloud from €49.99'}</div></div>
+<div class="bar"><div><small>${lang === 'de' ? `Tool-Stack · alle ${st.totals?.rows_priced ?? ''} Funktionen mit Preis · günstigstes Tool je Zeile` : `Tool stack · all ${st.totals?.rows_priced ?? ''} priced functions · cheapest tool per row`}</small><strong>${total}</strong>${lang === 'de' ? ' / Monat' : ' / month'}</div><div class="ar">→</div><div class="us"><small>HyperLevel</small><strong>${lang === 'de' ? '0 $' : '$0'}</strong> ${lang === 'de' ? '(selbst gehostet) · Cloud ab 49,99 $' : '(self-hosted) · cloud from $49.99'}</div></div>
 <div class="foot">${lang === 'de' ? `Einstiegspreise laut Anbieter-Webseiten, Stand ${st.as_of} · unabhängiges Open-Source-Projekt, nicht mit den genannten Anbietern verbunden · gohyperlevel.com` : `Entry prices per the vendors' websites, as of ${st.as_of} · independent open-source project, not affiliated with the vendors named · gohyperlevel.com`}</div></body></html>`);
     await page.waitForTimeout(300);
     writeFileSync(join(out, `og-stack-${lang}.png`), await page.screenshot({ type: 'png' }));

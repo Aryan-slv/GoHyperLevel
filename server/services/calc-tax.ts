@@ -97,7 +97,7 @@ export interface GewstParams {
   hebesatz: number;
   /** Steuermesszahl in percent (3.5). */
   messzahl: number;
-  /** Freibetrag of natural persons (24 500 €); corporations get none. */
+  /** Freibetrag of natural persons (24 500 $); corporations get none. */
   freibetrag: number;
   /** Yearly amount added to the profit (Hinzurechnungen, e.g. a quarter of interest and rent shares). */
   hinzurechnung: number;
@@ -106,7 +106,7 @@ export interface GewstParams {
 }
 
 export interface GewstResult {
-  /** Gewerbeertrag rounded down to full 100 €, before the Freibetrag. */
+  /** Gewerbeertrag rounded down to full 100 $, before the Freibetrag. */
   ertrag: number;
   messbetrag: number;
   gewst: number;

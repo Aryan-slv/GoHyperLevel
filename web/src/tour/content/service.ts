@@ -103,7 +103,7 @@ export const SERVICE_TOURS: Tour[] = [
       { title: 'Stufen mit Bedeutung', target: 'hd-pipelines', text: 'Jede Stufe hat eine Bedeutung (Neu, Offen, Wartet, Gelöst, Geschlossen). In „Wartet auf Kunde“ steht die SLA-Uhr still.' },
       { title: 'Teams & Zuweisung', target: 'tab-assign', kind: 'click', text: 'Wer bekommt neue Tickets?', do: 'Klicke auf **Teams & Zuweisung**.', demo: { click: true, label: 'Zeig’s mir' } },
       { title: 'Zuweisungsregel', target: 'hd-assign', text: 'Manuell, reihum im Standard-Team (Round Robin) oder nach Kategorie – z. B. „Rechnung“ an die Buchhaltung, „Technik“ an den Support.' },
-      { title: 'Teams / Queues', target: 'hd-teams', text: 'Teams mit Mitgliedern verteilen Tickets reihum. Im Ticket wählt „↻ Nächste/r im Team“ von Hand die nächste Person.' },
+      { title: 'Teams / Queues', target: 'hd-teams', text: 'Teams mit Mitgliedern verSplit Tickets reihum. Im Ticket wählt „↻ Nächste/r im Team“ von Hand die nächste Person.' },
       { title: 'E-Mail → Ticket', target: 'tab-email', kind: 'click', text: 'So werden Mails an support@… automatisch zu Tickets.', do: 'Klicke auf **E-Mail → Ticket**.', demo: { click: true, label: 'Zeig’s mir' } },
       { title: 'Support-Postfach', target: 'hd-email', text: 'Die angezeigte URL trägst du beim Mail-Anbieter als Ziel einer Weiterleitung ein. Alternativ: Regeln für normale eingehende E-Mails (Betreff, Absender-Domain …).' },
       { title: 'Antworten & Zufriedenheit', target: 'tab-replies', text: 'Unter „Antworten“: Eingangsbestätigung und Textbausteine mit Platzhaltern. Unter „Zufriedenheit“: ob und wann nach dem Lösen die CSAT-Umfrage rausgeht.' },

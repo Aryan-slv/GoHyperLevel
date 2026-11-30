@@ -4,7 +4,7 @@ import { addPeriod, money } from './creator-kit.js';
 
 /**
  * Payment plans (Ratenzahlung): "N × amount at an interval", optionally with a different first payment. Pure helpers –
- * validation, the schedule, the labels buyers see ("3 × 99,00 € monatlich" next to "297,00 € einmalig") and the date at
+ * validation, the schedule, the labels buyers see ("3 × 99,00 $ monatlich" next to "297,00 $ einmalig") and the date at
  * which Stripe ends the subscription on its own. Amounts are gross (what the buyer pays); the invoice maths happens in
  * the module.
  */
@@ -37,12 +37,12 @@ export function cleanPlan(b: any, cur?: Partial<PlanLike> & { name?: string; on_
   const count = Math.round(Number(v.interval_count ?? 1));
   if (!Number.isFinite(count) || count < 1 || count > (interval === 'week' ? 52 : 12)) throw bad(interval === 'week' ? 'Abstand: 1 bis 52 Wochen' : 'Abstand: 1 bis 12 Monate');
   const amount = Math.round(Number(v.amount_cents));
-  if (!Number.isFinite(amount) || amount < MIN_AMOUNT_CENTS) throw bad('Rate: mindestens 0,50 €');
+  if (!Number.isFinite(amount) || amount < MIN_AMOUNT_CENTS) throw bad('Rate: mindestens 0,50 $');
   const rawFirst = v.first_amount_cents;
   let first: number | null = null;
   if (rawFirst !== null && rawFirst !== undefined && rawFirst !== '') {
     first = Math.round(Number(rawFirst));
-    if (!Number.isFinite(first) || first < MIN_AMOUNT_CENTS) throw bad('Erste Rate: mindestens 0,50 €');
+    if (!Number.isFinite(first) || first < MIN_AMOUNT_CENTS) throw bad('Erste Rate: mindestens 0,50 $');
     if (first === amount) first = null;
   }
   const onDefault = String(v.on_default ?? 'pause');
@@ -58,7 +58,7 @@ export function intervalLabel(p: Pick<PlanLike, 'interval' | 'interval_count'>):
   return n === 1 ? 'monatlich' : n === 12 ? 'jährlich' : `alle ${n} Monate`;
 }
 
-/** "3 × 99,00 € monatlich" – with a different first payment "150,00 € + 2 × 99,00 € monatlich". */
+/** "3 × 99,00 $ monatlich" – with a different first payment "150,00 $ + 2 × 99,00 $ monatlich". */
 export function planLabel(p: PlanLike, currency = 'EUR'): string {
   const every = intervalLabel(p);
   if (p.first_amount_cents && p.first_amount_cents !== p.amount_cents) {

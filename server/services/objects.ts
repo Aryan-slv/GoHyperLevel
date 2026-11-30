@@ -11,7 +11,7 @@ export const PROPERTY_TYPES = {
   text: 'Text',
   textarea: 'Mehrzeiliger Text',
   number: 'Zahl',
-  currency: 'Währung (€)',
+  currency: 'Währung ($)',
   date: 'Datum',
   datetime: 'Datum & Uhrzeit',
   select: 'Auswahl',
@@ -109,7 +109,7 @@ function day(v: unknown): string | null {
 
 function parseNumber(v: unknown): number {
   if (typeof v === 'number') return v;
-  let s = String(v).trim().replace(/[€\s]/g, '');
+  let s = String(v).trim().replace(/[$\s]/g, '');
   // German notation 1.234,56 → 1234.56
   if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
   else if (/^-?\d+,\d+$/.test(s)) s = s.replace(',', '.');

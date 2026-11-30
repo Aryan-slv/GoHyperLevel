@@ -347,7 +347,7 @@ function BudgetDialog({ row, onClose, onDone }: { row: Row; onClose: () => void;
         </>
       }
     >
-      <Field label={t('Neues Budget ({unit}, €)', { unit })} hint={row.budget_cents ? t('Bisher: {amount} {unit}', { amount: money(row.budget_cents, row.currency), unit }) : t('Bisheriges Budget unbekannt – bitte „Aktualisieren“ drücken')}>
+      <Field label={t('Neues Budget ({unit}, $)', { unit })} hint={row.budget_cents ? t('Bisher: {amount} {unit}', { amount: money(row.budget_cents, row.currency), unit }) : t('Bisheriges Budget unbekannt – bitte „Aktualisieren“ drücken')}>
         <Input inputMode="decimal" value={v} onChange={setV} autoFocus />
       </Field>
       {cents > 0 && row.budget_cents && cents !== row.budget_cents && (

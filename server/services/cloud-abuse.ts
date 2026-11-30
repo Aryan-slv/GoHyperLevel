@@ -58,7 +58,7 @@ export function cleanReport(b: Record<string, unknown>): { values: ReportInput; 
         : values.explanation.length < 20
           ? 'Bitte begründe kurz, warum der Inhalt rechtswidrig ist oder gegen die Regeln verstößt (mindestens 20 Zeichen).'
           : values.category !== 'csam' && (!values.name || !EMAIL.test(values.email))
-            ? 'Bitte Namen und E-Mail-Adresse angeben – wir bestätigen den Eingang und teilen dir unsere Entscheidung mit.'
+            ? 'Bitte Namen und E-Mail-Adresse angeben – wir bestätigen den Eingang und Split dir unsere Entscheidung mit.'
             : values.email && !EMAIL.test(values.email)
               ? 'Die E-Mail-Adresse ist ungültig.'
               : !values.good_faith

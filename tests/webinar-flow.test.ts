@@ -508,7 +508,7 @@ describe('questions, polls and the offer', () => {
     const row = regRow('anna@example.com');
     expect(row).toMatchObject({ purchase_cents: 49000, purchase_count: 1 });
     expect(tagsOf('anna@example.com')).toContain('webinar-gekauft');
-    expect(activitiesOf('anna@example.com', 'webinar.purchased')[0].summary).toContain('490,00 €');
+    expect(activitiesOf('anna@example.com', 'webinar.purchased')[0].summary).toContain('490,00 $');
   });
 });
 

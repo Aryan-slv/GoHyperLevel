@@ -97,7 +97,7 @@ describe('Stripe signature and line items', () => {
     ];
     const rest = invoiceLineItems({ number: 'RE-3', currency: 'EUR', total_cents: 13000, paid_cents: 3000, credited_cents: 1070, deducted_cents: 0, items: mixed });
     expect(rest).toEqual([{ name: 'Restbetrag Rechnung RE-3', description: expect.stringContaining('inkl. 19 % / 7 % USt.'), unit_amount: 8930, quantity: 1 }]);
-    expect(rest[0].description!.replace(/ /g, ' ')).toBe('Rechnungsbetrag 130,00 € abzgl. bereits bezahlt 30,00 €, Gutschriften 10,70 € · inkl. 19 % / 7 % USt.');
+    expect(rest[0].description!.replace(/ /g, ' ')).toBe('Rechnungsbetrag 130,00 $ abzgl. bereits bezahlt 30,00 $, Gutschriften 10,70 $ · inkl. 19 % / 7 % USt.');
     expect(invoiceLineItems({ number: 'RE-4', currency: 'EUR', total_cents: 13000, paid_cents: 13000, items: mixed })).toEqual([]);
   });
 

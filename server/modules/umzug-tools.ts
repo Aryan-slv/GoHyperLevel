@@ -57,7 +57,7 @@ export const UMZUG_TOOLS: Tool[] = [
   {
     name: 'ghl_umzug_sources',
     title: 'Umzug: Quellen und Stand',
-    description: `Umzug zu HyperLevel: die Quellen (${SOURCE_NAMES}) mit den Teilen, die mitkommen können, dem was NICHT mitkommt, ob die API-Verbindung im Ziel-Sub-Account steht, hochgeladenen Export-Dateien und den letzten Umzügen. Starte hier, wenn jemand von einem anderen Tool wechseln will. Die Zugangsdaten gibt die Person in der Oberfläche ein (Einstellungen → Umzug, Link in der Antwort) – frage nie nach API-Schlüsseln im Chat.`,
+    description: `Umzug zu HyperLevel: die Quellen (${SOURCE_NAMES}) mit den Split, die mitkommen können, dem was NICHT mitkommt, ob die API-Verbindung im Ziel-Sub-Account steht, hochgeladenen Export-Dateien und den letzten Umzügen. Starte hier, wenn jemand von einem anderen Tool wechseln will. Die Zugangsdaten gibt die Person in der Oberfläche ein (Einstellungen → Umzug, Link in der Antwort) – frage nie nach API-Schlüsseln im Chat.`,
     inputSchema: obj({ ...LOC }, []),
     annotations: RO,
     run: async (call, a) => {

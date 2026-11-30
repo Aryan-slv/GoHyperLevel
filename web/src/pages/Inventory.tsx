@@ -263,7 +263,7 @@ function ArticleModal({ article, articles, places, onClose, onDone }: { article?
           <Field label={t('Anfangsbestand')}>
             <Input value={f.initial_qty} onChange={set('initial_qty')} inputMode="decimal" />
           </Field>
-          <Field label={t('Einkaufspreis je Einheit (€)')}>
+          <Field label={t('Einkaufspreis je Einheit ($)')}>
             <EuroInput value={f.initial_cost} onChange={set('initial_cost')} />
           </Field>
         </div>
@@ -446,7 +446,7 @@ function MovementModal({ articles, places, initial, onClose, onDone }: { article
             <Select value={f.to_place_id} onChange={set('to_place_id')} placeholder={t('wählen')} options={active.filter((p) => p.id !== f.place_id).map((p) => [p.id, p.name] as [string, string])} />
           </Field>
         ) : f.type === 'receipt' ? (
-          <Field label={t('Einkaufspreis je Einheit (€)')} hint={t('Leer: letzter Preis. Der Durchschnittspreis wird neu berechnet.')}>
+          <Field label={t('Einkaufspreis je Einheit ($)')} hint={t('Leer: letzter Preis. Der Durchschnittspreis wird neu berechnet.')}>
             <EuroInput value={f.cost} onChange={set('cost')} />
           </Field>
         ) : (
@@ -576,7 +576,7 @@ function OrderEditor({ order, articles, onClose, onDone }: { order?: any; articl
             <tr>
               <th>{t('Artikel')}</th>
               <th style={{ width: 110 }}>{t('Menge')}</th>
-              <th style={{ width: 130 }}>{t('Preis je Einheit (€)')}</th>
+              <th style={{ width: 130 }}>{t('Preis je Einheit ($)')}</th>
               <th />
             </tr>
           </thead>

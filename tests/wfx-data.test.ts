@@ -53,7 +53,7 @@ describe('variables and formatters', () => {
     expect(vars.c).toEqual(['x', 'y', 'z']);
     expect(vars.d).toBe('4711');
     expect(vars.e).toBe('+491711234567');
-    expect(vars.f).toMatch(/1\.234,50\s*€/);
+    expect(vars.f).toMatch(/1\.234,50\s*$/);
     expect(vars.g).toBe(2.68);
     expect(vars.h).toBe('1.234.567,9');
     expect(vars.i).toBe('2026-04-01T10:00:00.000Z'); // Fri 12:00 Berlin (CET) + 3 business days = Wed, still 12:00 (CEST from 29 March) = 10:00Z

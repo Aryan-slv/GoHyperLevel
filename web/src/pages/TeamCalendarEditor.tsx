@@ -130,7 +130,7 @@ export function TeamEditor({ cal, tab, saveRef }: { cal: { id: string; name: str
           {c.kind === 'round_robin' && (
             <div className="tc-opts">
               <Field label={t('Wann ist eine Zeit buchbar?')} hint={t('Verfügbarkeit: jede Zeit, zu der mindestens eine Person frei ist. Gleichmäßig: nur solange die freie Person nicht deutlich vor den anderen liegt.')}>
-                <Select value={c.strategy} onChange={(v) => set({ strategy: v })} options={[['availability', 'Maximale Verfügbarkeit'], ['equal', 'Gleichmäßig verteilen']]} />
+                <Select value={c.strategy} onChange={(v) => set({ strategy: v })} options={[['availability', 'Maximale Verfügbarkeit'], ['equal', 'Gleichmäßig verSplit']]} />
               </Field>
               <Field label={t('Verteilung')} hint={t('Gewichtet: wer mehr Gewicht hat, bekommt entsprechend mehr Termine.')}>
                 <Select value={c.distribution} onChange={(v) => set({ distribution: v })} options={[['even', 'Gleich'], ['weighted', 'Nach Gewicht']]} />

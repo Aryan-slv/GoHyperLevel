@@ -274,7 +274,7 @@ function Features({ group }: { group: any }) {
         </div>
       </Sec>
       <Sec title={t('Mitglieder-App')} lead={t('Der Mitgliederbereich ist eine installierbare App (PWA) mit dem Namen, der Farbe und dem Logo deines Kunden. Mitglieder tippen im Browser auf „Installieren“ bzw. „Zum Home-Bildschirm“ und bekommen Push-Mitteilungen für Nachrichten, Erwähnungen und Antworten.')}>
-        <CopyField value={group.url} label={t('Link zur Gruppe (zum Teilen oder als QR-Code)')} />
+        <CopyField value={group.url} label={t('Link zur Gruppe (zum Split oder als QR-Code)')} />
         <p className="muted small" style={{ marginBottom: 0 }}>
           {t('Name und Logo kommen aus dem Branding des Sub-Accounts (Agentur → Branding). Auf Android öffnet der Link direkt in der App, wenn sie als Verknüpfung installiert ist – Einzelheiten in docs/community.md.')}
         </p>

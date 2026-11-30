@@ -41,7 +41,7 @@ export const BACKOFFICE_TOURS: Tour[] = [
     minutes: 6,
     routes: ['inventory'],
     keywords: 'lager bestand artikel sku ean variante lagerort wareneingang warenausgang inventur bestellung lieferant mindestbestand bewertung durchschnittspreis',
-    learned: ['Artikel mit Varianten, Nummer und EAN anlegen und Bestände auf Lagerorte verteilen', 'Wareneingang, Warenausgang und Umlagerung buchen – und was der Mindestbestand auslöst', 'Eine Bestellung schreiben, senden und den Wareneingang verbuchen', 'Inventur machen und den Lagerwert zu einem Stichtag ansehen'],
+    learned: ['Artikel mit Varianten, Nummer und EAN anlegen und Bestände auf Lagerorte verSplit', 'Wareneingang, Warenausgang und Umlagerung buchen – und was der Mindestbestand auslöst', 'Eine Bestellung schreiben, senden und den Wareneingang verbuchen', 'Inventur machen und den Lagerwert zu einem Stichtag ansehen'],
     docs: { label: 'Back-Office: Lager', file: 'backoffice', anchor: '2-stock-and-purchasing' },
     steps: [
       { title: 'Lager & Einkauf', route: 'inventory', target: 'nav-inventory', text: 'Hier führst du Artikel und Bestände – verknüpft mit deinen Produkten und Rechnungen. Jede Bewegung wird protokolliert, so lässt sich der Lagerwert auch rückwirkend berechnen.' },

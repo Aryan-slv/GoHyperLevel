@@ -44,7 +44,7 @@ export const fmtNum = (v: unknown) => (typeof v === 'number' && Number.isFinite(
 
 /** "1.234,5" · "12,5" · "12.5" · "-3" → number; anything else → null. */
 export function parseNum(s: string): number | null {
-  let t = s.replace(/\s|€|\$|%/g, '');
+  let t = s.replace(/\s|$|\$|%/g, '');
   if (t === '' || t === '-' || t === ',' || t === '.') return null;
   if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
   else if ((t.match(/\./g) ?? []).length > 1) t = t.replace(/\./g, '');

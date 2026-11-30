@@ -54,6 +54,7 @@ Since version 1.0.3 the app uses the whole screen: the web view extends under th
 says so if not.
 
 **“The page is not loading”** (a native screen over the web view) appears when
+
 - the page was loaded but shows nothing after about 6 seconds (the web app has not started),
 - the web app itself reports “The app could not start”,
 - a page is still not finished loading after 30 seconds,
@@ -65,12 +66,12 @@ says so if not.
 The screen names the reason, the **latest errors** (console errors of the page, failed requests, checks)
 and the **WebView version**. If the page does load after all, the screen disappears by itself. Four buttons:
 
-| Button | What happens |
-| --- | --- |
-| Reload | reloads the page – or the start page if there is no page to reload |
-| Clear cache & offline data | empties the cache, web storage and service worker of the web view (the sign-in stays) and reloads |
-| Open in browser | opens the page in a browser tab – if it runs there, the problem is the phone's WebView |
-| Send diagnostics | sends device, app and WebView version, status and latest errors to the team as a bug report (“Bug reports & wishes”, severity high); if the app is not connected, “Share” opens instead |
+| Button                     | What happens                                                                                                                                                                            |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reload                     | reloads the page – or the start page if there is no page to reload                                                                                                                      |
+| Clear cache & offline data | empties the cache, web storage and service worker of the web view (the sign-in stays) and reloads                                                                                       |
+| Open in browser            | opens the page in a browser tab – if it runs there, the problem is the phone's WebView                                                                                                  |
+| Send diagnostics           | sends device, app and WebView version, status and latest errors to the team as a bug report (“Bug reports & wishes”, severity high); if the app is not connected, “Share” opens instead |
 
 **Outdated WebView.** The web interface is built for Chrome/WebView **92 or newer** (2021). If the installed
 version is older, the screen shows a note with a button to the Play Store page of
@@ -105,21 +106,21 @@ or one sub-account) and, depending on the widget, further options; you can chang
 the data loaded last right away (“3 min ago”), refresh in the background, after every action, when the app
 opens and with the ↻ button.
 
-| Widget | Sizes | What it does |
-| --- | --- | --- |
-| Cockpit | 2×2 – 5×3 | New leads today, open deals €, revenue this month, unread, tasks due, appointments, revenue curve 30 days |
-| Inbox | 3×2 – 5×4 | Latest conversations with channel icon and unread dot; a tap opens the conversation, ↩ replies directly (channel selectable). Option: unread only |
-| Tasks | 2×2 – 5×4 | Today & overdue (or week / all open) with real checkmarks; “+” creates a task (due date, project, dictation) |
-| Appointments | 3×2 – 5×3 | Today and tomorrow; tap: call, navigate, open meeting, confirm, showed up/no-show, cancel |
-| Pipeline | 4×2 – 5×3 | Stages with count and value, top deals; tap: change stage, won/lost |
-| Projects | 3×2 – 5×4 | All projects with website status (green/red), open tasks, unread messages |
-| Quick actions | 4×1, 2×2, 4×2 | Contact, task, note, call, voice note, invoice, inbox – selection adjustable |
-| Revenue | 2×2 – 4×2 | Month, today, open invoices (overdue), curve |
-| Calls | 3×2 – 5×3 | Missed calls with voicemail note and call back (phone or through HyperLevel/Twilio) |
-| Reviews | 2×2 – 4×2 | Stars, count, 30-day change, new reviews, latest review |
-| Voice note | 1×1, 2×1 | One tap, speak – becomes a task (with due date) or a note on the contact you name |
-| Number | 1×1, 2×1 | One key figure of your choice with a trend arrow (e.g. leads today, revenue this month, unread) |
-| Social | 3×2 – 4×3 | Next scheduled posts with time and channels |
+| Widget        | Sizes         | What it does                                                                                                                                      |
+| ------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cockpit       | 2×2 – 5×3     | New leads today, open deals $, revenue this month, unread, tasks due, appointments, revenue curve 30 days                                         |
+| Inbox         | 3×2 – 5×4     | Latest conversations with channel icon and unread dot; a tap opens the conversation, ↩ replies directly (channel selectable). Option: unread only |
+| Tasks         | 2×2 – 5×4     | Today & overdue (or week / all open) with real checkmarks; “+” creates a task (due date, project, dictation)                                      |
+| Appointments  | 3×2 – 5×3     | Today and tomorrow; tap: call, navigate, open meeting, confirm, showed up/no-show, cancel                                                         |
+| Pipeline      | 4×2 – 5×3     | Stages with count and value, top deals; tap: change stage, won/lost                                                                               |
+| Projects      | 3×2 – 5×4     | All projects with website status (green/red), open tasks, unread messages                                                                         |
+| Quick actions | 4×1, 2×2, 4×2 | Contact, task, note, call, voice note, invoice, inbox – selection adjustable                                                                      |
+| Revenue       | 2×2 – 4×2     | Month, today, open invoices (overdue), curve                                                                                                      |
+| Calls         | 3×2 – 5×3     | Missed calls with voicemail note and call back (phone or through HyperLevel/Twilio)                                                               |
+| Reviews       | 2×2 – 4×2     | Stars, count, 30-day change, new reviews, latest review                                                                                           |
+| Voice note    | 1×1, 2×1      | One tap, speak – becomes a task (with due date) or a note on the contact you name                                                                 |
+| Number        | 1×1, 2×1      | One key figure of your choice with a trend arrow (e.g. leads today, revenue this month, unread)                                                   |
+| Social        | 3×2 – 4×3     | Next scheduled posts with time and channels                                                                                                       |
 
 When signed out, widgets show “Sign in to HyperLevel”; after a revocation (password change, “Sign out all”, device
 removed), “Sign in again” – a tap opens the app; if the web login is still valid, it reconnects immediately.
@@ -144,7 +145,7 @@ old notifications.
 
 - **App Links**: the server serves `/.well-known/assetlinks.json` for the package ID of your build (default
   `org.gohigh.android`, otherwise `PGHL_ANDROID_PACKAGE` or the agency setting) with the SHA-256 of your
-  signing certificate (`PGHL_ANDROID_CERT_SHA256` or *Agency → Android app*). Without a fingerprint the file stays
+  signing certificate (`PGHL_ANDROID_CERT_SHA256` or _Agency → Android app_). Without a fingerprint the file stays
   empty and links open in the browser. For your own build, see [android/README.md](../android/README.md).
 - **Upload an APK**: `PUT /api/mobile/app` with `x-version-code`, `x-version-name`, `x-changelog`, optionally
   `x-min-supported-code` (older versions then have to update).

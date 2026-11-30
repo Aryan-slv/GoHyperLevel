@@ -23,9 +23,9 @@ const eur = (v: number | null | undefined, d = 0) => {
   if (v === null || v === undefined || !Number.isFinite(v)) return '–';
   const sign = v < 0 ? '−' : '';
   const num = new Intl.NumberFormat(isEn() ? 'en-US' : 'de-DE', { minimumFractionDigits: Number.isInteger(v) ? 0 : d, maximumFractionDigits: d }).format(Math.abs(v));
-  return isEn() ? `${sign}$${num}` : `${sign}${num} €`;
+  return isEn() ? `${sign}$${num}` : `${sign}${num} $`;
 };
-const colLabel = (lbl: string) => (isEn() ? lbl.replace(/^([\d.,]+)\s*€$/, (_, n) => `$${n.replace(/\./g, ',')}`).replace(/^Aktuelle Preise$/, 'Current prices') : lbl);
+const colLabel = (lbl: string) => (isEn() ? lbl.replace(/^([\d.,]+)\s*$$/, (_, n) => `$${n.replace(/\./g, ',')}`).replace(/^Aktuelle Preise$/, 'Current prices') : lbl);
 const pctS = (v: number | null | undefined) => (v === null || v === undefined ? '–' : isEn() ? `${de(v, 1)}%` : `${de(v, 1)} %`);
 const neg = (v: number | null | undefined) => (typeof v === 'number' && v < 0 ? ' neg' : '');
 

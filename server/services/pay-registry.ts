@@ -100,7 +100,7 @@ export interface StartInput {
   meta?: Record<string, unknown>;
 }
 
-/** The smallest amount every provider takes (Stripe and PayPal: 0,50 €). */
+/** The smallest amount every provider takes (Stripe and PayPal: 0,50 $). */
 export const MIN_CENTS = 50;
 export const GIFT_PROVIDER = 'giftcard';
 

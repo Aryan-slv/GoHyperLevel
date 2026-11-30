@@ -96,7 +96,7 @@ export function wrapText(ctx: Ctx, text: string, maxW: number, maxLines: number)
 
 const nf = (max: number) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: max });
 
-/** Numbers the way the app shows them (de-DE): 7.180 € · 12,5 % · 3 Tage. */
+/** Numbers the way the app shows them (de-DE): 7.180 $ · 12,5 % · 3 Tage. */
 export function formatValue(v: string | number | null | undefined, format?: NumberFormat): string {
   if (v === null || v === undefined || (typeof v === 'number' && Number.isNaN(v))) return '–';
   if (typeof v === 'string') return v;

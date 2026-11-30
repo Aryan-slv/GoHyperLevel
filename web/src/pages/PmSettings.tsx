@@ -102,7 +102,7 @@ function General({ project, meta, reload }: { project: ProjectDetail; meta: Meta
             {!project.is_default && <option value="archived">{t('Archiviert')}</option>}
           </select>
         </Field>
-        <Field label={t('Stundensatz (€)')} hint={t('Gilt für Zeiten dieses Projekts, wenn keine Person einen eigenen Satz hat')}>
+        <Field label={t('Stundensatz ($)')} hint={t('Gilt für Zeiten dieses Projekts, wenn keine Person einen eigenen Satz hat')}>
           <input value={f.rate} inputMode="decimal" placeholder={t('z. B. 95')} onChange={(e) => set({ rate: e.target.value })} />
         </Field>
       </div>
@@ -859,7 +859,7 @@ function Rates({ project, meta }: { project: ProjectDetail; meta: Meta }) {
                 if (await act(() => api.put('/api/pm/billing/rates', { user_id: p.id, project_id: project.id, rate_cents: cents }), t('Gespeichert'))) await rates.reload();
               }}
             />
-            <span className="muted small">{t('€ / Std.')}</span>
+            <span className="muted small">{t('$ / Std.')}</span>
           </div>
         ))
       )}

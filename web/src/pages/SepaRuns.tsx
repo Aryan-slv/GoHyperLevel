@@ -171,7 +171,7 @@ function ReturnDialog({ item, onClose, onDone }: { item: any; onClose: () => voi
       </Field>
       {effect && <Callout tone="warn">{effect === 'revoke' ? t('Dieser Grund beendet das Mandat – für weitere Lastschriften braucht es ein neues.') : t('Dieser Grund sperrt das Mandat, bis du die Daten geprüft und es wieder freigegeben hast.')}</Callout>}
       <div className="row">
-        <Field label={t('Gebühr der Bank (€)')} hint={t('optional')}>
+        <Field label={t('Gebühr der Bank ($)')} hint={t('optional')}>
           <Input value={fee} onChange={setFee} placeholder={t('0,00')} inputMode="decimal" />
         </Field>
       </div>
@@ -407,7 +407,7 @@ export function TransfersTab() {
               <Field label={t('Empfänger')}>
                 <Input value={l.name} onChange={setLine(i, 'name')} maxLength={70} />
               </Field>
-              <Field label={t('Betrag (€)')}>
+              <Field label={t('Betrag ($)')}>
                 <Input value={l.amount} onChange={setLine(i, 'amount')} inputMode="decimal" placeholder={t('0,00')} />
               </Field>
             </div>

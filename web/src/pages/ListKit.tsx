@@ -285,7 +285,7 @@ export function SmartListTabs({ object, allLabel, base, current, active, onApply
           }
         >
           <Field label={t('Name')}>
-            <Input value={name} onChange={setName} placeholder={t('z. B. Heiße Deals über 5.000 €')} autoFocus />
+            <Input value={name} onChange={setName} placeholder={t('z. B. Heiße Deals über 5.000 $')} autoFocus />
           </Field>
           <Check checked={shared} onChange={setShared} label={t('Für alle im Team sichtbar')} />
           <p className="muted small">{t('Gespeichert werden Suche, Filter, Spalten und Sortierung.')}</p>

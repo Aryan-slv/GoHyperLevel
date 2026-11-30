@@ -243,14 +243,14 @@ function chooseBlock(d: PricingData, docsUrl: string): string {
   ]);
   const self = tick([
     'Volle Kontrolle: dein Server, deine Daten, deine Regeln.',
-    '0 € ohne Grenzen, mit dem ganzen Quellcode (AGPL) – anpassbar bis ins Letzte.',
+    '0 $ ohne Grenzen, mit dem ganzen Quellcode (AGPL) – anpassbar bis ins Letzte.',
     'Inklusive SaaS-Modus: Sub-Accounts mit eigenen Tarifen über dein Stripe verkaufen.',
     'Updates, Backups, Sicherheit, TLS und E-Mail-Zustellbarkeit liegen bei dir – mit Anleitungen.',
     'Hilfe aus der Community.',
   ]);
   return `<section class="block" aria-labelledby="choose-h"><h2 id="choose-h">Cloud oder selbst hosten?</h2><p class="lead">Dieselbe Software, alle Funktionen. Der Unterschied ist, wer den Server betreibt.</p>
 <div class="choose"><div class="card"><h3>Cloud</h3>${cloud}<p class="verdict">Für alle, die arbeiten wollen statt Server zu pflegen.</p></div>
-<div class="card"><h3>Selbst hosten · 0 €</h3>${self}<p class="verdict">Für alle, die ihren Server selbst betreiben wollen – oder müssen.${docsUrl ? ` <a href="${h(docsUrl)}" rel="noopener">Zur Anleitung</a>` : ''}</p></div></div>
+<div class="card"><h3>Selbst hosten · 0 $</h3>${self}<p class="verdict">Für alle, die ihren Server selbst betreiben wollen – oder müssen.${docsUrl ? ` <a href="${h(docsUrl)}" rel="noopener">Zur Anleitung</a>` : ''}</p></div></div>
 <p class="lead small">Wechseln: Aus der Cloud exportierst du jederzeit alles als ZIP (JSON, CSV und Dateien); Kontakte liest der CSV-Import wieder ein. Einen kompletten Umzug zwischen Cloud und eigenem Server auf Knopfdruck gibt es noch nicht.</p></section>`;
 }
 
@@ -258,7 +258,7 @@ function chooseBlock(d: PricingData, docsUrl: string): string {
 function chooseWaitlist(d: PricingData, docsUrl: string): string {
   const self = tick([
     'Volle Kontrolle: dein Server, deine Daten, deine Regeln.',
-    '0 € ohne Grenzen, mit dem ganzen Quellcode (AGPL) – anpassbar bis ins Letzte.',
+    '0 $ ohne Grenzen, mit dem ganzen Quellcode (AGPL) – anpassbar bis ins Letzte.',
     'Inklusive SaaS-Modus: Sub-Accounts mit eigenen Tarifen über dein Stripe verkaufen.',
     'Updates, Backups, Sicherheit, TLS und E-Mail-Zustellbarkeit liegen bei dir – mit Anleitungen.',
     'Hilfe aus der Community.',
@@ -271,7 +271,7 @@ function chooseWaitlist(d: PricingData, docsUrl: string): string {
     'Tarif Cloud Agentur: White-Label und Kunden-Sub-Accounts.',
   ]);
   return `<section class="block" aria-labelledby="choose-h"><h2 id="choose-h">Cloud oder selbst hosten?</h2><p class="lead">Dieselbe Software, alle Funktionen. Selbst hosten geht heute schon – die Cloud ist geplant.</p>
-<div class="choose"><div class="card"><h3>Selbst hosten · 0 €</h3>${self}<p class="verdict">Heute verfügbar.${docsUrl ? ` <a href="${h(docsUrl)}" rel="noopener">Zur Anleitung</a>` : ''}</p></div>
+<div class="choose"><div class="card"><h3>Selbst hosten · 0 $</h3>${self}<p class="verdict">Heute verfügbar.${docsUrl ? ` <a href="${h(docsUrl)}" rel="noopener">Zur Anleitung</a>` : ''}</p></div>
 <div class="card"><span class="soonchip">Bald verfügbar</span><h3>Cloud (geplant)</h3>${cloud}<p class="verdict">Noch nicht buchbar. <a href="#${WAITLIST_ANCHOR}">Auf die Warteliste</a></p></div></div></section>`;
 }
 
@@ -369,7 +369,7 @@ ${waitlistBlock}
 <section class="block wl" aria-labelledby="wl-h"><h2 id="wl-h">White-Label im Tarif Cloud Agentur${wl ? ' (geplant)' : ''}</h2><p class="lead">${wl ? 'Deine Kunden sehen deine Marke, nicht unsere – ohne Aufpreis pro Kunde. Selbst gehostet gibt es White-Label schon heute, kostenlos.' : 'Deine Kunden sehen deine Marke, nicht unsere. Alles inklusive, ohne Aufpreis pro Kunde.'}</p>
 <ul class="wlgrid"><li><strong>Dein Name, Logo und deine Farben</strong> im Login, in der App und im Browser-Tab</li><li><strong>Eigene Login-Domain</strong> für dich und <strong>eigene Domains</strong> für jeden Kunden – das Zertifikat kommt von selbst</li><li><strong>Installierbare App mit deinem Namen und Icon</strong> (Web-App für Android, iPhone und iPad); eine eigene Android-APK baust du mit der dokumentierten Anleitung selbst</li><li><strong>Kunden-Sub-Accounts</strong> für deine Kunden, getrennt voneinander, mit eigenen Logins</li></ul>
 <p class="lead small">Weiterverkaufen mit eigenen Tarifen und eigenem Stripe-Konto (SaaS-Modus) gehört zum selbst gehosteten Betrieb und ist in der Cloud nicht enthalten.</p></section>
-<section class="block"><div class="selfhost"><div><h2>${wl ? 'Heute schon loslegen: selbst hosten, 0 €' : 'Selbst hosten: 0 €'}</h2><p>Dieselbe Software, alle Funktionen, auf deinem eigenen Server – Open Source unter AGPL. ${wl ? 'Das geht schon heute, ohne Warteliste.' : 'Wenn du die Technik lieber selbst betreibst, bist du hier nicht verpflichtet.'}</p></div>${docs ? `<a class="btn${wl ? '' : ' ghost'}" href="${docs}" rel="noopener">${wl ? 'Kostenlos selbst hosten' : 'Zur Anleitung'}</a>` : ''}</div></section>
+<section class="block"><div class="selfhost"><div><h2>${wl ? 'Heute schon loslegen: selbst hosten, 0 $' : 'Selbst hosten: 0 $'}</h2><p>Dieselbe Software, alle Funktionen, auf deinem eigenen Server – Open Source unter AGPL. ${wl ? 'Das geht schon heute, ohne Warteliste.' : 'Wenn du die Technik lieber selbst betreibst, bist du hier nicht verpflichtet.'}</p></div>${docs ? `<a class="btn${wl ? '' : ' ghost'}" href="${docs}" rel="noopener">${wl ? 'Kostenlos selbst hosten' : 'Zur Anleitung'}</a>` : ''}</div></section>
 ${chooseBlock(d, c.docs_url)}
 <section class="block"><h2>Alle Funktionen in jedem Tarif</h2><p class="lead">Kein Tarif sperrt einen Bereich – einzige Ausnahme: White-Label und Kunden-Accounts gibt es nur im Tarif Cloud Agentur. Der Unterschied: Cloud Solo ist für eine Person, Cloud Team &amp; Company für beliebig viele Nutzer, Cloud Agentur kommt mit White-Label und Kunden-Accounts${d.agency_max_clients ? ` (bis ${num(d.agency_max_clients)})` : ' ohne Aufpreis'}.</p><div class="areas">${areas}</div></section>
 <section class="block"><h2>${wl ? 'Fair Use – die geplanten Grenzen' : 'Fair Use – transparent'}</h2><p class="lead">Teure Ressourcen haben großzügige Grenzen, damit wenige Vielnutzer nicht alle anderen bezahlen lassen. Das sind Grenzen für Verbrauch, keine gesperrten Funktionen. Mit eigenem KI-Schlüssel (BYOK) rechnest du KI direkt mit deinem Anbieter ab. Die Zahlen gelten pro Sub-Account und Monat.</p>

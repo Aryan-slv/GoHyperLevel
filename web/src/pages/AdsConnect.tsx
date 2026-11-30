@@ -256,7 +256,7 @@ function LimitCard({ cents, reload }: { cents: number; reload: () => void }) {
       <p className="muted small">{t('Kein Budget darf höher sein – gilt für neue Kampagnen und Budgetänderungen, auch durch den KI-Agenten. Schützt vor Tippfehlern.')}</p>
       <div className="row" style={{ alignItems: 'flex-end', gap: 10 }}>
         <div style={{ width: 180 }}>
-          <Field label={t('Höchstes Tagesbudget (€)')} hint={t('Aktuell {amount}', { amount: money(cents) })}>
+          <Field label={t('Höchstes Tagesbudget ($)')} hint={t('Aktuell {amount}', { amount: money(cents) })}>
             <Input inputMode="decimal" value={v} onChange={setV} />
           </Field>
         </div>

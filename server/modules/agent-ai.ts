@@ -114,7 +114,7 @@ export const agentAiModule: Module = {
       const agent = await callRoute(app, ctx, 'POST', '/api/agents', { ...rest, visibility: 'private', responder: { enabled: false, channels: [], mode: 'draft', outside_hours: false }, schedules: schedule ? [{ ...schedule, enabled: false }] : [] });
       db.run(`UPDATE agent_ai_runs SET status = 'applied', applied_agent_id = ? WHERE id = ?`, agent.id, run.id);
       auditLog(app, ctx, ctx.locationId, 'agent_ai.apply', `KI-Entwurf „${c.name}“ als privater Agent gespeichert (Zeitplan aus)`, agent.id);
-      return { ...agent, draft: true, message: 'Als Entwurf gespeichert: privat, Zeitplan ausgeschaltet. Prüfen, testen und dann einschalten oder teilen.' };
+      return { ...agent, draft: true, message: 'Als Entwurf gespeichert: privat, Zeitplan ausgeschaltet. Prüfen, testen und dann einschalten oder Split.' };
     });
 
     app.onTick(() => {

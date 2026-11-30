@@ -218,7 +218,7 @@ function BudgetForm({ s, projectId, team, onSaved }: { s: BudgetStatus; projectI
         <Field label={t('Stunden-Budget')} hint={t('Alle erfassten Stunden des Projekts zählen.')}>
           <Input inputMode="decimal" value={f.hours} onChange={(v) => setF({ ...f, hours: v })} placeholder={t('z. B. 40')} />
         </Field>
-        <Field label={t('Geld-Budget (€ netto)')} hint={t('Abrechenbarer Wert der Zeit zum Stundensatz.')}>
+        <Field label={t('Geld-Budget ($ netto)')} hint={t('Abrechenbarer Wert der Zeit zum Stundensatz.')}>
           <Input inputMode="decimal" value={f.amount} onChange={(v) => setF({ ...f, amount: v })} placeholder={t('z. B. 5000')} />
         </Field>
       </div>
@@ -331,7 +331,7 @@ export function CostsPanel({ projectId, projects, onChanged }: { projectId?: str
             maxLength={300}
           />
         </Field>
-        <Field label={t('Betrag (€ netto)')}>
+        <Field label={t('Betrag ($ netto)')}>
           <Input inputMode="decimal" value={f.amount} onChange={(v) => setF({ ...f, amount: v })} placeholder={f.receipt_id ? t('Leer = Netto des Belegs') : '0,00'} />
         </Field>
         <Field label={t('Datum')}>

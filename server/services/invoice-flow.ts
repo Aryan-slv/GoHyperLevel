@@ -228,7 +228,7 @@ function safeDeductions(app: App, loc: string, inv: Inv): Deduction[] {
 export function cleanItems(input: unknown, defaultTax: number, mode: TaxMode = 'standard'): LineItem[] {
   if (!Array.isArray(input) || !input.length) throw bad('Mindestens eine Position');
   return input.slice(0, 200).map((it: any) => {
-    // A negative quantity ("Rabatt, −1 × 10 €") is a deduction: the sign moves to the price (it used to become 0 and the
+    // A negative quantity ("Rabatt, −1 × 10 $") is a deduction: the sign moves to the price (it used to become 0 and the
     // discount vanished from the total without a word). Credit notes are entered positive and negated by their own code.
     const q = Math.round(num(it?.qty, 1) * 10000) / 10000;
     const p = Math.round(num(it?.price_cents, 0));
@@ -578,7 +578,7 @@ function remainderCredit(app: App, loc: string, orig: Inv, mode: TaxMode): { ite
   for (const row of app.db.all<{ items: string; calc: string }>(`SELECT items, calc FROM invoices WHERE location_id = ? AND ref_id = ? AND kind = 'credit_note' AND credit_type = 'credit' AND finalised_at IS NOT NULL`, loc, orig.id))
     for (const g of calcTotals(JSON.parse(row.items || '[]'), mode, row.calc === 'line' ? 'line' : 'group').groups) add(g.rate, g.net_cents);
   const rates = [...net.entries()].filter(([, n]) => n !== 0).sort((a, b) => b[0] - a[0]);
-  if (!rates.length || rates.some(([, n]) => n < 0)) throw new HttpError(409, 'Die bisherigen Gutschriften verteilen sich anders auf die Steuersätze als die Rechnung – bitte den Rest von Hand gutschreiben');
+  if (!rates.length || rates.some(([, n]) => n < 0)) throw new HttpError(409, 'Die bisherigen Gutschriften verSplit sich anders auf die Steuersätze als die Rechnung – bitte den Rest von Hand gutschreiben');
   const items: LineItem[] = rates.map(([rate, n]) => ({
     name: `Restbetrag zu ${orig.number}`,
     description: rates.length > 1 ? `Anteil mit ${String(rate).replace('.', ',')} % USt.` : '',

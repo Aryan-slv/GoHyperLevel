@@ -190,7 +190,7 @@ function ShareModal({ dash, onClose, onSaved, isDefault }: { dash: any; onClose:
   const [vis, setVis] = useState(dash.visibility);
   return (
     <Modal
-      title={t('Teilen')}
+      title={t('Split')}
       onClose={onClose}
       footer={
         <button className="btn" disabled={!dash.is_owner} onClick={async () => (await act(() => api.patch(`/api/reports/dashboards/${dash.id}`, { visibility: vis }), t('Freigabe gespeichert'))) && (onSaved(), onClose())}>
@@ -423,7 +423,7 @@ export function DashboardView({ id, meta, defaultId, onListChange, switcher }: {
             </button>
           )}
           <button className="btn small secondary" data-tour="report-share" onClick={() => setModal('share')}>
-            <Icon name="social" /> {t('Teilen')}
+            <Icon name="social" /> {t('Split')}
           </button>
           <button className="btn small secondary" data-tour="report-schedule" onClick={() => setModal('schedule')}>
             <Icon name="schedule" /> {t('Per E-Mail')}

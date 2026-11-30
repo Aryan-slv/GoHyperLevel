@@ -100,7 +100,7 @@ describe('critical CSS is the CSS of the blocks on the page', () => {
 
   it('leaves out what the page does not use and adds it when it does', async () => {
     const plain = await page([{ type: 'heading', text: 'Nur eine Zeile', level: 1 }]);
-    const rich = await page([{ type: 'heading', text: 'Mehr', level: 1 }, { type: 'faq', items: [{ q: 'Frage', a: 'Antwort' }] }, { type: 'pricing', items: [{ name: 'Basis', price: '9 €', features: 'A' }] }, { type: 'video', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }]);
+    const rich = await page([{ type: 'heading', text: 'Mehr', level: 1 }, { type: 'faq', items: [{ q: 'Frage', a: 'Antwort' }] }, { type: 'pricing', items: [{ name: 'Basis', price: '9 $', features: 'A' }] }, { type: 'video', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }]);
     const a = cssOf(plain);
     const b = cssOf(rich);
     expect(a).not.toContain('details{');

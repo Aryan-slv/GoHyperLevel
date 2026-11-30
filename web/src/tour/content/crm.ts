@@ -105,7 +105,7 @@ export const CRM_TOURS: Tour[] = [
     routes: ['calendars'],
     practice: true,
     keywords: 'termin buchung buchungsseite verfügbarkeit erinnerung kalender iframe',
-    learned: ['Anstehende Termine sehen und den Status setzen', 'Einen Kalender mit Buchungsseite anlegen', 'Verfügbarkeit, Bestätigung und Erinnerung einstellen', 'Den Buchungslink teilen oder einbetten'],
+    learned: ['Anstehende Termine sehen und den Status setzen', 'Einen Kalender mit Buchungsseite anlegen', 'Verfügbarkeit, Bestätigung und Erinnerung einstellen', 'Den Buchungslink Split oder einbetten'],
     docs: { label: 'Funktionen: Kalender', file: 'README', anchor: 'funktionen' },
     steps: [
       { title: 'Termine', route: 'calendars', target: 'tab-appointments', text: 'Hier stehen alle gebuchten Termine, nach Tagen sortiert. Den Status (bestätigt, erschienen, nicht erschienen, abgesagt) setzt du je Termin.' },

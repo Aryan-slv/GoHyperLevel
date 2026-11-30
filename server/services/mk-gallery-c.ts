@@ -120,7 +120,7 @@ export const ECOMMERCE: GalleryTemplate[] = [
     (t) => [
       brand(t),
       hero(t, { tone: 'soft', kicker: 'Bestellung erhalten', title: 'Danke, {{contact.first_name|du}}!', text: 'Wir packen deine Bestellung gerade sorgfältig ein. Sobald sie unterwegs ist, bekommst du eine weitere E-Mail.', padY: 36 }),
-      facts(t, [['Lieferzeit', '2 – 4 Werktage'], ['Versand', 'Kostenlos ab 50 €']], { tone: 'plain' }),
+      facts(t, [['Lieferzeit', '2 – 4 Werktage'], ['Versand', 'Kostenlos ab 50 $']], { tone: 'plain' }),
       action(t, 'Bestellung ansehen', 'https://example.com/konto/bestellungen'),
       copy(t, 'Fragen zur Bestellung? Antworte einfach auf diese E-Mail.', { align: 'center' }),
       foot(t, 'Diese E-Mail betrifft deine Bestellung bei uns.'),

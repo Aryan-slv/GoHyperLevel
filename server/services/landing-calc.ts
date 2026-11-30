@@ -53,7 +53,7 @@ export interface CalcResult {
   hlBumped: boolean;
   hlMonthUsd: number;
   hlYearEur: number;
-  /** What we cost: self-hosted 0 € (license; the server is the operator's), or the cloud plan that covers the input. */
+  /** What we cost: self-hosted 0 $ (license; the server is the operator's), or the cloud plan that covers the input. */
   ourPlan: 'self' | 'solo' | 'team' | 'agency';
   ourMonthCents: number;
   ourYearEur: number;

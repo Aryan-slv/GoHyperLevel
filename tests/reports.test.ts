@@ -72,8 +72,8 @@ describe('report engine: ranges and buckets', () => {
 
   it('formats values the German way and computes deltas', () => {
     const sp = (x: string) => x.replace(/\s/g, ' ');
-    expect(sp(formatValue(1234.5, 'money'))).toBe('1.235 €');
-    expect(sp(formatValue(99.5, 'money'))).toBe('99,50 €');
+    expect(sp(formatValue(1234.5, 'money'))).toBe('1.235 $');
+    expect(sp(formatValue(99.5, 'money'))).toBe('99,50 $');
     expect(formatValue(33.333, 'percent')).toBe('33,3 %');
     expect(formatValue(15, 'days')).toBe('15 Tage');
     expect(formatValue(12345, 'number')).toBe('12.345');
@@ -538,10 +538,10 @@ describe('reports API', () => {
     const preview = await t.api.get(`/api/reports/schedules/${s.data.id}/preview`);
     expect(preview.data.subject).toContain('Vertrieb Wochenbericht');
     expect(preview.data.html).toContain('Offener Pipeline-Wert');
-    expect(preview.data.html).toMatch(/7\.000\s€/);
+    expect(preview.data.html).toMatch(/7\.000\s$/);
     expect(preview.data.html).toContain('Pipeline-Wert je Phase');
     expect(preview.data.html).not.toContain('<svg');
-    expect(preview.data.text.replace(/\u00a0/g, ' ')).toContain('Umsatzprognose (gewichtet): 4.300 €');
+    expect(preview.data.text.replace(/\u00a0/g, ' ')).toContain('Umsatzprognose (gewichtet): 4.300 $');
 
     const sent: any[] = [];
     t.app.services.reportMailer = async (_loc: unknown, mail: any) => (sent.push(mail), { status: 'sent' });

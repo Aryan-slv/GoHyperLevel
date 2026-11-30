@@ -378,7 +378,7 @@ describe('feed', () => {
     expect(types).toEqual(expect.arrayContaining(['lead', 'message', 'payment', 'website_down', 'call_missed', 'review']));
     const msg = r.events.find((e: any) => e.type === 'message');
     expect(msg).toEqual({ id: expect.stringMatching(/^\d+$/), type: 'message', title: 'Neue E-Mail von Nina Neu', body: 'Anfrage – Ich hätte gern ein Angebot', location_id: loc1, location_name: 'Testfirma', deep_link: expect.stringMatching(new RegExp(`^/app/conversations\\?c=\\w+&loc=${loc1}$`)), at: expect.any(String) });
-    expect(r.events.find((e: any) => e.type === 'payment').title).toMatch(/^Zahlung erhalten: 50,00\s€$/);
+    expect(r.events.find((e: any) => e.type === 'payment').title).toMatch(/^Payment Received: 50,00\s$$/);
     expect(r.events.find((e: any) => e.type === 'website_down').deep_link).toBe(`/app/project?loc=${loc1}`);
     expect(Number(r.cursor)).toBeGreaterThan(Number(first.cursor));
     expect((await get(`/api/mobile/feed?since=${r.cursor}`)).data.events).toEqual([]);

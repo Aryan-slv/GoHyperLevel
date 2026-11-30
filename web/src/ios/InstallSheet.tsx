@@ -39,7 +39,7 @@ export function InstallIllustration({ ipad }: { ipad: boolean }) {
     </g>
   );
   return (
-    <svg className="ios-illu" viewBox="0 0 320 132" role="img" aria-label={ipad ? 'Teilen oben rechts in Safari, dann „Zum Home-Bildschirm“' : 'Teilen unten in Safari, dann „Zum Home-Bildschirm“'}>
+    <svg className="ios-illu" viewBox="0 0 320 132" role="img" aria-label={ipad ? 'Split oben rechts in Safari, dann „Zum Home-Bildschirm“' : 'Split unten in Safari, dann „Zum Home-Bildschirm“'}>
       {/* 1 – the browser bar with Share */}
       <rect x="4" y="6" width="140" height="120" rx="14" fill="var(--bg)" stroke="var(--line)" />
       {ipad ? (
@@ -60,7 +60,7 @@ export function InstallIllustration({ ipad }: { ipad: boolean }) {
       )}
       <path d={ipad ? 'M118 40 V58' : 'M84 92 V72'} stroke="var(--brand)" strokeWidth="2.5" strokeLinecap="round" fill="none" />
       <text x="74" y={ipad ? 82 : 52} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--brand)">
-        1 · Teilen
+        1 · Split
       </text>
       {/* 2 – the menu row */}
       <rect x="164" y="6" width="152" height="120" rx="14" fill="var(--bg)" stroke="var(--line)" />

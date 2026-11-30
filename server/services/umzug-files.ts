@@ -74,7 +74,7 @@ export function parseDelimited(input: string): string[][] {
       push();
       if (row.some((f) => f !== '')) rows.push(row);
       row = [];
-      if (rows.length > MAX_ROWS) throw new Error(`Mehr als ${MAX_ROWS.toLocaleString('de-DE')} Zeilen – bitte die Datei teilen`);
+      if (rows.length > MAX_ROWS) throw new Error(`Mehr als ${MAX_ROWS.toLocaleString('de-DE')} Zeilen – bitte die Datei Split`);
     } else field += ch;
   }
   push();

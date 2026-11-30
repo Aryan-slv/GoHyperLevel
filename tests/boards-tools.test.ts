@@ -93,7 +93,7 @@ describe('MCP tools', () => {
     expect(r.data.widgets.filter((w: any) => !modWidgets.includes(w.type))).toHaveLength(13);
     expect(r.data.widgets.map((w: any) => w.type)).toEqual(expect.arrayContaining(modWidgets));
     const list = r.data.widgets.find((w: any) => w.type === 'list');
-    expect(list.fields.find((f: any) => f.key === 'min_value')).toMatchObject({ label: 'Mindestwert (€)', only_if: 'entity in deals' });
+    expect(list.fields.find((f: any) => f.key === 'min_value')).toMatchObject({ label: 'Mindestwert ($)', only_if: 'entity in deals' });
     expect(list.fields.find((f: any) => f.key === 'entity').options).toContain('deals=Deals');
     expect(r.data.widgets.find((w: any) => w.type === 'embed').risk).toBe('high');
   });

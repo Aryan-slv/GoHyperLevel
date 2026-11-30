@@ -39,7 +39,7 @@ export default {
   'Neue Smart List': 'New smart list',
   Speichern: 'Save',
   Name: 'Name',
-  'z. B. Heiße Deals über 5.000 €': 'e.g. Hot deals over $5,000',
+  'z. B. Heiße Deals über 5.000 $': 'e.g. Hot deals over $5,000',
   'Für alle im Team sichtbar': 'Visible to the whole team',
   'Gespeichert werden Suche, Filter, Spalten und Sortierung.': 'Search, filters, columns and sorting are saved.',
   'Alle auf dieser Seite wählen': 'Select all on this page',

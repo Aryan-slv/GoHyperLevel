@@ -161,7 +161,7 @@ export function A11yTab({ funnel, onOpenPage, onChanged }: { funnel: any; onOpen
       <div className="card" data-tour="site-a11y-statement">
         <h3>{t('Erklärung zur Barrierefreiheit')}</h3>
         <p className="muted small">
-          {t('Das BFSG gilt seit 28. Juni 2025 für Online-Handel, Buchungs- und Bezahlstrecken für Verbraucher und bestimmte Dienste. Kleinstunternehmen (unter 10 Beschäftigte und höchstens 2 Mio. € Umsatz) sind für Dienstleistungen ausgenommen. Das ist ein Entwurf aus deinen Firmendaten und den Prüfergebnissen – lass ihn bei Bedarf rechtlich prüfen.')}
+          {t('Das BFSG gilt seit 28. Juni 2025 für Online-Handel, Buchungs- und Bezahlstrecken für Verbraucher und bestimmte Dienste. Kleinstunternehmen (unter 10 Beschäftigte und höchstens 2 Mio. $ Umsatz) sind für Dienstleistungen ausgenommen. Das ist ein Entwurf aus deinen Firmendaten und den Prüfergebnissen – lass ihn bei Bedarf rechtlich prüfen.')}
         </p>
         <div className="row">
           <button className="btn" onClick={() => draft(false)}>

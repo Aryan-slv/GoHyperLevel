@@ -22,7 +22,7 @@ export function Disclaimer({ text, compact }: { text?: string; compact?: boolean
 /** "1.234,56" / "1234.56" / "12,5" → cents (null when empty or not a number). */
 export function parseEuro(v: string | number | null | undefined): number | null {
   if (v === null || v === undefined) return null;
-  let s = String(v).trim().replace(/[\s€$]/g, '');
+  let s = String(v).trim().replace(/[\s$$]/g, '');
   if (!s) return null;
   if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
   else if ((s.match(/\./g) ?? []).length > 1) s = s.replace(/\./g, '');

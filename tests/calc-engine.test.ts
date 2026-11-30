@@ -52,7 +52,7 @@ const plan = (p: Record<string, any>) => ({ name: 'P', mix: 100, base_price: 0, 
 describe('price model: flat, included units, step price, cap', () => {
   const gohigh = plan({ base_price: 49, included_units: 3, unit_price: 10, cap: 499 });
 
-  it('49 € incl. 3 locations, +10 € each, capped at 499 €', () => {
+  it('49 $ incl. 3 locations, +10 $ each, capped at 499 $', () => {
     expect(planPrice(gohigh, 1)).toBe(49);
     expect(planPrice(gohigh, 3)).toBe(49);
     expect(planPrice(gohigh, 4)).toBe(59);
@@ -70,7 +70,7 @@ describe('price model: flat, included units, step price, cap', () => {
 
   it('a distribution of units per customer: the cap acts per customer, not on the average', () => {
     const input = bare({ pricing: { plans: [gohigh] }, customers: { unit_mix: [{ units: 1, share: 50 }, { units: 100, share: 50 }] } });
-    // 50 % pay 49 €, 50 % pay the cap 499 € = 274 €. The average of 50.5 units would only give 49 + 47.5 × 10 = 524 → 499… not 274.
+    // 50 % pay 49 $, 50 % pay the cap 499 $ = 274 $. The average of 50.5 units would only give 49 + 47.5 × 10 = 524 → 499… not 274.
     expect(econ(input).revenue_net).toBeCloseTo(274, 6);
     const average = bare({ pricing: { plans: [gohigh] }, customers: { avg_units: 50.5 } });
     expect(econ(average).revenue_net).toBe(499);
@@ -121,7 +121,7 @@ describe('Umsatzsteuer: net/gross, Kleinunternehmer, reverse charge, OSS', () =>
     expect(e.revenue_gross).toBeCloseTo(58.31, 9);
   });
 
-  it('gross prices are converted: 119 € incl. 19 % USt is 100 € net', () => {
+  it('gross prices are converted: 119 $ incl. 19 % USt is 100 $ net', () => {
     const e = econ(bare({ vat: { rate: 19 }, pricing: { price_basis: 'gross', plans: [plan({ base_price: 119 })] } }));
     expect(e.revenue_net).toBeCloseTo(100, 9);
     expect(e.revenue_gross).toBeCloseTo(119, 9);
@@ -161,10 +161,10 @@ describe('Umsatzsteuer: net/gross, Kleinunternehmer, reverse charge, OSS', () =>
   });
 });
 
-describe('payment fees (Stripe: 1.5 % + 0.25 € on the gross charge)', () => {
+describe('payment fees (Stripe: 1.5 % + 0.25 $ on the gross charge)', () => {
   const fee = (patch: Record<string, any>) => econ(resolveInput(mergeInput({ vat: { rate: 19 }, costs: { variable: { payment: { methods: [{ label: 'Karte', share: 100, pct: 1.5, fixed: 0.25, cap: 0 }] } } } }, patch))).fees;
 
-  it('49 € net → 58.31 € gross → 1.5 % + 0.25 €', () => {
+  it('49 $ net → 58.31 $ gross → 1.5 % + 0.25 $', () => {
     expect(fee({})).toBeCloseTo(0.015 * 58.31 + 0.25, 9);
   });
 
@@ -210,7 +210,7 @@ describe('ESt § 32a EStG (reference values from the formula, rounded down to fu
     for (const y of [2024, 2025, 2026]) {
       const p = EST_YEARS[y];
       expect(Math.abs(estGrundtarif(p.zone2_end, p) - estGrundtarif(p.zone2_end + 1, p))).toBeLessThanOrEqual(1);
-      // above the zones the next 1000 € cost 420 € / 450 €
+      // above the zones the next 1000 $ cost 420 $ / 450 $
       expect(estGrundtarif(100000 + 1000, p) - estGrundtarif(100000, p)).toBeCloseTo(420, -1);
       expect(estGrundtarif(300000 + 1000, p) - estGrundtarif(300000, p)).toBeCloseTo(450, -1);
       expect(estGrundtarif(p.zone3_end, p)).toBeCloseTo(0.42 * p.zone3_end - p.sub4, -1);
@@ -255,7 +255,7 @@ describe('Soli, Gewerbesteuer, § 35 EStG, KSt', () => {
 
   const gew = { enabled: true, hebesatz: 400, messzahl: 3.5, freibetrag: 24500, hinzurechnung: 0, s35_factor: 4 };
 
-  it('Gewerbesteuer: Freibetrag 24 500 €, Gewerbeertrag rounded down to 100 €, Messzahl 3.5 %, Hebesatz', () => {
+  it('Gewerbesteuer: Freibetrag 24 500 $, Gewerbeertrag rounded down to 100 $, Messzahl 3.5 %, Hebesatz', () => {
     expect(gewerbesteuer(24500, gew, 24500).gewst).toBe(0);
     expect(gewerbesteuer(-1000, gew, 24500).gewst).toBe(0);
     const g = gewerbesteuer(100099, gew, 24500);
@@ -399,7 +399,7 @@ describe('cells: from revenue to net profit', () => {
 });
 
 describe('break-even, LTV/CAC, payback, minimum price', () => {
-  // 100 € per customer, nothing else variable, 5 % churn, CAC 200 €, fixed 1 000 € per month
+  // 100 $ per customer, nothing else variable, 5 % churn, CAC 200 $, fixed 1 000 $ per month
   const input = bare({ pricing: { plans: [plan({ base_price: 100 })] }, customers: { churn: 5 }, costs: { cac: 200, fixed: { other: 1000 } } });
 
   it('break-even customers: first N with EBIT ≥ 0 (EBIT = 100·N − 10·N − 1000)', () => {
@@ -512,7 +512,7 @@ describe('matrix, columns and run()', () => {
   it('rows × columns with monotone profit in customers', () => {
     const r = run(resolveInput({}));
     expect(r.rows).toEqual([10, 25, 50, 100, 250, 500, 1000, 5000]);
-    expect(r.columns.map((c) => c.label)).toEqual(['29 €', '49 €', '79 €', '99 €', '149 €']);
+    expect(r.columns.map((c) => c.label)).toEqual(['29 $', '49 $', '79 $', '99 $', '149 $']);
     expect(r.matrix).toHaveLength(8);
     expect(r.matrix[0]).toHaveLength(5);
     for (let c = 0; c < 5; c++) for (let i = 1; i < 8; i++) expect(r.matrix[i][c].m.net_profit).toBeGreaterThan(r.matrix[i - 1][c].m.net_profit);
@@ -534,7 +534,7 @@ describe('matrix, columns and run()', () => {
     expect(inputs[0].pricing.plans[0]).toMatchObject({ base_price: 50, unit_price: 5, cap: 250, setup_fee: 25 });
     expect(inputs[1].pricing.addons[0].price).toBe(40);
     expect(columns[0].label).toContain('50 %');
-    expect(columns[0].label).toContain('50 €');
+    expect(columns[0].label).toContain('50 $');
   });
 
   it('plan columns show each plan on its own', () => {
@@ -549,14 +549,14 @@ describe('matrix, columns and run()', () => {
     const r = run(input);
     expect(r.focus.customers).toBe(300);
     expect(r.focus.cell.m.revenue_net).toBeCloseTo(300 * 49, 6);
-    expect(r.focus.column.label).toBe('49 €');
+    expect(r.focus.column.label).toBe('49 $');
     const other = run(input, { customers: 50, column: 2 });
     expect(other.focus.customers).toBe(50);
-    expect(other.focus.column.label).toBe('79 €');
+    expect(other.focus.column.label).toBe('79 $');
     expect(other.focus.cell.m.revenue_net).toBeCloseTo(50 * 79, 6);
     expect(other.focus.sensitivity).toBeUndefined();
     expect(run(input, { sensitivity: true }).focus.sensitivity!.bars.length).toBeGreaterThan(3);
-    expect(headline(input, r.focus)).toContain('Bei 300 Kunden zu 49 €');
+    expect(headline(input, r.focus)).toContain('Bei 300 Kunden zu 49 $');
     expect(headline(input, r.focus)).toContain('Schätzung, keine Steuerberatung');
   });
 
@@ -706,7 +706,7 @@ describe('presets', () => {
     expect(presetInput('nope')).toBeNull();
   });
 
-  it('HyperLevel Staffel: Solo 49 €, Team 99 €, Firma 199 €, Agentur-Stufen 99/249/449 €, mix 50/35/10/5 %', () => {
+  it('HyperLevel Staffel: Solo 49 $, Team 99 $, Firma 199 $, Agentur-Stufen 99/249/449 $, mix 50/35/10/5 %', () => {
     const input = presetInput('gohigh-staffel')!;
     expect(input.pricing.plans.map((p) => [p.name, p.base_price])).toEqual([['Solo', 49], ['Team', 99], ['Firma', 199], ['Agentur Start', 99], ['Agentur Pro', 249], ['Agentur SaaS', 449]]);
     const mix = input.pricing.plans.map((p) => p.mix);
@@ -721,7 +721,7 @@ describe('presets', () => {
     expect(detailOf(input, 300).cell.customers).toBe(300);
   });
 
-  it('HyperLevel Standort-Modell: 49 € incl. 3 locations, +10 €, cap 499 €', () => {
+  it('HyperLevel Standort-Modell: 49 $ incl. 3 locations, +10 $, cap 499 $', () => {
     const input = presetInput('gohigh-standort')!;
     expect(input.pricing.plans).toHaveLength(1);
     expect(input.pricing.plans[0]).toMatchObject({ base_price: 49, included_units: 3, unit_price: 10, cap: 499 });

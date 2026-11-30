@@ -158,7 +158,7 @@ export function docItems(lines: SalesLine[]): LineItem[] {
   return out;
 }
 
-/** The text of a discount for a screen ("10 %" / "50,00 €"). */
+/** The text of a discount for a screen ("10 %" / "50,00 $"). */
 export const discountText = (l: Pick<SalesLine, 'discount_type' | 'discount_value'>, fmt: (cents: number) => string): string =>
   l.discount_type === 'percent' ? `${String(l.discount_value).replace('.', ',')} %` : l.discount_type === 'amount' ? fmt(l.discount_value) : '';
 

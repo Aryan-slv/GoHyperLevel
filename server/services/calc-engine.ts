@@ -24,8 +24,8 @@ export { estGrundtarif };
 const pos = (v: number) => (Number.isFinite(v) && v > 0 ? v : 0);
 const sum = (a: number[]) => a.reduce((s, v) => s + v, 0);
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
-/** 49 → "49 €", 12.5 → "12,50 €" */
-export const eur = (v: number) => `${new Intl.NumberFormat('de-DE', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }).format(v)} €`;
+/** 49 → "49 $", 12.5 → "12,50 $" */
+export const eur = (v: number) => `${new Intl.NumberFormat('de-DE', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }).format(v)} $`;
 
 /** Weights from percentages: scaled to 1; all zero → equal weights. */
 function weights(shares: number[]): number[] {
@@ -417,7 +417,7 @@ export function unitEcon(input: CalcInput, e: Econ = econ(input)): UnitEcon {
   };
 }
 
-/** Lowest base price of the reference plan at which `customers` customers reach EBIT ≥ 0 (null: not within 100 000 € per month). */
+/** Lowest base price of the reference plan at which `customers` customers reach EBIT ≥ 0 (null: not within 100 000 $ per month). */
 export function minPrice(input: CalcInput, customers: number): number | null {
   const ref = Math.min(input.matrix.plan_index, input.pricing.plans.length - 1);
   const at = (p: number) => {
@@ -703,8 +703,8 @@ function warningsOf(input: CalcInput, focus: Cell): string[] {
   const pm = sum(input.costs.variable.payment.methods.map((m) => m.share));
   if (input.costs.variable.payment.methods.length && Math.abs(pm - 100) > 0.5) w.push(`Die Zahlungsarten ergeben ${Math.round(pm * 10) / 10} % – sie werden auf 100 % hochgerechnet.`);
   if (input.vat.kleinunternehmer) {
-    if (focus.y.revenue_net > 100_000) w.push('Kleinunternehmer: über 100.000 € Jahresumsatz endet die Kleinunternehmerregelung sofort (§ 19 UStG).');
-    else if (focus.y.revenue_net > 25_000) w.push('Kleinunternehmer: über 25.000 € Jahresumsatz entfällt die Kleinunternehmerregelung im Folgejahr (§ 19 UStG).');
+    if (focus.y.revenue_net > 100_000) w.push('Kleinunternehmer: über 100.000 $ Jahresumsatz endet die Kleinunternehmerregelung sofort (§ 19 UStG).');
+    else if (focus.y.revenue_net > 25_000) w.push('Kleinunternehmer: über 25.000 $ Jahresumsatz entfällt die Kleinunternehmerregelung im Folgejahr (§ 19 UStG).');
   }
   if (input.tax.legal_form === 'kapitalgesellschaft' && input.costs.fixed.salaries === 0) w.push('GmbH/UG: ein Geschäftsführer-Gehalt fehlt in den Fixkosten (Gehälter) – es mindert den Gewinn und wird privat versteuert.');
   if (input.tax.legal_form === 'einzelunternehmen' && input.tax.vorsorge_monat === 0 && focus.y.ebit > 20_000) w.push('Einzelunternehmen: ohne Kranken-/Rentenversicherung (Vorsorge) ist der Nettogewinn zu hoch eingeschätzt.');
@@ -751,7 +751,7 @@ export function resolveInput(partial: unknown, base?: CalcInput): CalcInput {
 // --- text and tables --------------------------------------------------------------------------------------------------
 
 const de = (v: number, digits = 0) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(v);
-export const money = (v: number | null | undefined, digits = 0) => (v === null || v === undefined || !Number.isFinite(v) ? '–' : `${de(v, digits)} €`);
+export const money = (v: number | null | undefined, digits = 0) => (v === null || v === undefined || !Number.isFinite(v) ? '–' : `${de(v, digits)} $`);
 
 export type MetricKey = 'revenue_gross' | 'revenue_net' | 'contribution' | 'ebit' | 'net_profit' | 'margin';
 export const METRICS: { key: MetricKey; label: string; unit: 'eur' | 'pct' }[] = [
@@ -769,7 +769,7 @@ export function metricValue(cell: Cell, metric: MetricKey, period: 'month' | 'ye
   return (period === 'year' ? cell.y : cell.m)[metric];
 }
 
-/** One sentence answer, e.g. "Bei 300 Kunden zu 49 €: …". */
+/** One sentence answer, e.g. "Bei 300 Kunden zu 49 $: …". */
 export function headline(input: CalcInput, d: Detail): string {
   const c = d.cell;
   const price = input.pricing.plans.length === 1 && d.column.price > 0 ? ` zu ${eur(d.column.price)}` : '';

@@ -389,7 +389,7 @@ export default {
   Preis: 'Price',
   'Leistungen (eine pro Zeile)': 'Features (one per line)',
   Basis: 'Basic',
-  '49 €': '$49',
+  '49 $': '$49',
   'Leistung 1\nLeistung 2': 'Feature 1\nFeature 2',
   Wählen: 'Choose',
   Formular: 'Form',
@@ -712,8 +712,8 @@ export default {
   'Seite bearbeiten': 'Edit page',
   'Von Hand prüfen': 'Check by hand',
   'Erklärung zur Barrierefreiheit': 'Accessibility statement',
-  'Das BFSG gilt seit 28. Juni 2025 für Online-Handel, Buchungs- und Bezahlstrecken für Verbraucher und bestimmte Dienste. Kleinstunternehmen (unter 10 Beschäftigte und höchstens 2 Mio. € Umsatz) sind für Dienstleistungen ausgenommen. Das ist ein Entwurf aus deinen Firmendaten und den Prüfergebnissen – lass ihn bei Bedarf rechtlich prüfen.':
-    'Since 28 June 2025, the German Accessibility Act (BFSG) applies to online shops, booking and payment flows for consumers and certain services. Micro-enterprises (fewer than 10 employees and at most €2 million turnover) are exempt for services. This is a draft from your company details and the check results – have it reviewed legally if needed.',
+  'Das BFSG gilt seit 28. Juni 2025 für Online-Handel, Buchungs- und Bezahlstrecken für Verbraucher und bestimmte Dienste. Kleinstunternehmen (unter 10 Beschäftigte und höchstens 2 Mio. $ Umsatz) sind für Dienstleistungen ausgenommen. Das ist ein Entwurf aus deinen Firmendaten und den Prüfergebnissen – lass ihn bei Bedarf rechtlich prüfen.':
+    'Since 28 June 2025, the German Accessibility Act (BFSG) applies to online shops, booking and payment flows for consumers and certain services. Micro-enterprises (fewer than 10 employees and at most $2 million turnover) are exempt for services. This is a draft from your company details and the check results – have it reviewed legally if needed.',
   'Entwurf ansehen': 'View draft',
   'Veröffentlichte Erklärung ↗': 'Published statement ↗',
   'Erklärung zur Barrierefreiheit – Entwurf': 'Accessibility statement – draft',

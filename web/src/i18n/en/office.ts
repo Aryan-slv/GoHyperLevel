@@ -70,7 +70,7 @@ export default {
   'Beschreibe, was der KI-Agent an der Datei ändern soll. Er speichert das Ergebnis als neue Version – du kannst jederzeit zurück.': 'Describe what the AI agent should change in the file. It saves the result as a new version – you can always go back.',
   'Ohne Office-Engine kann der Agent die Datei nur lesen, nicht ändern.': 'Without the Office engine the agent can only read the file, not change it.',
   '{name} bearbeitet die Datei gerade – Änderungen des Agenten werden abgelehnt, bis die Sperre frei ist.': '{name} is editing the file right now – the agent’s changes are refused until the lock is free.',
-  'z. B. „Ersetze im Angebot den Preis durch 4.900 € und mache die Überschrift fett“': 'e.g. “Replace the price in the quote with $4,900 and make the heading bold”',
+  'z. B. „Ersetze im Angebot den Preis durch 4.900 $ und mache die Überschrift fett“': 'e.g. “Replace the price in the quote with $4,900 and make the heading bold”',
   'Auftrag an den KI-Agenten': 'Request to the AI agent',
   'An den KI-Agenten geben': 'Hand to the AI agent',
   'Verknüpfung gespeichert': 'Link saved',

@@ -315,7 +315,7 @@ function ChatGptCard({ data, reload, onBridge, open, setOpen }: { data: any; rel
           </a>
         </>
       )}
-      <p className="aisub-note">{t('Die Nutzung zählt auf das Limit deines Plans (bei Plus teilen sich alle Apps ein 5-Stunden-Limit). Es gelten OpenAIs Bedingungen für deinen Plan.')}</p>
+      <p className="aisub-note">{t('Die Nutzung zählt auf das Limit deines Plans (bei Plus Split sich alle Apps ein 5-Stunden-Limit). Es gelten OpenAIs Bedingungen für deinen Plan.')}</p>
       <div className="aisub-row">
         <button type="button" className="btn secondary aisub-btn" onClick={onBridge} data-tour="aisub-codex">
           {t('Oder: über die Codex CLI auf deinem Rechner')}

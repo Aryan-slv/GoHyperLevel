@@ -371,9 +371,9 @@ describe('properties page', () => {
     expect(all.standard.company.map((s: any) => s.key)).toContain('domain');
     expect(all.properties.filter((p: any) => p.object_key === 'company').map((p: any) => p.key)).toEqual(['kundennummer', 'tier']);
     // Rename/regroup, then delete the group: the property stays without group.
-    await t.api.patch(`/api/properties/${f.id}`, { label: 'Budget (€)' });
+    await t.api.patch(`/api/properties/${f.id}`, { label: 'Budget ($)' });
     await t.api.del(`/api/property-groups/${g.id}`);
-    expect((await t.api.get('/api/custom-fields')).data.find((x: any) => x.key === 'budget')).toMatchObject({ label: 'Budget (€)', group_key: '' });
+    expect((await t.api.get('/api/custom-fields')).data.find((x: any) => x.key === 'budget')).toMatchObject({ label: 'Budget ($)', group_key: '' });
 
     // Deal property values live next to the opportunity.
     const pipe = (await t.api.get('/api/pipelines')).data[0];

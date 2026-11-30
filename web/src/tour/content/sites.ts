@@ -131,7 +131,7 @@ export const SITES_TOURS: Tour[] = [
     routes: ['forms'],
     practice: true,
     keywords: 'formular umfrage feld lead einbetten dsgvo einsendung vorlage typeform quiz punkte design nps zahlung turnstile',
-    learned: ['Ein Formular oder eine mehrstufige Umfrage anlegen – auch aus einer der fertigen Vorlagen', 'Felder hinzufügen und Kontaktfeldern zuordnen', 'Eine Frage nach der anderen, Sprünge, Punkte und Ergebnisse', 'Was nach dem Absenden passiert (Tags, Deal, Workflow, Zahlung)', 'Teilen, einbetten, auswerten und Einsendungen ansehen'],
+    learned: ['Ein Formular oder eine mehrstufige Umfrage anlegen – auch aus einer der fertigen Vorlagen', 'Felder hinzufügen und Kontaktfeldern zuordnen', 'Eine Frage nach der anderen, Sprünge, Punkte und Ergebnisse', 'Was nach dem Absenden passiert (Tags, Deal, Workflow, Zahlung)', 'Split, einbetten, auswerten und Einsendungen ansehen'],
     docs: { label: 'Formulare', file: 'forms' },
     steps: [
       { title: 'Formulare', route: 'forms', target: 'page-head', text: 'Jede Einsendung legt einen Kontakt an (oder ergänzt ihn) und kann Tags, eine Opportunity und Workflows auslösen.' },
@@ -146,7 +146,7 @@ export const SITES_TOURS: Tour[] = [
       { title: 'Design & Ablauf', target: 'tab-design', text: 'Layout „Eine Frage nach der anderen“ mit Tastatur und weichen Übergängen, Fortschrittsbalken, Startseite, zehn Design-Vorlagen, Farben, Schrift und Hintergrundbild – mit Warnung bei schlecht lesbaren Farben.' },
       { title: 'Punkte, Logik & Auswertung', target: 'tab-logic', text: 'Sprünge je nach Antwort (am Feld), Punkte und Rechner-Felder, Ergebnisse mit Tag oder Weiterleitung. Im Tab „Auswertung“ siehst du je Frage Aufrufe, Abbrüche und Dauer.' },
       { title: 'Einstellungen', target: 'tab-settings', text: 'Danke-Text oder Weiterleitung, Tags, Opportunity, Team-Benachrichtigung und Spam-Schutz (Honeypot immer, Cloudflare Turnstile mit eigenen Schlüsseln).' },
-      { title: 'Teilen & einbetten', target: 'tab-share', text: 'Direkter Link oder Code für jede Website. In Funnels fügst du Formulare als Block ein.' },
+      { title: 'Split & einbetten', target: 'tab-share', text: 'Direkter Link oder Code für jede Website. In Funnels fügst du Formulare als Block ein.' },
       { title: 'Speichern', target: 'form-save', text: 'Nicht vergessen: Erst nach dem Speichern gelten die Änderungen.' },
     ],
   },
@@ -166,7 +166,7 @@ export const SITES_TOURS: Tour[] = [
     steps: [
       { title: 'Kurse', route: 'courses', target: 'page-head', text: 'Kurse bestehen aus Modulen und Lektionen (Video, Text, Downloads). Mitglieder lernen im eigenen Mitgliederbereich – ohne Passwort, per E-Mail-Link.' },
       { title: 'Deine Kurse', target: 'courses-list', optional: true, text: 'Jede Karte zeigt Status, Module, Lektionen und Teilnehmer.', missing: 'Noch keine Kurse – gleich legst du einen an.' },
-      { title: 'Video-Bibliothek', target: 'course-videos', text: 'Eigene Videodateien hochladen: in Teilen und fortsetzbar, mit Titelbild, Untertiteln (Datei oder KI) und optionaler HLS-Umwandlung. Mitglieder bekommen nur kurz gültige, persönliche Links.' },
+      { title: 'Video-Bibliothek', target: 'course-videos', text: 'Eigene Videodateien hochladen: in Split und fortsetzbar, mit Titelbild, Untertiteln (Datei oder KI) und optionaler HLS-Umwandlung. Mitglieder bekommen nur kurz gültige, persönliche Links.' },
       { title: 'Lernpfade', target: 'tab-paths', text: 'Mehrere Kurse zu einem Programm bündeln – optional der Reihe nach: der nächste Kurs öffnet, wenn der davor weit genug ist. Zugang per Tag, Kauf oder von Hand.' },
       { title: 'Mitgliederbereich', target: 'tab-portal', text: 'Hier stellst du Adresse, Farben und Texte des Mitgliederbereichs ein. Für die Login-Links muss der E-Mail-Versand eingerichtet sein.' },
       { title: 'Neuer Kurs', target: 'courses-new', kind: 'click', text: 'Ein neuer Kurs startet als Entwurf mit einem Modul und einer Lektion.', do: 'Klicke auf **+ Neuer Kurs**.' },

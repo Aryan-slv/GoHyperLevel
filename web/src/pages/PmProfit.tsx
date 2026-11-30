@@ -134,7 +134,7 @@ function Overview() {
           </SortableGrid>
           {tot.missing_cost_rate && (
             <p className="note-box warn">
-              {t('Für manche Personen fehlt ein interner Kostensatz – ihre Zeit zählt mit 0 € Kosten.')} <Link to="profit/kosten">{t('Kostensätze festlegen')}</Link>
+              {t('Für manche Personen fehlt ein interner Kostensatz – ihre Zeit zählt mit 0 $ Kosten.')} <Link to="profit/kosten">{t('Kostensätze festlegen')}</Link>
             </p>
           )}
           {r.data.rows.length === 0 ? (
@@ -628,10 +628,10 @@ function RetainerForm({ initial, onClose, onSaved }: { initial: Retainer | null;
         <Field label={t('Stunden pro Monat')}>
           <Input inputMode="decimal" value={f.hours} onChange={(v) => setF({ ...f, hours: v })} placeholder="20" />
         </Field>
-        <Field label={t('Preis pro Monat (€ netto)')}>
+        <Field label={t('Preis pro Monat ($ netto)')}>
           <Input inputMode="decimal" value={f.price} onChange={(v) => setF({ ...f, price: v })} placeholder="1500" />
         </Field>
-        <Field label={t('Satz für Mehrstunden (€ / Std.)')} hint={t('Leer = Mehrstunden werden nicht berechnet.')}>
+        <Field label={t('Satz für Mehrstunden ($ / Std.)')} hint={t('Leer = Mehrstunden werden nicht berechnet.')}>
           <Input inputMode="decimal" value={f.overage} onChange={(v) => setF({ ...f, overage: v })} placeholder="90" />
         </Field>
         <Field label={t('Reststunden')}>
@@ -682,7 +682,7 @@ function CostRates() {
     <div data-tour="jc-cost-rates">
       <p className="muted small">{t('Was eine Stunde dich intern kostet (Gehalt, Nebenkosten, Büro) – getrennt vom Stundensatz, den du berechnest. Nur die Leitung sieht und ändert das.')}</p>
       <div className="jc-bar">
-        <Field label={t('Standard-Kostensatz (€ / Std.)')}>
+        <Field label={t('Standard-Kostensatz ($ / Std.)')}>
           <Input inputMode="decimal" value={def ?? centsToEuros(r.data.default_cost_cents)} onChange={setDef} />
         </Field>
         <button type="button" className="btn secondary" onClick={() => def !== null && save({ default_cost_cents: eurosToCents(def) ?? 0 })}>
@@ -694,7 +694,7 @@ function CostRates() {
           <thead>
             <tr>
               <th>{t('Person')}</th>
-              <th className="r">{t('Kostensatz (€ / Std.)')}</th>
+              <th className="r">{t('Kostensatz ($ / Std.)')}</th>
             </tr>
           </thead>
           <tbody>

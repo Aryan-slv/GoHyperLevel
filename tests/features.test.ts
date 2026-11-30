@@ -263,7 +263,7 @@ describe('live chat', () => {
     expect(contact.source).toBe('Live-Chat');
     const conv = (await t.api.get('/api/conversations')).data.find((v: any) => v.contact_id === contact.id);
     expect(conv.unread).toBe(2);
-    const reply = (await t.api.post('/api/messages', { contact_id: contact.id, channel: 'chat', body: 'Ab 990 €, ca. 2 Wochen.' })).data;
+    const reply = (await t.api.post('/api/messages', { contact_id: contact.id, channel: 'chat', body: 'Ab 990 $, ca. 2 Wochen.' })).data;
     expect(reply.status).toBe('sent');
 
     const seen = await (await t.api.raw(`/api/public/chat/${t.api.location}/messages?visitor=${first.visitor}`)).json();

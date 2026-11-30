@@ -63,7 +63,7 @@
           },
           {
             "name": "price",
-            "label": "Preis netto (€)",
+            "label": "Preis netto ($)",
             "required": false,
             "type": "number"
           },

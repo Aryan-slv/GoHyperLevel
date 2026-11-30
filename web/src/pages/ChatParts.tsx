@@ -341,7 +341,7 @@ export function Composer({ ch, threadId, people, groupMention, onPosted, onFocus
 
   const slash: SlashItem[] = [
     ...(can(session, 'contacts') ? [{ key: 'aufgabe', label: '/aufgabe', sub: t('Aufgabe anlegen – „… morgen @Person“'), insert: '/aufgabe ' }] : []),
-    ...(can(session, 'contacts') ? [{ key: 'kontakt', label: '/kontakt', sub: t('Kontakt als Karte teilen'), insert: '/kontakt ' }] : []),
+    ...(can(session, 'contacts') ? [{ key: 'kontakt', label: '/kontakt', sub: t('Kontakt als Karte Split'), insert: '/kontakt ' }] : []),
     { key: 'agent', label: '/agent', sub: t('HyperLevel Agent fragen'), insert: '/agent ' },
   ];
 
@@ -508,7 +508,7 @@ export function Composer({ ch, threadId, people, groupMention, onPosted, onFocus
             <AtSign size={17} />
           </button>
           {can(session, 'wiki') && (
-            <button type="button" className="ic" title={t('Datensatz, Board oder Wiki-Seite teilen')} aria-label={t('Datensatz teilen')} onClick={() => setPicker(true)} data-tour="chat-share">
+            <button type="button" className="ic" title={t('Datensatz, Board oder Wiki-Seite Split')} aria-label={t('Datensatz Split')} onClick={() => setPicker(true)} data-tour="chat-share">
               <Blocks size={17} />
             </button>
           )}
@@ -535,7 +535,7 @@ export function Composer({ ch, threadId, people, groupMention, onPosted, onFocus
       />
       {picker && (
         <RecordPicker
-          title={t('Teilen')}
+          title={t('Split')}
           onClose={() => setPicker(false)}
           onPick={(p) => {
             setPicker(false);

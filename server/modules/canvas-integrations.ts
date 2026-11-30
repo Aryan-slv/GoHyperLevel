@@ -230,7 +230,7 @@ export const canvasIntegrationsModule: Module = {
         let rec: any;
         if (to === 'task') rec = await callRoute(app, ctx, 'POST', '/api/tasks', { title, description: description || `Aus dem Canvas „${board.name}“`, due_at: b.due_at ?? null, contact_id: b.contact_id ?? null });
         else {
-          const value = Number((e.text ?? '').match(/(\d[\d.]*)\s*(?:€|eur)/i)?.[1]?.replace(/\./g, '') ?? b.value ?? 0) || 0;
+          const value = Number((e.text ?? '').match(/(\d[\d.]*)\s*(?:$|eur)/i)?.[1]?.replace(/\./g, '') ?? b.value ?? 0) || 0;
           rec = await callRoute(app, ctx, 'POST', '/api/opportunities', { pipeline_id: b.pipeline_id, stage_id: b.stage_id, name: title, value, contact_id: b.contact_id, contact: b.contact_id ? undefined : b.contact ?? (b.create_contact ? { company: title, first_name: title.slice(0, 80) } : undefined), source: 'Canvas' });
         }
         created.push({ element_id: e.id, kind: to, id: rec.id, title });

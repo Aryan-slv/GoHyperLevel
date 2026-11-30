@@ -71,11 +71,11 @@ describe('number formatting', () => {
     expect(parseNumber('1,234.56')).toBe(1234.56);
     expect(parseNumber('12,5')).toBe(12.5);
     expect(parseNumber('1 234')).toBe(1234);
-    expect(parseNumber('€ 12.50')).toBe(12.5);
+    expect(parseNumber('$ 12.50')).toBe(12.5);
     expect(parseNumber('1.234.567')).toBe(1234567);
     expect(parseNumber('(3)')).toBe(-3);
     expect(parseNumber('-4,5')).toBe(-4.5);
-    expect(parseNumber('12 €')).toBe(12);
+    expect(parseNumber('12 $')).toBe(12);
     expect(parseNumber(7)).toBe(7);
     expect(Number.isNaN(parseNumber('abc'))).toBe(true);
     expect(Number.isNaN(parseNumber(''))).toBe(true);
@@ -101,7 +101,7 @@ describe('number formatting', () => {
     expect(plain(numberOp('format', '1234.5'))).toBe('1.234,50');
     expect(plain(numberOp('format', '1234.5', { locale: 'en-US' }))).toBe('1,234.50');
     expect(plain(numberOp('format', '1234.5678', { digits: 1 }))).toBe('1.234,6');
-    expect(plain(numberOp('currency', '1234.5'))).toBe('1.234,50 €');
+    expect(plain(numberOp('currency', '1234.5'))).toBe('1.234,50 $');
     expect(plain(numberOp('currency', '99', { currency: 'usd', locale: 'en-US' }))).toBe('$99.00');
     expect(plain(numberOp('percent', '0.256'))).toBe('25,6 %');
     expect(numberOp('pad', 7, { width: 4 })).toBe('0007');

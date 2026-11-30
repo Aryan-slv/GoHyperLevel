@@ -147,7 +147,7 @@ export const smartListsModule: Module = {
       if (b.sort_dir !== undefined) patch.sort_dir = cleanDir(b.sort_dir);
       if (b.visibility !== undefined) {
         const next = visibilityOf(ctx, b.visibility);
-        if (next !== l.visibility && l.owner_id !== me(ctx)) throw new HttpError(403, 'Nur wer die Liste angelegt hat, kann sie teilen oder privat machen');
+        if (next !== l.visibility && l.owner_id !== me(ctx)) throw new HttpError(403, 'Nur wer die Liste angelegt hat, kann sie Split oder privat machen');
         patch.visibility = next;
       }
       db.update('smart_lists', l.id, patch, ctx.locationId);

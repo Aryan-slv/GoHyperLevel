@@ -60,7 +60,7 @@ describe('labels and numbers', () => {
     expect(percent(0.255)).toBe('25,5 %');
     expect(percent(null)).toBe('–');
     expect(percent(1)).toBe('100 %');
-    expect(euros(49000).replace(/\s/g, ' ')).toBe('490,00 €');
+    expect(euros(49000).replace(/\s/g, ' ')).toBe('490,00 $');
     const s = fmtSession('2026-11-09T18:00:00.000Z', 'Europe/Berlin');
     expect(s).toContain('19:00');
     expect(s).toContain('9');

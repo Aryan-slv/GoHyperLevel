@@ -336,7 +336,7 @@ describe('spec, review and UTM', () => {
     const problems = validateSpec(spec, { maxDailyCents: 50_000, hasPage: true, hasLeadForm: true, link: 'https://example.org/yoga' });
     const r = reviewOf(spec, { accountName: 'Testkonto', currency: 'EUR', problems, link: 'https://example.org/yoga', mediaNames: ['bild.jpg'], audienceNames: ['Kunden'], leadFormName: 'Probestunde', hash: 'h' });
     expect(r).toMatchObject({ platform: 'meta', status_after: 'paused', ready: true, hash: 'h', headline: 'Sommer-Aktion' });
-    expect(r.rows.find((x) => x.label === 'Budget')!.value).toMatch(/20,00\s€ pro Tag/);
+    expect(r.rows.find((x) => x.label === 'Budget')!.value).toMatch(/20,00\s$ pro Tag/);
     expect(r.rows.find((x) => x.label === 'Tracking')!.value).toContain('utm_source=facebook');
     expect(r.note).toMatch(/pausiert/);
     expect(r.preview.media).toEqual(['bild.jpg']);

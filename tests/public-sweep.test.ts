@@ -148,7 +148,7 @@ describe('mails and public pages', () => {
     return d;
   };
 
-  it('the invoice mail to a contact without a name says "Hallo," – and a credit note is "über 11,90 €", not "-11,90 €"', async () => {
+  it('the invoice mail to a contact without a name says "Hallo," – and a credit note is "über 11,90 $", not "-11,90 $"', async () => {
     const c = (await t.api.post('/api/contacts', { email: 'ohne-name@kunde.example' })).data;
     const inv = await invoice(c.id, 10000);
     mails.length = 0;
@@ -159,7 +159,7 @@ describe('mails and public pages', () => {
     await t.api.post(`/api/invoices/${cn.id}/finalise`, {});
     mails.length = 0;
     expect((await t.api.post(`/api/invoices/${cn.id}/send`, {})).status).toBe(200);
-    expect(mails[0].text).toMatch(/über 11,90\s€/);
+    expect(mails[0].text).toMatch(/über 11,90\s$/);
     expect(mails[0].text).not.toContain('-11,90');
   });
 

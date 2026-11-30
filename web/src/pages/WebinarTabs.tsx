@@ -65,7 +65,7 @@ function VideoPicker({ form, set, w, reload }: TabProps & { reload: () => void }
         <Select value={kind} onChange={(k) => (setKind(k), k !== kindOf(v) && set('video', { type: 'none' }))} options={getSources(t)} />
       </Field>
       {kind === 'upload' && (
-        <Field label={t('Videodatei')} hint={t('MP4, MOV, WebM, MKV oder Ogg. Große Dateien werden in Teilen hochgeladen.')}>
+        <Field label={t('Videodatei')} hint={t('MP4, MOV, WebM, MKV oder Ogg. Große Dateien werden in Split hochgeladen.')}>
           <div className="row" style={{ alignItems: 'center' }}>
             <input ref={file} type="file" accept="video/*,.mkv" disabled={progress !== null} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
             {progress !== null && <progress value={progress} max={1} style={{ width: 160 }} aria-label={t('Fortschritt')} />}

@@ -43,7 +43,7 @@ describe('text helpers', () => {
   });
 
   it('formats numbers the German way and notes as plain lines', () => {
-    expect(formatValue(7180, 'money').replace(/ /g, ' ')).toBe('7.180 €');
+    expect(formatValue(7180, 'money').replace(/ /g, ' ')).toBe('7.180 $');
     expect(formatValue(12.5, 'percent').replace(/ /g, ' ')).toBe('12,5 %');
     expect(formatValue(3, 'days')).toBe('3 Tage');
     expect(formatValue(1234.5)).toBe('1.234,5');
@@ -67,7 +67,7 @@ describe('widgets as pictures: every kind of view is drawn, simplified', () => {
     return f;
   };
   const views: Record<string, [BoardView, RegExp]> = {
-    number: [{ kind: 'number', value: 7180, format: 'money', label: 'Offener Pipeline-Wert', delta: 12.5 }, /7\.180 €/],
+    number: [{ kind: 'number', value: 7180, format: 'money', label: 'Offener Pipeline-Wert', delta: 12.5 }, /7\.180 $/],
     numbers: [{ kind: 'numbers', items: [{ label: 'Leads', value: 14 }, { label: 'Umsatz', value: 900, format: 'money' }] }, /Leads/],
     list: [{ kind: 'list', rows: [{ id: '1', title: 'Angebot nachfassen', subtitle: 'Anna', badge: { text: 'Überfällig', tone: 'red' }, check: { task_id: 't', done: false } }], total: 5 }, /Angebot nachfassen/],
     table: [{ kind: 'table', columns: [{ key: 'a', label: 'Name' }, { key: 'b', label: 'Wert', align: 'right' }], rows: [{ a: 'Alpha', b: 3 }] }, /Alpha/],
@@ -112,7 +112,7 @@ describe('widgets as pictures: every kind of view is drawn, simplified', () => {
       const f = draw({ kind: 'report', viz, result: { measures: [{ label: 'Leads', format: 'number' }], rows } });
       expect(f.calls.some((c) => c[0] === 'stroke' || c[0] === 'fill')).toBe(true);
     }
-    expect(draw({ kind: 'report', viz: 'kpi', result: { measures: [{ label: 'Umsatz', format: 'money' }], totals: { v: [1200] }, rows: [] } }).texts().join(' ')).toMatch(/1\.200 €/);
+    expect(draw({ kind: 'report', viz: 'kpi', result: { measures: [{ label: 'Umsatz', format: 'money' }], totals: { v: [1200] }, rows: [] } }).texts().join(' ')).toMatch(/1\.200 $/);
     expect(draw({ kind: 'report', viz: 'bar', result: { measures: [], rows: [] } }).texts().join(' ')).toMatch(/Keine Daten/);
   });
 

@@ -1275,7 +1275,7 @@ export function Editor({ store, board: initial, onBack }: { store: BoardStore; b
         if (selected.some((x) => x.groupIds?.length)) items.push([t('Gruppierung aufheben'), () => ungroup(store, selection), t('Strg ⇧ G')]);
         items.push([selected.every((x) => x.locked) ? t('Entsperren') : t('Sperren'), toggleLock, t('Strg L')]);
         if (selected.length > 1) items.push([t('Links ausrichten'), () => align(store, selection, 'left')], [t('Mittig ausrichten'), () => align(store, selection, 'hcenter')], [t('Oben ausrichten'), () => align(store, selection, 'top')]);
-        if (selected.length > 2) items.push([t('Horizontal verteilen'), () => distribute(store, selection, 'h')], [t('Vertikal verteilen'), () => distribute(store, selection, 'v')]);
+        if (selected.length > 2) items.push([t('Horizontal verSplit'), () => distribute(store, selection, 'h')], [t('Vertikal verSplit'), () => distribute(store, selection, 'v')]);
         items.push(null);
         if (selected.some((x) => (x.text ?? '').trim() && x.type !== 'card')) items.push([t('Als Aufgabe anlegen'), () => convert('task')], [t('Als Deal anlegen'), () => setDialog({ kind: 'deal', data: { ids: selection } })]);
       }
@@ -1333,8 +1333,8 @@ export function Editor({ store, board: initial, onBack }: { store: BoardStore; b
           <button className="btn small secondary" onClick={() => setDialog({ kind: 'export' })} aria-label={t('Export')} data-tour="canvas-export">
             <Icon name="download" /> <span className="cv-hide-sm">{t('Export')}</span>
           </button>
-          <button className="btn small" onClick={() => setDialog({ kind: 'share' })} aria-label={t('Teilen')} data-tour="canvas-share">
-            <Icon name="link" /> <span className="cv-hide-sm">{t('Teilen')}</span>
+          <button className="btn small" onClick={() => setDialog({ kind: 'share' })} aria-label={t('Split')} data-tour="canvas-share">
+            <Icon name="link" /> <span className="cv-hide-sm">{t('Split')}</span>
           </button>
         </div>
       </header>

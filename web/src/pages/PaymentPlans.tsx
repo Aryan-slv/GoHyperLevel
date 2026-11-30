@@ -7,7 +7,7 @@ import { ACCESS_LABEL, Callout, Facts, Item, Panel, Progress, StatusBadge, euroT
 import { SortableGrid } from '../sortable/Sortable';
 
 /**
- * Ratenzahlung: payment plans on one-time products (the buyer picks "3 × 99 €" on the buy page; Stripe collects the instalments
+ * Ratenzahlung: payment plans on one-time products (the buyer picks "3 × 99 $" on the buy page; Stripe collects the instalments
  * and stops by itself) and the purchases with their progress. Docs: docs/payment-plans.md.
  */
 
@@ -55,9 +55,9 @@ function PlanDialog({ plan, products, productId, onClose, onSaved }: { plan?: an
       : !(count >= 1 && count <= (f.interval === 'week' ? 52 : 12))
         ? f.interval === 'week' ? t('Abstand: 1 bis 52 Wochen.') : t('Abstand: 1 bis 12 Monate.')
         : amount === null || amount < 50
-          ? t('Rate: mindestens 0,50 €.')
+          ? t('Rate: mindestens 0,50 $.')
           : f.first.trim() && (first === null || first < 50)
-            ? t('Erste Rate: mindestens 0,50 € – oder leer lassen.')
+            ? t('Erste Rate: mindestens 0,50 $ – oder leer lassen.')
             : '';
   const total = amount === null || !(n >= 2) ? null : (first ?? amount) + (n - 1) * amount;
   const price = prod ? Math.round(prod.price_cents * (1 + (Number(prod.tax_rate) || 0) / 100)) : null;

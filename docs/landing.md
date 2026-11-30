@@ -13,18 +13,18 @@ PGHL_LANDING_PRIVACY_URL=…           # also the privacy link next to the waitl
 PGHL_CLOUD_WAITLIST=1                # optional: cloud waitlist mode – automatic in cloud mode without Stripe (below)
 ```
 
-| Path | Page |
-| --- | --- |
-| `/` · `/de` | the landing page, English (primary, for X, Reddit and Hacker News links) and German; `/en` redirects to `/` |
-| `/vergleich` · `/de/vergleich` | the full feature × vendor comparison |
-| `/vergleich/highlevel` · `/de/vergleich/highlevel` | for people switching from HighLevel: price facts, what we offer instead, the importer |
-| `/sitemap.xml` | the six pages (plus `/cloud` with cloud mode); `/robots.txt` names it |
+| Path                                               | Page                                                                                                        |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `/` · `/de`                                        | the landing page, English (primary, for X, Reddit and Hacker News links) and German; `/en` redirects to `/` |
+| `/vergleich` · `/de/vergleich`                     | the full feature × vendor comparison                                                                        |
+| `/vergleich/highlevel` · `/de/vergleich/highlevel` | for people switching from HighLevel: price facts, what we offer instead, the importer                       |
+| `/sitemap.xml`                                     | the six pages (plus `/cloud` with cloud mode); `/robots.txt` names it                                       |
 
 **Only on the instance's own host.** A request for any other host – a client's white-label login domain, a cloud
 sub-domain – is sent to `/app`, so no client ever sees the project's marketing page. Website and help-centre domains are
 rewritten to their site before routing and are not affected.
 
-**The product name** comes from *Agentur → Branding*; the shipped default ("HyperLevel") shows as **HyperLevel**. There is
+**The product name** comes from _Agentur → Branding_; the shipped default ("HyperLevel") shows as **HyperLevel**. There is
 no separate brand variable. **The mark** (`web/public/icon.svg`) stands wherever the brand shows: header, footer, the app
 download buttons, the favicon (`/icon.svg`, `/favicon.ico`, `apple-touch-icon.png`) and the social cards – never a bare letter.
 
@@ -58,10 +58,10 @@ The home page leads with the agentic side, in this order:
    audit log and undo; read-only keys; inside the app the agent asks before anything is sent, deleted or paid, and every MCP
    tool tells external clients whether it reads, writes or sends (so the client can ask). A small HTML diagram, no picture.
 5. **The AI assistant** (`#jarvis` – the id stays for old links; the page no longer names a fixed persona since 1.0.73, people name the assistant themselves, the example chat calls it "Max") – the voice companion and business developer of focus mode ([living-boards.md](living-boards.md#fokus-modus-mit-companion)):
-   growth briefing with top‑3 opportunities and risks in € (opt-in), weekly review, check-ins and event alerts, drafts that
+   growth briefing with top‑3 opportunities and risks in $ (opt-in), weekly review, check-ins and event alerts, drafts that
    wait for a click (voice never confirms), conversation mode, the fallback chain. An example conversation drawn in HTML
    (no numbers, labelled as an example).
-6. **What makes it different** (`#warum`) – nine cards: €0 per seat, one source of truth, an agentic assistant with your name, your own Claude or ChatGPT
+6. **What makes it different** (`#warum`) – nine cards: $0 per seat, one source of truth, an agentic assistant with your name, your own Claude or ChatGPT
    plan (personal chats only – Claude through Claude Code on your computer via the bridge, ChatGPT with "Sign in with
    ChatGPT" on self-hosted installs; automations use API keys), XR, designs (live counts of themes and icon packs), the
    Academy, open & customizable, German & English/GDPR/e-invoices. Each title links to its section or docs page.
@@ -74,38 +74,38 @@ The home page leads with the agentic side, in this order:
    `web/src/tour/catalog.ts` by the test); XR says exactly what [xr.md](xr.md) says, including that it is a beta not yet
    tested on real hardware.
 9. **Replaces your stack** – per function the tools it replaces (plain text chips, no logos), the
-   cheapest entry price in the vendor's currency, and *Inklusive* / ◐ *Teilweise* (with the limit as a note, e.g. "no
-   listings management") / *Nur bei HyperLevel*; a total bar ("your tool stack" per currency – dollars are not
-   converted unless the research brings an ECB-based total with its source) against "€0 self-hosted · from €49.99 cloud".
+   cheapest entry price in the vendor's currency, and _Inklusive_ / ◐ _Teilweise_ (with the limit as a note, e.g. "no
+   listings management") / _Nur bei HyperLevel_; a total bar ("your tool stack" per currency – dollars are not
+   converted unless the research brings an ECB-based total with its source) against "$0 self-hosted · from $49.99 cloud".
    Stacked cards on phones. From `web/public/landing/replaces.json`; left out while the file is missing.
-10. **Savings calculator** – two modes: a *typical tool mix* (HubSpot Starter, ClickFunnels, Kajabi, Calendly,
-   Mailchimp/ActiveCampaign – entry prices from the comparison research) and *coming from HighLevel* (plan, sub-accounts,
-   white-label mobile app). Self-hosted or cloud on our side. It is a GET form: the URL carries the input, the server
-   renders the result (and puts it into `og:title`), so a shared link shows the same number. A small inline script makes
-   it live and keeps the share links (plain X, LinkedIn and Reddit intent URLs) in step.
+10. **Savings calculator** – two modes: a _typical tool mix_ (HubSpot Starter, ClickFunnels, Kajabi, Calendly,
+    Mailchimp/ActiveCampaign – entry prices from the comparison research) and _coming from HighLevel_ (plan, sub-accounts,
+    white-label mobile app). Self-hosted or cloud on our side. It is a GET form: the URL carries the input, the server
+    renders the result (and puts it into `og:title`), so a shared link shows the same number. A small inline script makes
+    it live and keeps the share links (plain X, LinkedIn and Reddit intent URLs) in step.
 11. Features (sixteen cards from the README, the automation card with the live trigger and action counts), DACH strengths
-   (GDPR, GoBD-minded invoicing, XRechnung/ZUGFeRD, SEPA, DATEV, hosting in Frankfurt, German & English), the HighLevel
-   importer in three steps, HighLevel side by side, the comparison matrix, **Cloud or self-hosted?**, pricing,
-   **white-label on the Agency plan**, apps, **Open source – and open for contributions** (links to CONTRIBUTING.md, the
-   good first issues and the repository, the CLA note), the one-command install with a copy button, FAQ (with the AI assistant, who
-   maintains the data, AI optional, own subscription).
+    (GDPR, GoBD-minded invoicing, XRechnung/ZUGFeRD, SEPA, DATEV, hosting in Frankfurt, German & English), the HighLevel
+    importer in three steps, HighLevel side by side, the comparison matrix, **Cloud or self-hosted?**, pricing,
+    **white-label on the Agency plan**, apps, **Open source – and open for contributions** (links to CONTRIBUTING.md, the
+    good first issues and the repository, the CLA note), the one-command install with a copy button, FAQ (with the AI assistant, who
+    maintains the data, AI optional, own subscription).
 12. **Apps** – the Android APK from this server (`/downloads/hyperlevel.apk`, version, size and SHA-256 from the latest upload,
-   QR code to `/android`, how to allow unknown sources), the iPhone/iPad web app (add to home screen, what works) and XR
-   headsets and display glasses (a short card pointing to the XR spotlight). The download buttons carry the HyperLevel
-   mark (`/icon.svg`); the iPhone/iPad card says there is no native iOS app yet. No
-   store badges: neither app is in a store. The Android robot is used under CC BY 3.0 (attribution in the footer and in
-   NOTICE); iPhone/iPad get a neutral device icon, never the Apple logo.
+    QR code to `/android`, how to allow unknown sources), the iPhone/iPad web app (add to home screen, what works) and XR
+    headsets and display glasses (a short card pointing to the XR spotlight). The download buttons carry the HyperLevel
+    mark (`/icon.svg`); the iPhone/iPad card says there is no native iOS app yet. No
+    store badges: neither app is in a store. The Android robot is used under CC BY 3.0 (attribution in the footer and in
+    NOTICE); iPhone/iPad get a neutral device icon, never the Apple logo.
 
 ## Cloud waitlist mode
 
 While the hosted cloud is not open – cloud mode without a Stripe key, or `PGHL_CLOUD_WAITLIST=1`
 ([cloud.md → Waitlist mode](cloud.md#waitlist-mode)) – the page sells nothing that cannot be bought:
 
-- **Self-hosting first.** The hero's main button is *Kostenlos selbst hosten* / *Self-host for free* (to the install
-  section), then the live demo, then *Cloud: auf die Warteliste* / *Cloud: join the waitlist*. Eyebrow, sub line, badges
+- **Self-hosting first.** The hero's main button is _Kostenlos selbst hosten_ / _Self-host for free_ (to the install
+  section), then the live demo, then _Cloud: auf die Warteliste_ / _Cloud: join the waitlist_. Eyebrow, sub line, badges
   ("Dein Server, deine Daten" instead of "Gehostet in Frankfurt"), meta description and Open Graph texts say the same.
-- **Plans stay, marked as planned.** The cloud cards carry *Bald verfügbar* and *voraussichtlich* before the price; their
-  button *Auf die Warteliste* / *Join the waitlist* opens the page with the plan preselected in the form (`?plan=team#warteliste`).
+- **Plans stay, marked as planned.** The cloud cards carry _Bald verfügbar_ and _voraussichtlich_ before the price; their
+  button _Auf die Warteliste_ / _Join the waitlist_ opens the page with the plan preselected in the form (`?plan=team#warteliste`).
   The self-hosted card has the primary button. No trial, card, Stripe Tax or "start now" wording anywhere.
 - **The waitlist form** (`#warteliste`, below the prices): name (optional), e-mail, plan, a consent checkbox with the privacy
   link, a honeypot. It is a plain form post – no script, the CSP's `form-action 'self'` covers it – to
@@ -114,34 +114,34 @@ While the hosted cloud is not open – cloud mode without a Stripe key, or `PGHL
   the error above the form. Pages with `?wl=` are served `no-store`. With `PGHL_LANDING_LOCATION` the form shows the HQ form's
   own consent text and requires the first name ([company-playbook.md](company-playbook.md#landing-page-waitlist-dogfooding)).
 - **Everything else** that spoke of the cloud as available is reworded (`server/services/landing-waitlist-copy.ts`):
-  *Cloud oder selbst hosten?* puts self-hosting first and marks the cloud column planned, the calculator says "Cloud
-  (geplant)", the stack total "Cloud geplant", the HighLevel table "Cloud Solo geplant: 49,99 €", the FAQ answers (plus "Kann ich
-  die Cloud schon nutzen?"), the white-label lead, the Android and iPhone notes, and the phrases of the *Warum wechseln?*
+  _Cloud oder selbst hosten?_ puts self-hosting first and marks the cloud column planned, the calculator says "Cloud
+  (geplant)", the stack total "Cloud geplant", the HighLevel table "Cloud Solo geplant: 49,99 $", the FAQ answers (plus "Kann ich
+  die Cloud schon nutzen?"), the white-label lead, the Android and iPhone notes, and the phrases of the _Warum wechseln?_
   paragraphs that quote cloud prices or Frankfurt hosting. Research notes about our cloud in the comparison matrix and the stack
-  table get "(Cloud: geplant, noch nicht verfügbar)"; the matrix price row says "0 € · Cloud geplant".
+  table get "(Cloud: geplant, noch nicht verfügbar)"; the matrix price row says "0 $ · Cloud geplant".
 
-Social shares get `og-waitlist-<lang>.png` instead of the card with "Cloud ab 49,99 €". There is no JSON-LD on the page, so
+Social shares get `og-waitlist-<lang>.png` instead of the card with "Cloud ab 49,99 $". There is no JSON-LD on the page, so
 there are no `offers` to change.
 
 ## Claims and their sources
 
 Everything on the page must be backed by the code or a dated source. When something changes, change it in one place:
 
-| What | Where | Source |
-| --- | --- | --- |
-| HighLevel prices (Starter 97 $, Unlimited 297 $, Agency Pro 497 $, white-label mobile app 497 $ add-on) | `server/services/landing-calc.ts` (`HL_PRICES`, `HL_AS_OF`) | gohighlevel.com/pricing, read 2026-10-09 |
-| USD → EUR | `EUR_USD` in the same file | ECB reference rate of 2026-10-09: 1 € = 1.1206 $ |
-| Our prices | the cloud settings (with cloud mode) or the list prices in `server/services/cloud.ts` | [cloud.md](cloud.md) |
-| Other vendors (matrix, tool mix) | `web/public/landing/competitors.json` – every cell with a source URL, `as_of` date | the research file; our own cells re-checked against the code on 2026-10-22 (SaaS mode self-hosted only; store with cart, PayPal and Mollie, reviews from several platforms, outbound AI calls, several signers, list and calendar views, visual workflow editor and Funnel AI exist; Office is *partial* – the browser editors are an optional install; 350+ MCP tools) |
-| "Replaces your stack" | `web/public/landing/replaces.json` – every tool price with a source URL | the stack research; our own notes re-checked on 2026-10-22 (outbound AI calls, review platforms, several signers, 350+ MCP tools; store and Office exist but have no researched comparison prices yet, so they stay out of the table) |
-| Counts | live: MCP tools, workflow triggers and actions (as the workflow catalogue counts them), integrations catalogue, themes and icon packs (`server/services/appearance-model.ts`); tests: `stats.json` from `scripts/landing-stats.mjs` | the code |
-| Academy numbers | `ACADEMY` in `server/services/landing-agentic-copy.ts` (14 chapters, 120+ module tours without the course, 10 lessons, 10 groups) | `web/src/tour/catalog.ts` – the test fails when they drift |
-| Integration marks | `LOGOS` in `server/services/landing-logos.ts`, each with `via` | the integrations catalogue (plus what modules add) or the named file |
-| Texts (DE + EN) | `server/services/landing-copy.ts` and `landing-agentic-copy.ts` – one interface each, so a missing translation is a type error | – |
+| What                                                                                                    | Where                                                                                                                                                                                                                               | Source                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HighLevel prices (Starter 97 $, Unlimited 297 $, Agency Pro 497 $, white-label mobile app 497 $ add-on) | `server/services/landing-calc.ts` (`HL_PRICES`, `HL_AS_OF`)                                                                                                                                                                         | gohighlevel.com/pricing, read 2026-10-09                                                                                                                                                                                                                                                                                                                                |
+| USD → EUR                                                                                               | `EUR_USD` in the same file                                                                                                                                                                                                          | ECB reference rate of 2026-10-09: 1 $ = 1.1206 $                                                                                                                                                                                                                                                                                                                        |
+| Our prices                                                                                              | the cloud settings (with cloud mode) or the list prices in `server/services/cloud.ts`                                                                                                                                               | [cloud.md](cloud.md)                                                                                                                                                                                                                                                                                                                                                    |
+| Other vendors (matrix, tool mix)                                                                        | `web/public/landing/competitors.json` – every cell with a source URL, `as_of` date                                                                                                                                                  | the research file; our own cells re-checked against the code on 2026-10-22 (SaaS mode self-hosted only; store with cart, PayPal and Mollie, reviews from several platforms, outbound AI calls, several signers, list and calendar views, visual workflow editor and Funnel AI exist; Office is _partial_ – the browser editors are an optional install; 350+ MCP tools) |
+| "Replaces your stack"                                                                                   | `web/public/landing/replaces.json` – every tool price with a source URL                                                                                                                                                             | the stack research; our own notes re-checked on 2026-10-22 (outbound AI calls, review platforms, several signers, 350+ MCP tools; store and Office exist but have no researched comparison prices yet, so they stay out of the table)                                                                                                                                   |
+| Counts                                                                                                  | live: MCP tools, workflow triggers and actions (as the workflow catalogue counts them), integrations catalogue, themes and icon packs (`server/services/appearance-model.ts`); tests: `stats.json` from `scripts/landing-stats.mjs` | the code                                                                                                                                                                                                                                                                                                                                                                |
+| Academy numbers                                                                                         | `ACADEMY` in `server/services/landing-agentic-copy.ts` (14 chapters, 120+ module tours without the course, 10 lessons, 10 groups)                                                                                                   | `web/src/tour/catalog.ts` – the test fails when they drift                                                                                                                                                                                                                                                                                                              |
+| Integration marks                                                                                       | `LOGOS` in `server/services/landing-logos.ts`, each with `via`                                                                                                                                                                      | the integrations catalogue (plus what modules add) or the named file                                                                                                                                                                                                                                                                                                    |
+| Texts (DE + EN)                                                                                         | `server/services/landing-copy.ts` and `landing-agentic-copy.ts` – one interface each, so a missing translation is a type error                                                                                                      | –                                                                                                                                                                                                                                                                                                                                                                       |
 
 Rules the copy follows: factual comparative advertising (no logos of other vendors, no claims that cannot be shown, every
-price with source and date, the disclaimer under every comparison and in the footer: *HyperLevel is an independent
-open-source project and is not affiliated with HighLevel Inc. or the other vendors named*). Gaps are said plainly: SaaS
+price with source and date, the disclaimer under every comparison and in the footer: _HyperLevel is an independent
+open-source project and is not affiliated with HighLevel Inc. or the other vendors named_). Gaps are said plainly: SaaS
 mode is part of self-hosting, not of the cloud; our branded app is an installable web app plus a self-built Android APK,
 not a store app; the HighLevel importer moves contacts, custom fields, tags, pipelines, deals, calendars and appointments,
 not funnels or workflows. Testimonials are left out until real quotes exist. Your own ChatGPT or Claude subscription is
@@ -153,12 +153,42 @@ on". "Built with Claude" appears as plain words in the footer, never as a logo.
 `web/public/landing/competitors.json`:
 
 ```json
-{ "as_of": "YYYY-MM-DD",
-  "vendors": [{ "id": "highlevel", "name": "HighLevel", "url": "https://…", "source": "https://…/pricing",
-                "pricing": [{ "plan": "Starter", "price_month": 97, "currency": "USD", "notes": "…" }] }],
-  "categories": [{ "id": "crm", "label_de": "CRM", "label_en": "CRM",
-                   "features": [{ "id": "pipelines", "label_de": "Pipelines", "label_en": "Pipelines",
-                                  "cells": { "highlevel": { "v": "yes", "note": "…", "source": "https://…" } } }] }] }
+{
+  "as_of": "YYYY-MM-DD",
+  "vendors": [
+    {
+      "id": "highlevel",
+      "name": "HighLevel",
+      "url": "https://…",
+      "source": "https://…/pricing",
+      "pricing": [
+        {
+          "plan": "Starter",
+          "price_month": 97,
+          "currency": "USD",
+          "notes": "…"
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "crm",
+      "label_de": "CRM",
+      "label_en": "CRM",
+      "features": [
+        {
+          "id": "pipelines",
+          "label_de": "Pipelines",
+          "label_en": "Pipelines",
+          "cells": {
+            "highlevel": { "v": "yes", "note": "…", "source": "https://…" }
+          }
+        }
+      ]
+    }
+  ]
+}
 ```
 
 `v` is `yes`, `partial`, `no` or `addon`. Our own column is the vendor `gohyperlevel` (`ghl0` is accepted). The page
@@ -171,13 +201,33 @@ it is missing or unusable. The tool-mix mode uses the cheapest paid plan of `hub
 `web/public/landing/replaces.json`:
 
 ```json
-{ "as_of": "YYYY-MM-DD",
-  "rows": [{ "id": "crm", "label_de": "CRM & Pipelines", "label_en": "CRM & pipelines", "coverage": "full",
-             "coverage_note_de": "", "coverage_note_en": "",
-             "tools": [{ "name": "HubSpot", "plan": "Starter", "price_month": 20, "currency": "USD", "billing": "per seat",
-                         "source": "https://…" }],
-             "min_price": 20, "min_currency": "USD" }],
-  "excluded_rows": [], "totals": {} }
+{
+  "as_of": "YYYY-MM-DD",
+  "rows": [
+    {
+      "id": "crm",
+      "label_de": "CRM & Pipelines",
+      "label_en": "CRM & pipelines",
+      "coverage": "full",
+      "coverage_note_de": "",
+      "coverage_note_en": "",
+      "tools": [
+        {
+          "name": "HubSpot",
+          "plan": "Starter",
+          "price_month": 20,
+          "currency": "USD",
+          "billing": "per seat",
+          "source": "https://…"
+        }
+      ],
+      "min_price": 20,
+      "min_currency": "USD"
+    }
+  ],
+  "excluded_rows": [],
+  "totals": {}
+}
 ```
 
 `coverage` is `full`, `partial` (the note says what is missing) or `unique` (what only we offer – for the MCP row:

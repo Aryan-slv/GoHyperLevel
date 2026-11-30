@@ -238,7 +238,7 @@ describe('values of answers, variables, endings', () => {
 
   it('writes numbers the German way', () => {
     expect(formatValue(1234.5)).toBe('1.234,5');
-    expect(formatValue(1234.567, 'currency')).toBe('1.234,57 €');
+    expect(formatValue(1234.567, 'currency')).toBe('1.234,57 $');
     expect(formatValue(12, 'percent')).toBe('12 %');
     expect(interpolate('Du hast {{score}} von {{max}} Punkten {{unbekannt}}.', { score: 7.25, max: 12 })).toBe('Du hast 7,25 von 12 Punkten .');
   });
@@ -538,7 +538,7 @@ describe('template gallery', () => {
 
   it('scores the lead template the way its text promises', () => {
     const t = templateById('lead-qualifizierung')!;
-    const { values } = computeValues(t.fields, t.settings, { team: '6 bis 20', budget: '1.000 bis 5.000 €', start: 'Sofort', entscheider: 'Ja, allein' });
+    const { values } = computeValues(t.fields, t.settings, { team: '6 bis 20', budget: '1.000 bis 5.000 $', start: 'Sofort', entscheider: 'Ja, allein' });
     expect(values.score).toBe(10);
     expect(pickEnding(t.settings.endings, values)?.tag).toBe('lead:heiss');
     expect(pickEnding(t.settings.endings, computeValues(t.fields, t.settings, { team: 'Nur ich', budget: 'Kein Budget' }).values)?.tag).toBe('lead:kalt');

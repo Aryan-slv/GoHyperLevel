@@ -584,7 +584,7 @@ export function checkCompliance(i: ComplianceInput): Compliance {
   const smallAmount = Math.abs(i.total_cents) <= SMALL_AMOUNT_CENTS;
   if (!smallAmount || i.kind === 'credit_note') {
     if (!String(i.buyer.name ?? '').trim()) warnings.push('Empfänger: Name fehlt');
-    else if (!String(i.buyer.address ?? '').trim() || !String(i.buyer.city ?? '').trim()) warnings.push('Empfänger: Anschrift (Straße, PLZ, Ort) fehlt – ab 250 € Pflicht');
+    else if (!String(i.buyer.address ?? '').trim() || !String(i.buyer.city ?? '').trim()) warnings.push('Empfänger: Anschrift (Straße, PLZ, Ort) fehlt – ab 250 $ Pflicht');
   }
   return { errors, warnings };
 }

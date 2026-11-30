@@ -154,7 +154,7 @@ function BuyOffersFields({ product, data, setData }: { product: any; data: any; 
                 onChange={(v) => setCode({ ...code, kind: v })}
                 options={[
                   ['percent', '%'],
-                  ['amount', product.currency === 'EUR' ? '€' : product.currency],
+                  ['amount', product.currency === 'EUR' ? '$' : product.currency],
                 ]}
               />
               <Input value={code.value} onChange={(v) => setCode({ ...code, value: v })} placeholder={code.kind === 'amount' ? 'Betrag' : 'Prozent'} inputMode="decimal" aria-label="Rabatt" />

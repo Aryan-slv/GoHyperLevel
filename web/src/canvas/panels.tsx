@@ -398,8 +398,8 @@ export function Inspector({ api }: { api: EditorApi }) {
                   <IconBtn title={t('Oben ausrichten')} onClick={() => align(api.store, ids, 'top')}>⊤</IconBtn>
                   <IconBtn title={t('Vertikal zentrieren')} onClick={() => align(api.store, ids, 'vcenter')}>⊝</IconBtn>
                   <IconBtn title={t('Unten ausrichten')} onClick={() => align(api.store, ids, 'bottom')}>⊥</IconBtn>
-                  {els.length > 2 && <IconBtn title={t('Horizontal verteilen')} onClick={() => distribute(api.store, ids, 'h')}>↔</IconBtn>}
-                  {els.length > 2 && <IconBtn title={t('Vertikal verteilen')} onClick={() => distribute(api.store, ids, 'v')}>↕</IconBtn>}
+                  {els.length > 2 && <IconBtn title={t('Horizontal verSplit')} onClick={() => distribute(api.store, ids, 'h')}>↔</IconBtn>}
+                  {els.length > 2 && <IconBtn title={t('Vertikal verSplit')} onClick={() => distribute(api.store, ids, 'v')}>↕</IconBtn>}
                 </div>
               )}
               {els.some((e) => (e.text ?? '').trim() && e.type !== 'card') && (

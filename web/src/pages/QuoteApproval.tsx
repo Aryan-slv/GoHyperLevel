@@ -236,7 +236,7 @@ function RuleDialog({ s, onClose, onSaved }: { s: Settings; onClose: () => void;
     >
       <Check checked={f.enabled} onChange={(v) => setF({ ...f, enabled: v })} label="Angebote über einer Grenze brauchen eine Genehmigung" />
       <div className="grid2">
-        <Field label="Netto-Summe über (€)" hint="Es zählt die teuerste Variante mit allen optionalen Positionen.">
+        <Field label="Netto-Summe über ($)" hint="Es zählt die teuerste Variante mit allen optionalen Positionen.">
           <Input inputMode="decimal" value={f.amount} onChange={(v) => setF({ ...f, amount: v })} placeholder="z. B. 10000" />
         </Field>
         <Field label="Rabatt über (%)" hint="Der höchste Rabatt einer Position oder des ganzen Angebots.">

@@ -175,7 +175,7 @@ export const wfaiModule: Module = {
       const loc = ctx.locationId;
       const base = input.workflowId ? baseOf(ctx, input.workflowId) : null;
       const baseJson = base ? JSON.stringify(base.draft) : '';
-      if (baseJson.length > 60_000) throw bad('Dieser Workflow ist für eine KI-Änderung zu groß (über 60 KB) – bitte in kleineren Teilen ändern.');
+      if (baseJson.length > 60_000) throw bad('Dieser Workflow ist für eine KI-Änderung zu groß (über 60 KB) – bitte in kleineren Split ändern.');
       const [{ actions, triggers }, refs] = await Promise.all([loadCatalog(ctx), loadRefs(ctx)]);
       const l = app.location(loc);
       const system = [

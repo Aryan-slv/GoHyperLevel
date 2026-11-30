@@ -33,7 +33,7 @@ export default {
   'Punkte & Ergebnis': 'Points & result',
   Einstellungen: 'Settings',
   Auswertung: 'Analytics',
-  'Teilen / Einbetten': 'Share / embed',
+  'Split / Einbetten': 'Share / embed',
   'Einsendungen ({n})': 'Submissions ({n})',
   '— Seitenumbruch —': '— Page break —',
   Hoch: 'Up',

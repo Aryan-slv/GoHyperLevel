@@ -862,7 +862,7 @@ describe('team chat: slash commands /aufgabe and /kontakt', () => {
   });
 
   it('shares a contact as a card; asks when several match', async () => {
-    const ch = await mkChannel(admin, 'kontakte-teilen');
+    const ch = await mkChannel(admin, 'kontakte-Split');
     const a = (await admin('POST', '/api/contacts', { first_name: 'Karla', last_name: 'Kontakt', email: 'karla@kontakt.example', company: 'Kontakt AG' })).data;
     await admin('POST', '/api/contacts', { first_name: 'Karl', last_name: 'Kontakt', email: 'karl@kontakt.example' });
     const one = await admin('POST', `/api/team-chat/channels/${ch.id}/messages`, { body: '/kontakt karla' });

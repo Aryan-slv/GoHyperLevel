@@ -130,7 +130,7 @@ export function parseFocusAnswer(raw: string): FocusAnswer | null {
   return { say: String(v.say ?? '').slice(0, 600), action: String(v.action ?? '').slice(0, 600), tiles };
 }
 
-/** Digit groups of a text, without thousands separators ("5.000 €" → "5000"). */
+/** Digit groups of a text, without thousands separators ("5.000 $" → "5000"). */
 const numbersIn = (s: string) => (s.match(/\d[\d.,]*/g) ?? []).map((n) => n.replace(/[.,](?=\d{3}\b)/g, '').replace(/[.,]+$/, ''));
 
 /** True when a text the model wrote names no number the person did not say themselves – the model knows no data. */

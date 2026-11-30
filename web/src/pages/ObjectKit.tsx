@@ -38,7 +38,7 @@ export const TYPE_LABELS: Record<string, string> = {
   text: 'Text',
   textarea: 'Mehrzeiliger Text',
   number: 'Zahl',
-  currency: 'Währung (€)',
+  currency: 'Währung ($)',
   date: 'Datum',
   datetime: 'Datum & Uhrzeit',
   select: 'Auswahl',

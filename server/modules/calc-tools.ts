@@ -18,11 +18,11 @@ const obj = (props: Record<string, unknown>, required: string[] = []) => ({ type
 const RO = { readOnlyHint: true, openWorldHint: false };
 const W = { readOnlyHint: false, destructiveHint: false, openWorldHint: false };
 
-const INPUT_DOC = `input = Teil-Eingabe über den Standardwerten bzw. der Vorlage – nur ändern, was bekannt ist; Objekte werden feldweise zusammengeführt, Listen komplett ersetzt, unbekannte Felder sind ein Fehler. Felder (Beträge in €, Prozent 0–100):
-pricing.plans[] {name, mix (Kunden-Anteil %), base_price (€/Monat), included_units (enthaltene Standorte/Plätze/Accounts), unit_price (je weitere Einheit), cap (Deckel, 0 = keiner), setup_fee, users, avg_units, extra_cost}; pricing.price_basis net|gross; pricing.annual {share, discount}; pricing.addons[] {name, price, take_rate, per_unit}
+const INPUT_DOC = `input = Teil-Eingabe über den Standardwerten bzw. der Vorlage – nur ändern, was bekannt ist; Objekte werden feldweise zusammengeführt, Listen komplett ersetzt, unbekannte Felder sind ein Fehler. Felder (Beträge in $, Prozent 0–100):
+pricing.plans[] {name, mix (Kunden-Anteil %), base_price ($/Monat), included_units (enthaltene Standorte/Plätze/Accounts), unit_price (je weitere Einheit), cap (Deckel, 0 = keiner), setup_fee, users, avg_units, extra_cost}; pricing.price_basis net|gross; pricing.annual {share, discount}; pricing.addons[] {name, price, take_rate, per_unit}
 customers {count, avg_units, unit_mix[{units, share}], b2b_share, eu_share, churn (%/Monat), growth {start, monthly_new, monthly_new_growth, months}}
 vat {rate 19|7|0, kleinunternehmer}
-costs.variable {payment.methods[{label, share, pct, fixed, cap}] (Standard Stripe 1,5 % + 0,25 €), hosting|ai|messaging {per_customer, per_user, per_unit}, support {minutes_per_customer, hourly_rate}, other, referral {commission_pct, share}, app_store {fee_pct, share}}; costs.fixed {servers_tools, salaries, insurance, marketing, other, one_time}; costs.cac
+costs.variable {payment.methods[{label, share, pct, fixed, cap}] (Standard Stripe 1,5 % + 0,25 $), hosting|ai|messaging {per_customer, per_user, per_unit}, support {minutes_per_customer, hourly_rate}, other, referral {commission_pct, share}, app_store {fee_pct, share}}; costs.fixed {servers_tools, salaries, insurance, marketing, other, one_time}; costs.cac
 tax {legal_form: einzelunternehmen|kapitalgesellschaft|keine, est {year: 2024–2026}, joint, church, other_income, vorsorge_monat, gewerbesteuer {enabled, hebesatz (400)}, kst {…}}
 matrix {customers[], columns: price|factor|plan, prices[], factors[], plan_index}
 Das vollständige Schema mit allen Standardwerten liefert die REST-Route GET /api/calc/schema.`;
@@ -82,7 +82,7 @@ export const CALC_TOOLS: Tool[] = [
     name: 'ghl_calc_breakeven',
     title: 'Gewinnrechner: Break-even',
     description: `Break-even des Gewinnrechners: ab wie vielen Kunden das Geschäft vor und nach Steuern im Plus ist (je Preisvariante), welcher Mindestpreis bei N Kunden nötig ist und – mit target_net_profit_month – wie viele Kunden bzw. welcher Preis für einen gewünschten Nettogewinn pro Monat nötig sind. ${HINT} ${PRESET_DOC} ${INPUT_DOC}`,
-    inputSchema: obj({ ...LOC_OPT, ...common, scenario_id: { type: 'string' }, target_net_profit_month: { type: 'number', description: 'Gewünschter Nettogewinn pro Monat in € (nach Steuern)' } }, []),
+    inputSchema: obj({ ...LOC_OPT, ...common, scenario_id: { type: 'string' }, target_net_profit_month: { type: 'number', description: 'Gewünschter Nettogewinn pro Monat in $ (nach Steuern)' } }, []),
     annotations: RO,
     run: async (call, a) => {
       const location = await anyLocation(call, a.location_id);
