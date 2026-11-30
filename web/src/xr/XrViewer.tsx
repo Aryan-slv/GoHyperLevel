@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useT } from '../i18n';
 import { Icon } from '../icons';
 import { xrSupport, type XrSupport } from './detect';
 import { openBoardXr } from './engine/board-scene';
@@ -45,9 +46,10 @@ export function readTheme(): XrTheme {
 }
 
 export default function XrViewer({ kind, id, name, onClose }: { kind: 'board' | 'canvas'; id: string; name: string; onClose: () => void }) {
+  const t = useT('panels');
   const canvas = useRef<HTMLCanvasElement>(null);
   const runtime = useRef<Runtime | null>(null);
-  const [status, setStatus] = useState('Lädt …');
+  const [status, setStatus] = useState(() => t('Lädt …'));
   const [error, setError] = useState('');
   const [support, setSupport] = useState<XrSupport>({ vr: false, ar: false });
   const [inSession, setInSession] = useState(false);
@@ -79,7 +81,7 @@ export default function XrViewer({ kind, id, name, onClose }: { kind: 'board' | 
     const common = { scene: rt.scene, onStatus: (t: string) => !closed && setStatus(t), onError: (t: string) => !closed && setError(t), onExit: () => (rt.immersive ? void rt.end() : exit.current()) };
     (kind === 'board' ? openBoardXr({ ...common, boardId: id }) : openCanvasXr({ ...common, canvasId: id, name }))
       .then((c) => (closed ? c.close() : (content = c)))
-      .catch((e: Error) => !closed && setError(e.message || 'Das lässt sich nicht öffnen.'));
+      .catch((e: Error) => !closed && setError(e.message || t('Das lässt sich nicht öffnen.')));
     el.focus({ preventScroll: true });
     return () => {
       closed = true;
@@ -110,14 +112,14 @@ export default function XrViewer({ kind, id, name, onClose }: { kind: 'board' | 
       await runtime.current?.start(mode);
       setInSession(true);
     } catch (e) {
-      setError((e as Error).message || 'Die XR-Sitzung konnte nicht gestartet werden.');
+      setError((e as Error).message || t('Die XR-Sitzung konnte nicht gestartet werden.'));
     }
   };
 
   const canXr = support.vr || support.ar;
   return createPortal(
-    <div className="xr-layer" role="dialog" aria-modal="true" aria-label={`3D-Ansicht: ${name}`} data-tour="xr-viewer">
-      <canvas ref={canvas} className="xr-canvas" tabIndex={0} aria-label="3D-Szene. Maus ziehen dreht, Mausrad zoomt, Panels lassen sich ziehen." />
+    <div className="xr-layer" role="dialog" aria-modal="true" aria-label={t('3D-Ansicht: {name}', { name })} data-tour="xr-viewer">
+      <canvas ref={canvas} className="xr-canvas" tabIndex={0} aria-label={t('3D-Szene. Maus ziehen dreht, Mausrad zoomt, Panels lassen sich ziehen.')} />
       <header className="xr-bar">
         <div className="xr-title">
           <Icon name="glasses" size={20} />
@@ -129,31 +131,31 @@ export default function XrViewer({ kind, id, name, onClose }: { kind: 'board' | 
         <div className="xr-actions">
           {support.vr && (
             <button type="button" className="btn" onClick={() => void start('immersive-vr')} disabled={inSession} data-tour="xr-start">
-              <Icon name="glasses" size={16} /> In XR starten
+              <Icon name="glasses" size={16} /> {t('In XR starten')}
             </button>
           )}
           {support.ar && (
             <button type="button" className="btn secondary" onClick={() => void start('immersive-ar')} disabled={inSession}>
-              Mit Durchblick (AR)
+              {t('Mit Durchblick (AR)')}
             </button>
           )}
           {kind === 'board' && canRecord() && (
-            <button type="button" className="btn secondary" onClick={async () => setMic((await warmUpMicrophone()) ?? 'Mikrofon ist erlaubt.')} title="Für die Sprachsteuerung im Headset: den Browser jetzt fragen, nicht erst im Raum">
-              <Icon name="mic" size={16} /> Mikrofon erlauben
+            <button type="button" className="btn secondary" onClick={async () => setMic((await warmUpMicrophone()) ?? t('Mikrofon ist erlaubt.'))} title={t('Für die Sprachsteuerung im Headset: den Browser jetzt fragen, nicht erst im Raum')}>
+              <Icon name="mic" size={16} /> {t('Mikrofon erlauben')}
             </button>
           )}
           <button type="button" className="btn secondary" onClick={() => runtime.current?.orbit.reset()}>
-            <Icon name="reset" size={16} /> Ansicht
+            <Icon name="reset" size={16} /> {t('Ansicht')}
           </button>
         </div>
-        <button type="button" className="icon-btn xr-close" onClick={onClose} aria-label="Schließen">
+        <button type="button" className="icon-btn xr-close" onClick={onClose} aria-label={t('Schließen')}>
           ✕
         </button>
       </header>
       <footer className="xr-help">
         {mic && <span className="xr-mic">{mic}</span>}
-        {!canXr && <span>Dieses Gerät bietet kein WebXR – du siehst die 3D-Vorschau. </span>}
-        <span>Maus ziehen: drehen · Rad: Zoom · Panel ziehen: verschieben (beim Ziehen: Rad näher/ferner, Umschalt+Rad größer/kleiner) · Pfeiltasten: drehen · Esc: schließen</span>
+        {!canXr && <span>{t('Dieses Gerät bietet kein WebXR – du siehst die 3D-Vorschau.')} </span>}
+        <span>{t('Maus ziehen: drehen · Rad: Zoom · Panel ziehen: verschieben (beim Ziehen: Rad näher/ferner, Umschalt+Rad größer/kleiner) · Pfeiltasten: drehen · Esc: schließen')}</span>
       </footer>
     </div>,
     document.body,
