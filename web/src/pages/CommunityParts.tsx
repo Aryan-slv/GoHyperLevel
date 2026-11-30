@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { currentLocation } from '../api';
-import { api } from '../api';
+import { api, currentLocation, money } from '../api';
+import { useT } from '../i18n';
 import { Badge, Field, Input, act, useLoad } from '../ui';
 import './community-admin.css';
 
@@ -48,16 +48,17 @@ export function Sub({ tabs, value, onChange }: { tabs: [string, string][]; value
 }
 
 export function CopyField({ value, label }: { value: string; label?: string }) {
+  const t = useT('panels');
   const [done, setDone] = useState(false);
   useEffect(() => {
     if (!done) return;
-    const t = setTimeout(() => setDone(false), 1800);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setDone(false), 1800);
+    return () => clearTimeout(timer);
   }, [done]);
   return (
-    <Field label={label ?? 'Link'}>
+    <Field label={label ?? t('Link')}>
       <div className="cma-copy">
-        <input readOnly value={value} onFocus={(e) => e.currentTarget.select()} aria-label={label ?? 'Link'} />
+        <input readOnly value={value} onFocus={(e) => e.currentTarget.select()} aria-label={label ?? t('Link')} />
         <button
           type="button"
           className="btn secondary"
@@ -70,7 +71,7 @@ export function CopyField({ value, label }: { value: string; label?: string }) {
             }
           }}
         >
-          {done ? 'Kopiert ✓' : 'Kopieren'}
+          {done ? t('Kopiert ✓') : t('Kopieren')}
         </button>
       </div>
     </Field>
@@ -91,17 +92,19 @@ export const toneOf = (status: string): 'green' | 'yellow' | 'red' | 'gray' | 'b
 export const statusText: Record<string, string> = { active: 'Aktiv', trialing: 'Testphase', pending: 'Wartet auf Freigabe', awaiting_payment: 'Wartet auf Zahlung', past_due: 'Zahlung offen', canceled: 'Beendet', rejected: 'Abgelehnt' };
 
 export function StatusBadge({ status }: { status: string }) {
-  return <Badge tone={toneOf(status)}>{statusText[status] ?? status}</Badge>;
+  const t = useT('panels');
+  return <Badge tone={toneOf(status)}>{statusText[status] ? t(statusText[status]) : status}</Badge>;
 }
 
 /** Search a member of the group and pick one. */
 export function MemberPick({ group, onPick }: { group: any; onPick: (m: any) => void }) {
+  const t = useT('panels');
   const [q, setQ] = useState('');
   const list = useLoad(() => (q.trim().length >= 2 ? api.get<any[]>(`/api/community/groups/${group.id}/members?q=${encodeURIComponent(q.trim())}`) : Promise.resolve([] as any[])), [group.id, q]);
   return (
     <>
-      <Field label="Mitglied suchen">
-        <Input value={q} onChange={setQ} placeholder="Name oder E-Mail (mindestens 2 Zeichen)" autoFocus />
+      <Field label={t('Mitglied suchen')}>
+        <Input value={q} onChange={setQ} placeholder={t('Name oder E-Mail (mindestens 2 Zeichen)')} autoFocus />
       </Field>
       <ul className="cma-list">
         {(list.data ?? []).slice(0, 8).map((m) => (
@@ -111,7 +114,7 @@ export function MemberPick({ group, onPick }: { group: any; onPick: (m: any) => 
               <div className="muted small">{m.email}</div>
             </div>
             <button className="btn small" onClick={() => onPick(m)}>
-              Auswählen
+              {t('Auswählen')}
             </button>
           </li>
         ))}
@@ -134,4 +137,4 @@ export const toLocalInput = (iso?: string | null) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 export const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : '');
-export const euro = (cents: number, cur = 'EUR') => new Intl.NumberFormat('de-DE', { style: 'currency', currency: cur }).format((cents || 0) / 100);
+export const euro = (cents: number, cur?: string) => money(cents, cur);
