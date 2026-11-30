@@ -140,6 +140,17 @@ export interface ImportProgress {
   counts: Record<string, number>;
 }
 
+export interface ImportCursor {
+  completedParts?: string[];
+  contacts?: { startAfterId?: string; startAfter?: string | number; done: number; total?: number };
+  opportunities?: { startAfterId?: string; startAfter?: string | number; done: number; total?: number };
+}
+
+export interface ImportOptions {
+  cursor?: ImportCursor;
+  onSave?: (cursor: ImportCursor, progress: ImportProgress) => void;
+}
+
 export async function importFromGhl(
   app: App,
   locationId: string,
@@ -147,9 +158,23 @@ export async function importFromGhl(
   ghlLocationId: string,
   parts: ImportPart[],
   progress: ImportProgress = { part: '', done: 0, log: [], counts: {} },
+  opts: ImportOptions = {},
 ) {
   const db = app.db;
-  const say = (s: string) => progress.log.push(`${new Date().toLocaleTimeString('de-DE')} ${s}`);
+  const cursor: ImportCursor = {
+    completedParts: [...(opts.cursor?.completedParts ?? [])],
+    contacts: opts.cursor?.contacts ? { ...opts.cursor.contacts } : undefined,
+    opportunities: opts.cursor?.opportunities ? { ...opts.cursor.opportunities } : undefined,
+  };
+  const completed = new Set(cursor.completedParts ?? []);
+  const save = () => {
+    cursor.completedParts = [...completed];
+    opts.onSave?.(cursor, progress);
+  };
+  const say = (s: string) => {
+    progress.log.push(`${new Date().toLocaleTimeString('en-US')} ${s}`);
+    if (progress.log.length > 200) progress.log.splice(0, progress.log.length - 200);
+  };
   const count = (k: string, n = 1) => (progress.counts[k] = (progress.counts[k] ?? 0) + n);
   const fieldKeyById = new Map<string, string>();
   const want = (p: ImportPart) => parts.includes(p);
@@ -183,16 +208,18 @@ export async function importFromGhl(
     }
   }
 
-  if (want('tags')) {
+  if (want('tags') && !completed.has('tags')) {
     progress.part = 'tags';
     try {
       const j = await client.req(`/locations/${ghlLocationId}/tags`);
       const names = (j.tags ?? []).map((t: any) => String(t.name)).filter(Boolean);
       ensureTags(app, locationId, names);
       count('tags', names.length);
+      completed.add('tags');
       say(`Tags: ${names.length}`);
+      save();
     } catch (e) {
-      say(`Tags übersprungen: ${(e as Error).message}`);
+      say(`Tags skipped: ${(e as Error).message}`);
     }
   }
 
@@ -236,25 +263,35 @@ export async function importFromGhl(
     return contact.id;
   };
 
-  if (want('contacts')) {
+  if (want('contacts') && !completed.has('contacts')) {
     progress.part = 'contacts';
-    progress.done = 0;
+    progress.done = cursor.contacts?.done ?? 0;
+    progress.total = cursor.contacts?.total;
     try {
-      let startAfterId: string | undefined;
-      let startAfter: string | number | undefined;
-      for (let page = 0; page < 10_000; page++) {
+      let startAfterId: string | undefined = cursor.contacts?.startAfterId;
+      let startAfter: string | number | undefined = cursor.contacts?.startAfter;
+      if (startAfterId) say(`Resuming contacts from ${progress.done}…`);
+      for (let page = 0; page < 100_000; page++) {
         const j = await client.req('/contacts/', { query: { locationId: ghlLocationId, limit: 100, startAfterId, startAfter } });
         const list = j.contacts ?? [];
         progress.total = j.meta?.total ?? progress.total;
         db.tx(() => list.forEach(importContact));
         progress.done += list.length;
-        if (!list.length || !j.meta?.startAfterId || list.length < 100) break;
-        startAfterId = j.meta.startAfterId;
-        startAfter = j.meta.startAfter;
+        const nextId = j.meta?.startAfterId;
+        const nextAfter = j.meta?.startAfter;
+        cursor.contacts = { startAfterId: nextId, startAfter: nextAfter, done: progress.done, total: progress.total };
+        save();
+        if (!list.length || !nextId || list.length < 100) break;
+        startAfterId = nextId;
+        startAfter = nextAfter;
       }
-      say(`Kontakte: ${progress.counts.contacts ?? 0}`);
+      completed.add('contacts');
+      save();
+      say(`Contacts: ${progress.counts.contacts ?? 0}`);
     } catch (e) {
-      say(`Kontakte abgebrochen: ${(e as Error).message}`);
+      say(`Contacts interrupted: ${(e as Error).message}`);
+      save();
+      throw e;
     }
   }
 
@@ -278,13 +315,15 @@ export async function importFromGhl(
     }
   }
 
-  if (want('opportunities')) {
+  if (want('opportunities') && !completed.has('opportunities')) {
     progress.part = 'opportunities';
-    progress.done = 0;
+    progress.done = cursor.opportunities?.done ?? 0;
+    progress.total = cursor.opportunities?.total;
     try {
-      let startAfterId: string | undefined;
-      let startAfter: string | number | undefined;
-      for (let page = 0; page < 10_000; page++) {
+      let startAfterId: string | undefined = cursor.opportunities?.startAfterId;
+      let startAfter: string | number | undefined = cursor.opportunities?.startAfter;
+      if (startAfterId) say(`Resuming opportunities from ${progress.done}…`);
+      for (let page = 0; page < 100_000; page++) {
         const j = await client.req('/opportunities/search', { query: { location_id: ghlLocationId, limit: 100, startAfterId, startAfter } });
         const list = j.opportunities ?? [];
         progress.total = j.meta?.total ?? progress.total;
@@ -305,13 +344,21 @@ export async function importFromGhl(
           }
         });
         progress.done += list.length;
-        if (!list.length || !j.meta?.startAfterId || list.length < 100) break;
-        startAfterId = j.meta.startAfterId;
-        startAfter = j.meta.startAfter;
+        const nextId = j.meta?.startAfterId;
+        const nextAfter = j.meta?.startAfter;
+        cursor.opportunities = { startAfterId: nextId, startAfter: nextAfter, done: progress.done, total: progress.total };
+        save();
+        if (!list.length || !nextId || list.length < 100) break;
+        startAfterId = nextId;
+        startAfter = nextAfter;
       }
+      completed.add('opportunities');
+      save();
       say(`Opportunities: ${progress.counts.opportunities ?? 0}`);
     } catch (e) {
-      say(`Opportunities abgebrochen: ${(e as Error).message}`);
+      say(`Opportunities interrupted: ${(e as Error).message}`);
+      save();
+      throw e;
     }
   }
 
@@ -379,9 +426,12 @@ export async function importFromGhl(
         say(`Termine (${ghlCal}) übersprungen: ${(e as Error).message}`);
       }
     }
-    say(`Termine: ${progress.counts.appointments ?? 0}`);
+    completed.add('appointments');
+    say(`Appointments: ${progress.counts.appointments ?? 0}`);
+    save();
   }
 
-  progress.part = 'fertig';
+  progress.part = 'done';
+  save();
   return progress;
 }

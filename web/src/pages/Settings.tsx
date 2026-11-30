@@ -609,22 +609,69 @@ function ApiAndHooks() {
 function GhlImport() {
   const t = useT('settings');
   const [token, setToken] = useState('');
+  const [savedTokenHint, setSavedTokenHint] = useState('');
+  const [hasSavedToken, setHasSavedToken] = useState(false);
   const [probe, setProbe] = useState<any>();
   const [ghlLoc, setGhlLoc] = useState('');
   const [manualLoc, setManualLoc] = useState('');
+  const [savedCompanyId, setSavedCompanyId] = useState('');
   const [job, setJob] = useState<any>();
+
+  const loadConfig = async () => {
+    const cfg = await api.get<any>('/api/import/ghl/config').catch(() => null);
+    if (!cfg) return;
+    setHasSavedToken(!!cfg.hasToken);
+    setSavedTokenHint(cfg.tokenHint ?? '');
+    if (cfg.ghl_location_id) setManualLoc((cur) => cur || cfg.ghl_location_id);
+    if (cfg.company_id) setSavedCompanyId(cfg.company_id);
+    if (cfg.job) setJob(cfg.job);
+  };
+
+  useEffect(() => {
+    void loadConfig();
+  }, []);
+
   useEffect(() => {
     if (!job || job.status !== 'running') return;
-    const timer = setInterval(async () => setJob(await api.get(`/api/import/jobs/${job.id}`)), 1500);
+    const timer = setInterval(async () => {
+      const next = await api.get(`/api/import/jobs/${job.id}`).catch(() => null);
+      if (next) setJob(next);
+    }, 1500);
     return () => clearInterval(timer);
   }, [job?.id, job?.status]);
+
   const locId = ghlLoc || manualLoc;
-  const companyId = probe?.locations.find((l: any) => l.id === locId)?.companyId;
+  const companyId = probe?.locations.find((l: any) => l.id === locId)?.companyId || savedCompanyId;
+  const canAuth = !!token || hasSavedToken;
+  const canStart = !!locId && canAuth && job?.status !== 'running';
+  const pct = job?.progress?.total ? Math.min(100, Math.round(((job.progress.done ?? 0) / job.progress.total) * 100)) : null;
+
+  const startImport = async (resume: boolean) => {
+    const started = await act(() =>
+      api
+        .post('/api/import/ghl', { token: token || undefined, ghl_location_id: locId, company_id: companyId || undefined, resume })
+        .then((r) => api.get(`/api/import/jobs/${r.id}`)),
+    );
+    if (started) {
+      setJob(started);
+      await loadConfig();
+    }
+  };
+
+  const saveCreds = async () => {
+    const res = await act(() => api.put('/api/import/ghl/config', { token: token || undefined, ghl_location_id: locId || undefined, company_id: companyId || undefined }), 'Saved');
+    if (res) {
+      setHasSavedToken(!!res.hasToken);
+      setSavedTokenHint(res.tokenHint ?? '');
+      if (token) setToken('');
+    }
+  };
+
   return (
     <div className="card" style={{ maxWidth: 760 }} data-tour="settings-import">
       <h2>{t('Von GoHighLevel umziehen')}</h2>
       <p className="muted">
-        {t('Holt Kontakte (mit Tags & eigenen Feldern), Pipelines, Opportunities, Kalender und Termine aus GHL in den aktuellen Sub-Account. Mehrfach ausführbar – aktualisiert statt zu verdoppeln. Der Token wird nicht gespeichert.')}
+        Pulls contacts (with tags & custom fields), pipelines, opportunities, calendars, and appointments from GHL into the current sub-account. Credentials are stored encrypted and imports can be resumed anytime.
       </p>
       <ol className="muted small">
         <li>{t('In GHL im Sub-Account (nicht Agentur): Einstellungen → Private Integrationen → „Neue Integration“.')}</li>
@@ -632,21 +679,45 @@ function GhlImport() {
         <li>{t('Scopes anhaken:')} contacts.readonly, locations.readonly, locations/customFields.readonly, locations/tags.readonly, opportunities.readonly, calendars.readonly, calendars/events.readonly.</li>
         <li>{t('Token (pit-…) hier einfügen.')}</li>
       </ol>
-      <Field label={t('GHL Private Integration Token')}>
-        <Input type="password" value={token} onChange={setToken} placeholder="pit-…" autoComplete="off" />
+      <Field label={t('GHL Private Integration Token')} hint={hasSavedToken ? `Saved token: ${savedTokenHint} (leave blank to reuse)` : undefined}>
+        <Input type="password" value={token} onChange={setToken} placeholder={hasSavedToken ? 'Saved (enter new token to replace)' : 'pit-…'} autoComplete="off" />
       </Field>
-      <button className="btn secondary" disabled={!token} onClick={async () => setProbe(await act(() => api.post('/api/import/ghl/probe', { token, ghl_location_id: manualLoc })))}>
-        {t('Verbindung prüfen')}
-      </button>
+      <Field label={t('GHL Location-ID (aus der GHL-URL: /location/<ID>/…)')}>
+        <Input value={manualLoc} onChange={setManualLoc} placeholder="e.g. ve9EPM428h8vShlRW1KT" />
+      </Field>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+        <button
+          className="btn secondary"
+          disabled={!canAuth}
+          onClick={async () => {
+            const r = await act(() => api.post('/api/import/ghl/probe', { token: token || undefined, ghl_location_id: manualLoc || undefined }));
+            if (r) {
+              setProbe(r);
+              await loadConfig();
+            }
+          }}
+        >
+          {t('Verbindung prüfen')}
+        </button>
+        <button className="btn secondary" disabled={!token && !locId} onClick={saveCreds}>
+          Save Token & Location
+        </button>
+        {canStart && (
+          <button className="btn" onClick={() => startImport(true)}>
+            {job?.status === 'paused' || job?.status === 'failed' ? 'Resume Import' : t('Import starten')}
+          </button>
+        )}
+        {canStart && (job?.status === 'paused' || job?.status === 'failed' || job?.status === 'done') && (
+          <button className="btn secondary" onClick={() => startImport(false)}>
+            Restart from Beginning
+          </button>
+        )}
+      </div>
       {probe && (
         <div style={{ marginTop: 14 }}>
-          {probe.locations.length > 0 ? (
+          {probe.locations.length > 0 && (
             <Field label={t('GHL-Sub-Account')}>
               <Select value={ghlLoc} onChange={setGhlLoc} placeholder={t('wählen…')} options={probe.locations.map((l: any) => [l.id, `${l.name} (${l.id})`])} />
-            </Field>
-          ) : (
-            <Field label={t('GHL Location-ID (aus der GHL-URL: /location/<ID>/…)')}>
-              <Input value={manualLoc} onChange={setManualLoc} />
             </Field>
           )}
           <table className="t">
@@ -660,19 +731,37 @@ function GhlImport() {
             </tbody>
           </table>
           {Object.values(probe.scopes).some((v) => v !== true) && <p className="muted small">{t('Fehlende Scopes → in GHL beim Token ergänzen oder einen Sub-Account-Token nehmen. Fehlende Teile werden übersprungen.')}</p>}
-          <p>
-            <button className="btn" disabled={!locId || job?.status === 'running'} onClick={async () => setJob(await act(() => api.post('/api/import/ghl', { token, ghl_location_id: locId, company_id: companyId }).then((r) => api.get(`/api/import/jobs/${r.id}`))))}>
-              {t('Import starten')}
-            </button>
-          </p>
         </div>
       )}
       {job && (
-        <div className="card" style={{ background: 'var(--bg)' }}>
-          <strong>
-            {job.status === 'running' ? `${t('Läuft…')} (${job.progress.part}${job.progress.total ? `: ${job.progress.done}/${job.progress.total}` : ''})` : job.status === 'done' ? t('Fertig ✅') : t('Fehler: {error}', { error: job.error })}
-          </strong>
-          <pre className="mono" style={{ whiteSpace: 'pre-wrap' }}>{job.progress.log.join('\n')}</pre>
+        <div className="card" style={{ background: 'var(--bg)', marginTop: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <strong>
+              {job.status === 'running'
+                ? `Running… (${job.progress.part}${job.progress.total ? `: ${job.progress.done.toLocaleString()} / ${job.progress.total.toLocaleString()}` : job.progress.done ? `: ${job.progress.done.toLocaleString()}` : ''})`
+                : job.status === 'paused'
+                  ? `Paused (${job.progress.part || 'saved'}${job.progress.done ? `: ${job.progress.done.toLocaleString()}` : ''}) — Ready to Resume`
+                  : job.status === 'done'
+                    ? t('Fertig ✅')
+                    : t('Fehler: {error}', { error: job.error })}
+            </strong>
+            {pct !== null && <span className="muted small">{pct}%</span>}
+          </div>
+          {pct !== null && (
+            <div style={{ height: 8, background: 'var(--border)', borderRadius: 4, overflow: 'hidden', marginBottom: 10 }}>
+              <div style={{ width: `${pct}%`, height: '100%', background: job.status === 'failed' ? 'var(--red)' : 'var(--accent)', transition: 'width 0.3s ease' }} />
+            </div>
+          )}
+          {job.progress?.counts && Object.keys(job.progress.counts).length > 0 && (
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 8 }} className="small muted">
+              {Object.entries(job.progress.counts).map(([k, v]) => (
+                <span key={k}>
+                  <strong>{k}:</strong> {Number(v).toLocaleString()}
+                </span>
+              ))}
+            </div>
+          )}
+          <pre className="mono" style={{ whiteSpace: 'pre-wrap', maxHeight: 240, overflow: 'auto' }}>{(job.progress.log ?? []).join('\n')}</pre>
           {job.status === 'done' && (
             <button className="btn small" onClick={() => navigate('contacts')}>
               {t('Zu den Kontakten')}
