@@ -143,7 +143,7 @@ export default {
   '„Nicht stören“ einschalten': 'Turn on “Do not disturb”',
   'Name (optional)': 'Name (optional)',
   Wert: 'Value',
-  'Währung (leer = EUR)': 'Currency (empty = EUR)',
+  'Währung (leer = EUR)': 'Currency (empty = USD)',
   'Erwarteter Abschluss in … Tagen (optional)': 'Expected close in … days (optional)',
   'Anlegen, wenn keine offene existiert': 'Create one if there is no open one',
   Gewonnen: 'Won',

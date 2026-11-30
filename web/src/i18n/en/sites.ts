@@ -389,7 +389,7 @@ export default {
   Preis: 'Price',
   'Leistungen (eine pro Zeile)': 'Features (one per line)',
   Basis: 'Basic',
-  '49 €': '€49',
+  '49 €': '$49',
   'Leistung 1\nLeistung 2': 'Feature 1\nFeature 2',
   Wählen: 'Choose',
   Formular: 'Form',

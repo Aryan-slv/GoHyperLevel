@@ -25,7 +25,7 @@ function ModelPicker({ value, onChange, models, fallback }: { value: string; onC
           setForced(v === CUSTOM);
           if (v !== CUSTOM) onChange(v);
         }}
-        options={[['', `Standard (${fallback})`], ...models.map((m) => [m.id, m.label] as [string, string]), [CUSTOM, 'Anderes Modell (Freitext) …']]}
+        options={[['', t('Standard ({fallback})', { fallback })], ...models.map((m) => [m.id, m.label] as [string, string]), [CUSTOM, t('Anderes Modell (Freitext) …')]]}
       />
       {custom && <Input value={value} onChange={onChange} placeholder={t('Modell-ID, z. B. gpt-5')} style={{ marginTop: 6 }} />}
     </>
@@ -35,7 +35,7 @@ function ModelPicker({ value, onChange, models, fallback }: { value: string; onC
 function OpenAiKeyField({ info, keyValue, setKey, onClear }: { info: any; keyValue: string; setKey: (v: string) => void; onClear: () => void }) {
   const t = useT('panels');
   const [edit, setEdit] = useState(false);
-  const source: Record<string, string> = { agency: 'Schlüssel der Agentur', server: 'Schlüssel des Servers (PGHL_OPENAI_API_KEY)' };
+  const source: Record<string, string> = { agency: t('Schlüssel der Agentur'), server: t('Schlüssel des Servers (PGHL_OPENAI_API_KEY)') };
   return (
     <Field
       label={t('OpenAI-API-Schlüssel')}
@@ -48,9 +48,9 @@ function OpenAiKeyField({ info, keyValue, setKey, onClear }: { info: any; keyVal
     >
       {info.key_set && !edit ? (
         <div className="row" style={{ alignItems: 'center' }}>
-          <Badge tone="green">hinterlegt {info.key_hint}</Badge>
+          <Badge tone="green">{t('hinterlegt {hint}', { hint: info.key_hint })}</Badge>
           <button className="btn small secondary" onClick={() => setEdit(true)}>
-            Ersetzen
+            {t('Ersetzen')}
           </button>
           <button className="btn small secondary" onClick={() => confirmAsk(t('OpenAI-Schlüssel entfernen?')) && onClear()}>
             {t('Entfernen')}
@@ -58,8 +58,8 @@ function OpenAiKeyField({ info, keyValue, setKey, onClear }: { info: any; keyVal
         </div>
       ) : (
         <>
-          <Input type="password" autoComplete="off" value={keyValue} onChange={setKey} placeholder={info.key_source && info.key_source !== 'account' ? `leer = ${source[info.key_source]}` : 'sk-…'} />
-          {!info.key_set && info.key_source && info.key_source !== 'account' && <small className="muted">{t('Ohne eigenen Schlüssel wird der')}{' '}{source[info.key_source]} genutzt.</small>}
+          <Input type="password" autoComplete="off" value={keyValue} onChange={setKey} placeholder={info.key_source && info.key_source !== 'account' ? t('leer = {source}', { source: source[info.key_source] }) : 'sk-…'} />
+          {!info.key_set && info.key_source && info.key_source !== 'account' && <small className="muted">{t('Ohne eigenen Schlüssel wird der {source} genutzt.', { source: source[info.key_source] })}</small>}
         </>
       )}
     </Field>
@@ -100,8 +100,8 @@ export function AiProviderCard({ onChange, onPick, onDraft, version = 0 }: { onC
           {t('Schnelle KI-Texte laufen gerade über')}{' '}<strong>{d.routed.label}{d.routed.model ? ` · ${d.routed.model}` : ''}</strong>{' '}{t('(Einstellungen → KI-Anbieter → „Wofür welches Modell?“). Die Wahl hier gilt wieder, sobald die Zuordnung dort entfernt wird.')}
         </p>
       )}
-      <Field label={t('KI-Anbieter')} hint={`„Wie die Agentur“ folgt dem Standard der Agentur (gerade: ${label(d.agency_default)}). Vorschläge, Chat-Bot, Workflows, Telefonagent, Video-Recycling und App-Diktat nutzen alle diesen Anbieter.`}>
-        <Select value={provider} onChange={setProvider} options={[['', `Wie die Agentur (${label(d.agency_default)})`], ['anthropic', 'Anthropic (Claude)'], ['openai', 'OpenAI (GPT)']]} />
+      <Field label={t('KI-Anbieter')} hint={t('„Wie die Agentur“ folgt dem Standard der Agentur (gerade: {label}). Vorschläge, Chat-Bot, Workflows, Telefonagent, Video-Recycling und App-Diktat nutzen alle diesen Anbieter.', { label: label(d.agency_default) })}>
+        <Select value={provider} onChange={setProvider} options={[['', t('Wie die Agentur ({label})', { label: label(d.agency_default) })], ['anthropic', 'Anthropic (Claude)'], ['openai', 'OpenAI (GPT)']]} />
       </Field>
       {effective === 'openai' && (
         <div className="grid2">
@@ -121,7 +121,7 @@ export function AiProviderCard({ onChange, onPick, onDraft, version = 0 }: { onC
             disabled={!key.trim() && !d.openai.key_source}
             onClick={async () => {
               const r = await act(() => api.post('/api/ai/provider/test', { openai_key: key.trim() || undefined, model: model || undefined }));
-              if (r) toast(`Verbindung ok – ${r.model} erreichbar`);
+              if (r) toast(t('Verbindung ok – {model} erreichbar', { model: r.model }));
             }}
           >
             {t('OpenAI testen')}

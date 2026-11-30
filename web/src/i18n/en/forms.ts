@@ -170,7 +170,7 @@ export default {
   'Verfügbare Werte': 'Available values',
   Punktestand: 'Score',
   Anzeige: 'Display',
-  'Euro-Betrag': 'Euro amount',
+  'Euro-Betrag': 'Dollar amount',
   Prozent: 'Percent',
   'Rechenarten + − * / %, Klammern, Vergleiche (': 'Operators + − * / %, brackets, comparisons (',
   'wenn ? dann : sonst': 'condition ? then : else',
