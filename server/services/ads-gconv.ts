@@ -36,7 +36,7 @@ export interface GConvConfig {
 }
 
 const blankEvent = (): EventCfg => ({ enabled: false, action: '', value: 0, form_ids: [] });
-export const DEFAULT_GCONV: GConvConfig = { events: { deal_won: blankEvent(), form_submitted: blankEvent(), booking: blankEvent(), invoice_paid: blankEvent() }, enhanced_leads: true, currency: 'EUR' };
+export const DEFAULT_GCONV: GConvConfig = { events: { deal_won: blankEvent(), form_submitted: blankEvent(), booking: blankEvent(), invoice_paid: blankEvent() }, enhanced_leads: true, currency: 'USD' };
 
 export const ACTION_RE = /^customers\/(\d{10})\/conversionActions\/(\d{1,20})$/;
 

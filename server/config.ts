@@ -27,6 +27,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     .map((k) => k.trim())
     .filter(Boolean);
   const behindProxy = env.PGHL_BEHIND_PROXY === '1';
+  const rawCurrency = (env.PGHL_CURRENCY ?? 'USD').trim().toUpperCase();
+  const currency = /^[A-Z]{3}$/.test(rawCurrency) ? rawCurrency : 'USD';
   return {
     port,
     host: env.PGHL_HOST ?? (behindProxy ? '0.0.0.0' : '127.0.0.1'),
@@ -37,6 +39,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     behindProxy,
     proxyHops: Math.max(1, Number(env.PGHL_PROXY_HOPS ?? 1) || 1),
     tickMs: Number(env.PGHL_TICK_MS ?? 15_000),
+    currency,
     secret,
     demoMode: env.PGHL_DEMO_MODE === '1',
     cloudMode: env.PGHL_CLOUD_MODE === '1',

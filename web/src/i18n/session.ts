@@ -1,5 +1,5 @@
 import { api } from '../api';
-import { browserLocale, isLocale, setLocale, storedLocale, type Locale, type Namespace } from './index';
+import { browserLocale, isLocale, setDefaultCurrency, setLocale, storedLocale, type Locale, type Namespace } from './index';
 
 /**
  * Which language the app starts in, and where a choice is kept (docs/translating.md):
@@ -13,7 +13,8 @@ let pickedSignedOut: Locale | null = null;
 
 const save = (lang: Locale | null) => api.put('/api/me/language', { lang }).catch(() => undefined);
 
-export async function startSignedIn(user: { lang?: unknown }, also: Namespace[] = []): Promise<void> {
+export async function startSignedIn(user: { lang?: unknown; currency?: unknown }, also: Namespace[] = []): Promise<void> {
+  if (user?.currency) setDefaultCurrency(user.currency);
   const saved = isLocale(user.lang) ? user.lang : null;
   // A choice made on this device before signing in (login screen) wins and becomes the profile's language.
   const local = pickedSignedOut ?? (saved ? null : storedLocale());
@@ -24,7 +25,9 @@ export async function startSignedIn(user: { lang?: unknown }, also: Namespace[] 
 }
 
 export async function startSignedOut(also: Namespace[] = []): Promise<void> {
-  const lang = storedLocale() ?? (await api.get<{ lang?: string }>('/api/language').then((r) => (isLocale(r?.lang) ? r.lang : browserLocale()), () => browserLocale()));
+  const info = await api.get<{ lang?: string; currency?: string }>('/api/language').catch(() => null);
+  if (info?.currency) setDefaultCurrency(info.currency);
+  const lang = storedLocale() ?? (isLocale(info?.lang) ? info.lang : browserLocale());
   await setLocale(lang, { remember: false, also });
 }
 

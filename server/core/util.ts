@@ -131,6 +131,18 @@ export function uniq<T>(xs: T[]): T[] {
   return [...new Set(xs)];
 }
 
-export function centsToMoney(cents: number, currency = 'EUR'): string {
-  return new Intl.NumberFormat('de-DE', { style: 'currency', currency }).format((cents || 0) / 100);
+let defaultCurrency = 'USD';
+
+export function setDefaultCurrency(currency?: string): void {
+  const c = String(currency ?? '').trim().toUpperCase();
+  if (/^[A-Z]{3}$/.test(c)) defaultCurrency = c;
+}
+
+export function getDefaultCurrency(): string {
+  return defaultCurrency;
+}
+
+export function centsToMoney(cents: number, currency = defaultCurrency): string {
+  const cur = currency || defaultCurrency;
+  return new Intl.NumberFormat(cur === 'EUR' ? 'de-DE' : 'en-US', { style: 'currency', currency: cur }).format((cents || 0) / 100);
 }

@@ -36,21 +36,21 @@ export interface FormSpec {
   fields: Record<string, any>[];
   settings: Record<string, any>;
 }
-const consent = { id: 'f9', type: 'consent', label: 'I consent to the processing of my data per theäß privacy policy.', name: 'consent', required: true };
+const consent = { id: 'f9', type: 'consent', label: 'I consent to the processing of my data per the privacy policy.', name: 'consent', required: true };
 /** Fields of the form the apply step creates when the account has none to use. */
 export function formSpec(kind: FormKind | undefined, siteName: string): FormSpec {
   const field = (id: string, type: string, label: string, name: string, required = false, extra: Record<string, any> = {}) => ({ id, type, label, name, required, ...extra });
   switch (kind) {
     case 'optin':
-      return { name: `${siteName} – Sign-up`, fields: [field('f1', 'text', 'Vorname', 'first_name', true), field('f3', 'email', 'E-Mail', 'email', true), consent], settings: { submit_text: 'Get it free', thank_you: 'Thank you! Check your inbox.' } };
+      return { name: `${siteName} – Sign-up`, fields: [field('f1', 'text', 'First name', 'first_name', true), field('f3', 'email', 'Email', 'email', true), consent], settings: { submit_text: 'Get it free', thank_you: 'Thank you! Check your inbox.' } };
     case 'registration':
-      return { name: `${siteName} – Sign-up`, fields: [field('f1', 'text', 'Vorname', 'first_name', true), field('f3', 'email', 'E-Mail', 'email', true), consent], settings: { submit_text: 'Register for free', thank_you: 'Thank you! You will receive an email shortly.' } };
+      return { name: `${siteName} – Sign-up`, fields: [field('f1', 'text', 'First name', 'first_name', true), field('f3', 'email', 'Email', 'email', true), consent], settings: { submit_text: 'Register for free', thank_you: 'Thank you! You will receive an email shortly.' } };
     case 'application':
-      return { name: `${siteName} – Application`, fields: [field('f1', 'text', 'Vorname', 'first_name', true), field('f2', 'text', 'Nachname', 'last_name', true), field('f3', 'email', 'E-Mail', 'email', true), field('f4', 'phone', 'Telefon', 'phone'), field('f5', 'textarea', 'What is your goal? What is on your mind?', 'message', true), consent], settings: { submit_text: 'Submit application', thank_you: 'Thank you for your application!' } };
+      return { name: `${siteName} – Application`, fields: [field('f1', 'text', 'First name', 'first_name', true), field('f2', 'text', 'Last name', 'last_name', true), field('f3', 'email', 'Email', 'email', true), field('f4', 'phone', 'Phone', 'phone'), field('f5', 'textarea', 'What is your goal? What is on your mind?', 'message', true), consent], settings: { submit_text: 'Submit application', thank_you: 'Thank you for your application!' } };
     default:
       return {
         name: `${siteName} – Contact`,
-        fields: [field('f1', 'text', 'Vorname', 'first_name', true), field('f2', 'text', 'Nachname', 'last_name'), field('f3', 'email', 'E-Mail', 'email', true), field('f4', 'phone', 'Telefon', 'phone'), field('f5', 'textarea', 'Ihre Nachricht', 'message', true), consent],
+        fields: [field('f1', 'text', 'First name', 'first_name', true), field('f2', 'text', 'Last name', 'last_name'), field('f3', 'email', 'Email', 'email', true), field('f4', 'phone', 'Phone', 'phone'), field('f5', 'textarea', 'Your message', 'message', true), consent],
         settings: { submit_text: 'Send message', thank_you: 'Thank you! We will get back to you shortly.' },
       };
   }

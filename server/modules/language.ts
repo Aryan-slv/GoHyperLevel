@@ -1,5 +1,6 @@
 import type { Module } from '../core/app.js';
 import { bad } from '../core/http.js';
+import { getDefaultCurrency } from '../core/util.js';
 
 /**
  * Sprache der Oberfläche (i18n, Phase 1 – docs/translating.md): die Wahl jeder Person am Benutzer, die Browser-Sprache
@@ -15,7 +16,7 @@ import { bad } from '../core/http.js';
 
 export const UI_LOCALES = ['de', 'en'] as const;
 export type UiLocale = (typeof UI_LOCALES)[number];
-const DEFAULT: UiLocale = 'de';
+const DEFAULT: UiLocale = 'en';
 const isUiLocale = (v: unknown): v is UiLocale => typeof v === 'string' && (UI_LOCALES as readonly string[]).includes(v);
 
 /** `en-US,en;q=0.9,de;q=0.8` → the supported language with the highest weight (ties: order of the header); German when none. */
@@ -44,10 +45,10 @@ export const languageModule: Module = {
       return isUiLocale(v) ? v : null;
     };
 
-    // /api/me answers with the saved language, so the app starts in it without another request.
-    app.services.meFields = [...(app.services.meFields ?? []), (user: { id: string }) => ({ lang: saved(user.id) })];
+    // /api/me answers with the saved language and default currency, so the app starts with them without another request.
+    app.services.meFields = [...(app.services.meFields ?? []), (user: { id: string }) => ({ lang: saved(user.id), currency: app.config.currency ?? getDefaultCurrency() })];
 
-    router.get('/api/language', 'public', (ctx) => ({ lang: pickLocale(ctx.req.headers['accept-language']), locales: UI_LOCALES }));
+    router.get('/api/language', 'public', (ctx) => ({ lang: pickLocale(ctx.req.headers['accept-language']), locales: UI_LOCALES, currency: app.config.currency ?? getDefaultCurrency() }));
 
     router.get('/api/me/language', 'user', (ctx) => ({ lang: saved(ctx.user!.id), auto: pickLocale(ctx.req.headers['accept-language']), locales: UI_LOCALES }));
 

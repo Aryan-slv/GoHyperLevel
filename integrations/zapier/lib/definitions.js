@@ -44,9 +44,9 @@ const FILTER_FIELDS = {
 };
 
 const TRIGGERS = [
-  { key: 'contact_created', event: 'contact.created', noun: 'Contact', label: 'Neuer Contact', description: 'Startet, wenn ein Contact angelegt wird.', filters: [], sample: sample('contact.created', 'contact.created') },
-  { key: 'contact_updated', event: 'contact.updated', noun: 'Contact', label: 'Contact geändert', description: 'Startet, wenn sich Felder eines Contacts ändern.', filters: [], sample: sample('contact.updated', 'contact.updated', { changed: ['phone'] }) },
-  { key: 'contact_tagged', event: 'contact.tagged', noun: 'Contact', label: 'Tag added', description: 'Startet, wenn ein Contact einen Tag bekommt.', filters: ['tag'], sample: sample('contact.tagged', 'contact.tag_added', { tag: 'lead' }) },
+  { key: 'contact_created', event: 'contact.created', noun: 'Contact', label: 'New contact', description: 'Starts when a contact is created.', filters: [], sample: sample('contact.created', 'contact.created') },
+  { key: 'contact_updated', event: 'contact.updated', noun: 'Contact', label: 'Contact updated', description: 'Starts when a contact’s fields change.', filters: [], sample: sample('contact.updated', 'contact.updated', { changed: ['phone'] }) },
+  { key: 'contact_tagged', event: 'contact.tagged', noun: 'Contact', label: 'Tag added', description: 'Starts when a tag is added to a contact.', filters: ['tag'], sample: sample('contact.tagged', 'contact.tag_added', { tag: 'lead' }) },
   { key: 'opportunity_created', event: 'opportunity.created', noun: 'Opportunity', label: 'Neue Opportunity', description: 'Startet, wenn ein Deal angelegt wird.', filters: ['pipeline_id'], sample: sample('opportunity.created', 'opportunity.created', { opportunity: OPP }) },
   { key: 'opportunity_stage_changed', event: 'opportunity.stage_changed', noun: 'Opportunity', label: 'Pipeline stage changed', description: 'Startet, wenn ein Deal in eine andere Stufe wandert.', filters: ['pipeline_id', 'stage_id'], sample: sample('opportunity.stage_changed', 'opportunity.stage_changed', { opportunity: OPP, stageId: 'stg_2' }) },
   { key: 'opportunity_won', event: 'opportunity.won', noun: 'Opportunity', label: 'Deal gewonnen', description: 'Startet, wenn ein Deal gewonnen wird.', filters: ['pipeline_id'], sample: sample('opportunity.won', 'opportunity.status_changed', { opportunity: { ...OPP, status: 'won' }, status: 'won' }) },
