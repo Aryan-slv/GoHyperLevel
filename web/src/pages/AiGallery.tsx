@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { Badge, Modal, Spinner, act } from '../ui';
@@ -23,6 +24,7 @@ const usd = (v?: number) => (v === undefined || v === null ? '–' : `$${v.toLoc
 const tokens = (n?: number) => (n ? (n >= 1_000_000 ? `${(n / 1_000_000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} Mio.` : `${Math.round(n / 1000).toLocaleString('de-DE')} Tsd.`) : '–');
 
 export function Gallery({ presets, capLabels, onPick, onSubscription }: { presets: any[]; capLabels: Record<string, string>; onPick: (p: any) => void; onSubscription: (kind: 'chatgpt' | 'claude') => void }) {
+  const t = useT('panels');
   const [q, setQ] = useState('');
   const [kind, setKind] = useState('');
   const [tags, setTags] = useState<string[]>([]);
@@ -32,7 +34,7 @@ export function Gallery({ presets, capLabels, onPick, onSubscription }: { preset
   return (
     <>
       <div className="aig-toolbar" data-tour="aig-filters">
-        <input type="search" className="aig-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Anbieter suchen …" aria-label="Anbieter suchen" />
+        <input type="search" className="aig-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Anbieter suchen …')} aria-label={t('Anbieter suchen')} />
       </div>
       <div className="aig-chips" role="group" aria-label="Filter">
         <span className="lbl">Filter</span>
@@ -42,8 +44,8 @@ export function Gallery({ presets, capLabels, onPick, onSubscription }: { preset
           </button>
         ))}
       </div>
-      <div className="aig-chips" role="group" aria-label="Art des Anbieters">
-        <span className="lbl">Art</span>
+      <div className="aig-chips" role="group" aria-label={t('Art des Anbieters')}>
+        <span className="lbl">{t('Art')}</span>
         {KINDS.map(([k, l]) => (
           <button key={k} type="button" className="aig-chip" aria-pressed={kind === k} onClick={() => setKind(k)}>
             {l}
@@ -51,7 +53,7 @@ export function Gallery({ presets, capLabels, onPick, onSubscription }: { preset
         ))}
       </div>
       <div className="aig-count" aria-live="polite">
-        {shown.length} von {presets.length} Anbietern
+        {shown.length}{' '}{t('von')}{' '}{presets.length}{' '}{t('Anbietern')}
       </div>
       <div className="aig-grid" data-tour="aic-presets">
         {subCards && (
@@ -59,23 +61,23 @@ export function Gallery({ presets, capLabels, onPick, onSubscription }: { preset
             <div className="aig-card pinned">
               <button type="button" className="aig-main" onClick={() => onSubscription('chatgpt')}>
                 <span className="aig-name">
-                  Mit ChatGPT anmelden
+                  {t('Mit ChatGPT anmelden')}
                   <span className="aig-badges">
-                    <span className="aig-badge sub">Abo-Anmeldung</span>
+                    <span className="aig-badge sub">{t('Abo-Anmeldung')}</span>
                   </span>
                 </span>
-                <span className="aig-meta">Dein ChatGPT-Plan statt API-Schlüssel – persönlich, für deinen Agenten, Assistenten und die Werkstatt.</span>
+                <span className="aig-meta">{t('Dein ChatGPT-Plan statt API-Schlüssel – persönlich, für deinen Agenten, Assistenten und die Werkstatt.')}</span>
               </button>
             </div>
             <div className="aig-card pinned">
               <button type="button" className="aig-main" onClick={() => onSubscription('claude')}>
                 <span className="aig-name">
-                  Mit Claude verbinden
+                  {t('Mit Claude verbinden')}
                   <span className="aig-badges">
-                    <span className="aig-badge sub">Abo-Anmeldung</span>
+                    <span className="aig-badge sub">{t('Abo-Anmeldung')}</span>
                   </span>
                 </span>
-                <span className="aig-meta">Claude Code auf deinem Rechner mit deinem Pro- oder Max-Abo (Bridge).</span>
+                <span className="aig-meta">{t('Claude Code auf deinem Rechner mit deinem Pro- oder Max-Abo (Bridge).')}</span>
               </button>
             </div>
           </>
@@ -86,15 +88,15 @@ export function Gallery({ presets, capLabels, onPick, onSubscription }: { preset
               <span className="aig-name">
                 {p.label}
                 <span className="aig-badges">
-                  {PINNED.includes(p.id) && <span className="aig-badge pin">Empfohlen</span>}
+                  {PINNED.includes(p.id) && <span className="aig-badge pin">{t('Empfohlen')}</span>}
                   {p.eu && (
                     <span className="aig-badge eu" title={`${p.eu.note} Quelle: ${p.eu.source}`} data-tour="aig-eu-badge">
-                      EU-Hosting · {p.eu.region}
+                      {t('EU-Hosting ·')}{' '}{p.eu.region}
                     </span>
                   )}
-                  {SUB_PRESETS.has(p.id) && <span className="aig-badge sub">Abo möglich</span>}
+                  {SUB_PRESETS.has(p.id) && <span className="aig-badge sub">{t('Abo möglich')}</span>}
                   {p.local && <span className="aig-badge">lokal</span>}
-                  {(p.tags ?? []).includes('cheap') && <span className="aig-badge">günstig</span>}
+                  {(p.tags ?? []).includes('cheap') && <span className="aig-badge">{t('günstig')}</span>}
                   {(p.tags ?? []).includes('fast') && <span className="aig-badge">schnell</span>}
                   {(p.tags ?? []).includes('gateway') && <span className="aig-badge">Gateway</span>}
                   {(p.realtime?.audio_tts || p.realtime?.stt) && <span className="aig-badge">Live</span>}
@@ -109,21 +111,21 @@ export function Gallery({ presets, capLabels, onPick, onSubscription }: { preset
               </span>
               <span className="aig-meta">
                 {p.group === 'text' || p.group === 'local' ? `Richtwert ≈ ${usd(p.price.input)} / ${usd(p.price.output)} je 1 Mio. Tokens · ` : ''}
-                {p.key_required ? p.key_hint : 'Schlüssel optional'}
+                {p.key_required ? p.key_hint : t('Schlüssel optional')}
               </span>
             </button>
             <div className="aig-foot">
               <SignupLink id={p.referral || p.id} />
               {p.docs && (
                 <a href={p.docs} target="_blank" rel="noopener noreferrer">
-                  Doku ↗
+                  {t('Doku ↗')}
                 </a>
               )}
             </div>
           </div>
         ))}
       </div>
-      {!shown.length && !subCards && <div className="aig-empty">Kein Anbieter passt zu dieser Suche. Jede OpenAI-kompatible Adresse geht auch mit „Benutzerdefiniert“.</div>}
+      {!shown.length && !subCards && <div className="aig-empty">{t('Kein Anbieter passt zu dieser Suche. Jede OpenAI-kompatible Adresse geht auch mit „Benutzerdefiniert“.')}</div>}
     </>
   );
 }
