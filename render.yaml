@@ -23,5 +23,7 @@ services:
         generateValue: true
       - key: PGHL_TIMEZONE
         value: Europe/Berlin
+      - key: PGHL_CURRENCY
+        value: USD
       - key: PORT
         value: "4700"
