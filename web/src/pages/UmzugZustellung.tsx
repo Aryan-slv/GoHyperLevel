@@ -135,7 +135,7 @@ function SetupModal({ d, providers, onClose, onSaved }: { d: DomainBrief; provid
   const [busy, setBusy] = useState(false);
   return (
     <Modal
-      title={`Anbieter für ${d.domain}`}
+      title={t('Anbieter für {domain}', { domain: d.domain })}
       onClose={onClose}
       footer={
         <>
@@ -192,7 +192,7 @@ function DomainCard({ d, providers, onChanged }: { d: DomainBrief; providers: Ov
     }
   };
   const remove = async () => {
-    if (!confirmAsk(`${d.domain} aus der Liste entfernen? Am DNS ändert sich nichts.`)) return;
+    if (!confirmAsk(t('{domain} aus der Liste entfernen? Am DNS ändert sich nichts.', { domain: d.domain }))) return;
     if (await act(() => api.del(`/api/mail-domains/${d.id}`))) onChanged();
   };
   const result = shown?.result;
@@ -205,8 +205,8 @@ function DomainCard({ d, providers, onChanged }: { d: DomainBrief; providers: Ov
           </h3>
           <div className="muted small">
             {d.provider_label || t('Anbieter automatisch')}
-            {d.selector ? ` · Selektor ${d.selector}` : ''}
-            {d.checked_at ? ` · geprüft ${dt(d.checked_at)}` : ''}
+            {d.selector ? ` · ${t('Selektor')} ${d.selector}` : ''}
+            {d.checked_at ? ` · ${t('geprüft {date}', { date: dt(d.checked_at) })}` : ''}
           </div>
         </div>
         <div className="um-actions">

@@ -221,14 +221,14 @@ export function AiTools({ agency = false }: { agency?: boolean }) {
       <div className="card ai-tools-intro" data-tour="ai-tools-intro">
         <Icon name="aiTools" size={22} />
         <div className="grow">
-          <h2>KI-Werkzeuge verbinden</h2>
+          <h2>{t('KI-Werkzeuge verbinden')}</h2>
           <p className="muted small">
             {agency
-              ? `Codex, Claude Code, Cursor, ChatGPT oder Claude.ai arbeiten direkt mit ${brand}: alle Projekte, Kontakte, Deals, Aufgaben, Posteingang, Berichte. Agentur-Schlüssel gelten für alle Sub-Accounts.`
-              : `Codex, Claude Code, Cursor, ChatGPT oder Claude.ai arbeiten direkt mit „${loc?.name ?? 'diesem Sub-Account'}“: Kontakte, Deals, Aufgaben, Posteingang, Inhalte – nur dieser Sub-Account. Jede Änderung steht im Protokoll.`}
+              ? t('Codex, Claude Code, Cursor, ChatGPT oder Claude.ai arbeiten direkt mit {brand}: alle Projekte, Kontakte, Deals, Aufgaben, Posteingang, Berichte. Agentur-Schlüssel gelten für alle Sub-Accounts.', { brand })
+              : t('Codex, Claude Code, Cursor, ChatGPT oder Claude.ai arbeiten direkt mit „{name}“: Kontakte, Deals, Aufgaben, Posteingang, Inhalte – nur dieser Sub-Account. Jede Änderung steht im Protokoll.', { name: loc?.name ?? t('diesem Sub-Account') })}
           </p>
           <div className="ai-tools-url">
-            <span className="muted small">MCP-Adresse</span>
+            <span className="muted small">{t('MCP-Adresse')}</span>
             <code>{d.mcp_url}</code>
             <Copy text={d.mcp_url} />
           </div>
@@ -297,7 +297,7 @@ export function AiTools({ agency = false }: { agency?: boolean }) {
                   {d.keys.map((k: any) => (
                     <tr key={k.id}>
                       <td>
-                        <strong>{k.name}</strong> {k.tool && <Badge tone="blue">{TOOL_LABEL[k.tool] ?? k.tool}</Badge>} {agency && <Badge tone={k.scope === 'read' ? 'gray' : 'purple'}>{k.scope === 'read' ? 'lesen' : 'schreiben'}</Badge>}
+                        <strong>{k.name}</strong> {k.tool && <Badge tone="blue">{t(TOOL_LABEL[k.tool] ?? k.tool)}</Badge>} {agency && <Badge tone={k.scope === 'read' ? 'gray' : 'purple'}>{t(k.scope === 'read' ? 'lesen' : 'schreiben')}</Badge>}
                         <div className="muted small">
                           <span className="mono">{k.prefix}…</span> · angelegt {dt(k.created_at)} · zuletzt benutzt {k.last_used_at ? ago(k.last_used_at) : 'nie'}
                         </div>

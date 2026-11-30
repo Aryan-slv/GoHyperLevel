@@ -163,7 +163,7 @@ export function HubSpotImport() {
         <div className="hs-job" data-tour="hs-job">
           <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
             <strong>
-              Import <Badge tone={JOB_STATUS[job.status]?.[1] ?? 'blue'}>{JOB_STATUS[job.status]?.[0] ?? job.status}</Badge>
+              Import <Badge tone={JOB_STATUS[job.status]?.[1] ?? 'blue'}>{t(JOB_STATUS[job.status]?.[0] ?? job.status)}</Badge>
             </strong>
             <div className="row" style={{ gap: 6 }}>
               {job.status === 'running' && (
