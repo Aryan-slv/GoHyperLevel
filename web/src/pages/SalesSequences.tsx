@@ -46,9 +46,9 @@ function Tokens({ tokens, insert }: { tokens: string[]; insert: (t: string) => v
   const t = useT('panels');
   return (
     <div className="tokens" aria-label={t('Platzhalter einfügen')}>
-      {tokens.map((t) => (
-        <button type="button" key={t} onClick={() => insert(t.replace('<feld>', 'feld'))} title="An der Cursor-Position einfügen">
-          {t}
+      {tokens.map((tok) => (
+        <button type="button" key={tok} onClick={() => insert(tok.replace('<feld>', 'feld'))} title={t('An der Cursor-Position einfügen')}>
+          {tok}
         </button>
       ))}
     </div>
@@ -93,8 +93,8 @@ function StepEditor({ step, index, count, onChange, onRemove, onMove }: { step: 
               <Input value={step.subject} onChange={(v) => set({ subject: v })} maxLength={300} placeholder={t('Kurze Frage zu {{contact.company}}')} />
             </Field>
           )}
-          <Field label="Text">
-            <Textarea value={step.body} onChange={(v) => set({ body: v })} rows={6} placeholder={'Hallo {{contact.first_name|}},\n\n…\n\nViele Grüße\n{{user.first_name}}'} />
+          <Field label={t('Text')}>
+            <Textarea value={step.body} onChange={(v) => set({ body: v })} rows={6} placeholder={t('Hallo {{contact.first_name|}},\n\n…\n\nViele Grüße\n{{user.first_name}}')} />
           </Field>
           {step.variants.map((v: any, i: number) => (
             <div className="variant" key={v.id ?? i}>
@@ -175,8 +175,8 @@ function SequenceEditor({ seq, tokens, onClose, onSaved }: { seq?: any; tokens: 
               value={s.mode}
               onChange={(v) => setS({ ...s, mode: v })}
               options={[
-                { value: 'marketing', label: 'Werbung (mit Einwilligung)', text: 'Läuft durch die Einwilligungsprüfung: wer nicht eingewilligt hat, wird nicht aufgenommen. Jede Mail hat einen Abmeldelink.' },
-                { value: 'individual', label: 'Einzelkorrespondenz', text: 'Persönliche 1:1-Mails an Menschen, mit denen du bereits in Kontakt bist – wie von Hand geschrieben.' },
+                { value: 'marketing', label: t('Werbung (mit Einwilligung)'), text: t('Läuft durch die Einwilligungsprüfung: wer nicht eingewilligt hat, wird nicht aufgenommen. Jede Mail hat einen Abmeldelink.') },
+                { value: 'individual', label: t('Einzelkorrespondenz'), text: t('Persönliche 1:1-Mails an Menschen, mit denen du bereits in Kontakt bist – wie von Hand geschrieben.') },
               ]}
             />
             {s.mode === 'individual' && (

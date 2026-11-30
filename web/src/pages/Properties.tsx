@@ -104,9 +104,9 @@ function AssocLabels({ object, objects }: { object: string; objects: any[] }) {
         return (
           <div key={l.id} className="assoc-row">
             <div className="grow">
-              <Badge tone="purple">{l.name}</Badge> <span className="muted small">mit {label(o)}</span>
+              <Badge tone="purple">{l.name}</Badge> <span className="muted small">{t('mit')} {label(o)}</span>
             </div>
-            <button className="icon-btn" aria-label={`Label ${l.name} löschen`} onClick={() => confirmAsk(`Label „${l.name}“ löschen? Es verschwindet von allen Verknüpfungen.`) && act(() => api.del(`/api/association-labels/${l.id}`)).then(all.reload)}>
+            <button className="icon-btn" aria-label={t('Label {name} löschen', { name: l.name })} onClick={() => confirmAsk(t('Label „{name}“ löschen? Es verschwindet von allen Verknüpfungen.', { name: l.name })) && act(() => api.del(`/api/association-labels/${l.id}`)).then(all.reload)}>
               ✕
             </button>
           </div>
@@ -246,10 +246,10 @@ function PropSection({ group, list, contact, onEdit, onEditGroup, reload }: { gr
             <strong>{group.label}</strong> <span className="muted small">({list.length})</span>
           </td>
           <td className="actions-cell">
-            <button className="icon-btn" aria-label={`Gruppe ${group.label} umbenennen`} onClick={() => onEditGroup(group)}>
+            <button className="icon-btn" aria-label={t('Gruppe {name} umbenennen', { name: group.label })} onClick={() => onEditGroup(group)}>
               <Icon name="edit" size={14} />
             </button>
-            <button className="icon-btn" aria-label={`Gruppe ${group.label} löschen`} onClick={() => confirmAsk(`Gruppe „${group.label}“ löschen? Die Eigenschaften bleiben (ohne Gruppe).`) && act(() => api.del(`/api/property-groups/${group.id}`)).then(reload)}>
+            <button className="icon-btn" aria-label={t('Gruppe {name} löschen', { name: group.label })} onClick={() => confirmAsk(t('Gruppe „{name}“ löschen? Die Eigenschaften bleiben (ohne Gruppe).', { name: group.label })) && act(() => api.del(`/api/property-groups/${group.id}`)).then(reload)}>
               ✕
             </button>
           </td>
@@ -267,16 +267,16 @@ function PropSection({ group, list, contact, onEdit, onEditGroup, reload }: { gr
             {p.options?.length ? <span className="muted small"> · {p.options.length}{' '}{t('Optionen')}</span> : null}
           </td>
           <td>
-            {p.required && <Badge tone="yellow">{t('Pflicht')}</Badge>} {p.unique && <Badge tone="purple">eindeutig</Badge>}
+            {p.required && <Badge tone="yellow">{t('Pflicht')}</Badge>} {p.unique && <Badge tone="purple">{t('eindeutig')}</Badge>}
           </td>
           <td className="actions-cell" onClick={(e) => e.stopPropagation()}>
-            <button className="icon-btn" aria-label={`${p.label} bearbeiten`} onClick={() => onEdit(p)}>
+            <button className="icon-btn" aria-label={t('{name} bearbeiten', { name: p.label })} onClick={() => onEdit(p)}>
               <Icon name="edit" size={14} />
             </button>
             <button
               className="icon-btn"
-              aria-label={`${p.label} löschen`}
-              onClick={() => confirmAsk(contact ? `„${p.label}“ löschen? Die Werte bleiben am Kontakt gespeichert.` : `„${p.label}“ löschen? Die gespeicherten Werte werden entfernt.`) && act(() => api.del(`/api/properties/${p.id}`)).then(reload)}
+              aria-label={t('{name} löschen', { name: p.label })}
+              onClick={() => confirmAsk(contact ? t('„{name}“ löschen? Die Werte bleiben am Kontakt gespeichert.', { name: p.label }) : t('„{name}“ löschen? Die gespeicherten Werte werden entfernt.', { name: p.label })) && act(() => api.del(`/api/properties/${p.id}`)).then(reload)}
             >
               ✕
             </button>

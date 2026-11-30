@@ -31,7 +31,7 @@ function QuotaEditor({ data, onClose, onSaved }: { data: any; onClose: () => voi
   };
   const copy = async () => {
     const r = await act(() => api.post('/api/quotas/copy', { period: data.period.kind, start: data.period.start, metric: data.metric }));
-    if (r) (toast(`${r.copied} Quoten übernommen`), onSaved());
+    if (r) (toast(t('{n} Quoten übernommen', { n: r.copied })), onSaved());
   };
   return (
     <Modal

@@ -254,7 +254,7 @@ export function QuoteEditor({ id, onClose, onChanged }: { id: string; onClose: (
         </Section>
 
         <Section title={t('Was bei Annahme fällig wird')} tour="quote-payment">
-          <Choice name="pay" value={f.payment.mode} onChange={(v) => setP({ mode: v })} options={PAYMENT.map((p) => ({ value: p.value, label: p.label, text: p.text }))} />
+          <Choice name="pay" value={f.payment.mode} onChange={(v) => setP({ mode: v })} options={PAYMENT.map((p) => ({ value: p.value, label: t(p.label), text: t(p.text) }))} />
           {f.payment.mode === 'deposit' && (
             <div className="grid2">
               <Field label={t('Anzahlung als')}>
@@ -373,11 +373,11 @@ export function SalesQuotes() {
                   </td>
                   <td data-label="Status">
                     <StatusBadge status={x.status} label={x.expired && x.status !== 'expired' ? t('Abgelaufen') : x.status_label} />
-                    {x.paid_at && <Badge tone="green">bezahlt</Badge>}
+                    {x.paid_at && <Badge tone="green">{t('bezahlt')}</Badge>}
                   </td>
-                  <td data-label="Kontakt">{x.contact?.name ?? '–'}</td>
-                  <td className="r" data-label="Summe">{eur(x.total_cents, x.currency)}</td>
-                  <td data-label="Gültig bis">{x.valid_until ? d(`${x.valid_until}T12:00:00`) : '–'}</td>
+                  <td data-label={t('Kontakt')}>{x.contact?.name ?? '–'}</td>
+                  <td className="r" data-label={t('Summe')}>{eur(x.total_cents, x.currency)}</td>
+                  <td data-label={t('Gültig bis')}>{x.valid_until ? d(`${x.valid_until}T12:00:00`) : '–'}</td>
                 </tr>
               ))}
             </tbody>

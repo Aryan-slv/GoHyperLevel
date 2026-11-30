@@ -132,7 +132,7 @@ export function MergeDialog({ keepId, fromId, onClose, onDone }: { keepId: strin
           {n}
         </div>
       ))}
-      {data.frozen_invoices > 0 && <Check checked={detach} onChange={setDetach} label={`Ich bestätige: ${data.frozen_invoices} festgeschriebene Rechnung(en) verlieren die Verknüpfung zum Kontakt (der Rechnungsinhalt bleibt unverändert).`} />}
+      {data.frozen_invoices > 0 && <Check checked={detach} onChange={setDetach} label={t('Ich bestätige: {n} festgeschriebene Rechnung(en) verlieren die Verknüpfung zum Kontakt (der Rechnungsinhalt bleibt unverändert).', { n: data.frozen_invoices })} />}
     </Modal>
   );
 }
