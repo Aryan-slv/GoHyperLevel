@@ -1,4 +1,5 @@
 import type { ListRow, NumberFormat, Tone, View } from '../../boards/types';
+import { getDefaultCurrency, intlLocale } from '../../i18n';
 import { PX_PER_M } from './geometry';
 
 /**
@@ -101,7 +102,7 @@ export function formatValue(v: string | number | null | undefined, format?: Numb
   if (typeof v === 'string') return v;
   switch (format) {
     case 'money':
-      return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: Math.abs(v) >= 1000 ? 0 : 2 }).format(v);
+      return new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: getDefaultCurrency(), maximumFractionDigits: Math.abs(v) >= 1000 ? 0 : 2 }).format(v);
     case 'percent':
       return `${nf(1).format(v)} %`;
     case 'days':

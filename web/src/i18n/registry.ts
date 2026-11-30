@@ -2,10 +2,8 @@
  * Languages and translation namespaces of the app – the one list the runtime (./index.ts) and `npm run i18n:check`
  * (scripts/i18n-check.mjs) share. How to translate or add a language: docs/translating.md.
  *
- * English is the source/default language: the texts in the code are English and double as the message ids (`t('Save')`).
- * A catalog maps them to another language (e.g. a `de/` catalog would map `Save` → `'Speichern'`). A text missing from
- * a catalog falls back to English – never shows a raw key. Each catalog is a chunk of its own, loaded when the language
- * is in use, so English users download no catalog at all.
+ * German is the source language for message ids (`t('Speichern')`) so all `en/*.ts` catalogs remain active;
+ * `DEFAULT_LOCALE` is `'en'` so the app starts in English by default.
  */
 
 /** Plural forms of one text (Intl.PluralRules categories, `zero` = an explicit text for 0). `other` is required. */
@@ -22,10 +20,11 @@ export type Catalog = Record<string, string | PluralForms>;
 /** `intl`: the formatting locale when the browser asks for no regional variant of the language. */
 export const LOCALES = {
   de: { name: 'Deutsch', intl: 'de-DE' },
-  en: { name: 'English', intl: 'en-GB' },
+  en: { name: 'English', intl: 'en-US' },
 } as const;
 export type Locale = keyof typeof LOCALES;
-export const SOURCE_LOCALE = 'en' satisfies Locale;
+export const SOURCE_LOCALE = 'de' satisfies Locale;
+export const DEFAULT_LOCALE = 'en' satisfies Locale;
 
 /**
  * Namespaces: the texts of a group of files (paths relative to web/src). `complete: true` means every text in those files

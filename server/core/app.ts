@@ -22,7 +22,7 @@ import {
 import { PerfMonitor } from './perf.js';
 import { openSettings, sealSettings } from './secrets.js';
 import { serveStatic } from './static.js';
-import { sha256 } from './util.js';
+import { setDefaultCurrency, sha256 } from './util.js';
 import { errorText } from '../i18n/errors-en.js';
 
 export interface Config {
@@ -38,6 +38,8 @@ export interface Config {
   proxyHops?: number;
   /** Ticks of the background scheduler (workflow waits, scheduled campaigns). 0 turns it off. */
   tickMs: number;
+  /** Default currency ISO code (PGHL_CURRENCY, default USD). */
+  currency?: string;
   /** How long the scheduler waits for one job before it goes on with the next one (default 60 s; the job keeps running). */
   jobBudgetMs?: number;
   /** Signs unsubscribe links and other tokens; kept in the data folder. */
@@ -103,6 +105,7 @@ const SESSION_COOKIE = 'pghl_session';
 const CSRF_HEADER = 'x-pghl';
 
 export function createApp(config: Config, modules: Module[]) {
+  setDefaultCurrency(config.currency);
   const db = new Db(config.dbFile);
   const perf = new PerfMonitor();
   if (perf.slowQueryMs > 0) {

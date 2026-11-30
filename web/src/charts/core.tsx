@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { getLocale, intlLocale, tr } from '../i18n';
+import { getDefaultCurrency, getLocale, intlLocale, tr } from '../i18n';
 import { SOURCE_LOCALE } from '../i18n/registry';
 
 /** Texts of the core catalog (always loaded). */
@@ -44,7 +44,7 @@ export function fmt(v: number | null | undefined, format: Format): string {
   if (v === null || v === undefined || Number.isNaN(v)) return '–';
   switch (format) {
     case 'money':
-      return new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: Math.abs(v) >= 1000 ? 0 : 2 }).format(v);
+      return new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: getDefaultCurrency(), maximumFractionDigits: Math.abs(v) >= 1000 ? 0 : 2 }).format(v);
     case 'percent':
       return percentText(nf(1).format(v));
     case 'days':
@@ -61,7 +61,13 @@ export function fmtAxis(v: number, format: Format): string {
   const a = Math.abs(v);
   const t = tr('core');
   const n = a >= 1e6 ? t('{n} Mio.', { n: nf(1).format(v / 1e6) }) : a >= 1e4 ? t('{n} Tsd.', { n: nf(0).format(v / 1e3) }) : nf(a < 10 && !Number.isInteger(v) ? 1 : 0).format(v);
-  return format === 'money' ? t('{n} €', { n }) : format === 'percent' ? percentText(n) : n;
+  if (format === 'money') {
+    const cur = getDefaultCurrency();
+    if (cur === 'EUR') return t('{n} €', { n });
+    const sym = new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: cur, maximumFractionDigits: 0 }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? cur;
+    return `${sym}${n}`;
+  }
+  return format === 'percent' ? percentText(n) : n;
 }
 
 export function delta(cur: number | null | undefined, prev: number | null | undefined): number | null {
