@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
+import { useT } from '../i18n';
 import { Check, Field, Input, Modal, Select, act, navigate, toast, useLoad } from '../ui';
 import { Icon, type IconName } from '../icons';
 import { type CardKind, CARD_KINDS, CARD_LABELS, CARD_SIZE, createElement } from '../../../server/services/canvas-model';
@@ -30,7 +31,7 @@ const fullName = (c: any) => [c?.first_name, c?.last_name].filter(Boolean).join(
 const list = (r: any, ...keys: string[]): any[] => (Array.isArray(r) ? r : (keys.map((k) => r?.[k]).find(Array.isArray) ?? []));
 
 /** Records of one kind for the picker (the caller's own rights apply: the API answers 403 for areas they lack). */
-async function load(kind: CardKind, q: string): Promise<Row[]> {
+async function load(kind: CardKind, q: string, t: (k: string, p?: Record<string, string | number>) => string): Promise<Row[]> {
   const needle = q.trim().toLowerCase();
   const match = (...vals: unknown[]) => !needle || vals.some((v) => String(v ?? '').toLowerCase().includes(needle));
   const enc = encodeURIComponent(q.trim());
@@ -46,11 +47,11 @@ async function load(kind: CardKind, q: string): Promise<Row[]> {
         .map((o) => ({ id: o.id, title: o.name, sub: fullName(o) }));
     case 'task':
       return list(await api.get('/api/tasks?status=all'))
-        .filter((t) => match(t.title))
+        .filter((task) => match(task.title))
         .slice(0, 40)
-        .map((t) => ({ id: t.id, title: t.title, sub: t.done ? 'erledigt' : t.due_at ? `fällig ${new Date(t.due_at).toLocaleDateString('de-DE')}` : '' }));
+        .map((task) => ({ id: task.id, title: task.title, sub: task.done ? t('erledigt') : task.due_at ? t('fällig {date}', { date: new Date(task.due_at).toLocaleDateString('de-DE') }) : '' }));
     case 'ticket':
-      return list(await api.get(`/api/tickets?limit=25&q=${enc}`), 'tickets', 'items', 'rows').map((t) => ({ id: t.id, title: `#${t.number} ${t.subject}`, sub: t.status_kind }));
+      return list(await api.get(`/api/tickets?limit=25&q=${enc}`), 'tickets', 'items', 'rows').map((tk) => ({ id: tk.id, title: `#${tk.number} ${tk.subject}`, sub: tk.status_kind }));
     case 'appointment':
       return list(await api.get('/api/appointments'))
         .filter((a) => match(a.title, fullName(a)))
@@ -62,13 +63,14 @@ async function load(kind: CardKind, q: string): Promise<Row[]> {
         .slice(0, 40)
         .map((r) => ({ id: r.id, title: r.name, sub: r.description ?? '' }));
     case 'pipeline':
-      return list(await api.get('/api/pipelines')).map((p) => ({ id: p.id, title: p.name, sub: `${p.open_count ?? 0} offene Deals` }));
+      return list(await api.get('/api/pipelines')).map((p) => ({ id: p.id, title: p.name, sub: t('{n} offene Deals', { n: p.open_count ?? 0 }) }));
     case 'project':
-      return [{ id: 'current', title: 'Dieses Projekt', sub: 'Kennzahlen des Sub-Accounts' }];
+      return [{ id: 'current', title: t('Dieses Projekt'), sub: t('Kennzahlen des Sub-Accounts') }];
   }
 }
 
 export function CrmDialog({ api: ed, onClose }: DialogProps) {
+  const t = useT('panels');
   const [kind, setKind] = useState<CardKind>('contact');
   const [q, setQ] = useState('');
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -78,16 +80,16 @@ export function CrmDialog({ api: ed, onClose }: DialogProps) {
     setRows(null);
     setError('');
     let live = true;
-    const t = setTimeout(() => {
-      load(kind, q)
+    const timer = setTimeout(() => {
+      load(kind, q, t)
         .then((r) => live && setRows(r))
         .catch((e) => live && (setError((e as Error).message), setRows([])));
     }, q ? 250 : 0);
     return () => {
       live = false;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
-  }, [kind, q]);
+  }, [kind, q, t]);
   const toggle = (r: Row) => setPicked((p) => (p.some((x) => x.id === r.id) ? p.filter((x) => x.id !== r.id) : [...p, r].slice(0, 30)));
   const insert = (rs: Row[]) => {
     const [w, h] = CARD_SIZE[kind];
@@ -98,24 +100,24 @@ export function CrmDialog({ api: ed, onClose }: DialogProps) {
     const y0 = cy - (rowsN * (h + 24) - 24) / 2;
     const els = rs.map((r, i) => createElement({ type: 'card', card: { kind, id: r.id }, x: Math.round(x0 + (i % cols) * (w + 24)), y: Math.round(y0 + Math.floor(i / cols) * (h + 24)), name: r.title.slice(0, 200) }, newId));
     ed.insert(els);
-    toast(els.length === 1 ? 'Live-Karte eingefügt' : `${els.length} Live-Karten eingefügt`);
+    toast(els.length === 1 ? t('Live-Karte eingefügt') : t('{n} Live-Karten eingefügt', { n: els.length }));
     onClose();
   };
   return (
     <Modal
-      title="Live-CRM-Karte einfügen"
+      title={t('Live-CRM-Karte einfügen')}
       onClose={onClose}
       wide
       footer={
         <>
           <span className="muted small" style={{ marginRight: 'auto' }}>
-            {picked.length ? `${picked.length} gewählt` : 'Karten zeigen immer den aktuellen Stand des Datensatzes.'}
+            {picked.length ? t('{n} gewählt', { n: picked.length }) : t('Karten zeigen immer den aktuellen Stand des Datensatzes.')}
           </span>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
+            {t('Abbrechen')}
           </button>
           <button className="btn" disabled={!picked.length} onClick={() => insert(picked)}>
-            {picked.length > 1 ? `${picked.length} Karten einfügen` : 'Einfügen'}
+            {picked.length > 1 ? t('{n} Karten einfügen', { n: picked.length }) : t('Einfügen')}
           </button>
         </>
       }
@@ -135,11 +137,11 @@ export function CrmDialog({ api: ed, onClose }: DialogProps) {
           </button>
         ))}
       </div>
-      {kind !== 'project' && ['contact', 'company', 'deal', 'task', 'ticket', 'appointment', 'report'].includes(kind) && <Input value={q} onChange={setQ} placeholder={`${CARD_LABELS[kind]} suchen …`} autoFocus aria-label="Suchen" />}
+      {kind !== 'project' && ['contact', 'company', 'deal', 'task', 'ticket', 'appointment', 'report'].includes(kind) && <Input value={q} onChange={setQ} placeholder={t('{kind} suchen …', { kind: CARD_LABELS[kind] })} autoFocus aria-label={t('Suchen')} />}
       <div className="cv-pick-list">
-        {rows === null && <p className="muted">Lädt …</p>}
+        {rows === null && <p className="muted">{t('Lädt …')}</p>}
         {error && <p className="cv-error">{error}</p>}
-        {rows?.length === 0 && !error && <p className="muted">Nichts gefunden.</p>}
+        {rows?.length === 0 && !error && <p className="muted">{t('Nichts gefunden.')}</p>}
         {rows?.map((r) => (
           <label key={r.id} className={`cv-pick${picked.some((x) => x.id === r.id) ? ' on' : ''}`}>
             <input type="checkbox" checked={picked.some((x) => x.id === r.id)} onChange={() => toggle(r)} />
@@ -154,7 +156,7 @@ export function CrmDialog({ api: ed, onClose }: DialogProps) {
                 insert([r]);
               }}
             >
-              Einfügen
+              {t('Einfügen')}
             </button>
           </label>
         ))}
@@ -166,25 +168,26 @@ export function CrmDialog({ api: ed, onClose }: DialogProps) {
 // --- notes → task / deal -------------------------------------------------------------------------------------
 
 function ContactPick({ value, onChange }: { value: { id: string; title: string } | null; onChange: (c: { id: string; title: string } | null) => void }) {
+  const t = useT('panels');
   const [q, setQ] = useState('');
   const [rows, setRows] = useState<Row[]>([]);
   useEffect(() => {
     if (q.trim().length < 2) return setRows([]);
-    const t = setTimeout(() => void load('contact', q).then(setRows).catch(() => setRows([])), 250);
-    return () => clearTimeout(t);
-  }, [q]);
+    const timer = setTimeout(() => void load('contact', q, t).then(setRows).catch(() => setRows([])), 250);
+    return () => clearTimeout(timer);
+  }, [q, t]);
   if (value)
     return (
       <div className="cv-picked">
         <Icon name="contact" /> {value.title}{' '}
-        <button className="icon-btn" onClick={() => onChange(null)} aria-label="Kontakt entfernen">
+        <button className="icon-btn" onClick={() => onChange(null)} aria-label={t('Kontakt entfernen')}>
           ✕
         </button>
       </div>
     );
   return (
     <div>
-      <Input value={q} onChange={setQ} placeholder="Kontakt suchen (optional)" />
+      <Input value={q} onChange={setQ} placeholder={t('Kontakt suchen (optional)')} />
       {rows.length > 0 && (
         <div className="cv-pick-list short">
           {rows.slice(0, 6).map((r) => (
@@ -201,6 +204,7 @@ function ContactPick({ value, onChange }: { value: { id: string; title: string }
 }
 
 export function ConvertTaskDialog({ api: ed, data, onClose }: DialogProps) {
+  const t = useT('panels');
   const ids: string[] = data?.ids ?? ed.selection;
   const n = ids.filter((id) => (ed.store.els.get(id)?.text ?? '').trim()).length;
   const [due, setDue] = useState('');
@@ -210,7 +214,7 @@ export function ConvertTaskDialog({ api: ed, data, onClose }: DialogProps) {
   const go = async () => {
     setBusy(true);
     await ed.store.flush();
-    const r = await act(() => api.post(`/api/canvas/${ed.board.id}/convert`, { element_ids: ids, to: 'task', due_at: due ? new Date(`${due}T00:00:00.000Z`).toISOString() : null, contact_id: contact?.id ?? null, keep, clientId: ed.store.clientId }), n === 1 ? 'Aufgabe angelegt' : `${n} Aufgaben angelegt`);
+    const r = await act(() => api.post(`/api/canvas/${ed.board.id}/convert`, { element_ids: ids, to: 'task', due_at: due ? new Date(`${due}T00:00:00.000Z`).toISOString() : null, contact_id: contact?.id ?? null, keep, clientId: ed.store.clientId }), n === 1 ? t('Aufgabe angelegt') : t('{n} Aufgaben angelegt', { n }));
     setBusy(false);
     if (r) {
       if (!keep) await ed.catchUpCreated();
@@ -219,32 +223,33 @@ export function ConvertTaskDialog({ api: ed, data, onClose }: DialogProps) {
   };
   return (
     <Modal
-      title="Als Aufgabe anlegen"
+      title={t('Als Aufgabe anlegen')}
       onClose={onClose}
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
+            {t('Abbrechen')}
           </button>
           <button className="btn" onClick={go} disabled={busy || !n}>
-            {n > 1 ? `${n} Aufgaben anlegen` : 'Aufgabe anlegen'}
+            {n > 1 ? t('{n} Aufgaben anlegen', { n }) : t('Aufgabe anlegen')}
           </button>
         </>
       }
     >
-      <p className="muted">Die erste Zeile jeder Notiz wird der Titel, der Rest die Beschreibung. Die Notiz wird durch eine Live-Karte der Aufgabe ersetzt.</p>
-      <Field label="Fällig am (optional)">
+      <p className="muted">{t('Die erste Zeile jeder Notiz wird der Titel, der Rest die Beschreibung. Die Notiz wird durch eine Live-Karte der Aufgabe ersetzt.')}</p>
+      <Field label={t('Fällig am (optional)')}>
         <input type="date" value={due} onChange={(e) => setDue(e.target.value)} />
       </Field>
-      <Field label="Kontakt">
+      <Field label={t('Kontakt')}>
         <ContactPick value={contact} onChange={setContact} />
       </Field>
-      <Check checked={keep} onChange={setKeep} label="Notiz behalten (zusätzlich zur Karte)" />
+      <Check checked={keep} onChange={setKeep} label={t('Notiz behalten (zusätzlich zur Karte)')} />
     </Modal>
   );
 }
 
 export function DealDialog({ api: ed, data, onClose }: DialogProps) {
+  const t = useT('panels');
   const ids: string[] = data?.ids ?? ed.selection;
   const n = ids.filter((id) => (ed.store.els.get(id)?.text ?? '').trim()).length;
   const pipes = useLoad(() => api.get<any[]>('/api/pipelines'), []);
@@ -261,7 +266,7 @@ export function DealDialog({ api: ed, data, onClose }: DialogProps) {
     await ed.store.flush();
     const r = await act(
       () => api.post(`/api/canvas/${ed.board.id}/convert`, { element_ids: ids, to: 'deal', pipeline_id: pl.id, stage_id: stage || pl.stages?.[0]?.id, contact_id: contact?.id, create_contact: !contact && create, keep, clientId: ed.store.clientId }),
-      n === 1 ? 'Deal angelegt' : `${n} Deals angelegt`,
+      n === 1 ? t('Deal angelegt') : t('{n} Deals angelegt', { n }),
     );
     setBusy(false);
     if (r) {
@@ -271,20 +276,20 @@ export function DealDialog({ api: ed, data, onClose }: DialogProps) {
   };
   return (
     <Modal
-      title="Als Deal anlegen"
+      title={t('Als Deal anlegen')}
       onClose={onClose}
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
+            {t('Abbrechen')}
           </button>
           <button className="btn" onClick={go} disabled={busy || !n || !pl || (!contact && !create)}>
-            {n > 1 ? `${n} Deals anlegen` : 'Deal anlegen'}
+            {n > 1 ? t('{n} Deals anlegen', { n }) : t('Deal anlegen')}
           </button>
         </>
       }
     >
-      <p className="muted">Titel = erste Zeile der Notiz. Steht darin ein Betrag wie „5.000 €“, wird er der Dealwert. Die Notiz wird durch eine Live-Karte des Deals ersetzt.</p>
+      <p className="muted">{t('Titel = erste Zeile der Notiz. Steht darin ein Betrag wie „5.000 €“, wird er der Dealwert. Die Notiz wird durch eine Live-Karte des Deals ersetzt.')}</p>
       <div className="grid2">
         <Field label="Pipeline">
           <Select
@@ -296,15 +301,15 @@ export function DealDialog({ api: ed, data, onClose }: DialogProps) {
             options={(pipes.data ?? []).map((p) => [p.id, p.name] as [string, string])}
           />
         </Field>
-        <Field label="Stufe">
+        <Field label={t('Stufe')}>
           <Select value={stage || pl?.stages?.[0]?.id || ''} onChange={setStage} options={(pl?.stages ?? []).map((s: any) => [s.id, s.name] as [string, string])} />
         </Field>
       </div>
-      <Field label="Kontakt" hint="Ein Deal gehört immer zu einem Kontakt.">
+      <Field label={t('Kontakt')} hint={t('Ein Deal gehört immer zu einem Kontakt.')}>
         <ContactPick value={contact} onChange={setContact} />
       </Field>
-      {!contact && <Check checked={create} onChange={setCreate} label="Neuen Kontakt aus dem Notiz-Titel anlegen" />}
-      <Check checked={keep} onChange={setKeep} label="Notiz behalten (zusätzlich zur Karte)" />
+      {!contact && <Check checked={create} onChange={setCreate} label={t('Neuen Kontakt aus dem Notiz-Titel anlegen')} />}
+      <Check checked={keep} onChange={setKeep} label={t('Notiz behalten (zusätzlich zur Karte)')} />
     </Modal>
   );
 }
@@ -312,6 +317,7 @@ export function DealDialog({ api: ed, data, onClose }: DialogProps) {
 // --- workflows ---------------------------------------------------------------------------------------------------
 
 export function WorkflowDialog({ api: ed, onClose }: DialogProps) {
+  const t = useT('panels');
   const wfs = useLoad(() => api.get<any[]>('/api/workflows'), []);
   const [id, setId] = useState('');
   const [busy, setBusy] = useState(false);
@@ -327,31 +333,32 @@ export function WorkflowDialog({ api: ed, onClose }: DialogProps) {
   };
   return (
     <Modal
-      title="Workflow als Diagramm"
+      title={t('Workflow als Diagramm')}
       onClose={onClose}
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
+            {t('Abbrechen')}
           </button>
           <button className="btn" onClick={go} disabled={busy || !wfs.data?.length}>
-            Zeichnen
+            {t('Zeichnen')}
           </button>
         </>
       }
     >
-      <p className="muted">Zeichnet Auslöser, Schritte und Verzweigungen einer Automation als Flussdiagramm. Der Rahmen verlinkt auf den Workflow.</p>
-      {wfs.loading ? <p className="muted">Lädt …</p> : wfs.data?.length ? <Select value={id || wfs.data[0].id} onChange={setId} options={wfs.data.map((w) => [w.id, `${w.name}${w.status === 'active' ? '' : ' (Entwurf)'}`] as [string, string])} /> : <p className="muted">Noch keine Automationen angelegt.</p>}
+      <p className="muted">{t('Zeichnet Auslöser, Schritte und Verzweigungen einer Automation als Flussdiagramm. Der Rahmen verlinkt auf den Workflow.')}</p>
+      {wfs.loading ? <p className="muted">{t('Lädt …')}</p> : wfs.data?.length ? <Select value={id || wfs.data[0].id} onChange={setId} options={wfs.data.map((w) => [w.id, `${w.name}${w.status === 'active' ? '' : ` (${t('Entwurf')})`}`] as [string, string])} /> : <p className="muted">{t('Noch keine Automationen angelegt.')}</p>}
     </Modal>
   );
 }
 
 export function WorkflowDraftDialog({ api: ed, onClose }: DialogProps) {
+  const t = useT('panels');
   const frames = ed.store.ordered.filter((e) => e.type === 'frame');
   const hasSel = ed.selection.length > 1;
   const [scope, setScope] = useState<'selection' | 'frame' | 'board'>(hasSel ? 'selection' : frames.length ? 'frame' : 'board');
   const [frame, setFrame] = useState(frames[0]?.id ?? '');
-  const [name, setName] = useState(`${ed.board.name} (aus Canvas)`);
+  const [name, setName] = useState(() => t('{name} (aus Canvas)', { name: ed.board.name }));
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<any>(null);
   const go = async () => {
@@ -366,9 +373,9 @@ export function WorkflowDraftDialog({ api: ed, onClose }: DialogProps) {
   };
   if (res)
     return (
-      <Modal title="Workflow-Entwurf angelegt" onClose={onClose} footer={<button className="btn" onClick={() => (onClose(), navigate(res.url))}>Workflow öffnen</button>}>
+      <Modal title={t('Workflow-Entwurf angelegt')} onClose={onClose} footer={<button className="btn" onClick={() => (onClose(), navigate(res.url))}>{t('Workflow öffnen')}</button>}>
         <p>
-          <b>{res.workflow_name}</b> mit {res.steps} Schritt{res.steps === 1 ? '' : 'en'} ist als <b>Entwurf</b> gespeichert – gestartet wird erst, wenn du ihn im Editor prüfst und einschaltest.
+          {res.steps === 1 ? t('{name} mit 1 Schritt ist als Entwurf gespeichert – gestartet wird erst, wenn du ihn im Editor prüfst und einschaltest.', { name: res.workflow_name }) : t('{name} mit {n} Schritten ist als Entwurf gespeichert – gestartet wird erst, wenn du ihn im Editor prüfst und einschaltest.', { name: res.workflow_name, n: res.steps })}
         </p>
         {res.notes?.length > 0 && (
           <ul className="cv-notes">
@@ -381,31 +388,31 @@ export function WorkflowDraftDialog({ api: ed, onClose }: DialogProps) {
     );
   return (
     <Modal
-      title="Flussdiagramm → Workflow-Entwurf"
+      title={t('Flussdiagramm → Workflow-Entwurf')}
       onClose={onClose}
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
+            {t('Abbrechen')}
           </button>
           <button className="btn" onClick={go} disabled={busy || !name.trim() || (scope === 'frame' && !frame)}>
-            Entwurf anlegen
+            {t('Entwurf anlegen')}
           </button>
         </>
       }
     >
-      <p className="muted">Der Start (ohne eingehenden Pfeil) wird der Auslöser, jede Form ein Schritt – „E-Mail …“, „SMS …“, „Warte 2 Tage“, „Tag: …“, sonst eine Aufgabe. Rauten werden Wenn/Sonst-Verzweigungen. Du prüfst alles im Workflow-Editor.</p>
-      <Field label="Name des Workflows">
+      <p className="muted">{t('Der Start (ohne eingehenden Pfeil) wird der Auslöser, jede Form ein Schritt – „E-Mail …“, „SMS …“, „Warte 2 Tage“, „Tag: …“, sonst eine Aufgabe. Rauten werden Wenn/Sonst-Verzweigungen. Du prüfst alles im Workflow-Editor.')}</p>
+      <Field label={t('Name des Workflows')}>
         <Input value={name} onChange={setName} />
       </Field>
-      <Field label="Welcher Teil des Boards?">
+      <Field label={t('Welcher Teil des Boards?')}>
         <Select
           value={scope}
           onChange={(v) => setScope(v as typeof scope)}
-          options={[...(hasSel ? ([['selection', `Auswahl (${ed.selection.length})`]] as [string, string][]) : []), ...(frames.length ? ([['frame', 'Ein Rahmen']] as [string, string][]) : []), ['board', 'Ganzes Board']]}
+          options={[...(hasSel ? ([['selection', t('Auswahl ({n})', { n: ed.selection.length })]] as [string, string][]) : []), ...(frames.length ? ([['frame', t('Ein Rahmen')]] as [string, string][]) : []), ['board', t('Ganzes Board')]]}
         />
       </Field>
-      {scope === 'frame' && <Select value={frame} onChange={setFrame} options={frames.map((f) => [f.id, f.name ?? 'Rahmen'] as [string, string])} />}
+      {scope === 'frame' && <Select value={frame} onChange={setFrame} options={frames.map((f) => [f.id, f.name ?? t('Rahmen')] as [string, string])} />}
     </Modal>
   );
 }
@@ -413,6 +420,7 @@ export function WorkflowDraftDialog({ api: ed, onClose }: DialogProps) {
 // --- frames → funnel pages ----------------------------------------------------------------------------------------
 
 export function FunnelDialog({ api: ed, data, onClose }: DialogProps) {
+  const t = useT('panels');
   const frames = useMemo(() => ed.store.ordered.filter((e) => e.type === 'frame' && !e.hidden).sort((a, b) => a.x - b.x || a.y - b.y), [ed.store.rev]); // eslint-disable-line react-hooks/exhaustive-deps
   const funnels = useLoad(() => api.get<any[]>('/api/funnels'), []);
   const [picked, setPicked] = useState<string[]>(() => (data?.frameIds?.length ? data.frameIds : frames.map((f) => f.id)));
@@ -431,8 +439,8 @@ export function FunnelDialog({ api: ed, data, onClose }: DialogProps) {
   };
   if (res)
     return (
-      <Modal title="Funnel-Seiten angelegt" onClose={onClose} footer={<button className="btn" onClick={() => (onClose(), navigate(res.url))}>Funnel öffnen</button>}>
-        <p>{res.pages.length} Seite{res.pages.length === 1 ? '' : 'n'} aus den Rahmen erzeugt. Überschriften, Texte, Bilder und Buttons wurden übernommen – Feinschliff im Funnel-Editor.</p>
+      <Modal title={t('Funnel-Seiten angelegt')} onClose={onClose} footer={<button className="btn" onClick={() => (onClose(), navigate(res.url))}>{t('Funnel öffnen')}</button>}>
+        <p>{res.pages.length === 1 ? t('1 Seite aus den Rahmen erzeugt. Überschriften, Texte, Bilder und Buttons wurden übernommen – Feinschliff im Funnel-Editor.') : t('{n} Seiten aus den Rahmen erzeugt. Überschriften, Texte, Bilder und Buttons wurden übernommen – Feinschliff im Funnel-Editor.', { n: res.pages.length })}</p>
         <ul className="cv-notes">
           {res.pages.map((p: any) => (
             <li key={p.page_id}>{p.name}</li>
@@ -442,41 +450,41 @@ export function FunnelDialog({ api: ed, data, onClose }: DialogProps) {
     );
   return (
     <Modal
-      title="Rahmen → Funnel-Seiten"
+      title={t('Rahmen → Funnel-Seiten')}
       onClose={onClose}
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
+            {t('Abbrechen')}
           </button>
           <button className="btn" onClick={go} disabled={busy || !picked.length || (target === 'new' && !name.trim())}>
-            Funnel-Seiten anlegen
+            {t('Funnel-Seiten anlegen')}
           </button>
         </>
       }
       wide
     >
       {!frames.length ? (
-        <p className="muted">Auf dem Board gibt es noch keine Rahmen. Lege für jede Seite einen Rahmen an (z. B. „Mobile 390“ oder „Desktop 1440“) und gestalte ihn.</p>
+        <p className="muted">{t('Auf dem Board gibt es noch keine Rahmen. Lege für jede Seite einen Rahmen an (z. B. „Mobile 390“ oder „Desktop 1440“) und gestalte ihn.')}</p>
       ) : (
         <>
-          <p className="muted">Jeder gewählte Rahmen wird eine Seite – von links nach rechts. Texte werden Überschriften und Absätze, farbige Formen mit Text Buttons, Bilder bleiben Bilder.</p>
+          <p className="muted">{t('Jeder gewählte Rahmen wird eine Seite – von links nach rechts. Texte werden Überschriften und Absätze, farbige Formen mit Text Buttons, Bilder bleiben Bilder.')}</p>
           <div className="cv-pick-list short">
             {frames.map((f) => (
               <label key={f.id} className={`cv-pick${picked.includes(f.id) ? ' on' : ''}`}>
                 <input type="checkbox" checked={picked.includes(f.id)} onChange={() => setPicked((p) => (p.includes(f.id) ? p.filter((x) => x !== f.id) : [...p, f.id]))} />
                 <span>
-                  <b>{f.name ?? 'Rahmen'}</b> <small className="muted">{Math.round(f.w)}×{Math.round(f.h)}</small>
+                  <b>{f.name ?? t('Rahmen')}</b> <small className="muted">{Math.round(f.w)}×{Math.round(f.h)}</small>
                 </span>
               </label>
             ))}
           </div>
           <div className="grid2">
-            <Field label="Ziel">
-              <Select value={target} onChange={setTarget} options={[['new', 'Neuer Funnel'], ...(funnels.data ?? []).map((f) => [f.id, `In „${f.name}“ ergänzen`] as [string, string])]} />
+            <Field label={t('Ziel')}>
+              <Select value={target} onChange={setTarget} options={[['new', t('Neuer Funnel')], ...(funnels.data ?? []).map((f) => [f.id, t('In „{name}“ ergänzen', { name: f.name })] as [string, string])]} />
             </Field>
             {target === 'new' && (
-              <Field label="Name des Funnels">
+              <Field label={t('Name des Funnels')}>
                 <Input value={name} onChange={setName} />
               </Field>
             )}
