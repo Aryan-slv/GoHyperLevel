@@ -71,6 +71,15 @@ export const perfIndexesModule: Module = {
       CREATE INDEX IF NOT EXISTS ix_tickets_csat_due ON tickets(csat_due_at) WHERE csat_due_at IS NOT NULL;
       `,
     ],
+    [
+      '003-contacts-500k-indexes',
+      `
+      -- Large sub-accounts (100k–500k+ contacts): cover default sort (created_at DESC), name sort, and dashboard source grouping.
+      CREATE INDEX IF NOT EXISTS ix_contacts_loc_created_desc ON contacts(location_id, created_at DESC);
+      CREATE INDEX IF NOT EXISTS ix_contacts_loc_name ON contacts(location_id, first_name, last_name);
+      CREATE INDEX IF NOT EXISTS ix_contacts_loc_source ON contacts(location_id, source);
+      `,
+    ],
   ],
   register() {
     /* only indexes */

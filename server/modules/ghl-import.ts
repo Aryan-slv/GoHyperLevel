@@ -47,6 +47,10 @@ export const ghlImportModule: Module = {
       return { id: job.id };
     });
 
+    router.get('/api/import/jobs', 'location', (ctx) =>
+      [...jobs.values()].filter((j) => j.locationId === ctx.locationId).sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1)),
+    );
+
     router.get('/api/import/jobs/:id', 'location', (ctx) => {
       const job = jobs.get(ctx.params.id);
       if (!job || job.locationId !== ctx.locationId) throw notFound();

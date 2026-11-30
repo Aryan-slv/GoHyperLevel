@@ -51,10 +51,10 @@ export const dashboardModule: Module = {
         return { id: p.id, name: p.name, stages: stages.map((s: any) => ({ ...s, count: counts.find((c) => c.stage_id === s.id)?.n ?? 0, value: counts.find((c) => c.stage_id === s.id)?.v ?? 0 })) };
       });
 
-      // Counted per minute in SQL (bulk imports collapse), then put on the local day – exact across DST too.
+      // Counted per hour in SQL (60x fewer buckets on large imports), then put on the local day – exact across DST too.
       const perDay = new Map<string, number>();
-      for (const r of db.all<{ m: string; n: number }>(`SELECT substr(created_at, 1, 16) AS m, COUNT(*) AS n FROM contacts WHERE location_id = ? AND created_at >= ?${cs.sql} GROUP BY m`, loc, since, ...cs.params)) {
-        const at = Date.parse(`${r.m}:00Z`);
+      for (const r of db.all<{ m: string; n: number }>(`SELECT substr(created_at, 1, 13) AS m, COUNT(*) AS n FROM contacts WHERE location_id = ? AND created_at >= ?${cs.sql} GROUP BY m`, loc, since, ...cs.params)) {
+        const at = Date.parse(`${r.m}:00:00Z`);
         if (!Number.isFinite(at)) continue;
         const day = ymdInTz(new Date(at), tz);
         perDay.set(day, (perDay.get(day) ?? 0) + Number(r.n));

@@ -256,9 +256,13 @@ export function findContacts(app: App, locationId: string, f: { tags?: string[];
   const ordered: { sql: string; params: (string | number)[] } | undefined = !extSort && f.sort ? app.services.contactOrder?.(locationId, f.sort, f.dir ?? f.query?.get('dir') ?? '') : undefined;
   const order = extSort ? extSort(locationId) : ordered ? ordered.sql : f.sort === 'name' ? 'first_name, last_name' : f.sort === 'activity' ? 'last_activity_at DESC' : 'created_at DESC';
   // `noTotal`: callers that page through everything (the CSV export) skip the count – a full scan per page.
-  const total = f.noTotal ? 0 : app.db.get<{ n: number }>(`SELECT COUNT(*) n FROM contacts WHERE ${where.join(' AND ')}`, ...params)!.n;
+  // Memoize COUNT(*) so paging/sorting on 100k–500k+ contacts doesn't recount the whole table on every request.
+  const whereSql = where.join(' AND ');
+  const total = f.noTotal
+    ? 0
+    : app.db.memo(`contacts:count:${locationId}:${whereSql}:${JSON.stringify(params)}`, 30_000, () => app.db.get<{ n: number }>(`SELECT COUNT(*) n FROM contacts WHERE ${whereSql}`, ...params)!.n);
   const rows = app.db.all<Contact>(
-    `SELECT * FROM contacts WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ? OFFSET ?`,
+    `SELECT * FROM contacts WHERE ${whereSql} ORDER BY ${order} LIMIT ? OFFSET ?`,
     ...params,
     ...(ordered?.params ?? []),
     f.limit ?? 50,
