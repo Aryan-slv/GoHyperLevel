@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, act, confirmAsk, useLoad } from '../ui';
@@ -14,14 +15,15 @@ const empty = (): RuleSet => ({ levels: {}, hidden: {} });
 const clean = (r: RuleSet): RuleSet => ({ levels: Object.fromEntries(Object.entries(r.levels).filter(([, v]) => v)), hidden: Object.fromEntries(Object.entries(r.hidden).filter(([, v]) => v.length)) });
 
 function RuleBox({ info, rules, onChange, inherit }: { info: any; rules: RuleSet; onChange: (r: RuleSet) => void; inherit?: boolean }) {
+  const t = useT('panels');
   const [more, setMore] = useState<string | null>(null);
   return (
     <table className="matrix">
       <thead>
         <tr>
-          <th>Datensatz</th>
-          <th>Wer sieht welche?</th>
-          <th>Ausgeblendete Felder</th>
+          <th>{t('Datensatz')}</th>
+          <th>{t('Wer sieht welche?')}</th>
+          <th>{t('Ausgeblendete Felder')}</th>
         </tr>
       </thead>
       <tbody>
@@ -35,7 +37,7 @@ function RuleBox({ info, rules, onChange, inherit }: { info: any; rules: RuleSet
               </td>
               <td>
                 <select aria-label={`Sichtbarkeit ${e.label}`} value={rules.levels[e.key] ?? ''} onChange={(ev) => onChange({ ...rules, levels: { ...rules.levels, [e.key]: ev.target.value } })}>
-                  {inherit && <option value="">wie Standard</option>}
+                  {inherit && <option value="">{t('wie Standard')}</option>}
                   {info.levels.map((l: any) => (
                     <option key={l.key} value={l.key}>
                       {l.label}
@@ -53,7 +55,7 @@ function RuleBox({ info, rules, onChange, inherit }: { info: any; rules: RuleSet
                   ))}
                   {custom.length > 0 && hidden.includes('custom') === false && (
                     <button className="btn small secondary" onClick={() => setMore(more === e.key ? null : e.key)}>
-                      Einzelne eigene Felder…
+                      {t('Einzelne eigene Felder…')}
                     </button>
                   )}
                 </div>
@@ -77,40 +79,41 @@ function RuleBox({ info, rules, onChange, inherit }: { info: any; rules: RuleSet
 }
 
 function TeamEditor({ team, people, onClose, onSaved }: { team?: any; people: any[]; onClose: () => void; onSaved: () => void }) {
+  const t = useT('panels');
   const [nameV, setName] = useState(team?.name ?? '');
   const [desc, setDesc] = useState(team?.description ?? '');
   const [members, setMembers] = useState<{ user_id: string; role: string }[]>((team?.members ?? []).map((m: any) => ({ user_id: m.user_id, role: m.role })));
   const has = (id: string) => members.find((m) => m.user_id === id);
   const save = async () => {
     const body = { name: nameV, description: desc, members };
-    const r = await act(() => (team ? api.patch(`/api/sales/teams/${team.id}`, body) : api.post('/api/sales/teams', body)), 'Team gespeichert');
+    const r = await act(() => (team ? api.patch(`/api/sales/teams/${team.id}`, body) : api.post('/api/sales/teams', body)), t('Team gespeichert'));
     if (r) onSaved();
   };
   return (
     <Modal
-      title={team ? `Team „${team.name}“` : 'Neues Team'}
+      title={team ? `Team „${team.name}“` : t('Neues Team')}
       className="sales-modal"
       onClose={onClose}
       footer={
         <>
           {team && (
-            <button className="btn danger" onClick={async () => confirmAsk(`Team „${team.name}“ löschen? Die Personen bleiben, nur die Zuordnung entfällt.`) && (await act(() => api.del(`/api/sales/teams/${team.id}`), 'Team gelöscht')) && onSaved()}>
-              Löschen
+            <button className="btn danger" onClick={async () => confirmAsk(`Team „${team.name}“ löschen? Die Personen bleiben, nur die Zuordnung entfällt.`) && (await act(() => api.del(`/api/sales/teams/${team.id}`), t('Team gelöscht'))) && onSaved()}>
+              {t('Löschen')}
             </button>
           )}
           <button className="btn" onClick={save}>
-            Speichern
+            {t('Speichern')}
           </button>
         </>
       }
     >
       <Field label="Name">
-        <Input value={nameV} onChange={setName} maxLength={80} placeholder="Vertrieb Nord" />
+        <Input value={nameV} onChange={setName} maxLength={80} placeholder={t('Vertrieb Nord')} />
       </Field>
-      <Field label="Beschreibung (optional)">
+      <Field label={t('Beschreibung (optional)')}>
         <Input value={desc} onChange={setDesc} maxLength={300} />
       </Field>
-      <Field label="Mitglieder" hint="Wer im selben Team ist, sieht bei „Nur das Team“ die Datensätze der anderen.">
+      <Field label={t('Mitglieder')} hint={t('Wer im selben Team ist, sieht bei „Nur das Team“ die Datensätze der anderen.')}>
         {people.map((p) => (
           <div className="row" key={p.id} style={{ alignItems: 'center' }}>
             <Check checked={!!has(p.id)} onChange={(v) => setMembers(v ? [...members, { user_id: p.id, role: 'member' }] : members.filter((m) => m.user_id !== p.id))} label={`${p.name}`} />
@@ -127,6 +130,7 @@ function TeamEditor({ team, people, onClose, onSaved }: { team?: any; people: an
 }
 
 export function SalesAccess() {
+  const t = useT('panels');
   const a = useLoad(() => api.get<any>('/api/sales/access'), []);
   const [enabled, setEnabled] = useState(false);
   const [unassigned, setUnassigned] = useState('show');
@@ -148,7 +152,7 @@ export function SalesAccess() {
   const edit = info.can_configure;
   const save = async () => {
     const mapOf = (now: Record<string, RuleSet>, was: Record<string, unknown>) => ({ ...Object.fromEntries(Object.keys(was).filter((k) => !(k in now)).map((k) => [k, null])), ...Object.fromEntries(Object.entries(now).map(([k, v]) => [k, Object.keys(clean(v).levels).length || Object.keys(clean(v).hidden).length ? clean(v) : null])) });
-    const r = await act(() => api.put('/api/sales/access', { enabled, unassigned, rules: { default: clean(def), users: mapOf(users, info.rules.users), teams: mapOf(teams, info.rules.teams) } }), 'Zugriffsregeln gespeichert');
+    const r = await act(() => api.put('/api/sales/access', { enabled, unassigned, rules: { default: clean(def), users: mapOf(users, info.rules.users), teams: mapOf(teams, info.rules.teams) } }), t('Zugriffsregeln gespeichert'));
     if (r) a.reload();
   };
   const subjects: { key: string; label: string; kind: 'user' | 'team'; id: string }[] = [
@@ -160,22 +164,22 @@ export function SalesAccess() {
   return (
     <div data-tour="access-page">
       <p className="muted">
-        Standardmäßig sieht jede Person mit Zugriff auf einen Bereich alle Datensätze darin. Hier legst du fest, dass Mitarbeitende nur ihre eigenen oder die ihres Teams sehen – und welche Felder ausgeblendet bleiben. Admins, API-Schlüssel und Automationen sehen immer alles.
+        {t('Standardmäßig sieht jede Person mit Zugriff auf einen Bereich alle Datensätze darin. Hier legst du fest, dass Mitarbeitende nur ihre eigenen oder die ihres Teams sehen – und welche Felder ausgeblendet bleiben. Admins, API-Schlüssel und Automationen sehen immer alles.')}
       </p>
-      <Section title="Datensatz-Zugriff">
-        <Check checked={enabled} onChange={setEnabled} label="Regeln einschalten" tour="access-enable" />
+      <Section title={t('Datensatz-Zugriff')}>
+        <Check checked={enabled} onChange={setEnabled} label={t('Regeln einschalten')} tour="access-enable" />
         {enabled && (
           <>
-            <Check checked={unassigned === 'show'} onChange={(v) => setUnassigned(v ? 'show' : 'hide')} label="Datensätze ohne Zuständigen sind für alle sichtbar (Pool zum Übernehmen)" />
-            <h4>Standard für alle</h4>
+            <Check checked={unassigned === 'show'} onChange={(v) => setUnassigned(v ? 'show' : 'hide')} label={t('Datensätze ohne Zuständigen sind für alle sichtbar (Pool zum Übernehmen)')} />
+            <h4>{t('Standard für alle')}</h4>
             <RuleBox info={info} rules={def} onChange={setDef} />
-            <h4>Ausnahmen für Personen und Teams</h4>
+            <h4>{t('Ausnahmen für Personen und Teams')}</h4>
             {withRules.map((s) => (
               <div className="team-card" key={s.key}>
                 <div className="sales-sec-head">
                   <b>{s.label}</b>
                   <button className="btn small secondary" onClick={() => (s.kind === 'user' ? setUsers(Object.fromEntries(Object.entries(users).filter(([k]) => k !== s.id))) : setTeams(Object.fromEntries(Object.entries(teams).filter(([k]) => k !== s.id))))}>
-                    Ausnahme entfernen
+                    {t('Ausnahme entfernen')}
                   </button>
                 </div>
                 <RuleBox info={info} rules={s.kind === 'user' ? users[s.id] : teams[s.id]} onChange={(r) => setFor(s, r)} inherit />
@@ -183,27 +187,27 @@ export function SalesAccess() {
             ))}
             <div className="sales-bar">
               <div style={{ width: 280 }}>
-                <Select value={pick} onChange={setPick} placeholder="Ausnahme hinzufügen für…" options={subjects.filter((s) => !withRules.includes(s)).map((s) => [s.key, s.label] as [string, string])} />
+                <Select value={pick} onChange={setPick} placeholder={t('Ausnahme hinzufügen für…')} options={subjects.filter((s) => !withRules.includes(s)).map((s) => [s.key, s.label] as [string, string])} />
               </div>
               <button className="btn secondary" disabled={!pick} onClick={() => { const s = subjects.find((x) => x.key === pick)!; setFor(s, empty()); setPick(''); }}>
-                Hinzufügen
+                {t('Hinzufügen')}
               </button>
             </div>
-            <p className="muted small">Die großzügigste Regel gilt: Hat jemand eine eigene Regel, schlägt sie die Team-Regel, und die schlägt den Standard. Bei mehreren Teams zählt das großzügigste.</p>
+            <p className="muted small">{t('Die großzügigste Regel gilt: Hat jemand eine eigene Regel, schlägt sie die Team-Regel, und die schlägt den Standard. Bei mehreren Teams zählt das großzügigste.')}</p>
           </>
         )}
         {edit ? (
           <button className="btn" onClick={save} data-tour="access-save">
-            Speichern
+            {t('Speichern')}
           </button>
         ) : (
-          <p className="muted">Nur Admins ändern diese Regeln.</p>
+          <p className="muted">{t('Nur Admins ändern diese Regeln.')}</p>
         )}
       </Section>
 
-      <Section title="Vertriebsteams" tour="access-teams" actions={edit && <button className="btn" onClick={() => setTeam('new')}>+ Team</button>}>
+      <Section title={t('Vertriebsteams')} tour="access-teams" actions={edit && <button className="btn" onClick={() => setTeam('new')}>+ Team</button>}>
         {info.teams.length === 0 ? (
-          <Empty>Teams fassen Personen zusammen: „Nur das Team“ zeigt Datensätze aller Teammitglieder, und Quoten gibt es auch je Team.</Empty>
+          <Empty>{t('Teams fassen Personen zusammen: „Nur das Team“ zeigt Datensätze aller Teammitglieder, und Quoten gibt es auch je Team.')}</Empty>
         ) : (
           info.teams.map((t: any) => (
             <div className="team-card" key={t.id}>

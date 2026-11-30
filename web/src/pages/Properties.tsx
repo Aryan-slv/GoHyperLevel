@@ -12,7 +12,7 @@ import { TYPE_LABELS, objIcon, refreshAssocTypes, useAssocTypes } from './Object
  */
 
 function PropertyModal({ object, prop, groups, contact, onClose, onSaved }: { object: string; prop?: any; groups: any[]; contact: boolean; onClose: () => void; onSaved: () => void }) {
-  const t = useT('records');
+  const t = useT('panels');
   const [p, setP] = useState<any>(
     prop
       ? { ...prop, options: (prop.options ?? []).join('\n') }
@@ -60,7 +60,7 @@ function PropertyModal({ object, prop, groups, contact, onClose, onSaved }: { ob
 }
 
 function GroupModal({ object, group, onClose, onSaved }: { object: string; group?: any; onClose: () => void; onSaved: () => void }) {
-  const t = useT('records');
+  const t = useT('panels');
   const [label, setLabel] = useState(group?.label ?? '');
   return (
     <Modal
@@ -84,7 +84,7 @@ function GroupModal({ object, group, onClose, onSaved }: { object: string; group
 }
 
 function AssocLabels({ object, objects }: { object: string; objects: any[] }) {
-  const t = useT('records');
+  const t = useT('panels');
   const types = useAssocTypes();
   const all = useLoad(() => api.get<any[]>('/api/association-labels'), [object]);
   const mine = (all.data ?? []).filter((l) => l.a_type === object || l.b_type === object);
@@ -129,7 +129,7 @@ function AssocLabels({ object, objects }: { object: string; objects: any[] }) {
 }
 
 export function Properties({ object: initial }: { object?: string }) {
-  const t = useT('records');
+  const t = useT('panels');
   const meta = useLoad(() => api.get<any>('/api/properties'), []);
   const [object, setObject] = useState(initial || 'contact');
   const [q, setQ] = useState('');
@@ -237,7 +237,7 @@ export function Properties({ object: initial }: { object?: string }) {
 }
 
 function PropSection({ group, list, contact, onEdit, onEditGroup, reload }: { group: any | null; list: any[]; contact: boolean; onEdit: (p: any) => void; onEditGroup: (g: any) => void; reload: () => void }) {
-  const t = useT('records');
+  const t = useT('panels');
   return (
     <>
       {group && (

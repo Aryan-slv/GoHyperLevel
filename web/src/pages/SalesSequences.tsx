@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { Fragment, useRef, useState } from 'react';
 import { api, d, dt, name } from '../api';
 import { Badge, Check, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, toast, useLoad } from '../ui';
@@ -24,6 +25,7 @@ const rate = (n: number) => `${n.toLocaleString('de-DE', { maximumFractionDigits
 
 /** The message fields with the personalisation buttons: clicking one puts the placeholder where the cursor was. */
 function useTokenInsert() {
+  const t = useT('panels');
   const last = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const track = (e: { target: EventTarget }) => {
     const el = e.target as HTMLInputElement | HTMLTextAreaElement;
@@ -32,7 +34,7 @@ function useTokenInsert() {
   };
   const insert = (token: string) => {
     const el = last.current;
-    if (!el) return toast('Erst in ein Textfeld klicken, dann den Platzhalter wählen');
+    if (!el) return toast(t('Erst in ein Textfeld klicken, dann den Platzhalter wählen'));
     el.focus();
     el.setRangeText(token, el.selectionStart ?? el.value.length, el.selectionEnd ?? el.value.length, 'end');
     el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -41,8 +43,9 @@ function useTokenInsert() {
 }
 
 function Tokens({ tokens, insert }: { tokens: string[]; insert: (t: string) => void }) {
+  const t = useT('panels');
   return (
-    <div className="tokens" aria-label="Platzhalter einfügen">
+    <div className="tokens" aria-label={t('Platzhalter einfügen')}>
       {tokens.map((t) => (
         <button type="button" key={t} onClick={() => insert(t.replace('<feld>', 'feld'))} title="An der Cursor-Position einfügen">
           {t}
@@ -53,6 +56,7 @@ function Tokens({ tokens, insert }: { tokens: string[]; insert: (t: string) => v
 }
 
 function StepEditor({ step, index, count, onChange, onRemove, onMove }: { step: any; index: number; count: number; onChange: (s: any) => void; onRemove: () => void; onMove: (dir: number) => void }) {
+  const t = useT('panels');
   const set = (patch: any) => onChange({ ...step, ...patch });
   const isMail = step.type === 'email';
   const setVariant = (i: number, patch: any) => set({ variants: step.variants.map((v: any, j: number) => (j === i ? { ...v, ...patch } : v)) });
@@ -64,29 +68,29 @@ function StepEditor({ step, index, count, onChange, onRemove, onMove }: { step: 
           <Select value={step.type} onChange={(v) => set({ type: v, wait: v !== 'email' })} options={STEP_TYPES} />
         </div>
         <label className="row" style={{ alignItems: 'center', gap: 6, margin: 0 }}>
-          <span className="muted small">{index === 0 ? 'Start nach' : 'Warten'}</span>
-          <input type="number" min={0} max={120} value={step.delay_days} onChange={(e) => set({ delay_days: Number(e.target.value) })} style={{ width: 72 }} aria-label="Tage" />
-          <span className="muted small">Tagen</span>
-          <input type="number" min={0} max={23} value={step.delay_hours} onChange={(e) => set({ delay_hours: Number(e.target.value) })} style={{ width: 72 }} aria-label="Stunden" />
-          <span className="muted small">Std.</span>
+          <span className="muted small">{index === 0 ? t('Start nach') : t('Warten')}</span>
+          <input type="number" min={0} max={120} value={step.delay_days} onChange={(e) => set({ delay_days: Number(e.target.value) })} style={{ width: 72 }} aria-label={t('Tage')} />
+          <span className="muted small">{t('Tagen')}</span>
+          <input type="number" min={0} max={23} value={step.delay_hours} onChange={(e) => set({ delay_hours: Number(e.target.value) })} style={{ width: 72 }} aria-label={t('Stunden')} />
+          <span className="muted small">{t('Std.')}</span>
         </label>
         <span className="grow" />
-        <button type="button" className="icon-btn" disabled={!index} onClick={() => onMove(-1)} aria-label="Schritt nach oben">
+        <button type="button" className="icon-btn" disabled={!index} onClick={() => onMove(-1)} aria-label={t('Schritt nach oben')}>
           ↑
         </button>
-        <button type="button" className="icon-btn" disabled={index === count - 1} onClick={() => onMove(1)} aria-label="Schritt nach unten">
+        <button type="button" className="icon-btn" disabled={index === count - 1} onClick={() => onMove(1)} aria-label={t('Schritt nach unten')}>
           ↓
         </button>
-        <button type="button" className="icon-btn" disabled={count < 2} onClick={onRemove} aria-label="Schritt entfernen">
+        <button type="button" className="icon-btn" disabled={count < 2} onClick={onRemove} aria-label={t('Schritt entfernen')}>
           ✕
         </button>
       </div>
       {isMail ? (
         <>
-          {index > 0 && <Check checked={step.reply_in_thread} onChange={(v) => set({ reply_in_thread: v })} label="Als Antwort im selben Gespräch senden (ohne neuen Betreff)" />}
+          {index > 0 && <Check checked={step.reply_in_thread} onChange={(v) => set({ reply_in_thread: v })} label={t('Als Antwort im selben Gespräch senden (ohne neuen Betreff)')} />}
           {!step.reply_in_thread && (
-            <Field label="Betreff">
-              <Input value={step.subject} onChange={(v) => set({ subject: v })} maxLength={300} placeholder="Kurze Frage zu {{contact.company}}" />
+            <Field label={t('Betreff')}>
+              <Input value={step.subject} onChange={(v) => set({ subject: v })} maxLength={300} placeholder={t('Kurze Frage zu {{contact.company}}')} />
             </Field>
           )}
           <Field label="Text">
@@ -95,36 +99,36 @@ function StepEditor({ step, index, count, onChange, onRemove, onMove }: { step: 
           {step.variants.map((v: any, i: number) => (
             <div className="variant" key={v.id ?? i}>
               <div className="row" style={{ alignItems: 'center' }}>
-                <b>Variante {String.fromCharCode(66 + i)}</b>
-                <span className="muted small">Die Hälfte der Personen bekommt diese Fassung; leere Felder übernehmen den Haupttext.</span>
+                <b>{t('Variante')}{' '}{String.fromCharCode(66 + i)}</b>
+                <span className="muted small">{t('Die Hälfte der Personen bekommt diese Fassung; leere Felder übernehmen den Haupttext.')}</span>
                 <button type="button" className="btn small secondary" onClick={() => set({ variants: step.variants.filter((_: any, j: number) => j !== i) })}>
-                  Entfernen
+                  {t('Entfernen')}
                 </button>
               </div>
-              <Input value={v.subject} onChange={(x) => setVariant(i, { subject: x })} placeholder="Anderer Betreff" aria-label="Betreff der Variante" />
-              <Textarea value={v.body} onChange={(x) => setVariant(i, { body: x })} rows={4} placeholder="Anderer Text (optional)" />
+              <Input value={v.subject} onChange={(x) => setVariant(i, { subject: x })} placeholder={t('Anderer Betreff')} aria-label={t('Betreff der Variante')} />
+              <Textarea value={v.body} onChange={(x) => setVariant(i, { body: x })} rows={4} placeholder={t('Anderer Text (optional)')} />
             </div>
           ))}
           {step.variants.length < 3 && (
             <button type="button" className="btn small secondary" style={{ marginTop: 8 }} onClick={() => set({ variants: [...step.variants, { label: '', subject: '', body: '' }] })} data-tour="seq-variant">
-              + A/B-Variante
+              {t('+ A/B-Variante')}
             </button>
           )}
         </>
       ) : (
         <>
-          <Field label={step.type === 'call' ? 'Anruf-Aufgabe' : step.type === 'linkedin' ? 'LinkedIn-Aufgabe' : 'Aufgabe'}>
-            <Input value={step.title} onChange={(v) => set({ title: v })} maxLength={200} placeholder={step.type === 'call' ? 'Kurz anrufen: {{contact.first_name}}' : step.type === 'linkedin' ? 'Auf LinkedIn vernetzen' : 'Karte schicken'} />
+          <Field label={step.type === 'call' ? t('Anruf-Aufgabe') : step.type === 'linkedin' ? t('LinkedIn-Aufgabe') : t('Aufgabe')}>
+            <Input value={step.title} onChange={(v) => set({ title: v })} maxLength={200} placeholder={step.type === 'call' ? t('Kurz anrufen: {{contact.first_name}}') : step.type === 'linkedin' ? t('Auf LinkedIn vernetzen') : t('Karte schicken')} />
           </Field>
-          <Field label="Notiz für den Zuständigen">
+          <Field label={t('Notiz für den Zuständigen')}>
             <Textarea value={step.note} onChange={(v) => set({ note: v })} rows={3} />
           </Field>
-          <Check checked={step.wait} onChange={(v) => set({ wait: v })} label="Die Sequenz wartet, bis die Aufgabe erledigt ist" />
+          <Check checked={step.wait} onChange={(v) => set({ wait: v })} label={t('Die Sequenz wartet, bis die Aufgabe erledigt ist')} />
           {step.wait && (
             <label className="row" style={{ alignItems: 'center', gap: 6 }}>
-              <span className="muted small">…längstens</span>
-              <input type="number" min={1} max={60} value={step.max_wait_days} onChange={(e) => set({ max_wait_days: Number(e.target.value) })} style={{ width: 72 }} aria-label="Höchstens Tage warten" />
-              <span className="muted small">Tage</span>
+              <span className="muted small">{t('…längstens')}</span>
+              <input type="number" min={1} max={60} value={step.max_wait_days} onChange={(e) => set({ max_wait_days: Number(e.target.value) })} style={{ width: 72 }} aria-label={t('Höchstens Tage warten')} />
+              <span className="muted small">{t('Tage')}</span>
             </label>
           )}
         </>
@@ -134,6 +138,7 @@ function StepEditor({ step, index, count, onChange, onRemove, onMove }: { step: 
 }
 
 function SequenceEditor({ seq, tokens, onClose, onSaved }: { seq?: any; tokens: string[]; onClose: () => void; onSaved: (s: any) => void }) {
+  const t = useT('panels');
   const [s, setS] = useState<any>(() => (seq ? { ...seq, legal_ack: false, steps: seq.steps.map((x: any) => ({ ...x, variants: x.variants ?? [] })) } : blankSeq()));
   const tk = useTokenInsert();
   const win = s.settings.window;
@@ -143,28 +148,28 @@ function SequenceEditor({ seq, tokens, onClose, onSaved }: { seq?: any; tokens: 
   const alreadyAcked = seq?.mode === 'individual' && !!seq?.legal_ack_at;
   const save = async () => {
     const body = { name: s.name, description: s.description, mode: s.mode, ...(s.mode === 'individual' && !alreadyAcked ? { legal_ack: s.legal_ack } : {}), steps: s.steps, settings: s.settings };
-    const r = await act(() => (seq ? api.patch(`/api/sequences/${seq.id}`, body) : api.post('/api/sequences', body)), 'Sequenz gespeichert');
+    const r = await act(() => (seq ? api.patch(`/api/sequences/${seq.id}`, body) : api.post('/api/sequences', body)), t('Sequenz gespeichert'));
     if (r) onSaved(r);
   };
   return (
     <Modal
-      title={seq ? `Sequenz bearbeiten: ${seq.name}` : 'Neue Sequenz'}
+      title={seq ? `Sequenz bearbeiten: ${seq.name}` : t('Neue Sequenz')}
       wide
       className="sales-modal"
       onClose={onClose}
       footer={
         <button className="btn" onClick={save} data-tour="seq-save">
-          Speichern
+          {t('Speichern')}
         </button>
       }
     >
       <div onFocusCapture={tk.track}>
         <Field label="Name">
-          <Input value={s.name} onChange={(v) => setS({ ...s, name: v })} maxLength={120} placeholder="Neukunden nach Messe" />
+          <Input value={s.name} onChange={(v) => setS({ ...s, name: v })} maxLength={120} placeholder={t('Neukunden nach Messe')} />
         </Field>
 
         {hasMail && (
-          <Section title="Art der Nachrichten" tour="seq-mode">
+          <Section title={t('Art der Nachrichten')} tour="seq-mode">
             <Choice
               name="mode"
               value={s.mode}
@@ -176,18 +181,18 @@ function SequenceEditor({ seq, tokens, onClose, onSaved }: { seq?: any; tokens: 
             />
             {s.mode === 'individual' && (
               <div className="legal-note" role="note">
-                <b>Rechtlicher Hinweis.</b> Einzelkorrespondenz geht ohne Einwilligungsprüfung raus. Das ist nur zulässig, wenn die Mails wirklich persönliche Korrespondenz sind: ein bestehender Geschäftskontakt, ein konkreter Anlass, ein auf die Person zugeschnittener Text. Massenhaft versendete, gleichlautende Werbung fällt auch dann unter das Wettbewerbs- und Datenschutzrecht (UWG, DSGVO). „Nicht stören“, Abmeldungen und der Abmeldelink gelten weiterhin. Du trägst die Verantwortung für diese Einstufung – sie wird mit deinem Namen festgehalten. Das ist keine Rechtsberatung.
+                <b>{t('Rechtlicher Hinweis.')}</b>{' '}{t('Einzelkorrespondenz geht ohne Einwilligungsprüfung raus. Das ist nur zulässig, wenn die Mails wirklich persönliche Korrespondenz sind: ein bestehender Geschäftskontakt, ein konkreter Anlass, ein auf die Person zugeschnittener Text. Massenhaft versendete, gleichlautende Werbung fällt auch dann unter das Wettbewerbs- und Datenschutzrecht (UWG, DSGVO). „Nicht stören“, Abmeldungen und der Abmeldelink gelten weiterhin. Du trägst die Verantwortung für diese Einstufung – sie wird mit deinem Namen festgehalten. Das ist keine Rechtsberatung.')}
                 {alreadyAcked ? (
-                  <p className="muted small">Bestätigt am {d(seq.legal_ack_at)}.</p>
+                  <p className="muted small">{t('Bestätigt am')}{' '}{d(seq.legal_ack_at)}.</p>
                 ) : (
-                  <Check checked={s.legal_ack} onChange={(v) => setS({ ...s, legal_ack: v })} label="Ich bestätige: Diese Mails sind persönliche 1:1-Korrespondenz und ich verantworte die Einstufung." />
+                  <Check checked={s.legal_ack} onChange={(v) => setS({ ...s, legal_ack: v })} label={t('Ich bestätige: Diese Mails sind persönliche 1:1-Korrespondenz und ich verantworte die Einstufung.')} />
                 )}
               </div>
             )}
           </Section>
         )}
 
-        <Section title="Schritte" tour="seq-steps">
+        <Section title={t('Schritte')} tour="seq-steps">
           <Tokens tokens={tokens} insert={tk.insert} />
           <div className="steps">
             {s.steps.map((st: any, i: number) => (
@@ -218,15 +223,15 @@ function SequenceEditor({ seq, tokens, onClose, onSaved }: { seq?: any; tokens: 
         </Section>
 
         {/* Einfach-Modus: description, send window and stop rules keep their good defaults behind one toggle */}
-        <MoreFields id="seq-settings" label="Beschreibung, Sendezeiten & Ende der Sequenz" values={sequenceMoreValues(s)}>
-          <Field label="Beschreibung (optional)">
+        <MoreFields id="seq-settings" label={t('Beschreibung, Sendezeiten & Ende der Sequenz')} values={sequenceMoreValues(s)}>
+          <Field label={t('Beschreibung (optional)')}>
             <Input value={s.description} onChange={(v) => setS({ ...s, description: v })} maxLength={500} />
           </Field>
-          <Section title="Sendezeiten" tour="seq-window">
-            <Check checked={win.enabled} onChange={(v) => setWin({ enabled: v })} label="Nur innerhalb dieser Zeiten senden (außerhalb wartet der Schritt bis zum nächsten Fenster)" />
+          <Section title={t('Sendezeiten')} tour="seq-window">
+            <Check checked={win.enabled} onChange={(v) => setWin({ enabled: v })} label={t('Nur innerhalb dieser Zeiten senden (außerhalb wartet der Schritt bis zum nächsten Fenster)')} />
             {win.enabled && (
               <>
-                <div className="days" role="group" aria-label="Wochentage">
+                <div className="days" role="group" aria-label={t('Wochentage')}>
                   {DAYS.map(([k, l]) => (
                     <label key={k} className={win.days.includes(k) ? 'on' : ''}>
                       <input type="checkbox" checked={win.days.includes(k)} onChange={(e) => setWin({ days: e.target.checked ? [...win.days, k] : win.days.filter((x: string) => x !== k) })} />
@@ -235,34 +240,34 @@ function SequenceEditor({ seq, tokens, onClose, onSaved }: { seq?: any; tokens: 
                   ))}
                 </div>
                 <div className="grid2" style={{ marginTop: 8 }}>
-                  <Field label="Von">
+                  <Field label={t('Von')}>
                     <Input type="time" value={win.from} onChange={(v) => setWin({ from: v })} />
                   </Field>
-                  <Field label="Bis">
+                  <Field label={t('Bis')}>
                     <Input type="time" value={win.to} onChange={(v) => setWin({ to: v })} />
                   </Field>
                 </div>
-                <Field label="Zeitzone (leer = die des Sub-Accounts)">
+                <Field label={t('Zeitzone (leer = die des Sub-Accounts)')}>
                   <Input value={win.tz} onChange={(v) => setWin({ tz: v })} placeholder="Europe/Berlin" />
                 </Field>
               </>
             )}
           </Section>
 
-          <Section title="Wann endet die Sequenz für eine Person?" tour="seq-stop">
-            <Check checked={s.settings.stop_on.reply} onChange={(v) => setStop({ reply: v })} label="Sie antwortet" />
-            <Check checked={s.settings.stop_on.meeting} onChange={(v) => setStop({ meeting: v })} label="Sie bucht einen Termin" />
-            <Check checked={s.settings.stop_on.stage_change} onChange={(v) => setStop({ stage_change: v })} label="Ein Deal der Person wechselt die Phase" />
-            <Check checked={s.settings.stop_on.deal_closed} onChange={(v) => setStop({ deal_closed: v })} label="Ein Deal der Person wird gewonnen oder verloren" />
-            <p className="muted small">Abmeldung, „Nicht stören“ und widerrufene Einwilligung beenden die Sequenz immer.</p>
+          <Section title={t('Wann endet die Sequenz für eine Person?')} tour="seq-stop">
+            <Check checked={s.settings.stop_on.reply} onChange={(v) => setStop({ reply: v })} label={t('Sie antwortet')} />
+            <Check checked={s.settings.stop_on.meeting} onChange={(v) => setStop({ meeting: v })} label={t('Sie bucht einen Termin')} />
+            <Check checked={s.settings.stop_on.stage_change} onChange={(v) => setStop({ stage_change: v })} label={t('Ein Deal der Person wechselt die Phase')} />
+            <Check checked={s.settings.stop_on.deal_closed} onChange={(v) => setStop({ deal_closed: v })} label={t('Ein Deal der Person wird gewonnen oder verloren')} />
+            <p className="muted small">{t('Abmeldung, „Nicht stören“ und widerrufene Einwilligung beenden die Sequenz immer.')}</p>
             {hasMail && (
               <>
                 {s.mode === 'marketing' ? (
-                  <p className="muted small">Eine Serie setzt den Abmeldelink immer unter jede Mail. Nur „Einzelkorrespondenz“ darf ihn weglassen.</p>
+                  <p className="muted small">{t('Eine Serie setzt den Abmeldelink immer unter jede Mail. Nur „Einzelkorrespondenz“ darf ihn weglassen.')}</p>
                 ) : (
-                  <Check checked={s.settings.footer} onChange={(v) => setS({ ...s, settings: { ...s.settings, footer: v } })} label="Abmeldelink unter jede Mail setzen" />
+                  <Check checked={s.settings.footer} onChange={(v) => setS({ ...s, settings: { ...s.settings, footer: v } })} label={t('Abmeldelink unter jede Mail setzen')} />
                 )}
-                <Check checked={s.settings.shared_mailbox} onChange={(v) => setS({ ...s, settings: { ...s.settings, shared_mailbox: v } })} label="Ohne eigenes Postfach aus dem gemeinsamen Postfach des Sub-Accounts senden" />
+                <Check checked={s.settings.shared_mailbox} onChange={(v) => setS({ ...s, settings: { ...s.settings, shared_mailbox: v } })} label={t('Ohne eigenes Postfach aus dem gemeinsamen Postfach des Sub-Accounts senden')} />
               </>
             )}
           </Section>
@@ -273,6 +278,7 @@ function SequenceEditor({ seq, tokens, onClose, onSaved }: { seq?: any; tokens: 
 }
 
 function EnrollDialog({ seq, onClose, onDone }: { seq: any; onClose: () => void; onDone: () => void }) {
+  const t = useT('panels');
   const tags = useLoad(() => api.get<any[]>('/api/tags'), []);
   const lists = useLoad(() => api.get<any[]>('/api/smart-lists'), []);
   const [by, setBy] = useState<'tag' | 'list'>('tag');
@@ -284,12 +290,12 @@ function EnrollDialog({ seq, onClose, onDone }: { seq: any; onClose: () => void;
     if (r) setRes(r);
   };
   return (
-    <Modal title={`Kontakte aufnehmen: ${seq.name}`} className="sales-modal" onClose={onClose} footer={res ? <button className="btn" onClick={onDone}>Fertig</button> : <button className="btn" disabled={by === 'tag' ? !tag : !list} onClick={go}>Aufnehmen</button>}>
+    <Modal title={`Kontakte aufnehmen: ${seq.name}`} className="sales-modal" onClose={onClose} footer={res ? <button className="btn" onClick={onDone}>{t('Fertig')}</button> : <button className="btn" disabled={by === 'tag' ? !tag : !list} onClick={go}>{t('Aufnehmen')}</button>}>
       {!res ? (
         <>
-          <p className="muted">Die Mails gehen aus deinem Postfach, in deinen Sendezeiten. Kontakte ohne E-Mail-Adresse, mit „Nicht stören“ oder (bei Werbung) ohne Einwilligung werden übersprungen und genannt.</p>
+          <p className="muted">{t('Die Mails gehen aus deinem Postfach, in deinen Sendezeiten. Kontakte ohne E-Mail-Adresse, mit „Nicht stören“ oder (bei Werbung) ohne Einwilligung werden übersprungen und genannt.')}</p>
           <Select value={by} onChange={(v) => setBy(v as 'tag' | 'list')} options={[['tag', 'Kontakte mit einem Tag'], ['list', 'Gespeicherte Liste']]} />
-          {by === 'tag' ? <Select value={tag} onChange={setTag} placeholder="Tag wählen…" options={(tags.data ?? []).map((t: any) => t.name)} /> : <Select value={list} onChange={setList} placeholder="Liste wählen…" options={(lists.data ?? []).map((l: any) => [l.id, l.name] as [string, string])} />}
+          {by === 'tag' ? <Select value={tag} onChange={setTag} placeholder={t('Tag wählen…')} options={(tags.data ?? []).map((t: any) => t.name)} /> : <Select value={list} onChange={setList} placeholder={t('Liste wählen…')} options={(lists.data ?? []).map((l: any) => [l.id, l.name] as [string, string])} />}
         </>
       ) : (
         <>
@@ -308,15 +314,16 @@ function EnrollDialog({ seq, onClose, onDone }: { seq: any; onClose: () => void;
 }
 
 function StepStats({ seq }: { seq: any }) {
+  const t = useT('panels');
   return (
     <div className="table-wrap">
       <table className="sales-table">
         <thead>
           <tr>
-            <th>Schritt</th>
-            <th className="r">Gesendet</th>
-            <th className="r">Geöffnet</th>
-            <th className="r">Antworten</th>
+            <th>{t('Schritt')}</th>
+            <th className="r">{t('Gesendet')}</th>
+            <th className="r">{t('Geöffnet')}</th>
+            <th className="r">{t('Antworten')}</th>
           </tr>
         </thead>
         <tbody>
@@ -327,7 +334,7 @@ function StepStats({ seq }: { seq: any }) {
                 <tr>
                   <td>
                     {i + 1}. {STEP_TYPES.find(([k]) => k === st.type)?.[1]}
-                    <div className="muted small">{def?.subject || def?.title || '(Antwort im Gespräch)'}</div>
+                    <div className="muted small">{def?.subject || def?.title || t('(Antwort im Gespräch)')}</div>
                   </td>
                   <td className="r">{st.type === 'email' ? st.sent : `${st.tasks} Aufgaben`}</td>
                   <td className="r">{st.type === 'email' ? st.opened : '–'}</td>
@@ -358,18 +365,19 @@ function StepStats({ seq }: { seq: any }) {
 }
 
 function SequenceDetail({ id, tokens, onClose, onChanged }: { id: string; tokens: string[]; onClose: () => void; onChanged: () => void }) {
+  const t = useT('panels');
   const seq = useLoad(() => api.get<any>(`/api/sequences/${id}`), [id]);
   const [status, setStatus] = useState('');
   const enr = useLoad(() => api.get<any[]>(`/api/sequences/${id}/enrollments${status ? `?status=${status}` : ''}`), [id, status]);
   const [edit, setEdit] = useState(false);
   const [enroll, setEnroll] = useState(false);
   const s = seq.data;
-  if (!s) return <Modal title="Sequenz" className="sales-modal" onClose={onClose}>{seq.error ? <p className="error">{seq.error}</p> : <Spinner />}</Modal>;
+  if (!s) return <Modal title={t('Sequenz')} className="sales-modal" onClose={onClose}>{seq.error ? <p className="error">{seq.error}</p> : <Spinner />}</Modal>;
   if (edit) return <SequenceEditor seq={s} tokens={tokens} onClose={() => setEdit(false)} onSaved={() => (setEdit(false), seq.reload(), onChanged())} />;
   if (enroll) return <EnrollDialog seq={s} onClose={() => setEnroll(false)} onDone={() => (setEnroll(false), seq.reload(), enr.reload(), onChanged())} />;
   const st = s.stats;
   const [label, tone] = STATUS[s.status] ?? ['', 'gray'];
-  const setState = async (next: string) => (await act(() => api.patch(`/api/sequences/${id}`, { status: next }), next === 'active' ? 'Sequenz ist aktiv' : 'Sequenz pausiert')) && (seq.reload(), onChanged());
+  const setState = async (next: string) => (await act(() => api.patch(`/api/sequences/${id}`, { status: next }), next === 'active' ? t('Sequenz ist aktiv') : t('Sequenz pausiert'))) && (seq.reload(), onChanged());
   return (
     <Modal
       title={s.name}
@@ -378,22 +386,22 @@ function SequenceDetail({ id, tokens, onClose, onChanged }: { id: string; tokens
       onClose={onClose}
       footer={
         <>
-          <button className="btn danger" onClick={async () => confirmAsk('Sequenz mit allen Aufnahmen und Zahlen löschen?') && (await act(() => api.del(`/api/sequences/${id}`), 'Gelöscht')) && (onChanged(), onClose())}>
-            Löschen
+          <button className="btn danger" onClick={async () => confirmAsk(t('Sequenz mit allen Aufnahmen und Zahlen löschen?')) && (await act(() => api.del(`/api/sequences/${id}`), t('Gelöscht'))) && (onChanged(), onClose())}>
+            {t('Löschen')}
           </button>
           <button className="btn secondary" onClick={() => setEdit(true)}>
-            Bearbeiten
+            {t('Bearbeiten')}
           </button>
           <button className="btn secondary" disabled={s.status !== 'active'} onClick={() => setEnroll(true)} data-tour="seq-enroll">
-            Kontakte aufnehmen
+            {t('Kontakte aufnehmen')}
           </button>
           {s.status === 'active' ? (
             <button className="btn" onClick={() => setState('paused')}>
-              Pausieren
+              {t('Pausieren')}
             </button>
           ) : (
             <button className="btn" onClick={() => setState('active')} data-tour="seq-activate">
-              Aktivieren
+              {t('Aktivieren')}
             </button>
           )}
         </>
@@ -401,46 +409,46 @@ function SequenceDetail({ id, tokens, onClose, onChanged }: { id: string; tokens
     >
       <div className="sales-bar">
         <Badge tone={tone}>{label}</Badge>
-        <Badge tone={s.mode === 'individual' ? 'purple' : 'blue'}>{s.mode === 'individual' ? 'Einzelkorrespondenz' : 'Werbung'}</Badge>
-        {s.mode === 'individual' && s.legal_ack_at && <span className="muted small">bestätigt am {d(s.legal_ack_at)}</span>}
+        <Badge tone={s.mode === 'individual' ? 'purple' : 'blue'}>{s.mode === 'individual' ? t('Einzelkorrespondenz') : t('Werbung')}</Badge>
+        {s.mode === 'individual' && s.legal_ack_at && <span className="muted small">{t('bestätigt am')}{' '}{d(s.legal_ack_at)}</span>}
       </div>
       <SortableGrid id="seq-stats" className="sales-stats" data-tour="seq-stats">
-        <div><b>{st.enrolled}</b><span>Aufgenommen · {st.active + st.waiting} aktiv</span></div>
-        <div><b>{st.sent}</b><span>E-Mails gesendet</span></div>
-        <div><b>{rate(st.open_rate)}</b><span>Öffnungen (nur echte Personen)</span></div>
-        <div><b>{rate(st.reply_rate)}</b><span>Antworten · {st.replied}</span></div>
-        <div><b>{rate(st.meeting_rate)}</b><span>Termine · {st.meetings}</span></div>
+        <div><b>{st.enrolled}</b><span>{t('Aufgenommen ·')}{' '}{st.active + st.waiting} aktiv</span></div>
+        <div><b>{st.sent}</b><span>{t('E-Mails gesendet')}</span></div>
+        <div><b>{rate(st.open_rate)}</b><span>{t('Öffnungen (nur echte Personen)')}</span></div>
+        <div><b>{rate(st.reply_rate)}</b><span>{t('Antworten ·')}{' '}{st.replied}</span></div>
+        <div><b>{rate(st.meeting_rate)}</b><span>{t('Termine ·')}{' '}{st.meetings}</span></div>
       </SortableGrid>
-      {st.sent > 0 && st.open_tracking.on < st.open_tracking.senders && <p className="note-box warn">Öffnungen werden nur gezählt, wenn im Postfach der Absender „Öffnungen und Klicks verfolgen“ eingeschaltet ist (Einstellungen → E-Mail &amp; SMS).</p>}
+      {st.sent > 0 && st.open_tracking.on < st.open_tracking.senders && <p className="note-box warn">{t('Öffnungen werden nur gezählt, wenn im Postfach der Absender „Öffnungen und Klicks verfolgen“ eingeschaltet ist (Einstellungen → E-Mail &amp; SMS).')}</p>}
       {Object.keys(st.stopped_by).length > 0 && (
         <p className="muted small">
-          Beendet wegen: {Object.entries(st.stopped_by).map(([k, n]) => `${s.stop_labels[k] ?? k} (${n})`).join(' · ')}
+          {t('Beendet wegen:')}{' '}{Object.entries(st.stopped_by).map(([k, n]) => `${s.stop_labels[k] ?? k} (${n})`).join(' · ')}
         </p>
       )}
-      <Section title="Schritte">
+      <Section title={t('Schritte')}>
         <StepStats seq={s} />
       </Section>
       <Section
-        title="Aufnahmen"
+        title={t('Aufnahmen')}
         actions={
           <div style={{ width: 200 }}>
-            <Select value={status} onChange={setStatus} placeholder="Alle" options={Object.entries(ENROLL_LABEL)} />
+            <Select value={status} onChange={setStatus} placeholder={t('Alle')} options={Object.entries(ENROLL_LABEL)} />
           </div>
         }
       >
         {!enr.data ? (
           <Spinner />
         ) : enr.data.length === 0 ? (
-          <Empty>Noch niemand in dieser Sequenz.</Empty>
+          <Empty>{t('Noch niemand in dieser Sequenz.')}</Empty>
         ) : (
           <div className="table-wrap">
             <table className="sales-table stack">
               <thead>
                 <tr>
-                  <th>Kontakt</th>
+                  <th>{t('Kontakt')}</th>
                   <th>Status</th>
-                  <th>Nächster Schritt</th>
-                  <th>Absender</th>
+                  <th>{t('Nächster Schritt')}</th>
+                  <th>{t('Absender')}</th>
                   <th />
                 </tr>
               </thead>
@@ -459,8 +467,8 @@ function SequenceDetail({ id, tokens, onClose, onChanged }: { id: string; tokens
                     <td data-label="Absender">{e.user_name ?? '–'}</td>
                     <td className="r">
                       {(e.status === 'active' || e.status === 'waiting') && (
-                        <button className="btn small secondary" onClick={async () => (await act(() => api.post(`/api/sequence-enrollments/${e.id}/stop`, {}), 'Beendet')) && (enr.reload(), seq.reload())}>
-                          Beenden
+                        <button className="btn small secondary" onClick={async () => (await act(() => api.post(`/api/sequence-enrollments/${e.id}/stop`, {}), t('Beendet'))) && (enr.reload(), seq.reload())}>
+                          {t('Beenden')}
                         </button>
                       )}
                     </td>
@@ -476,6 +484,7 @@ function SequenceDetail({ id, tokens, onClose, onChanged }: { id: string; tokens
 }
 
 export function SalesSequences() {
+  const t = useT('panels');
   const list = useLoad(() => api.get<any[]>('/api/sequences'), []);
   const cfg = useLoad(() => api.get<any>('/api/sequence-settings'), []);
   const [open, setOpen] = useState<string | null>(null);
@@ -490,47 +499,47 @@ export function SalesSequences() {
           <span className="muted">
             {mb.connected ? (
               <>
-                Dein Postfach: <b>{mb.address}</b> {mb.tracking ? '· Öffnungen werden gezählt' : '· Öffnungs-Verfolgung aus'}
+                {t('Dein Postfach:')}{' '}<b>{mb.address}</b> {mb.tracking ? t('· Öffnungen werden gezählt') : t('· Öffnungs-Verfolgung aus')}
               </>
             ) : (
               <>
-                Du hast noch kein Postfach verbunden – <a href="/app/settings">Einstellungen → E-Mail &amp; SMS</a>. Sequenzen mit E-Mails senden aus deinem eigenen Postfach.
+                {t('Du hast noch kein Postfach verbunden –')}{' '}<a href="/app/settings">{t('Einstellungen → E-Mail &amp; SMS')}</a>{t('. Sequenzen mit E-Mails senden aus deinem eigenen Postfach.')}
               </>
             )}
           </span>
         )}
         <span className="grow" />
         <button className="btn" onClick={() => setCreate(true)} data-tour="seq-new">
-          + Neue Sequenz
+          {t('+ Neue Sequenz')}
         </button>
       </div>
       {cfg.data?.can_configure && (
         <div className="sales-bar">
           <label className="row" style={{ alignItems: 'center', gap: 8, margin: 0 }}>
-            <span className="muted">Tageslimit je Person (E-Mails aus Sequenzen):</span>
-            <input type="number" min={0} max={cfg.data.max_daily_limit} value={limit === '' ? cfg.data.daily_limit : limit} onChange={(e) => setLimit(e.target.value)} style={{ width: 96 }} aria-label="Tageslimit" />
+            <span className="muted">{t('Tageslimit je Person (E-Mails aus Sequenzen):')}</span>
+            <input type="number" min={0} max={cfg.data.max_daily_limit} value={limit === '' ? cfg.data.daily_limit : limit} onChange={(e) => setLimit(e.target.value)} style={{ width: 96 }} aria-label={t('Tageslimit')} />
           </label>
-          <button className="btn secondary" disabled={limit === ''} onClick={async () => (await act(() => api.put('/api/sequence-settings', { daily_limit: Number(limit) }), 'Tageslimit gespeichert')) && (setLimit(''), cfg.reload())}>
-            Speichern
+          <button className="btn secondary" disabled={limit === ''} onClick={async () => (await act(() => api.put('/api/sequence-settings', { daily_limit: Number(limit) }), t('Tageslimit gespeichert'))) && (setLimit(''), cfg.reload())}>
+            {t('Speichern')}
           </button>
         </div>
       )}
       {!list.data ? (
         <Spinner />
       ) : list.data.length === 0 ? (
-        <Empty action={<button className="btn" onClick={() => setCreate(true)}>Erste Sequenz anlegen</button>}>Mit Sequenzen sprichst du neue Kontakte in mehreren Schritten an – E-Mail, Anruf, LinkedIn – und hörst automatisch auf, sobald jemand antwortet.</Empty>
+        <Empty action={<button className="btn" onClick={() => setCreate(true)}>{t('Erste Sequenz anlegen')}</button>}>{t('Mit Sequenzen sprichst du neue Kontakte in mehreren Schritten an – E-Mail, Anruf, LinkedIn – und hörst automatisch auf, sobald jemand antwortet.')}</Empty>
       ) : (
         <div className="table-wrap">
           <table className="sales-table stack">
             <thead>
               <tr>
-                <th>Sequenz</th>
+                <th>{t('Sequenz')}</th>
                 <th>Status</th>
-                <th className="r">Schritte</th>
-                <th className="r">Aufgenommen</th>
-                <th className="r">Gesendet</th>
-                <th className="r">Antworten</th>
-                <th className="r">Termine</th>
+                <th className="r">{t('Schritte')}</th>
+                <th className="r">{t('Aufgenommen')}</th>
+                <th className="r">{t('Gesendet')}</th>
+                <th className="r">{t('Antworten')}</th>
+                <th className="r">{t('Termine')}</th>
               </tr>
             </thead>
             <tbody>
@@ -538,14 +547,14 @@ export function SalesSequences() {
                 <tr key={s.id} className="click" onClick={() => setOpen(s.id)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setOpen(s.id)}>
                   <td data-label="Sequenz">
                     <b>{s.name}</b>
-                    {s.mode === 'individual' && <span className="muted small"> · Einzelkorrespondenz</span>}
+                    {s.mode === 'individual' && <span className="muted small">{' '}{t('· Einzelkorrespondenz')}</span>}
                   </td>
                   <td data-label="Status">
                     <Badge tone={STATUS[s.status]?.[1] ?? 'gray'}>{STATUS[s.status]?.[0]}</Badge>
                   </td>
                   <td className="r" data-label="Schritte">{s.steps}</td>
                   <td className="r" data-label="Aufgenommen">
-                    {s.enrolled} <span className="muted small">({s.active} aktiv)</span>
+                    {s.enrolled} <span className="muted small">({s.active}{' '}{t('aktiv)')}</span>
                   </td>
                   <td className="r" data-label="Gesendet">{s.sent}</td>
                   <td className="r" data-label="Antworten">{s.replied}</td>
@@ -564,19 +573,20 @@ export function SalesSequences() {
 
 /** For the contact page: put this person into a running sequence. */
 export function EnrollContact({ contactId, onClose, onDone }: { contactId: string; onClose: () => void; onDone: () => void }) {
+  const t = useT('panels');
   const list = useLoad(() => api.get<any[]>('/api/sequences'), []);
   const [sid, setSid] = useState('');
   const active = (list.data ?? []).filter((s) => s.status === 'active');
   const go = async () => {
     const r = await act(() => api.post(`/api/sequences/${sid}/enroll`, { contact_ids: [contactId], source: 'Kontaktseite' }));
     if (!r) return;
-    if (r.enrolled) toast('In die Sequenz aufgenommen');
+    if (r.enrolled) toast(t('In die Sequenz aufgenommen'));
     else toast(`Nicht aufgenommen: ${r.skipped?.[0]?.reason ?? 'unbekannt'}`);
     onDone();
   };
   return (
-    <Modal title="In Sequenz aufnehmen" className="sales-modal" onClose={onClose} footer={<button className="btn" disabled={!sid} onClick={go}>Aufnehmen</button>}>
-      {!list.data ? <Spinner /> : active.length === 0 ? <p className="muted">Es gibt noch keine aktive Sequenz. Lege unter Vertrieb → Sequenzen eine an und aktiviere sie.</p> : <Select value={sid} onChange={setSid} placeholder="Sequenz wählen…" options={active.map((s) => [s.id, s.name] as [string, string])} />}
+    <Modal title={t('In Sequenz aufnehmen')} className="sales-modal" onClose={onClose} footer={<button className="btn" disabled={!sid} onClick={go}>{t('Aufnehmen')}</button>}>
+      {!list.data ? <Spinner /> : active.length === 0 ? <p className="muted">{t('Es gibt noch keine aktive Sequenz. Lege unter Vertrieb → Sequenzen eine an und aktiviere sie.')}</p> : <Select value={sid} onChange={setSid} placeholder={t('Sequenz wählen…')} options={active.map((s) => [s.id, s.name] as [string, string])} />}
     </Modal>
   );
 }

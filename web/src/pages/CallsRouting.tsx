@@ -32,7 +32,7 @@ const DAYS: [string, string][] = [
 // --- schedules ----------------------------------------------------------------------------------------------------------------
 
 function ScheduleDialog({ initial, meta, onClose, onSaved }: { initial: any | null; meta: Meta; onClose: () => void; onSaved: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const [s, setS] = useState<any>(() =>
     initial
       ? JSON.parse(JSON.stringify(initial))
@@ -150,7 +150,7 @@ function ScheduleDialog({ initial, meta, onClose, onSaved }: { initial: any | nu
 }
 
 function Schedules({ meta, reloadMeta }: { meta: Meta; reloadMeta: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const list = useLoad(() => api.get<any[]>('/api/telephony/schedules'), []);
   const [edit, setEdit] = useState<any | 'new' | null>(null);
   if (!list.data) return <Spinner />;
@@ -210,7 +210,7 @@ function Schedules({ meta, reloadMeta }: { meta: Meta; reloadMeta: () => void })
 // --- groups -------------------------------------------------------------------------------------------------------------------
 
 function GroupDialog({ initial, onClose, onSaved }: { initial: any | null; onClose: () => void; onSaved: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const gm = useLoad(() => api.get('/api/telephony/groups/meta'), []);
   const [g, setG] = useState<any>(() => (initial ? JSON.parse(JSON.stringify(initial)) : null));
   const [numText, setNumText] = useState('');
@@ -359,7 +359,7 @@ function GroupDialog({ initial, onClose, onSaved }: { initial: any | null; onClo
 }
 
 function GroupPick({ value, self, onChange }: { value: string; self?: string; onChange: (v: string) => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const list = useLoad(() => api.get<any[]>('/api/telephony/groups'), []);
   return (
     <Field label={t('Gruppe')}>
@@ -369,7 +369,7 @@ function GroupPick({ value, self, onChange }: { value: string; self?: string; on
 }
 
 function GroupStats({ id }: { id: string }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const st = useLoad(() => api.get(`/api/telephony/groups/${id}/stats?days=30`), [id]);
   if (!st.data) return <Spinner />;
   const s = st.data;
@@ -384,7 +384,7 @@ function GroupStats({ id }: { id: string }) {
 }
 
 function Groups({ reloadMeta }: { reloadMeta: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const list = useLoad(() => api.get<any[]>('/api/telephony/groups'), []);
   const [edit, setEdit] = useState<any | 'new' | null>(null);
   const [stats, setStats] = useState('');
@@ -451,7 +451,7 @@ function Groups({ reloadMeta }: { reloadMeta: () => void }) {
 const KIND: Record<string, string> = { greeting: 'Ansage', hold: 'Wartemusik', drop: 'Voicemail-Drop' };
 
 function Audio({ reloadMeta }: { reloadMeta: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const list = useLoad(() => api.get('/api/telephony/audio'), []);
   const file = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState('greeting');
@@ -536,7 +536,7 @@ function Audio({ reloadMeta }: { reloadMeta: () => void }) {
 }
 
 export function CallsRouting({ tab, meta, reloadMeta }: { tab: 'schedules' | 'groups' | 'audio'; meta: Meta; reloadMeta: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   return (
     <>
       {tab === 'schedules' && <Schedules meta={meta} reloadMeta={reloadMeta} />}

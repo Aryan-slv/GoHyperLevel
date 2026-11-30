@@ -87,7 +87,7 @@ interface NewProp {
 const blankProp = (): NewProp => ({ label: '', type: 'text', options: '', required: false, unique: false });
 
 function PropRowEditor({ p, onChange, onRemove }: { p: NewProp; onChange: (p: NewProp) => void; onRemove?: () => void }) {
-  const t = useT('records');
+  const t = useT('panels');
   return (
     <div className="prop-row-edit">
       <Input value={p.label} onChange={(v) => onChange({ ...p, label: v })} placeholder={t('Bezeichnung, z. B. Kennzeichen')} />
@@ -107,7 +107,7 @@ function PropRowEditor({ p, onChange, onRemove }: { p: NewProp; onChange: (p: Ne
 const toApi = (p: NewProp) => ({ label: p.label, type: p.type, options: p.options.split(',').map((o) => o.trim()).filter(Boolean), required: p.required, unique: p.unique });
 
 export function ObjectBuilder({ type, onClose, onSaved }: { type?: any; onClose: () => void; onSaved: (t: any) => void }) {
-  const t = useT('records');
+  const t = useT('panels');
   const [f, setF] = useState<any>(type ? { singular: type.singular, plural: type.plural, icon: type.icon, description: type.description, primary_property: type.primary_property } : { singular: '', plural: '', icon: 'layers', description: '', primary_label: 'Name', primary_unique: false });
   const [props, setProps] = useState<NewProp[]>(type ? [] : [blankProp()]);
   const [extra, setExtra] = useState<NewProp>(blankProp());
@@ -250,7 +250,7 @@ export function ObjectBuilder({ type, onClose, onSaved }: { type?: any; onClose:
 // --- overview -----------------------------------------------------------------------------------
 
 export function ObjectsHome() {
-  const t = useT('records');
+  const t = useT('panels');
   const { types, reload } = useObjectTypes();
   const [modal, setModal] = useState<any>(null);
   return (
@@ -318,7 +318,7 @@ export function ObjectsHome() {
 // --- records ------------------------------------------------------------------------------------
 
 function NewRecord({ type, onClose, onSaved }: { type: any; onClose: () => void; onSaved: (r: any) => void }) {
-  const t = useT('records');
+  const t = useT('panels');
   const users = useUsers();
   const fields = typeFields(type);
   const [v, setV] = useState<Record<string, any>>({});
@@ -480,7 +480,7 @@ export function RecordsList({ objectKey }: { objectKey: string }) {
 }
 
 export function RecordPage({ objectKey, id }: { objectKey: string; id: string }) {
-  const t = useT('records');
+  const t = useT('panels');
   const r = useLoad(() => api.get<any>(`/api/objects/${objectKey}/records/${id}`), [objectKey, id]);
   const users = useUsers();
   const [edit, setEdit] = useState<Record<string, any> | null>(null);
@@ -574,7 +574,7 @@ function LabelSelect({ object, value, onChange, label = 'Label der Verknüpfung 
 
 /** Trigger filters for company.* and record.* triggers. */
 export function ObjectTriggerFilter({ type, config, set }: { type: string; config: any; set: (p: any) => void }) {
-  const t = useT('records');
+  const t = useT('panels');
   const { types, fieldsOf } = useObjectChoices();
   const isRecord = type.startsWith('record.');
   const object = isRecord ? config.object ?? '' : 'company';
@@ -604,7 +604,7 @@ export function ObjectTriggerFilter({ type, config, set }: { type: string; confi
 }
 
 function ValueMap({ fields, value, onChange }: { fields: FieldDef[]; value: Record<string, string>; onChange: (v: Record<string, string>) => void }) {
-  const t = useT('records');
+  const t = useT('panels');
   const entries = Object.entries(value ?? {});
   const free = fields.filter((f) => !(f.key in (value ?? {})));
   return (
@@ -633,7 +633,7 @@ function ValueMap({ fields, value, onChange }: { fields: FieldDef[]; value: Reco
 
 /** Settings of the steps create_record, update_record and associate_records. */
 export function ObjectStep({ step, set }: { step: any; set: (p: any) => void }) {
-  const t = useT('records');
+  const t = useT('panels');
   const { objects, fieldsOf } = useObjectChoices();
   const object = step.object ?? '';
   const fields = object ? fieldsOf(object).filter((f) => f.type !== 'file') : [];

@@ -24,7 +24,7 @@ const TYPES: [string, string][] = [
 // --- one number ----------------------------------------------------------------------------------------------------------------
 
 function NumberDialog({ n, reg, onClose, onSaved }: { n: any; reg: any; onClose: () => void; onSaved: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const meta = useLoad(() => api.get('/api/telephony/ivr/meta'), []);
   const [s, setS] = useState({ label: n.label as string, kind: n.kind as string, pool_id: (n.pool_id ?? '') as string, source: n.source as string, medium: n.medium as string, campaign: n.campaign as string, route_kind: n.route_kind as string, route_id: n.route_id as string });
   const set = (p: Partial<typeof s>) => setS({ ...s, ...p });
@@ -89,7 +89,7 @@ function NumberDialog({ n, reg, onClose, onSaved }: { n: any; reg: any; onClose:
 // --- buying --------------------------------------------------------------------------------------------------------------------
 
 function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; onBought: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const [q, setQ] = useState({ country: 'DE', type: 'local', area_code: '', contains: '' });
   const [res, setRes] = useState<any>(null);
   const [price, setPrice] = useState<any>(null);
@@ -258,7 +258,7 @@ function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; 
 // --- pools (dynamic number insertion) -------------------------------------------------------------------------------------------
 
 function PoolDialog({ initial, reg, onClose, onSaved }: { initial: any | null; reg: any; onClose: () => void; onSaved: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const [p, setP] = useState<any>(() => (initial ? { ...initial } : { name: '', default_number: '', fallback_number: '', session_minutes: 30, attribution_minutes: 120, sources: [], on_funnels: true, exhausted: 'fallback', selector: '', enabled: true, numbers: [] }));
   const [ids, setIds] = useState<string[]>(() => (initial?.numbers ?? []).map((n: any) => n.id));
   const set = (x: any) => setP({ ...p, ...x });
@@ -331,7 +331,7 @@ function PoolDialog({ initial, reg, onClose, onSaved }: { initial: any | null; r
 }
 
 function Pools({ reg, reload }: { reg: any; reload: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const list = useLoad(() => api.get<any[]>('/api/telephony/dni/pools'), []);
   const [edit, setEdit] = useState<any | 'new' | null>(null);
   const done = () => (void list.reload(), reload());
@@ -397,7 +397,7 @@ function Pools({ reg, reload }: { reg: any; reload: () => void }) {
 // --- report --------------------------------------------------------------------------------------------------------------------
 
 function Report() {
-  const t = useT('phone');
+  const t = useT('panels');
   const [group, setGroup] = useState('source');
   const rep = useLoad(() => api.get(`/api/telephony/tracking/report?group=${group}`), [group]);
   const d = rep.data;
@@ -467,7 +467,7 @@ function Report() {
 // --- page ----------------------------------------------------------------------------------------------------------------------
 
 export function CallsNumbers() {
-  const t = useT('phone');
+  const t = useT('panels');
   const can = useCanSettings();
   const reg = useLoad(() => api.get('/api/telephony/registry'), []);
   const [edit, setEdit] = useState<any>(null);

@@ -30,7 +30,7 @@ const KIND_LABEL: Record<string, string> = { retry: 'später nochmal versuchen',
 // --- settings -----------------------------------------------------------------------------------------------------------------
 
 function SettingsDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const data = useLoad(() => api.get('/api/dialer/settings'), []);
   const [s, setS] = useState<any>(null);
   useEffect(() => {
@@ -114,7 +114,7 @@ function SettingsDialog({ onClose, onSaved }: { onClose: () => void; onSaved: ()
 // --- create a list ---------------------------------------------------------------------------------------------------------------
 
 function ListDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (l: any) => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const smart = useLoad(() => api.get<any[]>('/api/smart-lists').catch(() => []), []);
   const tags = useLoad(() => api.get<any[]>('/api/tags').catch(() => []), []);
   const drops = useLoad(() => api.get('/api/telephony/audio?kind=drop').catch(() => ({ audio: [] })), []);
@@ -170,7 +170,7 @@ function ListDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (l
 // --- working a list ---------------------------------------------------------------------------------------------------------------
 
 function Session({ list, onBack }: { list: any; onBack: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const settings = useLoad(() => api.get('/api/dialer/settings'), []);
   const colleagues = useLoad(() => api.get<any[]>('/api/phone/colleagues').catch(() => []), []);
   const phone = usePhone();
@@ -392,7 +392,7 @@ function Session({ list, onBack }: { list: any; onBack: () => void }) {
 // --- overview ---------------------------------------------------------------------------------------------------------------------
 
 export function CallsDialer() {
-  const t = useT('phone');
+  const t = useT('panels');
   const can = useCanSettings();
   const lists = useLoad(() => api.get<any[]>('/api/dialer/lists'), []);
   const callbacks = useLoad(() => api.get<any[]>('/api/dialer/callbacks?mine=1'), []);

@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { PageHead, Tabs, navigate } from '../ui';
 import { SalesAccess } from './SalesAccess';
 import { SalesDupes } from './SalesDupes';
@@ -20,10 +21,11 @@ const TABS: [string, string][] = [
 ];
 
 export function Sales({ tab }: { tab?: string }) {
+  const t = useT('panels');
   const cur = TABS.some(([k]) => k === tab) ? tab! : 'sequenzen';
   return (
     <div className="sales" data-tour="sales-page">
-      <PageHead title="Vertrieb" sub="Sequenzen, Angebote, Quoten, Dubletten und wer welche Datensätze sieht" />
+      <PageHead title={t('Vertrieb')} sub={t('Sequenzen, Angebote, Quoten, Dubletten und wer welche Datensätze sieht')} />
       <Tabs tabs={TABS} value={cur} onChange={(v) => navigate(`sales/${v}`)} />
       <div style={{ marginTop: 14 }}>
         {cur === 'sequenzen' && <SalesSequences />}

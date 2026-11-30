@@ -73,7 +73,7 @@ function HoursGrid({ value, onChange }: { value: Record<string, string[][]>; onC
 // --- the editor ---------------------------------------------------------------------------------------------------------
 
 export function TeamEditor({ cal, tab, saveRef }: { cal: { id: string; name: string }; tab: string; saveRef: MutableRefObject<(() => Promise<boolean>) | null> }) {
-  const t = useT('teamcal');
+  const t = useT('panels');
   const detail = useLoad(() => api.get<any>(`/api/team-calendars/${cal.id}`), [cal.id]);
   const meta = useLoad(() => api.get<any>('/api/team-calendars/meta'), []);
   const [draft, setDraft] = useState<{ config: any; members: any[] } | null>(null);
@@ -255,7 +255,7 @@ export function TeamEditor({ cal, tab, saveRef }: { cal: { id: string; name: str
 }
 
 function VideoHint({ video, meta, members }: { video: string; meta: any; members: any[] }) {
-  const t = useT('teamcal');
+  const t = useT('panels');
   const info = (p: any) => meta.people.find((x: any) => x.id === p.user_id);
   if (video === 'meet' || video === 'teams') {
     const key = video === 'meet' ? 'google' : 'microsoft';
@@ -282,7 +282,7 @@ function VideoHint({ video, meta, members }: { video: string; meta: any; members
 // --- members ---------------------------------------------------------------------------------------------------------------
 
 function Members({ members, onChange, people, weighted, label, calId, onLinked }: { members: any[]; onChange: (m: any[]) => void; people: any[]; weighted: boolean; label: string; calId: string; onLinked: () => void }) {
-  const t = useT('teamcal');
+  const t = useT('panels');
   const [add, setAdd] = useState('');
   const [hoursFor, setHoursFor] = useState('');
   const free = people.filter((p) => !members.some((m) => m.user_id === p.id));
@@ -367,7 +367,7 @@ function Members({ members, onChange, people, weighted, label, calId, onLinked }
 }
 
 function Waitlist({ calId }: { calId: string }) {
-  const t = useT('teamcal');
+  const t = useT('panels');
   const list = useLoad(() => api.get<any[]>(`/api/team-calendars/${calId}/waitlist`), [calId]);
   if (!list.data?.length) return <p className="muted small">{t('Die Warteliste ist leer. Wird ein Platz frei, bekommt die erste Person eine E-Mail mit einem Link zum Buchen.')}</p>;
   return (
@@ -398,7 +398,7 @@ function Waitlist({ calId }: { calId: string }) {
 // --- questions --------------------------------------------------------------------------------------------------------------
 
 function Questions({ list, onChange }: { list: any[]; onChange: (q: any[]) => void }) {
-  const t = useT('teamcal');
+  const t = useT('panels');
   const upd = (i: number, patch: Record<string, unknown>) => onChange(list.map((q, j) => (j === i ? { ...q, ...patch } : q)));
   return (
     <div data-tour="team-questions">
@@ -449,7 +449,7 @@ function DurationsInput({ value, onChange }: { value: number[]; onChange: (v: nu
 
 /** Conditional logic: ask this question only when an earlier choice or yes/no question got one of the chosen answers. */
 function QuestionCondition({ q, earlier, onChange }: { q: any; earlier: any[]; onChange: (v: { id: string; values: string[] } | undefined) => void }) {
-  const t = useT('teamcal');
+  const t = useT('panels');
   const refs = earlier.filter((x) => x.id && ['choice', 'multi', 'checkbox'].includes(x.type));
   const ref = refs.find((x) => x.id === q.show_if?.id);
   const answers: string[] = ref ? (ref.type === 'checkbox' ? ['Ja', 'Nein'] : (Array.isArray(ref.options) ? ref.options : []).filter(Boolean)) : [];
@@ -479,7 +479,7 @@ function QuestionCondition({ q, earlier, onChange }: { q: any; earlier: any[]; o
 // --- routing forms -----------------------------------------------------------------------------------------------------------
 
 export function RoutingForms({ calendars }: { calendars: any[] }) {
-  const t = useT('teamcal');
+  const t = useT('panels');
   const list = useLoad(() => api.get<any[]>('/api/team-routing'), []);
   const [edit, setEdit] = useState<any>(null);
   return (
@@ -540,7 +540,7 @@ export function RoutingForms({ calendars }: { calendars: any[] }) {
 }
 
 function RouteEditor({ route, calendars, onClose, onSaved }: { route: any; calendars: any[]; onClose: () => void; onSaved: () => void }) {
-  const t = useT('teamcal');
+  const t = useT('panels');
   const [r, setR] = useState<any>(structuredClone(route));
   const setOpt = (i: number, patch: Record<string, unknown>) => setR({ ...r, options: r.options.map((o: any, j: number) => (j === i ? { ...o, ...patch } : o)) });
   const save = async () => {

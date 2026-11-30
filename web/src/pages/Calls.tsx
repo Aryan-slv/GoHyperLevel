@@ -68,7 +68,7 @@ export const resetCallStatus = () => statusCache.clear();
  * (your phone rings first, then Twilio connects the contact). Hidden until telephony is set up.
  */
 export function CallButton({ contactId, phone, label = 'Anrufen', onStarted }: { contactId: string; phone?: string; label?: string; onStarted?: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const st = useCallStatus();
   const browser = usePhone().status === 'ready';
   const [busy, setBusy] = useState(false);
@@ -135,7 +135,7 @@ const TOP: [string, string, boolean][] = [
 ];
 
 export function Calls({ tab, item }: { tab?: string; item?: string }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const session = useSession();
   const canSettings = session.user.role === 'admin' || !session.user.permissions || session.user.permissions.includes('settings');
   const tops = TOP.filter(([, , settings]) => canSettings || !settings);
@@ -291,7 +291,7 @@ const DAYS: [string, string][] = [
 ];
 
 export function TelephonySettings() {
-  const t = useT('phone');
+  const t = useT('panels');
   const session = useSession();
   const data = useLoad(() => api.get('/api/telephony/settings'), []);
   const [s, setS] = useState<any>();

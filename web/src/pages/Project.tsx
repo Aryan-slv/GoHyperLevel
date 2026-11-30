@@ -19,7 +19,7 @@ export const STATUS: Record<string, [string, any]> = {
 };
 
 export function UptimeDot({ uptime }: { uptime: any }) {
-  const t = useT('records');
+  const t = useT('panels');
   const last = uptime?.last;
   if (!last) return <span className="muted small">{t('nicht geprüft')}</span>;
   return (
@@ -32,7 +32,7 @@ export function UptimeDot({ uptime }: { uptime: any }) {
 }
 
 function ListEditor({ items, onChange, fields }: { items: any[]; onChange: (v: any[]) => void; fields: [string, string][] }) {
-  const t = useT('records');
+  const t = useT('panels');
   return (
     <div>
       {items.map((it, i) => (
@@ -53,7 +53,7 @@ function ListEditor({ items, onChange, fields }: { items: any[]; onChange: (v: a
 }
 
 export function Project() {
-  const t = useT('records');
+  const t = useT('panels');
   const session = useSession();
   const p = useLoad(() => api.get<any>('/api/project'), [session.locationId]);
   const [v, setV] = useState<any>(null);
@@ -159,7 +159,7 @@ export function Project() {
 }
 
 export function ProjectsOverview() {
-  const t = useT('records');
+  const t = useT('panels');
   const session = useSession();
   const list = useLoad(() => api.get<any[]>('/api/agency/projects'), []);
   const [filter, setFilter] = useState('');

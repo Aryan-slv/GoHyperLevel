@@ -174,14 +174,8 @@ export const NAMESPACES = {
   academy: { complete: true, files: ['pages/Academy.tsx', 'tour/docs.tsx', 'tour/catalog.ts#badges'] },
   // the assistant's panel (Strg/⌘+J): chat, history, tool cards, confirmations, voice (its top-bar button is in `shell`)
   agent: { complete: true, files: ['agent/Panel.tsx#MODE_LABEL,StatusIcon,SOURCE_LABEL,STATUS_TEXT,ToolCardView,ARG_LABELS,argValue,friendlyError,ConfirmCard,AgentPanel,TypingDots'] },
-  // panels behind the Settings tabs (channels, telephony, AI, invoices, consent …)
-  panels: { complete: false, files: ['pages/UmzugZustellung.tsx', 'pages/UmzugPointer.tsx', 'pages/RestHooks.tsx', 'pages/GoogleReviews.tsx', 'pages/GoogleBusiness.tsx', 'pages/ChannelProviders.tsx', 'pages/ChannelSettings.tsx', 'pages/MetaChannels.tsx', 'pages/InvoiceSettings.tsx', 'pages/Consent.tsx', 'pages/VoiceAi.tsx', 'pages/Voice.tsx', 'pages/AiConnections.tsx', 'pages/AiAssistant.tsx', 'pages/AiTools.tsx', 'pages/Mailboxes.tsx', 'pages/TeamInboxSettings.tsx', 'pages/CogneeSettings.tsx', 'pages/HubSpotImport.tsx', 'theme/Appearance.tsx'] },
-  // panels behind the Settings tabs (channels, telephony, AI, invoices, consent …)
-  records: { complete: false, files: ['pages/Companies.tsx', 'pages/Objects.tsx', 'pages/Properties.tsx', 'pages/Project.tsx'] },
-  // panels behind the Settings tabs (channels, telephony, AI, invoices, consent …)
-  phone: { complete: false, files: ['pages/Calls.tsx', 'pages/CallsDialer.tsx', 'pages/CallsFlows.tsx', 'pages/CallsIntel.tsx', 'pages/CallsNumbers.tsx', 'pages/CallsRouting.tsx', 'pages/CallsKit.tsx'] },
-  // panels behind the Settings tabs (channels, telephony, AI, invoices, consent …)
-  teamcal: { complete: false, files: ['pages/TeamCalendarEditor.tsx'] },
+  // screens converted together: Settings panels, companies/objects/properties/project, calls, team calendar, sales
+  panels: { complete: false, files: ['pages/UmzugZustellung.tsx', 'pages/UmzugPointer.tsx', 'pages/RestHooks.tsx', 'pages/GoogleReviews.tsx', 'pages/GoogleBusiness.tsx', 'pages/ChannelProviders.tsx', 'pages/ChannelSettings.tsx', 'pages/MetaChannels.tsx', 'pages/InvoiceSettings.tsx', 'pages/Consent.tsx', 'pages/VoiceAi.tsx', 'pages/Voice.tsx', 'pages/AiConnections.tsx', 'pages/AiAssistant.tsx', 'pages/AiTools.tsx', 'pages/Mailboxes.tsx', 'pages/TeamInboxSettings.tsx', 'pages/CogneeSettings.tsx', 'pages/HubSpotImport.tsx', 'theme/Appearance.tsx', 'pages/Companies.tsx', 'pages/Objects.tsx', 'pages/Properties.tsx', 'pages/Project.tsx', 'pages/Calls.tsx', 'pages/CallsDialer.tsx', 'pages/CallsFlows.tsx', 'pages/CallsIntel.tsx', 'pages/CallsNumbers.tsx', 'pages/CallsRouting.tsx', 'pages/CallsKit.tsx', 'pages/TeamCalendarEditor.tsx', 'pages/Sales.tsx', 'pages/SalesAccess.tsx', 'pages/SalesDupes.tsx', 'pages/SalesQuotas.tsx', 'pages/SalesSequences.tsx', 'pages/SalesDeal.tsx', 'pages/SalesQuotes.tsx', 'pages/SalesKit.tsx', 'pages/ContactSales.tsx'] },
 } as const satisfies Record<string, { complete: boolean; server?: boolean; files: readonly string[] }>;
 export type Namespace = keyof typeof NAMESPACES;
 
@@ -191,9 +185,6 @@ type Loader = () => Promise<{ default: Catalog }>;
 export const CATALOGS: { [L in Exclude<Locale, typeof SOURCE_LOCALE>]: Partial<Record<Namespace, Loader>> } = {
   en: {
     core: () => import('./en/core'),
-    teamcal: () => import('./en/teamcal'),
-    phone: () => import('./en/phone'),
-    records: () => import('./en/records'),
     panels: () => import('./en/panels'),
     errors: () => import('./en/errors'),
     shell: () => import('./en/shell'),

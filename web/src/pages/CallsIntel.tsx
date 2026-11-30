@@ -26,7 +26,7 @@ const sentimentBadge = (s: any) => (s?.overall ? <Badge tone={TONE[s.overall] ??
 // --- settings ---------------------------------------------------------------------------------------------------------------------
 
 function SettingsDialog({ onClose }: { onClose: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const data = useLoad(() => api.get('/api/call-intel/settings'), []);
   const [s, setS] = useState<any>(null);
   useEffect(() => {
@@ -91,7 +91,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
 // --- upload ----------------------------------------------------------------------------------------------------------------------------
 
 function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: string) => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const file = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState('audio');
   const [title, setTitle] = useState('');

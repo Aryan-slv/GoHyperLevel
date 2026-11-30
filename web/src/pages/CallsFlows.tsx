@@ -116,7 +116,7 @@ function summary(n: Node, meta: Meta): string {
 }
 
 function FlowTree({ flow, meta, issues, onOpen }: { flow: Flow; meta: Meta; issues: string[]; onOpen: (id: string) => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const seen = new Set<string>();
   const card = (n: Node) => (
     <button type="button" className={`tl-node${n.id === flow.start ? ' start' : ''}${issues.some((i) => i.includes(`„${n.label}“`)) ? ' bad' : ''}`} onClick={() => onOpen(n.id)} data-tour={n.id === flow.start ? 'ivr-start' : undefined}>
@@ -184,7 +184,7 @@ function FlowTree({ flow, meta, issues, onOpen }: { flow: Flow; meta: Meta; issu
 
 /** Where a step leads next: an existing step, a new one, or nowhere (the normal flow continues). */
 function Target({ value, flow, self, onChange, required }: { value: string; flow: Flow; self: string; onChange: (v: string) => void; required?: boolean }) {
-  const t = useT('phone');
+  const t = useT('panels');
   return (
     <select value={value || ''} onChange={(e) => onChange(e.target.value)} aria-label={t('Weiter bei')}>
       <option value="">{required ? t('— bitte wählen —') : t('— nichts (normaler Ablauf) —')}</option>
@@ -207,14 +207,14 @@ function Target({ value, flow, self, onChange, required }: { value: string; flow
 }
 
 function AudioSelect({ value, meta, onChange }: { value: string; meta: Meta; onChange: (v: string) => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   return (
     <Select value={value} onChange={onChange} placeholder={t('Text vorlesen lassen')} options={meta.audio.map((a) => [a.id, `${a.name} (${a.duration_s} s)`])} />
   );
 }
 
 function NodeEditor({ flowIn, nodeId, meta, onCommit, onClose }: { flowIn: Flow; nodeId: string; meta: Meta; onCommit: (f: Flow) => void; onClose: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const [flow, setFlow] = useState<Flow>(() => JSON.parse(JSON.stringify(flowIn)));
   const n = flow.nodes[nodeId];
   const set = (p: Record<string, any>) => setFlow((f) => ({ ...f, nodes: { ...f.nodes, [nodeId]: { ...f.nodes[nodeId], ...p } } }));
@@ -430,7 +430,7 @@ const END_TEXT: Record<string, string> = {
 };
 
 function Simulator({ id, dirty }: { id: string; dirty: boolean }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const [keys, setKeys] = useState('');
   const [at, setAt] = useState('');
   const [res, setRes] = useState<any>(null);
@@ -475,7 +475,7 @@ function Simulator({ id, dirty }: { id: string; dirty: boolean }) {
 }
 
 function FlowEditor({ id, meta, onBack }: { id: string; meta: Meta; onBack: () => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const data = useLoad(() => api.get(`/api/telephony/ivr/${id}`), [id]);
   const [flow, setFlow] = useState<Flow | null>(null);
   const [name, setName] = useState('');
@@ -573,7 +573,7 @@ function FlowEditor({ id, meta, onBack }: { id: string; meta: Meta; onBack: () =
 }
 
 function FlowList({ onOpen }: { onOpen: (id: string) => void }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const list = useLoad(() => api.get<any[]>('/api/telephony/ivr'), []);
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
@@ -654,7 +654,7 @@ function FlowList({ onOpen }: { onOpen: (id: string) => void }) {
 }
 
 export function CallsFlows({ sub }: { sub?: string }) {
-  const t = useT('phone');
+  const t = useT('panels');
   const can = useCanSettings();
   const [tab, setTab] = useState(['menus', 'schedules', 'groups', 'audio'].includes(sub ?? '') ? sub! : 'menus');
   const [flowId, setFlowId] = useState('');

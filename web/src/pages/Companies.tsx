@@ -65,7 +65,7 @@ function useCompanySchema() {
 const stageTone = (s: string) => (s === 'customer' || s === 'evangelist' ? 'green' : s === 'opportunity' || s === 'sql' ? 'blue' : s === 'mql' || s === 'lead' ? 'yellow' : 'gray');
 
 function NewCompany({ onClose, onSaved }: { onClose: () => void; onSaved: (c: any) => void }) {
-  const t = useT('records');
+  const t = useT('panels');
   const users = useUsers();
   const [c, setC] = useState<any>({ name: '', domain: '', industry: '', size: '', lifecycle_stage: 'lead', owner_id: '', city: '', phone: '' });
   const save = async () => {
@@ -111,7 +111,7 @@ function NewCompany({ onClose, onSaved }: { onClose: () => void; onSaved: (c: an
 }
 
 function CompanySettings({ onClose }: { onClose: () => void }) {
-  const t = useT('records');
+  const t = useT('panels');
   const s = useLoad(() => api.get<any>('/api/companies/settings'), []);
   const [busy, setBusy] = useState(false);
   const set = async (patch: any) => {
@@ -306,7 +306,7 @@ function MergeModal({ company, onClose, onDone }: { company: any; onClose: () =>
 }
 
 export function CompanyDetail({ id }: { id: string }) {
-  const t = useT('records');
+  const t = useT('panels');
   const c = useLoad(() => api.get<any>(`/api/companies/${id}`), [id]);
   const schema = useCompanySchema();
   const users = useUsers();
