@@ -83,9 +83,9 @@ export function Project() {
       <SortableGrid id="project.stats" className="stats" data-tour="project-stats">
         <Stat key="contacts" label={t('Kontakte')} value={s.contacts} />
         <Stat key="deals" label={t('Offene Deals')} value={s.open_opportunities} sub={euro(s.open_value)} />
-        <Stat key="tasks" label={t('Aufgaben offen')} value={s.open_tasks} sub={s.overdue_tasks ? `${s.overdue_tasks} überfällig` : undefined} />
+        <Stat key="tasks" label={t('Aufgaben offen')} value={s.open_tasks} sub={s.overdue_tasks ? t('{n} überfällig', { n: s.overdue_tasks }) : undefined} />
         <Stat key="inbox" label={t('Ungelesen / Entwürfe')} value={`${s.unread} / ${s.drafts}`} />
-        <Stat key="website" tour="project-uptime" label="Website" value={<UptimeDot uptime={p.data.uptime} />} sub={s.last_activity ? `Aktiv ${ago(s.last_activity)}` : undefined} />
+        <Stat key="website" tour="project-uptime" label="Website" value={<UptimeDot uptime={p.data.uptime} />} sub={s.last_activity ? t('Aktiv {ago}', { ago: ago(s.last_activity) }) : undefined} />
       </SortableGrid>
       <div className="row" style={{ alignItems: 'flex-start' }}>
         <div className="card" style={{ flex: '2 1 460px' }}>
@@ -206,14 +206,14 @@ export function ProjectsOverview() {
               </div>
               <div>
                 <b>{l.stats.open_tasks}</b>
-                <span>{t('Aufgaben')}{l.stats.overdue_tasks ? ` (${l.stats.overdue_tasks} überf.)` : ''}</span>
+                <span>{t('Aufgaben')}{l.stats.overdue_tasks ? ` (${t('{n} überf.', { n: l.stats.overdue_tasks })})` : ''}</span>
               </div>
               <div>
                 <b>{l.stats.unread + l.stats.drafts}</b>
                 <span>{t('Post & Entwürfe')}</span>
               </div>
             </div>
-            <div className="muted small">{l.stats.contacts}{' '}{t('Kontakte ·')}{' '}{l.stats.last_activity ? `aktiv ${ago(l.stats.last_activity)}` : t('noch keine Aktivität')}</div>
+            <div className="muted small">{l.stats.contacts}{' '}{t('Kontakte ·')}{' '}{l.stats.last_activity ? t('aktiv {ago}', { ago: ago(l.stats.last_activity) }) : t('noch keine Aktivität')}</div>
           </div>
         ))}
       </SortableGrid>
