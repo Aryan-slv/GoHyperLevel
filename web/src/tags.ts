@@ -7,6 +7,6 @@ import { useLoad } from './ui';
  * everything it uses) whenever one of them is opened.
  */
 export function useTags() {
-  const { data } = useLoad(() => api.get<any[]>('/api/tags'), []);
+  const { data } = useLoad(() => api.get<any[]>('/api/tags?counts=0'), []);
   return (data ?? []).map((t) => t.name as string);
 }

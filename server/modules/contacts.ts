@@ -299,13 +299,22 @@ export const contactsModule: Module = {
     });
 
     // --- tags ---------------------------------------------------------------
-    router.get('/api/tags', 'location', (ctx) =>
-      db.all(
-        `SELECT t.id, t.name, (SELECT COUNT(*) FROM contacts c, json_each(c.tags) j WHERE c.location_id = t.location_id AND j.value = t.name) AS count
-         FROM tags t WHERE t.location_id = ? ORDER BY t.name`,
-        ctx.locationId,
-      ),
-    );
+    router.get('/api/tags', 'location', (ctx) => {
+      if (ctx.query.get('counts') === '0') {
+        return db.all('SELECT id, name, 0 AS count FROM tags WHERE location_id = ? ORDER BY name', ctx.locationId);
+      }
+      return db.memo(`tags:${ctx.locationId}`, 120_000, () => {
+        const rows = db.all<{ id: string; name: string }>('SELECT id, name FROM tags WHERE location_id = ? ORDER BY name', ctx.locationId);
+        const counts = new Map<string, number>();
+        for (const r of db.all<{ name: string; n: number }>(
+          `SELECT j.value AS name, COUNT(*) AS n FROM contacts c, json_each(c.tags) j WHERE c.location_id = ? AND c.tags != '[]' GROUP BY j.value`,
+          ctx.locationId,
+        )) {
+          counts.set(r.name, r.n);
+        }
+        return rows.map((t) => ({ id: t.id, name: t.name, count: counts.get(t.name) ?? 0 }));
+      });
+    });
     router.post('/api/tags', 'location', (ctx) => {
       const name = str(ctx.body.name, 'Tag', { required: true, max: 80 });
       db.run('INSERT OR IGNORE INTO tags (id, location_id, name, created_at) VALUES (?, ?, ?, ?)', id(), ctx.locationId, name, now());
