@@ -51,10 +51,12 @@ interface Overview {
   rules: { label: string; key: string }[];
 }
 
-const statusBadge = (s: string) => {
-  const [text, tone] = DOMAIN_STATUS[s] ?? [s, 'gray' as const];
-  return <Badge tone={tone}>{text}</Badge>;
+const StatusBadge = ({ status }: { status: string }) => {
+  const t = useT('panels');
+  const [text, tone] = DOMAIN_STATUS[status] ?? [status, 'gray' as const];
+  return <Badge tone={tone}>{DOMAIN_STATUS[status] ? t(text) : text}</Badge>;
 };
+const statusBadge = (s: string) => <StatusBadge status={s} />;
 
 function Records({ records }: { records: DnsRec[] }) {
   const t = useT('panels');
@@ -223,11 +225,14 @@ function DomainCard({ d, providers, onChanged }: { d: DomainBrief; providers: Ov
       </div>
       {d.checks.length > 0 && (
         <div className="um-pills" data-tour="dl-badges">
-          {d.checks.map((c) => (
-            <span key={c.key} className={`um-pill ${c.status}`} title={c.summary}>
-              {c.label}: {(DOMAIN_STATUS[c.status] ?? [c.status])[0]}
-            </span>
-          ))}
+          {d.checks.map((c) => {
+            const [rawStatus] = DOMAIN_STATUS[c.status] ?? [c.status];
+            return (
+              <span key={c.key} className={`um-pill ${c.status}`} title={c.summary}>
+                {c.label}: {DOMAIN_STATUS[c.status] ? t(rawStatus) : rawStatus}
+              </span>
+            );
+          })}
         </div>
       )}
       <p className="um-summary">{d.summary}</p>

@@ -289,7 +289,7 @@ export function CreditNoteModal({ inv, onClose }: { inv: any; onClose: () => voi
             <th style={{ width: 36 }}></th>
             <th>{t('Position')}</th>
             <th style={{ width: 90 }}>{t('Menge')}</th>
-            <th style={{ width: 120 }}>{t('Preis netto (€)')}</th>
+            <th style={{ width: 120 }}>{t('Preis netto ($)')}</th>
             <th style={{ width: 100, textAlign: 'right' }}>{t('Netto')}</th>
           </tr>
         </thead>
@@ -358,7 +358,7 @@ export function PaymentModal({ inv, onClose, onDone }: { inv: any; onClose: () =
         {t('Offen:')} <strong>{money(inv.open_cents, inv.currency)}</strong>. {t('Ein kleinerer Betrag ist eine Teilzahlung – die Rechnung bleibt dann „teilweise bezahlt“.')}
       </p>
       <div className="grid2">
-        <Field label={t('Betrag (€)')}>
+        <Field label={t('Betrag ($)')}>
           <Input value={amount} onChange={setAmount} inputMode="decimal" />
         </Field>
         <Field label={t('Zahlungsdatum')}>

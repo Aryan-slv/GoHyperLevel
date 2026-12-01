@@ -26,7 +26,7 @@ function PropertyModal({ object, prop, groups, contact, onClose, onSaved }: { ob
     if (r) onSaved();
   };
   return (
-    <Modal title={prop ? `Eigenschaft „${prop.label}“` : t('Neue Eigenschaft')} onClose={onClose} footer={<button className="btn" disabled={!p.label.trim()} onClick={save}>{t('Speichern')}</button>}>
+    <Modal title={prop ? t('Eigenschaft „{name}“', { name: prop.label }) : t('Neue Eigenschaft')} onClose={onClose} footer={<button className="btn" disabled={!p.label.trim()} onClick={save}>{t('Speichern')}</button>}>
       <div className="grid2">
         <Field label={t('Bezeichnung *')} tour="prop-label">
           <Input value={p.label} onChange={(v) => setP({ ...p, label: v })} autoFocus placeholder={t('z. B. Vertragsende')} />
@@ -35,7 +35,7 @@ function PropertyModal({ object, prop, groups, contact, onClose, onSaved }: { ob
           <Input value={p.key} onChange={(v) => setP({ ...p, key: v })} disabled={!!prop} placeholder="vertragsende" className="mono" />
         </Field>
         <Field label={t('Typ')} tour="prop-type">
-          <Select value={p.type} onChange={(v) => setP({ ...p, type: v })} options={types.map((t) => [t, TYPE_LABELS[t]] as [string, string])} />
+          <Select value={p.type} onChange={(v) => setP({ ...p, type: v })} options={types.map((tp) => [tp, t(TYPE_LABELS[tp])] as [string, string])} />
         </Field>
         <Field label={t('Gruppe')} tour="prop-group">
           <Select value={p.group_key} onChange={(v) => setP({ ...p, group_key: v })} placeholder={t('ohne Gruppe')} options={groups.map((g) => [g.key, g.label] as [string, string])} />
@@ -358,7 +358,7 @@ export function Properties({ object: initial }: { object?: string }) {
           <Icon name="objects" />{' '}{t('Objekte')}
         </Link>
       </PageHead>
-      <Tabs tabs={objects.map((o) => [o.key, o.plural] as [string, string])} value={obj.key} onChange={(k) => (setObject(k), setGroupFilter(''), navigate(`properties/${k}`))} />
+      <Tabs tabs={objects.map((o) => [o.key, t(o.plural)] as [string, string])} value={obj.key} onChange={(k) => (setObject(k), setGroupFilter(''), navigate(`properties/${k}`))} />
       <div className="row props-layout">
         <div className="grow" style={{ flex: '3 1 520px', minWidth: 0 }}>
           <div className="row list-tools props-tools" data-tour="props-tools">
@@ -457,9 +457,9 @@ export function Properties({ object: initial }: { object?: string }) {
                           <tbody>
                             {standard.map((s) => (
                               <tr key={s.key} className="std-row">
-                                <td>{s.label}</td>
+                                <td>{t(s.label)}</td>
                                 <td className="mono muted">{s.key}</td>
-                                <td>{TYPE_LABELS[s.type] ?? s.type}</td>
+                                <td>{t(TYPE_LABELS[s.type] ?? s.type)}</td>
                                 <td>
                                   <Badge>Standard</Badge>
                                 </td>
@@ -472,10 +472,10 @@ export function Properties({ object: initial }: { object?: string }) {
                       <div className="props-field-grid">
                         {standard.map((s) => (
                           <div key={s.key} className="props-field-card std">
-                            <div className="props-field-label">{s.label}</div>
+                            <div className="props-field-label">{t(s.label)}</div>
                             <div className="mono muted props-field-key">{s.key}</div>
                             <div className="props-field-meta">
-                              <Badge>{TYPE_LABELS[s.type] ?? s.type}</Badge>
+                              <Badge>{t(TYPE_LABELS[s.type] ?? s.type)}</Badge>
                               <Badge>Standard</Badge>
                             </div>
                           </div>
@@ -591,7 +591,7 @@ function PropFolder({
                       </td>
                       <td className="mono muted">{p.key}</td>
                       <td>
-                        {TYPE_LABELS[p.type] ?? p.type}
+                        {t(TYPE_LABELS[p.type] ?? p.type)}
                         {p.options?.length ? <span className="muted small"> · {p.options.length}{' '}{t('Optionen')}</span> : null}
                       </td>
                       <td>
@@ -637,7 +637,7 @@ function PropFolder({
                   {p.description && <div className="muted small">{p.description}</div>}
                   <div className="props-field-meta">
                     <Badge>
-                      {TYPE_LABELS[p.type] ?? p.type}
+                      {t(TYPE_LABELS[p.type] ?? p.type)}
                       {p.options?.length ? ` · ${p.options.length}` : ''}
                     </Badge>
                     {p.required && <Badge tone="yellow">{t('Pflicht')}</Badge>}

@@ -1,4 +1,5 @@
 import { api } from '../api';
+import { useT } from '../i18n';
 import { Check, Spinner, useLoad } from '../ui';
 
 /**
@@ -9,16 +10,17 @@ import { Check, Spinner, useLoad } from '../ui';
 export const DEFAULT_CLIENT_PERMS = ['dashboard', 'conversations', 'calendars', 'contacts', 'tasks', 'funnels', 'forms'];
 
 export function PermissionPicker({ value, onChange }: { value: string[] | null; onChange: (v: string[] | null) => void }) {
+  const t = useT('panels');
   const perms = useLoad(() => api.get<Record<string, string>>('/api/permissions'), []);
   if (!perms.data) return <Spinner />;
   const all = value === null;
   return (
     <>
-      <Check checked={all} onChange={(v) => onChange(v ? null : DEFAULT_CLIENT_PERMS)} label="Alle Bereiche" />
+      <Check checked={all} onChange={(v) => onChange(v ? null : DEFAULT_CLIENT_PERMS)} label={t('Alle Bereiche')} />
       {!all && (
         <div className="grid2">
           {Object.entries(perms.data).map(([k, label]) => (
-            <Check key={k} checked={value!.includes(k)} onChange={(on) => onChange(on ? [...value!, k] : value!.filter((x) => x !== k))} label={label} />
+            <Check key={k} checked={value!.includes(k)} onChange={(on) => onChange(on ? [...value!, k] : value!.filter((x) => x !== k))} label={t(label)} />
           ))}
         </div>
       )}
