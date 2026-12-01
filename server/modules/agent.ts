@@ -461,7 +461,7 @@ export const agentModule: Module = {
         conversationId: o.conv.id,
         automatic: o.automatic,
         ui,
-        system: systemPrompt({ brand: brand(), agent: cfg, user, locationName: loc.name, locationId: locId, today: ymdInTz(new Date(), tz), automatic: o.automatic, memory: cfg.memory ? memory.list() : [], knowledge: cfg.knowledge.text, extras: ((app.services.agentPromptExtras ?? []) as ((i: { user: User; locationId: string; automatic: boolean; source: string }) => string)[]).map((f) => f({ user, locationId: locId, automatic: o.automatic, source: o.source })).filter(Boolean) }),
+        system: systemPrompt({ brand: brand(), agent: cfg, user, locationName: loc.name, locationId: locId, today: ymdInTz(new Date(), tz), automatic: o.automatic, lang: String(o.baseCtx?.req?.headers['x-pghl-lang'] || db.get<{ lang: string | null }>('SELECT lang FROM users WHERE id = ?', user.id)?.lang || 'en'), memory: cfg.memory ? memory.list() : [], knowledge: cfg.knowledge.text, extras: ((app.services.agentPromptExtras ?? []) as ((i: { user: User; locationId: string; automatic: boolean; source: string }) => string)[]).map((f) => f({ user, locationId: locId, automatic: o.automatic, source: o.source })).filter(Boolean) }),
         contextNote,
         emit: (ev) => {
           if (ev.type === 'tool_result') toolLog.push({ name: String(ev.name ?? ''), status: String(ev.status) });

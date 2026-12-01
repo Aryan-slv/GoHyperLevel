@@ -425,8 +425,9 @@ export function AgentPanel() {
 
   const agents: any[] = boot?.agents ?? [];
   const agent = (agentId && agents.find((a) => a.id === agentId)) || boot?.default_agent;
-  // The built-in questions are translated (a click sends what is shown); an agent's own questions stay as written.
-  const starters: string[] = agent?.starters?.length ? agent.starters : (boot?.default_agent?.starters ?? []).map((s: string) => t(s));
+  // An agent's own questions stay as written; the built-in ones are translated (a click sends what is shown).
+  // The built-in agent is the one without an id.
+  const starters: string[] = agent?.id && agent.starters?.length ? agent.starters : (boot?.default_agent?.starters ?? []).map((q: string) => t(q));
   const noModel = boot && !boot.error && !boot.connection && !(boot.models ?? []).length && !boot.bridge?.paired;
 
   const reset = () => {

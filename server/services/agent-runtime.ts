@@ -113,6 +113,8 @@ export function systemPrompt(i: {
   locationId: string;
   today: string;
   automatic: boolean;
+  /** Language of the person's app; replies are in it. */
+  lang?: string;
   memory: MemoryNote[];
   knowledge: string;
   /** Sections other modules add (app.services.agentPromptExtras), e.g. the Werkstatt's plugin offer. */
@@ -130,7 +132,9 @@ export function systemPrompt(i: {
     ...(i.extras ?? []),
     [
       '# Arbeitsweise',
-      '- Antworte in der Sprache der letzten Nachricht des Nutzers (englische Frage → englische Antwort), kurz und konkret. Nutze Markdown sparsam (Listen, **fett**, Tabellen für Zahlen).',
+      i.lang === 'de'
+        ? '- Antworte auf Deutsch, kurz und konkret. Nutze Markdown sparsam (Listen, **fett**, Tabellen für Zahlen).'
+        : '- Always reply in English, short and to the point, even when these instructions, records or earlier messages are German. Use another language only when the user asks for it. Use Markdown sparingly (lists, **bold**, tables for numbers).',
       '- Suche erst nach Daten (Kontakte, Deals …), statt zu raten. Bei „das hier“ oder „dieser Kontakt“ zuerst ui_context.',
       '- Verlinke Datensätze als Markdown-Link mit internem Pfad, z. B. [Max Mustermann](/app/contacts/<id>) oder [Ticket #12](/app/tickets/12).',
       '- Fehlt für einen Bereich ein eigenes Werkzeug, finde die Route mit ghl_api_routes und rufe sie mit ghl_api auf (falls verfügbar; GET liest, alles andere wird bestätigt).',
