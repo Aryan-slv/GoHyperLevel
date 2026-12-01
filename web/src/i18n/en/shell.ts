@@ -262,4 +262,5 @@ export default {
   'Agentur-Schlüssel': 'Agency key',
   App: 'App',
   'Version dieser Installation': 'Version of this installation',
+  'Land Comps': 'Land Comps',
 } satisfies Catalog;

@@ -21,6 +21,7 @@ export const AREA_DESC: Record<string, string> = {
   objects: 'Eigene Datensätze wie Projekte, Verträge oder Fahrzeuge',
   opportunities: 'Deals in Pipelines vom ersten Gespräch bis zum Abschluss',
   sales: 'Angebote, Sequenzen, Ziele und Bestenliste',
+  'land-comps': 'Vergleichsgrundstücke mit Berichten und Notizen',
   tasks: 'Meine Aufgaben und Erinnerungen',
   pm: 'Projekte mit Aufgaben, Board, Gantt und Auslastung',
   time: 'Arbeitszeit erfassen und abrechnen',
@@ -77,6 +78,7 @@ export const AREA_BADGE: Record<string, string> = { 'ai-studio': 'Beta' };
 export const AREA_KEYWORDS: Record<string, string> = {
   'ai-studio': 'App-Builder Lovable Bolt Vibe-Coding React Website KI Claude OpenAI OpenRouter BYOK veröffentlichen', // i18n-ignore
   opportunities: 'Opportunities Pipeline Verkaufschancen', // i18n-ignore
+  'land-comps': 'Land Comps Parcel Grundstück APN Comparables', // i18n-ignore
   conversations: 'Posteingang Inbox Nachrichten', // i18n-ignore
   funnels: 'Website Landingpage Seiten', // i18n-ignore
   workflows: 'Automation Workflow', // i18n-ignore
