@@ -671,7 +671,7 @@ export function Agency({ tab = 'projects' }: { tab?: string }) {
           ['deals', t('Deals')],
           ['tasks', t('Aufgaben')],
           ['docs', t('Dokumente')],
-          ['clients', t('Kunden')],
+          ['clients', t('Unterkonten')],
           ['saas', t('SaaS')],
           ...(cloud ? ([['cloud', t('Cloud')]] as [string, string][]) : []),
           ['snapshots', t('Snapshots')],

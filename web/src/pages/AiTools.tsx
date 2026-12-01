@@ -41,23 +41,23 @@ export function codexToml(mcpUrl: string) {
   return `# ~/.codex/config.toml\n[mcp_servers.gohigh]\nurl = "${mcpUrl}"\nbearer_token_env_var = "GOHIGH_API_KEY"`;
 }
 
-function agentsMd(o: { brand: string; mcpUrl: string; agency: boolean; locName?: string; locId?: string }) {
+function agentsMd(t: ReturnType<typeof useT>, o: { brand: string; mcpUrl: string; agency: boolean; locName?: string; locId?: string }) {
   const scope = o.agency
-    ? `Die Verbindung gilt für die ganze Agentur: jedes Projekt ist ein Sub-Account – die location_id kommt aus \`ghl_list_projects\`.`
-    : `Die Verbindung gilt nur für den Sub-Account „${o.locName ?? ''}“ (location_id \`${o.locId ?? ''}\`); andere Sub-Accounts sind nicht erreichbar.`;
-  return `## ${o.brand} (CRM) über MCP
+    ? t('Die Verbindung gilt für die ganze Agentur: jedes Projekt ist ein Sub-Account – die location_id kommt aus `ghl_list_projects`.')
+    : t('Die Verbindung gilt nur für den Sub-Account „{name}“ (location_id `{id}`); andere Sub-Accounts sind nicht erreichbar.', { name: o.locName ?? '', id: o.locId ?? '' });
+  return `${t('## {brand} (CRM) über MCP', { brand: o.brand })}
 
-Das CRM zu diesem Projekt läuft in ${o.brand}. Der MCP-Server \`gohigh\` (${o.mcpUrl}) ist verbunden.
+${t('Das CRM zu diesem Projekt läuft in {brand}. Der MCP-Server `gohigh` ({url}) ist verbunden.', { brand: o.brand, url: o.mcpUrl })}
 ${scope}
 
-- Projekt-Steckbrief zuerst lesen: \`ghl_list_projects\`, \`ghl_get_project\` (Ziele, Links, Repos, Kennzahlen).
-- Kontakte & Deals: \`ghl_search_contacts\`, \`ghl_get_contact\`, \`ghl_upsert_contact\`, \`ghl_list_opportunities\`, \`ghl_create_opportunity\`, \`ghl_update_opportunity\`.
-- Aufgaben: \`ghl_list_tasks\`, \`ghl_create_task\`, \`ghl_complete_task\`.
-- Posteingang: \`ghl_list_conversations\`, \`ghl_get_conversation\`; \`ghl_send_message\` verschickt echt – vorher fragen.
-- Inhalte: \`ghl_create_social_post\` und \`ghl_create_blog_post\` legen Entwürfe an.
-- Arbeit verknüpfen: diese Codex-Aufgabe bzw. Claude-Sitzung mit \`ghl_update_project\` (\`codex_sessions\` / \`claude_sessions\`) am Projekt eintragen.
+${t('- Projekt-Steckbrief zuerst lesen: `ghl_list_projects`, `ghl_get_project` (Ziele, Links, Repos, Kennzahlen).')}
+${t('- Kontakte & Deals: `ghl_search_contacts`, `ghl_get_contact`, `ghl_upsert_contact`, `ghl_list_opportunities`, `ghl_create_opportunity`, `ghl_update_opportunity`.')}
+${t('- Aufgaben: `ghl_list_tasks`, `ghl_create_task`, `ghl_complete_task`.')}
+${t('- Posteingang: `ghl_list_conversations`, `ghl_get_conversation`; `ghl_send_message` verschickt echt – vorher fragen.')}
+${t('- Inhalte: `ghl_create_social_post` und `ghl_create_blog_post` legen Entwürfe an.')}
+${t('- Arbeit verknüpfen: diese Codex-Aufgabe bzw. Claude-Sitzung mit `ghl_update_project` (`codex_sessions` / `claude_sessions`) am Projekt eintragen.')}
 
-Regeln: Schreibende Werkzeuge wirken sofort und stehen im Protokoll. Den Schlüssel nie ins Repository schreiben – er liegt in der Umgebungsvariable \`GOHIGH_API_KEY\` (oder die Verbindung läuft per OAuth).`;
+${t('Regeln: Schreibende Werkzeuge wirken sofort und stehen im Protokoll. Den Schlüssel nie ins Repository schreiben – er liegt in der Umgebungsvariable `GOHIGH_API_KEY` (oder die Verbindung läuft per OAuth).')}`;
 }
 
 /** Copy-paste setup for every tool; with a fresh key it is filled in. */
@@ -65,7 +65,7 @@ function SetupGuide({ mcpUrl, apiKey, agency, tour }: { mcpUrl: string; apiKey?:
   const t = useT('panels');
   const session = useSession();
   const [tab, setTab] = useState('codex');
-  const key = apiKey || KEY_PLACEHOLDER;
+  const key = apiKey || t(KEY_PLACEHOLDER);
   const loc = session.locations.find((l) => l.id === session.locationId);
   const brand = session.branding.name || 'HyperLevel';
   return (
@@ -85,20 +85,20 @@ function SetupGuide({ mcpUrl, apiKey, agency, tour }: { mcpUrl: string; apiKey?:
       {tab === 'codex' && (
         <>
           <p className="small">
-            {t('Gilt für die')}{' '}<strong>Codex CLI</strong>{' '}{t('und die')}{' '}<strong>Codex-Erweiterung</strong> in VS Code, Cursor & Co. – beide lesen <code>~/.codex/config.toml</code>.
+            {t('Gilt für die')}{' '}<strong>Codex CLI</strong>{' '}{t('und die')}{' '}<strong>{t('Codex-Erweiterung')}</strong>{' '}{t('in VS Code, Cursor & Co. – beide lesen')} <code>~/.codex/config.toml</code>.
           </p>
-          <Snippet label="1. In ~/.codex/config.toml eintragen" text={codexToml(mcpUrl)} />
+          <Snippet label={t('1. In ~/.codex/config.toml eintragen')} text={codexToml(mcpUrl)} />
           <Snippet label={t('2. Schlüssel als Umgebungsvariable setzen (z. B. in ~/.zshrc oder ~/.bashrc)')} text={`export GOHIGH_API_KEY="${key}"`} />
-          <Snippet label="Oder alles per Befehl" text={`codex mcp add gohigh --url ${mcpUrl} --bearer-token-env-var GOHIGH_API_KEY`} />
+          <Snippet label={t('Oder alles per Befehl')} text={`codex mcp add gohigh --url ${mcpUrl} --bearer-token-env-var GOHIGH_API_KEY`} />
           <Snippet label={t('Ohne Schlüssel (Anmeldung im Browser per OAuth)')} text={`codex mcp add gohigh --url ${mcpUrl}\ncodex mcp login gohigh`} />
-          <p className="muted small">{t('Prüfen:')}{' '}<code>codex mcp list</code> – in Codex fragt z. B. „Welche Aufgaben sind in {brand} offen?“.</p>
+          <p className="muted small">{t('Prüfen:')}{' '}<code>codex mcp list</code> – {t('in Codex fragen, z. B. „Welche Aufgaben sind in {brand} offen?“.', { brand })}</p>
         </>
       )}
       {tab === 'claude-code' && (
         <>
-          <Snippet label="Im Terminal" text={`claude mcp add --transport http gohigh ${mcpUrl} --header "Authorization: Bearer ${key}"`} />
+          <Snippet label={t('Im Terminal')} text={`claude mcp add --transport http gohigh ${mcpUrl} --header "Authorization: Bearer ${key}"`} />
           <p className="muted small">
-            Mit <code>--scope project</code>{' '}{t('landet die Verbindung in')}{' '}<code>.mcp.json</code>{' '}{t('des Repos – dann den Schlüssel nicht einchecken. Ohne')}{' '}<code>--header</code> meldet sich Claude Code per OAuth an (<code>/mcp</code> → „Authenticate“).
+            {t('Mit')} <code>--scope project</code>{' '}{t('landet die Verbindung in')}{' '}<code>.mcp.json</code>{' '}{t('des Repos – dann den Schlüssel nicht einchecken. Ohne')}{' '}<code>--header</code> {t('meldet sich Claude Code per OAuth an')} (<code>/mcp</code> → „Authenticate“).
           </p>
         </>
       )}
@@ -110,28 +110,28 @@ function SetupGuide({ mcpUrl, apiKey, agency, tour }: { mcpUrl: string; apiKey?:
       )}
       {tab === 'chatgpt' && (
         <ol className="steps small">
-          <li>{t('ChatGPT → Einstellungen →')}{' '}<strong>Apps & Konnektoren</strong> → Erweitert → <strong>Entwicklermodus</strong> einschalten.</li>
+          <li>{t('ChatGPT → Einstellungen →')}{' '}<strong>{t('Apps & Konnektoren')}</strong> → {t('Erweitert')} → <strong>{t('Entwicklermodus')}</strong> {t('einschalten.')}</li>
           <li>
-            „Erstellen“ (Konnektor/App): Name <strong>{brand}</strong>, MCP-Server-URL <code>{mcpUrl}</code>, Authentifizierung <strong>OAuth</strong>.
+            {t('„Erstellen“ (Konnektor/App): Name')} <strong>{brand}</strong>, {t('MCP-Server-URL')} <code>{mcpUrl}</code>, {t('Authentifizierung')} <strong>OAuth</strong>.
           </li>
-          <li>{t('ChatGPT öffnet die')}{' '}{brand}-Anmeldung: einloggen, {agency ? t('Agentur oder Sub-Account') : 'Sub-Account'}{' '}{t('wählen, „Zulassen“.')}</li>
+          <li>{t('ChatGPT öffnet die')}{' '}{t('{brand}-Anmeldung: einloggen,', { brand })} {agency ? t('Agentur oder Sub-Account') : t('Sub-Account')}{' '}{t('wählen, „Zulassen“.')}</li>
           <li>{t('Im Chat über „+“ → Entwicklermodus den Konnektor auswählen. Getrennt wird hier unter „Verbundene Apps“.')}</li>
         </ol>
       )}
       {tab === 'claude-ai' && (
         <ol className="steps small">
-          <li>{t('Claude.ai (oder Claude Desktop) → Einstellungen →')}{' '}<strong>Konnektoren</strong>{' '}{t('→ „Benutzerdefinierten Konnektor hinzufügen“.')}</li>
+          <li>{t('Claude.ai (oder Claude Desktop) → Einstellungen →')}{' '}<strong>{t('Konnektoren')}</strong>{' '}{t('→ „Benutzerdefinierten Konnektor hinzufügen“.')}</li>
           <li>
-            Name <strong>{brand}</strong>, URL <code>{mcpUrl}</code>{' '}{t('– ohne Client-ID/Secret (die App registriert sich selbst).')}
+            {t('Name')} <strong>{brand}</strong>, URL <code>{mcpUrl}</code>{' '}{t('– ohne Client-ID/Secret (die App registriert sich selbst).')}
           </li>
-          <li>„Verbinden“ → {brand}-Anmeldung → {agency ? t('Agentur oder Sub-Account') : 'Sub-Account'}{' '}{t('wählen → „Zulassen“.')}</li>
+          <li>{t('„Verbinden“')} → {t('{brand}-Anmeldung', { brand })} → {agency ? t('Agentur oder Sub-Account') : t('Sub-Account')}{' '}{t('wählen → „Zulassen“.')}</li>
           <li>{t('Im Chat unter „Suchen und Werkzeuge“ den Konnektor einschalten.')}</li>
         </ol>
       )}
       {tab === 'agents-md' && (
         <>
           <p className="small">{t('In die')}{' '}<code>AGENTS.md</code>{' '}{t('(Codex) oder')}{' '}<code>CLAUDE.md</code>{' '}{t('(Claude Code) deiner Repos – damit der Agent weiß, was die')}{' '}{brand}{t('-Werkzeuge können:')}</p>
-          <Snippet text={agentsMd({ brand, mcpUrl, agency, locName: loc?.name, locId: loc?.id })} />
+          <Snippet text={agentsMd(t, { brand, mcpUrl, agency, locName: loc?.name, locId: loc?.id })} />
         </>
       )}
     </div>
@@ -143,11 +143,11 @@ function TestResult({ r }: { r: any }) {
   if (!r) return null;
   return r.ok ? (
     <p className="ai-test ok">
-      <Icon name="ok" />{' '}{t('Verbunden mit')}{' '}{r.server} · Protokoll {r.protocol} · {r.tools} Werkzeuge ({r.sample.slice(0, 4).join(', ')} …) · {r.ms} ms
+      <Icon name="ok" />{' '}{t('Verbunden mit')}{' '}{r.server} · {t('Protokoll {protocol}', { protocol: r.protocol })} · {t('{n} Werkzeuge', { n: r.tools })} ({r.sample.slice(0, 4).join(', ')} …) · {r.ms} ms
     </p>
   ) : (
     <p className="ai-test err">
-      Fehler bei {r.step}: {r.error}
+      {t('Fehler bei {step}: {error}', { step: r.step, error: r.error })}
     </p>
   );
 }
@@ -159,7 +159,7 @@ function TestConnection({ agency }: { agency: boolean }) {
   const [busy, setBusy] = useState(false);
   return (
     <div className="card" data-tour="ai-tools-test">
-      <h2>Verbindung testen</h2>
+      <h2>{t('Verbindung testen')}</h2>
       <p className="muted small">{t('Schickt mit dem Schlüssel ein echtes MCP-„initialize“ und „tools/list“ an diese Instanz – genau wie Codex oder Claude Code.')}</p>
       <div className="row">
         <div className="grow">
@@ -174,7 +174,7 @@ function TestConnection({ agency }: { agency: boolean }) {
             setBusy(false);
           }}
         >
-          Testen
+          {t('Testen')}
         </button>
       </div>
       <TestResult r={res} />
@@ -186,15 +186,15 @@ function NewKeyModal({ created, mcpUrl, agency, onClose }: { created: any; mcpUr
   const t = useT('panels');
   const [res, setRes] = useState<any>(null);
   return (
-    <Modal title={`${created.name} – jetzt einrichten`} onClose={onClose} wide>
+    <Modal title={t('{name} – jetzt einrichten', { name: created.name })} onClose={onClose} wide>
       <p>
         {t('Der Schlüssel wird')}{' '}<strong>{t('nur dieses eine Mal')}</strong>{' '}{t('angezeigt – gleich einrichten oder im Passwort-Manager speichern.')}{' '}
-        {agency ? (created.scope === 'read' ? <Badge>Agentur · nur lesen</Badge> : <Badge tone="purple">Agentur · lesen & schreiben</Badge>) : <Badge tone="blue">nur dieser Sub-Account</Badge>}
+        {agency ? (created.scope === 'read' ? <Badge>{t('Agentur · nur lesen')}</Badge> : <Badge tone="purple">{t('Agentur · lesen & schreiben')}</Badge>) : <Badge tone="blue">{t('nur dieser Sub-Account')}</Badge>}
       </p>
       <Snippet text={created.key} />
       <p>
         <button className="btn secondary" onClick={async () => setRes(await act(() => api.post(agency ? '/api/agency/ai-tools/test' : '/api/ai-tools/test', { key: created.key })))}>
-          Verbindung testen
+          {t('Verbindung testen')}
         </button>
       </p>
       <TestResult r={res} />
@@ -242,16 +242,16 @@ export function AiTools({ agency = false }: { agency?: boolean }) {
           </h2>
           <p className="muted small">{t('Ein Klick erzeugt einen eigenen Schlüssel je Werkzeug und Gerät – so siehst du, was wann benutzt wurde, und kannst einzeln widerrufen.')}</p>
           <div className="grid2">
-            <Field label="Werkzeug">
-              <Select value={tool} onChange={setTool} options={TOOLS} />
+            <Field label={t('Werkzeug')}>
+              <Select value={tool} onChange={setTool} options={TOOLS.map(([k, l]) => [k, t(l)] as [string, string])} />
             </Field>
             <Field label={t('Gerät / Zweck')}>
-              <Input value={label} onChange={setLabel} placeholder="z. B. Laptop" maxLength={60} />
+              <Input value={label} onChange={setLabel} placeholder={t('z. B. Laptop')} maxLength={60} />
             </Field>
           </div>
           {agency && (
             <Field label={t('Rechte')} hint={t('Agentur-Schlüssel gelten für alle Sub-Accounts.')}>
-              <Select value={scope} onChange={setScope} options={[['write', 'Lesen & schreiben'], ['read', 'Nur lesen']]} />
+              <Select value={scope} onChange={setScope} options={[['write', t('Lesen & schreiben')], ['read', t('Nur lesen')]]} />
             </Field>
           )}
           <button
@@ -268,22 +268,22 @@ export function AiTools({ agency = false }: { agency?: boolean }) {
           >
             {agency ? t('Agentur-Schlüssel erzeugen') : t('Schlüssel erzeugen')}
           </button>
-          {!agency && <p className="muted small">{t('Der Schlüssel gilt nur für diesen Sub-Account.')}{session.user.role === 'admin' ? ' Agentur-Schlüssel für alle Sub-Accounts gibt es unter Agentur → KI-Werkzeuge.' : ''}</p>}
+          {!agency && <p className="muted small">{t('Der Schlüssel gilt nur für diesen Sub-Account.')}{session.user.role === 'admin' ? ` ${t('Agentur-Schlüssel für alle Sub-Accounts gibt es unter Agentur → KI-Werkzeuge.')}` : ''}</p>}
         </div>
         <div className="card" style={{ flex: '1 1 340px' }} data-tour="ai-tools-oauth">
           <h2>
             <Icon name="consent" size={18} />{' '}{t('Ohne Schlüssel: ChatGPT & Claude.ai')}
           </h2>
           <p className="muted small">
-            {t('ChatGPT (Konnektoren im Entwicklermodus), Claude.ai-Konnektoren und')}{' '}<code>codex mcp login</code> melden sich per <strong>OAuth</strong>{' '}{t('an: einfach die MCP-Adresse eintragen, dann öffnet sich die')}{' '}{brand}{t('-Anmeldung. Dort wählst du')}{' '}
-            {agency ? t('den Sub-Account oder die ganze Agentur') : 'den Sub-Account'}{' '}{t('und ob die App nur lesen darf.')}
+            {t('ChatGPT (Konnektoren im Entwicklermodus), Claude.ai-Konnektoren und')}{' '}<code>codex mcp login</code> {t('melden sich per')} <strong>OAuth</strong>{' '}{t('an: einfach die MCP-Adresse eintragen, dann öffnet sich die')}{' '}{t('{brand}-Anmeldung. Dort wählst du', { brand })}{' '}
+            {agency ? t('den Sub-Account oder die ganze Agentur') : t('den Sub-Account')}{' '}{t('und ob die App nur lesen darf.')}
           </p>
           <p className="muted small">{t('Zugänge laufen nach einer Stunde ab und werden von der App erneuert; trennen kannst du jederzeit unten unter „Verbundene Apps“.')}</p>
         </div>
       </div>
 
       <div className="card">
-        <h2>Einrichtung</h2>
+        <h2>{t('Einrichtung')}</h2>
         <SetupGuide mcpUrl={d.mcp_url} agency={agency} tour />
       </div>
 
@@ -299,11 +299,11 @@ export function AiTools({ agency = false }: { agency?: boolean }) {
                       <td>
                         <strong>{k.name}</strong> {k.tool && <Badge tone="blue">{t(TOOL_LABEL[k.tool] ?? k.tool)}</Badge>} {agency && <Badge tone={k.scope === 'read' ? 'gray' : 'purple'}>{t(k.scope === 'read' ? 'lesen' : 'schreiben')}</Badge>}
                         <div className="muted small">
-                          <span className="mono">{k.prefix}…</span> · angelegt {dt(k.created_at)} · zuletzt benutzt {k.last_used_at ? ago(k.last_used_at) : 'nie'}
+                          <span className="mono">{k.prefix}…</span> · {t('angelegt')} {dt(k.created_at)} · {t('zuletzt benutzt')} {k.last_used_at ? ago(k.last_used_at) : t('nie')}
                         </div>
                       </td>
                       <td className="actions">
-                        <button className="btn small ghost" onClick={async () => confirmAsk(`Schlüssel „${k.name}“ widerrufen? Werkzeuge mit diesem Schlüssel verlieren sofort den Zugang.`) && (await act(() => api.del(`${base}/keys/${k.id}`), t('Widerrufen'))) && data.reload()}>
+                        <button className="btn small ghost" onClick={async () => confirmAsk(t('Schlüssel „{name}“ widerrufen? Werkzeuge mit diesem Schlüssel verlieren sofort den Zugang.', { name: k.name })) && (await act(() => api.del(`${base}/keys/${k.id}`), t('Widerrufen'))) && data.reload()}>
                           {t('Widerrufen')}
                         </button>
                       </td>
@@ -317,7 +317,7 @@ export function AiTools({ agency = false }: { agency?: boolean }) {
           )}
         </div>
         <div className="card" style={{ flex: '1 1 380px' }} data-tour="ai-tools-apps">
-          <h2>Verbundene Apps (OAuth)</h2>
+          <h2>{t('Verbundene Apps (OAuth)')}</h2>
           {d.apps.length ? (
             <div className="table-wrap">
               <table className="t">
@@ -325,13 +325,13 @@ export function AiTools({ agency = false }: { agency?: boolean }) {
                   {d.apps.map((a: any) => (
                     <tr key={a.id}>
                       <td>
-                        <strong>{a.client_name}</strong> <Badge tone={a.access === 'read' ? 'gray' : 'purple'}>{a.access === 'read' ? 'nur lesen' : 'lesen & schreiben'}</Badge>
+                        <strong>{a.client_name}</strong> <Badge tone={a.access === 'read' ? 'gray' : 'purple'}>{a.access === 'read' ? t('nur lesen') : t('lesen & schreiben')}</Badge>
                         <div className="muted small">
-                          {a.known ?? a.redirect_host}{' '}{t('· freigegeben von')}{' '}{a.user_name} {ago(a.created_at)} · zuletzt benutzt {a.last_used_at ? ago(a.last_used_at) : 'nie'}
+                          {a.known ?? a.redirect_host}{' '}{t('· freigegeben von')}{' '}{a.user_name} {ago(a.created_at)} · {t('zuletzt benutzt')} {a.last_used_at ? ago(a.last_used_at) : t('nie')}
                         </div>
                       </td>
                       <td className="actions">
-                        <button className="btn small ghost" onClick={async () => confirmAsk(`„${a.client_name}“ trennen? Die App verliert sofort den Zugang.`) && (await act(() => api.del(`${base}/apps/${a.id}`), t('Getrennt'))) && data.reload()}>
+                        <button className="btn small ghost" onClick={async () => confirmAsk(t('„{name}“ trennen? Die App verliert sofort den Zugang.', { name: a.client_name })) && (await act(() => api.del(`${base}/apps/${a.id}`), t('Getrennt'))) && data.reload()}>
                           {t('Trennen')}
                         </button>
                       </td>
@@ -377,14 +377,14 @@ export function GithubCodex() {
       <p className="muted small">
         {t('Für die Workflow-Aktion „GitHub-Issue für Codex anlegen“: Sie legt ein Issue mit dem Kontext des Kontakts und einer Zeile')}{' '}<code>@codex …</code>{' '}{t('an – Codex übernimmt es als Aufgabe. Im Repository muss die Codex-GitHub-Integration eingeschaltet sein.')}
       </p>
-      <Field label="GitHub-Token" hint={t('Fein granularer Token mit „Issues: lesen & schreiben“ für die gewünschten Repositories. Wird verschlüsselt gespeichert und nie wieder angezeigt.')}>
+      <Field label={t('GitHub-Token')} hint={t('Fein granularer Token mit „Issues: lesen & schreiben“ für die gewünschten Repositories. Wird verschlüsselt gespeichert und nie wieder angezeigt.')}>
         {s.data.token_set && !token ? (
           <div className="row" style={{ alignItems: 'center' }}>
-            <Badge tone="green">hinterlegt {s.data.token_hint}</Badge>
+            <Badge tone="green">{t('hinterlegt')} {s.data.token_hint}</Badge>
             <button className="btn small secondary" onClick={() => setToken(' ')}>
-              Ersetzen
+              {t('Ersetzen')}
             </button>
-            <button className="btn small secondary" onClick={() => confirmAsk('Token entfernen?') && save({ token: null })}>
+            <button className="btn small secondary" onClick={() => confirmAsk(t('Token entfernen?')) && save({ token: null })}>
               {t('Entfernen')}
             </button>
           </div>
@@ -392,8 +392,8 @@ export function GithubCodex() {
           <Input type="password" autoComplete="off" value={token.trim()} onChange={setToken} placeholder="github_pat_…" />
         )}
       </Field>
-      <Field label="Standard-Repository">
-        <Input value={repo ?? s.data.default_repo} onChange={setRepo} placeholder="besitzer/repository" />
+      <Field label={t('Standard-Repository')}>
+        <Input value={repo ?? s.data.default_repo} onChange={setRepo} placeholder={t('besitzer/repository')} />
       </Field>
       <div className="row">
         <button className="btn" onClick={() => save({ ...(token.trim() ? { token: token.trim() } : {}), ...(repo !== null ? { default_repo: repo } : {}) })}>
@@ -404,7 +404,7 @@ export function GithubCodex() {
           disabled={!s.data.token_set}
           onClick={async () => {
             const r = await act(() => api.post('/api/github-codex/test', {}));
-            if (r) toast(`Zugriff ok: ${r.repo}`);
+            if (r) toast(t('Zugriff ok: {repo}', { repo: r.repo }));
           }}
         >
           {t('Zugriff prüfen')}
@@ -421,7 +421,7 @@ export function GithubIssueStep({ step, set }: { step: any; set: (p: any) => voi
   return (
     <>
       {s.data && !s.data.token_set && <p className="muted small">{t('Erst unter Einstellungen → KI-Werkzeuge → „GitHub für Codex“ einen Token hinterlegen.')}</p>}
-      <Field label="Repository" hint={`besitzer/name – leer = Standard${s.data?.default_repo ? ` (${s.data.default_repo})` : ''}. Codex muss dort per GitHub-Integration aktiv sein.`}>
+      <Field label={t('Repository')} hint={t('besitzer/name – leer = Standard{def}. Codex muss dort per GitHub-Integration aktiv sein.', { def: s.data?.default_repo ? ` (${s.data.default_repo})` : '' })}>
         <Input value={step.repo} onChange={(v) => set({ repo: v })} placeholder={s.data?.default_repo || 'acme/website'} />
       </Field>
       <Field label={t('Titel')}>
@@ -430,14 +430,14 @@ export function GithubIssueStep({ step, set }: { step: any; set: (p: any) => voi
       <Field label={t('Beschreibung (optional)')} hint={t('Kontakt, E-Mail, Firma und ein Link zum Kontakt werden automatisch angehängt.')}>
         <Textarea value={step.body} onChange={(v) => set({ body: v })} rows={4} />
       </Field>
-      <Field label="Coding-Agent">
+      <Field label={t('Coding-Agent')}>
         <Select value={step.agent ?? 'codex'} onChange={(v) => set({ agent: v })} options={[['codex', '@codex'], ['claude', '@claude']]} />
       </Field>
-      <Field label="Auftrag an den Agenten" hint={t('Steht im Issue als Zeile „@codex …“ bzw. „@claude …“ – der Agent übernimmt das Issue dann als Aufgabe.')}>
+      <Field label={t('Auftrag an den Agenten')} hint={t('Steht im Issue als Zeile „@codex …“ bzw. „@claude …“ – der Agent übernimmt das Issue dann als Aufgabe.')}>
         <Textarea value={step.prompt} onChange={(v) => set({ prompt: v })} rows={3} placeholder={t('Bitte den Fehler finden, beheben und einen Pull Request öffnen.')} />
       </Field>
       <Field label={t('Labels (optional, mit Komma)')}>
-        <Input value={step.labels} onChange={(v) => set({ labels: v })} placeholder="bug, kunde" />
+        <Input value={step.labels} onChange={(v) => set({ labels: v })} placeholder={t('bug, kunde')} />
       </Field>
       <MergeHint />
     </>

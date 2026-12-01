@@ -3,6 +3,7 @@ import type { Module } from '../core/app.js';
 import { cached } from '../core/cache.js';
 import { HttpError, bad, clampLimit, notFound, num, str, ymdParam, type Ctx, type RawResult } from '../core/http.js';
 import { id as newId, now } from '../core/util.js';
+import { translateNotificationText } from '../i18n/notifications-en.js';
 import { PM_INIT, PM_TIME } from '../services/pm-schema.js';
 import {
   ACTIONS as AUTOMATION_ACTIONS,
@@ -449,7 +450,9 @@ export const pmModule: Module = {
       const me = who(ctx).id;
       if (!me) return { unread: 0, items: [] };
       const unreadOnly = ctx.query.get('unread') === '1';
-      const items = db.all<any>(`SELECT * FROM pm_notifications WHERE user_id = ? AND location_id = ? ${unreadOnly ? 'AND read_at IS NULL' : ''} ORDER BY created_at DESC LIMIT ?`, me, ctx.locationId, clampLimit(ctx.query.get('limit'), 30, 100));
+      const rows = db.all<any>(`SELECT * FROM pm_notifications WHERE user_id = ? AND location_id = ? ${unreadOnly ? 'AND read_at IS NULL' : ''} ORDER BY created_at DESC LIMIT ?`, me, ctx.locationId, clampLimit(ctx.query.get('limit'), 30, 100));
+      const lang = String(ctx.req.headers['x-pghl-lang'] ?? '');
+      const items = lang === 'en' ? rows.map((r) => ({ ...r, title: translateNotificationText(r.title), body: translateNotificationText(r.body) })) : rows;
       const unread = Number(db.get<{ n: number }>('SELECT COUNT(*) AS n FROM pm_notifications WHERE user_id = ? AND location_id = ? AND read_at IS NULL', me, ctx.locationId)?.n ?? 0);
       return { unread, items };
     });

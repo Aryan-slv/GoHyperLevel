@@ -8,6 +8,7 @@ import { fromB64u, generateVapidKeys, isPushEndpoint, sendWebPush, type VapidKey
 import { effectiveBranding } from './agency.js';
 import { openSecret, sealSecret } from './mail-sync.js';
 import { hiddenUser } from '../core/permissions.js';
+import { translateNotificationText } from '../i18n/notifications-en.js';
 
 /**
  * Installable app + push notifications. The web app ships a manifest and a service worker; each
@@ -121,11 +122,14 @@ export const pushModule: Module = {
         ),
       );
       for (const userId of users) {
-        db.insert('push_log', { id: id(), user_id: userId, kind: input.kind, title, body, url, tag: input.tag ?? '', location_id: input.locationId ?? null, created_at: now() });
+        const lang = db.get<{ lang: string | null }>('SELECT lang FROM users WHERE id = ?', userId)?.lang ?? 'en';
+        const uTitle = lang === 'en' ? translateNotificationText(title) : title;
+        const uBody = lang === 'en' ? translateNotificationText(body) : body;
+        db.insert('push_log', { id: id(), user_id: userId, kind: input.kind, title: uTitle, body: uBody, url, tag: input.tag ?? '', location_id: input.locationId ?? null, created_at: now() });
         db.run(`DELETE FROM push_log WHERE user_id = ? AND id NOT IN (SELECT id FROM push_log WHERE user_id = ? ORDER BY created_at DESC LIMIT ${MAX_LOG})`, userId, userId);
         // The number for the app icon (Badging API in the service worker) – right even while the app is closed.
         const badge = app.services.pushBadge?.(userId);
-        const payload = JSON.stringify({ title, body, url, tag: input.tag, kind: input.kind, location_id: input.locationId ?? null, at: now(), ...(typeof badge === 'number' ? { badge } : {}), ...(actions.length ? { actions } : {}) });
+        const payload = JSON.stringify({ title: uTitle, body: uBody, url, tag: input.tag, kind: input.kind, location_id: input.locationId ?? null, at: now(), ...(typeof badge === 'number' ? { badge } : {}), ...(actions.length ? { actions } : {}) });
         for (const s of db.all('SELECT * FROM push_subscriptions WHERE user_id = ?', userId)) {
           const r = await sendWebPush(s as any, payload, keys, subject(), { urgency: input.urgency ?? 'normal', topic: input.tag });
           if (r.gone) {
