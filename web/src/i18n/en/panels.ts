@@ -7724,4 +7724,23 @@ export default {
   'API & MCP': 'API & MCP',
   'Fehler & Wünsche': 'Feedback & requests',
   System: 'System',
+
+  // Properties.tsx (Export & Import modals)
+  'Eigenschaften exportieren': 'Export properties',
+  'Umfang': 'Scope',
+  'Alle Objekte': 'All objects',
+  'JSON (Gruppen, Typen und Optionen)': 'JSON (groups, types and options)',
+  'CSV (Tabelle)': 'CSV (table)',
+  'Import abgeschlossen': 'Import completed',
+  'Eigenschaften importieren': 'Import properties',
+  '{groups} Gruppen und {props} Eigenschaften angelegt': '{groups} groups and {props} properties created',
+  '{groups} Gruppen und {props} Eigenschaften aktualisiert': '{groups} groups and {props} properties updated',
+  '{existing} bereits vorhanden · {standard} Standardfelder · {dividers} Trennzeilen übersprungen': '{existing} already existing · {standard} standard fields · {dividers} dividers skipped',
+  'Unterstützt HyperLevel-JSON, Tabellen-CSV und Excel (.xlsx) mit Spaltenüberschriften als Gruppen. Mehrblättrige Dateien (Contacts / Opportunities) ordnen automatisch zu.': 'Supports HyperLevel JSON, table CSV and Excel (.xlsx) with column headers as groups. Multi-sheet files (Contacts / Opportunities) map automatically.',
+  'Ziel-Objekt': 'Target object',
+  'Bei Duplikaten': 'On duplicates',
+  'Vorhandene überspringen': 'Skip existing',
+  'Vorhandene aktualisieren': 'Update existing',
+  'Datei (.json, .csv, .xlsx)': 'File (.json, .csv, .xlsx)',
+  'Oder JSON / CSV einfügen': 'Or paste JSON / CSV',
 } satisfies Catalog;

@@ -4775,6 +4775,27 @@ export const ERRORS_EN: Record<string, string> = {
   "Team-Chat": "Team chat",
   "Office (Dokumente, Tabellen, Präsentationen, PDF)": "Office (documents, spreadsheets, presentations, PDF)",
   "Einstellungen des Sub-Accounts": "Sub-account settings",
+  // property import / export (server/modules/object-schema.ts, server/services/property-io.ts)
+  "Format muss json oder csv sein": "Format must be json or csv",
+  "Ungültige XLSX-Datei (zu klein)": "Invalid XLSX file (too small)",
+  "Ungültige XLSX-Datei (kein ZIP-Archiv)": "Invalid XLSX file (not a ZIP archive)",
+  "Ungültige XLSX-Datei (defektes Inhaltsverzeichnis)": "Invalid XLSX file (corrupt central directory)",
+  "Ungültige XLSX-Datei (defekter ZIP-Eintrag)": "Invalid XLSX file (corrupt ZIP entry)",
+  "Ungültige XLSX-Datei (abgeschnittene Daten)": "Invalid XLSX file (truncated data)",
+  "Ungültige XLSX-Datei (workbook.xml fehlt)": "Invalid XLSX file (workbook.xml missing)",
+  "XLSX-Datei enthält keine Tabellenblätter": "XLSX file contains no worksheets",
+  "Keine passenden Tabellenblätter in der XLSX-Datei gefunden": "No matching worksheets found in the XLSX file",
+  "XLSX-Datei fehlt (fileBase64)": "XLSX file is missing (fileBase64)",
+  "Nicht unterstützte XLSX-Kompression (Methode {v0})": "Unsupported XLSX compression (method {v0})",
+  "CSV ist leer": "CSV is empty",
+  "Keine gültigen Eigenschaften in der CSV gefunden": "No valid properties found in CSV",
+  "Ungültiges JSON-Format für Eigenschaften": "Invalid JSON format for properties",
+  "JSON muss { objects } oder { groups, properties } enthalten": "JSON must contain { objects } or { groups, properties }",
+  "Import-Daten fehlen": "Import data is missing",
+  "Ungültiger Gruppenname": "Invalid group name",
+  "Unbekanntes Objekt: {v0}": "Unknown object: {v0}",
+  "Reservierter interner Name: {v0}": "Reserved internal name: {v0}",
+  "Gruppe nicht gefunden: {v0}": "Group not found: {v0}",
 };
 
 /** The English text of a German error message; unknown messages stay as they are. */

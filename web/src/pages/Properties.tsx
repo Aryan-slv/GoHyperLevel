@@ -1,7 +1,8 @@
 import { useT } from '../i18n';
 import { useState } from 'react';
 import { Icon } from '../icons';
-import { api } from '../api';
+import { api, currentLocation } from '../api';
+import { readCsvFile } from '../csv-file';
 import { act, Badge, Check, confirmAsk, Empty, Field, Input, Link, Modal, navigate, PageHead, pressable, Select, Spinner, Tabs, Textarea, useLoad } from '../ui';
 import { TYPE_LABELS, objIcon, refreshAssocTypes, useAssocTypes } from './ObjectKit';
 
@@ -83,6 +84,145 @@ function GroupModal({ object, group, onClose, onSaved }: { object: string; group
   );
 }
 
+function ExportPropertiesModal({ object, objects, onClose }: { object: string; objects: any[]; onClose: () => void }) {
+  const t = useT('panels');
+  const [scope, setScope] = useState(object);
+  const [format, setFormat] = useState<'json' | 'csv'>('json');
+  const currentPlural = objects.find((o) => o.key === object)?.plural ?? object;
+  const href = `/api/properties/export?object=${encodeURIComponent(scope)}&format=${format}&locationId=${encodeURIComponent(currentLocation())}`;
+  return (
+    <Modal
+      title={t('Eigenschaften exportieren')}
+      onClose={onClose}
+      footer={
+        <a className="btn" href={href} download onClick={onClose}>
+          <Icon name="download" />{' '}{t('Herunterladen')}
+        </a>
+      }
+    >
+      <div className="grid2">
+        <Field label={t('Umfang')}>
+          <Select value={scope} onChange={setScope} options={[[object, currentPlural], ['all', t('Alle Objekte')]]} />
+        </Field>
+        <Field label={t('Format')}>
+          <Select value={format} onChange={(v) => setFormat(v === 'csv' ? 'csv' : 'json')} options={[['json', t('JSON (Gruppen, Typen und Optionen)')], ['csv', t('CSV (Tabelle)')]]} />
+        </Field>
+      </div>
+    </Modal>
+  );
+}
+
+function ImportPropertiesModal({ object, objects, onClose, onSaved }: { object: string; objects: any[]; onClose: () => void; onSaved: () => void }) {
+  const t = useT('panels');
+  const [target, setTarget] = useState(object);
+  const [mode, setMode] = useState<'skip' | 'upsert'>('skip');
+  const [text, setText] = useState('');
+  const [fileBase64, setFileBase64] = useState('');
+  const [fileName, setFileName] = useState('');
+  const [res, setRes] = useState<any>(null);
+
+  const onFile = async (f?: File) => {
+    if (!f) {
+      setFileBase64('');
+      setText('');
+      setFileName('');
+      return;
+    }
+    setFileName(f.name);
+    if (f.name.toLowerCase().endsWith('.xlsx')) {
+      const dataUrl = await new Promise<string>((resolve) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(String(fr.result ?? ''));
+        fr.readAsDataURL(f);
+      });
+      setFileBase64(dataUrl);
+      setText('');
+    } else if (f.name.toLowerCase().endsWith('.csv')) {
+      setFileBase64('');
+      setText(await readCsvFile(f));
+    } else {
+      setFileBase64('');
+      setText(await f.text());
+    }
+  };
+
+  const runImport = async () => {
+    const payload = fileBase64
+      ? { object: target, format: 'xlsx', fileBase64, mode }
+      : { object: target, format: fileName.toLowerCase().endsWith('.csv') ? 'csv' : 'auto', content: text, mode };
+    const out = await act(() => api.post('/api/properties/import', payload), t('Import abgeschlossen'));
+    if (out) setRes(out);
+  };
+
+  return (
+    <Modal
+      title={t('Eigenschaften importieren')}
+      onClose={res ? onSaved : onClose}
+      footer={
+        res ? (
+          <button className="btn" onClick={onSaved}>
+            {t('Fertig')}
+          </button>
+        ) : (
+          <button className="btn" disabled={!fileBase64 && !text.trim()} onClick={runImport}>
+            <Icon name="upload" />{' '}{t('Importieren')}
+          </button>
+        )
+      }
+    >
+      {res ? (
+        <>
+          <p>
+            <strong>{t('{groups} Gruppen und {props} Eigenschaften angelegt', { groups: res.created_groups, props: res.created_properties })}</strong>
+          </p>
+          {(res.updated_groups > 0 || res.updated_properties > 0) && (
+            <p className="small">{t('{groups} Gruppen und {props} Eigenschaften aktualisiert', { groups: res.updated_groups, props: res.updated_properties })}</p>
+          )}
+          <p className="muted small">
+            {t('{existing} bereits vorhanden · {standard} Standardfelder · {dividers} Trennzeilen übersprungen', {
+              existing: res.skipped_existing ?? 0,
+              standard: res.skipped_standard ?? 0,
+              dividers: res.skipped_dividers ?? 0,
+            })}
+          </p>
+          {res.errors?.length > 0 && (
+            <div className="card" style={{ padding: 10, maxHeight: 160, overflow: 'auto' }}>
+              {res.errors.slice(0, 30).map((e: any, i: number) => (
+                <div key={i} className="small">
+                  [{e.object}] {e.label}: {e.error}
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <p className="muted small" style={{ marginTop: 0 }}>
+            {t('Unterstützt HyperLevel-JSON, Tabellen-CSV und Excel (.xlsx) mit Spaltenüberschriften als Gruppen. Mehrblättrige Dateien (Contacts / Opportunities) ordnen automatisch zu.')}
+          </p>
+          <div className="grid2">
+            <Field label={t('Ziel-Objekt')}>
+              <Select value={target} onChange={setTarget} options={objects.map((o) => [o.key, o.plural] as [string, string])} />
+            </Field>
+            <Field label={t('Bei Duplikaten')}>
+              <Select value={mode} onChange={(v) => setMode(v === 'upsert' ? 'upsert' : 'skip')} options={[['skip', t('Vorhandene überspringen')], ['upsert', t('Vorhandene aktualisieren')]]} />
+            </Field>
+          </div>
+          <Field label={t('Datei (.json, .csv, .xlsx)')}>
+            <input type="file" accept=".json,.csv,.xlsx,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => void onFile(e.target.files?.[0])} />
+            {fileBase64 && <div className="muted small" style={{ marginTop: 4 }}>{fileName}</div>}
+          </Field>
+          {!fileBase64 && (
+            <Field label={t('Oder JSON / CSV einfügen')}>
+              <Textarea value={text} onChange={setText} rows={5} placeholder={'{"groups":[],"properties":[]}'} />
+            </Field>
+          )}
+        </>
+      )}
+    </Modal>
+  );
+}
+
 function AssocLabels({ object, objects }: { object: string; objects: any[] }) {
   const t = useT('panels');
   const types = useAssocTypes();
@@ -147,6 +287,12 @@ export function Properties({ object: initial }: { object?: string }) {
   return (
     <>
       <PageHead title={t('Eigenschaften')} sub={t('Eigene Felder für Kontakte, Firmen, Deals und eigene Objekte – mit Gruppen und Verknüpfungs-Labels')}>
+        <button className="btn secondary" data-tour="props-import" onClick={() => setModal({ kind: 'import' })}>
+          <Icon name="upload" />{' '}{t('Import')}
+        </button>
+        <button className="btn secondary" data-tour="props-export" onClick={() => setModal({ kind: 'export' })}>
+          <Icon name="download" />{' '}{t('Export')}
+        </button>
         <Link to="objects" className="btn secondary">
           <Icon name="objects" />{' '}{t('Objekte')}
         </Link>
@@ -232,6 +378,8 @@ export function Properties({ object: initial }: { object?: string }) {
       </div>
       {modal?.kind === 'prop' && <PropertyModal object={obj.key} prop={modal.prop} groups={groups} contact={contact} onClose={() => setModal(null)} onSaved={() => (setModal(null), reload())} />}
       {modal?.kind === 'group' && <GroupModal object={obj.key} group={modal.group} onClose={() => setModal(null)} onSaved={() => (setModal(null), reload())} />}
+      {modal?.kind === 'export' && <ExportPropertiesModal object={obj.key} objects={objects} onClose={() => setModal(null)} />}
+      {modal?.kind === 'import' && <ImportPropertiesModal object={obj.key} objects={objects} onClose={() => setModal(null)} onSaved={() => (setModal(null), reload())} />}
     </>
   );
 }

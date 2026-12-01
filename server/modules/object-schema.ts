@@ -1,6 +1,6 @@
 import type { App, Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
-import { HttpError, bad, notFound, str, type Ctx } from '../core/http.js';
+import { HttpError, bad, notFound, str, text, type Ctx } from '../core/http.js';
 import { id, now } from '../core/util.js';
 import {
   BUILTIN_OBJECTS,
@@ -14,6 +14,12 @@ import {
   type ObjectInfo,
   type PropertyDef,
 } from '../services/objects.js';
+import {
+  exportPropertiesPayload,
+  formatPropertiesCsv,
+  importPropertyBundles,
+  parsePropertyImportInput,
+} from '../services/property-io.js';
 import { hiddenUser } from '../core/permissions.js';
 
 /**
@@ -250,6 +256,34 @@ export const objectSchemaModule: Module = {
         groups,
         properties: props.map((p) => ({ ...p, standard: false })),
       };
+    });
+
+    router.get('/api/properties/export', 'location', (ctx) => {
+      const only = ctx.query.get('object') || undefined;
+      const format = (ctx.query.get('format') || 'json').toLowerCase();
+      if (!['json', 'csv'].includes(format)) throw bad('Format muss json oder csv sein');
+      const payload = exportPropertiesPayload(db, ctx.locationId, objects(ctx.locationId), only);
+      const scope = only && only !== 'all' ? only.replace(/[^a-z0-9_-]/gi, '') || 'object' : 'all';
+      if (format === 'csv') {
+        const out = text(formatPropertiesCsv(payload), 'text/csv; charset=utf-8');
+        out.headers['content-disposition'] = `attachment; filename="properties-${scope}.csv"`;
+        return out;
+      }
+      const out = text(JSON.stringify(payload, null, 2), 'application/json; charset=utf-8');
+      out.headers['content-disposition'] = `attachment; filename="properties-${scope}.json"`;
+      return out;
+    });
+
+    router.post('/api/properties/import', 'location', (ctx) => {
+      const bundles = parsePropertyImportInput({
+        object: ctx.body?.object,
+        format: ctx.body?.format,
+        data: ctx.body?.data,
+        content: ctx.body?.content,
+        fileBase64: ctx.body?.fileBase64,
+      });
+      const mode = ctx.body?.mode === 'upsert' ? 'upsert' : 'skip';
+      return importPropertyBundles(db, ctx.locationId, objects(ctx.locationId), bundles, { mode });
     });
 
     const groupExists = (loc: string, obj: string, key: string) => !key || !!db.get('SELECT id FROM property_groups WHERE location_id = ? AND object_key = ? AND key = ?', loc, obj, key);

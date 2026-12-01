@@ -37,6 +37,7 @@
     "typecheck": "tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.scripts.json --noEmit",
     "test": "vitest run",
     "import:ghl": "node --no-warnings --import tsx server/cli/import-ghl.ts",
+    "seed:ghl-fields": "node --no-warnings --import tsx scripts/seed-ghl-fields.ts",
     "demo:seed": "node --no-warnings --import tsx scripts/demo-seed.ts",
     "perf:seed": "node --no-warnings --import tsx scripts/perf-seed.ts",
     "perf:bench": "node scripts/perf-bench.mjs",
