@@ -27,7 +27,7 @@ export interface Store {
   commit(files: { path: string; text: string }[], message: string, guard: { path: string; sha: string | null; author: string }): Promise<'ok' | 'conflict' | 'busy'>;
 }
 
-/** The repository over GitHub's API. */
+/** The repository over GitHub's API. An empty branch reads the repository's default branch. */
 export function githubStore(token: string, repo: string, branch: string, fetchImpl: typeof fetch = fetch): Store {
   const api = async (path: string, init: { method?: string; body?: unknown } = {}): Promise<any> => {
     let res: Response;
@@ -50,7 +50,7 @@ export function githubStore(token: string, repo: string, branch: string, fetchIm
   const encode = (p: string) => p.split('/').map(encodeURIComponent).join('/');
   const getFile: Store['getFile'] = async (path) => {
     try {
-      const file = await api(`/contents/${encode(path)}?ref=${encodeURIComponent(branch)}`);
+      const file = await api(`/contents/${encode(path)}${branch ? `?ref=${encodeURIComponent(branch)}` : ''}`);
       let content = String(file.content ?? '');
       // Above 1 MB the contents API answers with an empty content: the blob API has it.
       if (!content && file.sha) content = String((await api(`/git/blobs/${file.sha}`)).content ?? '');
@@ -137,8 +137,17 @@ window.fetch=function(url,init){var path=String(url);if(path!=='/api/save'&&path
 return new Promise(function(resolve){var id=++seq;waiting[id]=function(m){resolve({status:m.status,ok:m.status<400,json:function(){return Promise.resolve(m.body)}})};
 window.parent.postMessage({type:'landcomps:ask',id:id,action:path==='/api/save'?'save':'pull',body:init&&init.body?JSON.parse(init.body):null},'*')})}})();</script>`;
 
+/**
+ * The report asks "your name" before saving and keeps it in localStorage, which a sandboxed frame does not have. It is
+ * the signed-in person here: the report finds the name stored, and the question answers itself.
+ */
+const signedIn = (name: string) =>
+  `<script>(function(){var who=${JSON.stringify(name).replace(/</g, '\\u003c')},kept={'landcomps:name':who};
+try{Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:function(k){return Object.prototype.hasOwnProperty.call(kept,k)?kept[k]:null},setItem:function(k,v){if(k!=='landcomps:name')kept[k]=String(v)},removeItem:function(k){delete kept[k]}}})}catch(e){}
+var ask=window.prompt;window.prompt=function(text,value){return /^Your name/.test(String(text))?who:ask.call(window,text,value)}})();</script>`;
+
 /** The report page: the template filled with the parcel's data and the team's work on it. */
-export function renderReport(template: string, data: Record<string, any>, work: Record<string, any> | null): string {
+export function renderReport(template: string, data: Record<string, any>, work: Record<string, any> | null, userName = ''): string {
   const merged: Record<string, any> = { ...data };
   if (work) {
     for (const k of ['notes', 'uiState', 'version', 'savedAt', 'savedBy', 'author', 'versionHistory', 'driveUrl', 'parcelKey']) if (work[k] !== undefined) merged[k] = work[k];
@@ -151,9 +160,10 @@ export function renderReport(template: string, data: Record<string, any>, work: 
     .replace(/__APN__/g, () => escapeHtml(String(subject.apn ?? '')))
     .replace(/__COUNTY__/g, () => escapeHtml(String(subject.county ?? '')));
   const head = html.search(/<head[^>]*>/i);
-  if (head < 0) return BRIDGE + html;
+  const inject = BRIDGE + (userName ? signedIn(userName) : '');
+  if (head < 0) return inject + html;
   const end = html.indexOf('>', head) + 1;
-  return html.slice(0, end) + BRIDGE + html.slice(end);
+  return html.slice(0, end) + inject + html.slice(end);
 }
 
 const REPORT_CSP = [
@@ -177,6 +187,15 @@ interface Config {
   token_enc: string;
   token_hint: string;
 }
+
+/**
+ * The report template in its repository: on the connection's branch if it is there, else on that repository's default branch –
+ * the data and the template need not use the same branch name.
+ */
+const templateStore = (token: string, repo: string, branch: string, fetchImpl?: typeof fetch): Store => {
+  const chosen = githubStore(token, repo, branch, fetchImpl);
+  return { ...chosen, getFile: async (path) => (await chosen.getFile(path)) ?? (await githubStore(token, repo, '', fetchImpl).getFile(path)) };
+};
 
 export const landCompsModule: Module = {
   name: 'land-comps',
@@ -204,7 +223,7 @@ export const landCompsModule: Module = {
       if (!c) throw new HttpError(409, 'Land Comps ist noch nicht verbunden');
       const token = openIfSealed(app, c.token_enc);
       const fetchImpl = (app.services as Record<string, any>).landCompsFetch as typeof fetch | undefined;
-      return { data: githubStore(token, c.repo, c.branch, fetchImpl), code: githubStore(token, c.code_repo, c.branch, fetchImpl), key: `${c.code_repo}@${c.branch}` };
+      return { data: githubStore(token, c.repo, c.branch, fetchImpl), code: templateStore(token, c.code_repo, c.branch, fetchImpl), key: `${c.code_repo}@${c.branch}` };
     };
     const template = async (loc: string) => {
       const s = stores(loc);
@@ -235,7 +254,7 @@ export const landCompsModule: Module = {
       const fetchImpl = (app.services as Record<string, any>).landCompsFetch as typeof fetch | undefined;
       const list = await githubStore(token, repo, branch, fetchImpl).getFile('index.json');
       if (!list) throw bad(`Daten-Repository ${repo}: index.json nicht gefunden – Name, Branch und Zugriff des Tokens prüfen`);
-      const tpl = await githubStore(token, codeRepo, branch, fetchImpl).getFile(TEMPLATE_PATH);
+      const tpl = await templateStore(token, codeRepo, branch, fetchImpl).getFile(TEMPLATE_PATH);
       if (!tpl) throw bad(`Vorlagen-Repository ${codeRepo}: ${TEMPLATE_PATH} nicht gefunden – Name, Branch und Zugriff des Tokens prüfen`);
     };
 
@@ -326,7 +345,7 @@ export const landCompsModule: Module = {
         __raw: true,
         status: 200,
         headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': REPORT_CSP, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' },
-        body: renderReport(tpl, parsed, parseJson(work?.text, null)),
+        body: renderReport(tpl, parsed, parseJson(work?.text, null), (ctx.user?.name || ctx.user?.email || '').slice(0, 60)),
       } satisfies RawResult;
     });
 

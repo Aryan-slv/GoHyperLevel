@@ -109,6 +109,7 @@ export const MODULE_SECTIONS: { id: string; label: string; modules: [route: stri
       ['objects', 'Objekte'],
       ['opportunities', 'Opportunities'],
       ['sales', 'Vertrieb'],
+      ['land-comps', 'Land Comps'],
       ['tasks', 'Aufgaben'],
       ['pm', 'Projektplanung'],
       ['time', 'Zeiterfassung'],

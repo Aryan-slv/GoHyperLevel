@@ -17,6 +17,9 @@ const github = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
   const path = rest.join('/');
   const body = init.body ? JSON.parse(String(init.body)) : undefined;
   if (path.startsWith('contents/')) {
+    // The template repository's only branch is not called like the data repository's.
+    const ref = url.searchParams.get('ref');
+    if (ref && ref !== (repo === 'code' ? 'web-app' : 'main')) return reply(404, {});
     const key = `${owner}/${repo}:${decodeURIComponent(path.slice(9))}`;
     const text = files.get(key);
     if (text === undefined) return reply(404, {});
@@ -69,6 +72,11 @@ describe('Land Comps', () => {
     expect(r.data).toMatchObject({ configured: true, repo: 'ada/comps', token_hint: '…1234' });
     expect(JSON.stringify(r.data)).not.toContain('ghp_test');
     expect(t.app.db.get<{ token_enc: string }>('SELECT token_enc FROM land_comps_config')!.token_enc).not.toContain('ghp_test');
+    // The two repositories mixed up (the data one twice): refused with the reason, nothing changed.
+    const mixed = await t.api.put('/api/land-comps/config', { ...connect, code_repo: 'ada/comps' });
+    expect(mixed.status).toBe(400);
+    expect(mixed.data.error).toMatch(/report_template/);
+    expect((await t.api.get('/api/land-comps/config')).data.code_repo).toBe('ada/code');
     // Another repository needs the token again: a stored one is not sent somewhere new.
     expect((await t.api.put('/api/land-comps/config', { ...connect, repo: 'eve/other', token: '' })).status).toBe(400);
   });
@@ -164,5 +172,19 @@ describe('the save hand-off of the sandboxed report', () => {
     expect(answer.status).toBe(200);
     expect(await answer.json()).toEqual({ ok: true, version: 2 });
     expect(passed).toEqual(['https://example.test/tile']);
+  });
+});
+
+describe('who is saving', () => {
+  it('answers the name question with the signed-in person, without a pop-up', () => {
+    const html = renderReport('<html><head></head><body></body></html>', {}, null, 'Ada </script> Byron');
+    const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][1]![1]!;
+    const asked: string[] = [];
+    const window: any = { prompt: (q: string) => (asked.push(q), 'typed') };
+    new Function('window', script)(window);
+    expect(window.localStorage.getItem('landcomps:name')).toBe('Ada </script> Byron');
+    expect(window.prompt('Your name, so the team can see who saved this:')).toBe('Ada </script> Byron');
+    expect(window.prompt('Something else?')).toBe('typed');
+    expect(asked).toEqual(['Something else?']);
   });
 });
