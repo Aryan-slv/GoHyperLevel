@@ -49,12 +49,10 @@ function PropertyModal({ object, prop, groups, contact, onClose, onSaved }: { ob
       <Field label={t('Beschreibung')} hint={t('Erscheint als Hilfe unter dem Feld')}>
         <Input value={p.description} onChange={(v) => setP({ ...p, description: v })} />
       </Field>
-      {!contact && (
-        <div className="row">
-          <Check checked={p.required} onChange={(v) => setP({ ...p, required: v })} label={t('Pflichtfeld')} />
-          {!['checkbox', 'multiselect', 'textarea', 'file'].includes(p.type) && <Check checked={p.unique} onChange={(v) => setP({ ...p, unique: v })} label={t('Eindeutig (keine zwei Datensätze mit gleichem Wert)')} />}
-        </div>
-      )}
+      <div className="row">
+        <Check checked={p.required} onChange={(v) => setP({ ...p, required: v })} label={t('Pflichtfeld')} />
+        {!['checkbox', 'multiselect', 'textarea', 'file'].includes(p.type) && <Check checked={p.unique} onChange={(v) => setP({ ...p, unique: v })} label={t('Eindeutig (keine zwei Datensätze mit gleichem Wert)')} />}
+      </div>
       {contact && <p className="muted small">{t('Kontakt-Eigenschaften sind die eigenen Felder der Kontakte – Platzhalter')}{' '}{'{{contact.custom.<interner name>}}'}.</p>}
     </Modal>
   );
@@ -278,6 +276,10 @@ export function Properties({ object: initial }: { object?: string }) {
   const [openMap, setOpenMap] = useState<Record<string, boolean>>({});
   const [modal, setModal] = useState<any>(null);
   const [showStd, setShowStd] = useState(false);
+  // Select mode: ids of the ticked fields and folders.
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [pickedGroups, setPickedGroups] = useState<Set<string>>(new Set());
   if (!meta.data) return <Spinner />;
   const objects: any[] = meta.data.objects;
   const obj = objects.find((o) => o.key === object) ?? objects[0];
@@ -345,6 +347,43 @@ export function Properties({ object: initial }: { object?: string }) {
 
   const showStdFolder = !groupFilter && (!query || standard.length > 0);
 
+  const clearPicks = () => (setPicked(new Set()), setPickedGroups(new Set()));
+  const chosen: any[] = allObjProps.filter((p: any) => picked.has(p.id));
+  const chosenGroups: any[] = groups.filter((g: any) => pickedGroups.has(g.id));
+  const filtered = !!query || !!groupFilter;
+  const toggled = (set: Set<string>, ids: string[], on: boolean) => {
+    const next = new Set(set);
+    for (const i of ids) on ? next.add(i) : next.delete(i);
+    return next;
+  };
+  /** Ticks what is on screen; a folder itself only while no search or filter hides part of it. */
+  const pickSections = (list: Section[], on: boolean) => {
+    setPicked((s) => toggled(s, list.flatMap((x) => x.list.map((p: any) => p.id)), on));
+    if (!filtered || !on) setPickedGroups((s) => toggled(s, list.flatMap((x) => (x.group ? [x.group.id] : [])), on));
+  };
+  const pickField = (p: any, on: boolean) => {
+    setPicked((s) => toggled(s, [p.id], on));
+    // A folder is no longer wholly selected once one of its fields is unticked.
+    const g = groups.find((x: any) => x.key === p.group_key);
+    if (!on && g) setPickedGroups((s) => toggled(s, [g.id], false));
+  };
+  const shown = sections.flatMap((s) => s.list);
+  const allShown = shown.length > 0 && shown.every((p: any) => picked.has(p.id));
+
+  const deleteFields = async () => {
+    const n = chosen.length;
+    const names = chosen.slice(0, 5).map((p) => p.label).join(', ') + (n > 5 ? ', …' : '');
+    const what = contact ? t('Die Werte bleiben an den Kontakten gespeichert.') : t('Die gespeicherten Werte werden endgültig entfernt.');
+    if (!confirmAsk(`${t('{n} Eigenschaften löschen?', { n })}\n${names}\n\n${what}`)) return;
+    if (n > 20 && window.prompt(t('Zum Bestätigen die Zahl {n} eintippen.', { n }))?.trim() !== String(n)) return;
+    if (await act(() => api.post('/api/properties/bulk-delete', { ids: chosen.map((p) => p.id) }), t('Gelöscht'))) (setPicked(new Set()), reload());
+  };
+  const deleteGroups = async () => {
+    const n = chosenGroups.length;
+    if (!confirmAsk(`${t('{n} Gruppen löschen? Die Eigenschaften bleiben (ohne Gruppe).', { n })}\n${chosenGroups.map((g) => g.label).join(', ')}`)) return;
+    if (await act(() => api.post('/api/properties/bulk-delete', { group_ids: chosenGroups.map((g) => g.id) }), t('Gelöscht'))) (setPickedGroups(new Set()), setGroupFilter(''), reload());
+  };
+
   return (
     <>
       <PageHead title={t('Eigenschaften')} sub={t('Eigene Felder für Kontakte, Firmen, Deals und eigene Objekte – mit Gruppen und Verknüpfungs-Labels')}>
@@ -358,7 +397,7 @@ export function Properties({ object: initial }: { object?: string }) {
           <Icon name="objects" />{' '}{t('Objekte')}
         </Link>
       </PageHead>
-      <Tabs tabs={objects.map((o) => [o.key, t(o.plural)] as [string, string])} value={obj.key} onChange={(k) => (setObject(k), setGroupFilter(''), navigate(`properties/${k}`))} />
+      <Tabs tabs={objects.map((o) => [o.key, t(o.plural)] as [string, string])} value={obj.key} onChange={(k) => (setObject(k), setGroupFilter(''), clearPicks(), navigate(`properties/${k}`))} />
       <div className="row props-layout">
         <div className="grow" style={{ flex: '3 1 520px', minWidth: 0 }}>
           <div className="row list-tools props-tools" data-tour="props-tools">
@@ -391,6 +430,11 @@ export function Properties({ object: initial }: { object?: string }) {
                 {anyOpen ? t('Alle zuklappen') : t('Alle aufklappen')}
               </button>
             )}
+            {(groups.length > 0 || allObjProps.length > 0) && (
+              <button type="button" className="btn secondary" aria-pressed={selecting} onClick={() => (setSelecting(!selecting), clearPicks())}>
+                {selecting ? t('Auswahl beenden') : t('Auswählen')}
+              </button>
+            )}
             <button className="btn secondary" data-tour="props-new-group" onClick={() => setModal({ kind: 'group' })}>
               {t('+ Gruppe')}
             </button>
@@ -398,6 +442,21 @@ export function Properties({ object: initial }: { object?: string }) {
               {t('+ Eigenschaft')}
             </button>
           </div>
+
+          {selecting && (
+            <div className="row list-tools" style={{ alignItems: 'center', gap: 12 }}>
+              <Check checked={allShown} onChange={(on) => pickSections(sections, on)} label={t('Alle angezeigten auswählen ({n})', { n: shown.length })} />
+              <span className="muted small grow" role="status">
+                {t('{fields} Eigenschaften, {groups} Gruppen gewählt', { fields: chosen.length, groups: chosenGroups.length })}
+              </span>
+              <button type="button" className="btn small danger" disabled={!chosen.length} onClick={deleteFields}>
+                {t('Eigenschaften löschen ({n})', { n: chosen.length })}
+              </button>
+              <button type="button" className="btn small secondary" disabled={!chosenGroups.length} onClick={deleteGroups}>
+                {t('Nur Gruppen löschen ({n})', { n: chosenGroups.length })}
+              </button>
+            </div>
+          )}
 
           <div className={`props-folders${view === 'grid' ? ' grid' : ''}`} data-tour="props-table">
             {sections.map((s) => (
@@ -407,6 +466,11 @@ export function Properties({ object: initial }: { object?: string }) {
                 list={s.list}
                 total={s.total}
                 filtered={!!query}
+                selecting={selecting}
+                picked={picked}
+                groupPicked={!!s.group && pickedGroups.has(s.group.id)}
+                onPickFolder={(on) => pickSections([s], on)}
+                onPickField={pickField}
                 open={isFolderOpen(s.key)}
                 onToggle={() => toggleFolder(s.key)}
                 view={view}
@@ -519,6 +583,11 @@ function PropFolder({
   list,
   total,
   filtered,
+  selecting,
+  picked,
+  groupPicked,
+  onPickFolder,
+  onPickField,
   open,
   onToggle,
   view,
@@ -531,6 +600,11 @@ function PropFolder({
   list: any[];
   total: number;
   filtered: boolean;
+  selecting: boolean;
+  picked: Set<string>;
+  groupPicked: boolean;
+  onPickFolder: (on: boolean) => void;
+  onPickField: (p: any, on: boolean) => void;
   open: boolean;
   onToggle: () => void;
   view: 'list' | 'grid';
@@ -542,9 +616,17 @@ function PropFolder({
   const t = useT('panels');
   const title = group ? group.label : t('Ohne Gruppe');
   const countLabel = filtered && list.length !== total ? `${list.length} / ${total}` : String(list.length);
+  const folderPicked = list.length ? list.every((p) => picked.has(p.id)) && (!group || filtered || groupPicked) : groupPicked;
+  const press = (p: any) => (selecting ? onPickField(p, !picked.has(p.id)) : onEdit(p));
+  const box = (p: any) => (
+    <input type="checkbox" checked={picked.has(p.id)} aria-label={t('{name} auswählen', { name: p.label })} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => onPickField(p, e.target.checked)} />
+  );
   return (
     <div className={`props-folder${open ? ' open' : ''}`}>
       <div className="props-folder-head">
+        {selecting && (group || list.length > 0) && (
+          <input type="checkbox" style={{ marginLeft: 12 }} checked={folderPicked} aria-label={t('{name} auswählen', { name: title })} onChange={(e) => onPickFolder(e.target.checked)} />
+        )}
         <button type="button" className="props-folder-toggle" aria-expanded={open} onClick={onToggle}>
           <Icon name={open ? 'chevronDown' : 'chevronRight'} size={16} />
           <span className="props-folder-icon">
@@ -575,6 +657,7 @@ function PropFolder({
               <table className="t props-table">
                 <thead>
                   <tr>
+                    {selecting && <th style={{ width: 32 }}></th>}
                     <th>{t('Bezeichnung')}</th>
                     <th>{t('Interner Name')}</th>
                     <th>{t('Typ')}</th>
@@ -584,7 +667,8 @@ function PropFolder({
                 </thead>
                 <tbody>
                   {list.map((p) => (
-                    <tr key={p.id} className="click" {...pressable(() => onEdit(p))}>
+                    <tr key={p.id} className="click" {...pressable(() => press(p))}>
+                      {selecting && <td>{box(p)}</td>}
                       <td>
                         <strong>{p.label}</strong>
                         {p.description && <div className="muted small">{p.description}</div>}
@@ -617,8 +701,9 @@ function PropFolder({
           ) : (
             <div className="props-field-grid">
               {list.map((p) => (
-                <div key={p.id} className="props-field-card" {...pressable(() => onEdit(p))}>
+                <div key={p.id} className="props-field-card" {...pressable(() => press(p))}>
                   <div className="props-field-top">
+                    {selecting && box(p)}
                     <div className="props-field-label">{p.label}</div>
                     <div className="props-folder-actions" onClick={(e) => e.stopPropagation()}>
                       <button className="icon-btn" aria-label={t('{name} bearbeiten', { name: p.label })} onClick={() => onEdit(p)}>

@@ -125,6 +125,15 @@ function ImportCsv({ onClose, onDone }: { onClose: () => void; onDone: () => voi
           )}
           <br />
           <span className="muted">{t('Erkannte Spalten: {list}', { list: res.mapped.join(', ') })}</span>
+          {res.errors?.length > 0 && (
+            <div className="card" style={{ padding: 10, marginTop: 10 }}>
+              {res.errors.map((e: any) => (
+                <div key={e.row} className="small">
+                  {t('Zeile {row}: {error}', { row: e.row, error: e.error })}
+                </div>
+              ))}
+            </div>
+          )}
         </p>
       ) : (
         <>
@@ -607,7 +616,7 @@ export function ContactDetail({ id }: { id: string }) {
                   render={(list) => (
                     <>
                 {list.map((f) => (
-                  <Field key={f.id} label={f.label}>
+                  <Field key={f.id} label={f.required || f.is_required ? `${f.label} *` : f.label} hint={f.description || undefined}>
                     {f.type === 'select' ? (
                       <Select value={edit.custom[f.key]} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} placeholder="–" options={f.options} />
                     ) : f.type === 'textarea' ? (

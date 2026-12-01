@@ -671,3 +671,61 @@ describe('imports and reports', () => {
     expect(bySize.error, JSON.stringify(bySize)).toBeUndefined();
   });
 });
+
+describe('contact required, unique, help & import enforcement', () => {
+  it('supports required, unique, description on contact properties and checks them on create, update, and import', async () => {
+    const p1 = (await t.api.post('/api/properties', {
+      object: 'contact',
+      label: 'Kundennummer',
+      type: 'text',
+      description: 'Eindeutige Kunden-ID',
+      required: true,
+      unique: true,
+    })).data;
+    expect(p1).toMatchObject({ object_key: 'contact', key: 'kundennummer', required: true, unique: true, description: 'Eindeutige Kunden-ID' });
+
+    // Missing required property on create → 400
+    const missing = await t.api.post('/api/contacts', { first_name: 'No', email: 'no-cust@example.com' });
+    expect(missing.status).toBe(400);
+    expect(missing.data.error).toMatch(/Pflichtfeld/);
+
+    // Valid create
+    const c1 = (await t.api.post('/api/contacts', { first_name: 'One', email: 'one@example.com', custom: { kundennummer: 'KD-100' } })).data;
+    expect(c1.created).toBe(true);
+
+    // Duplicate unique property on create → 400
+    const dup = await t.api.post('/api/contacts', { first_name: 'Two', email: 'two@example.com', custom: { kundennummer: 'KD-100' } });
+    expect(dup.status).toBe(400);
+    expect(dup.data.error).toMatch(/eindeutig/);
+
+    // Duplicate unique property on patch → 400
+    const c2 = (await t.api.post('/api/contacts', { first_name: 'Two', email: 'two@example.com', custom: { kundennummer: 'KD-200' } })).data;
+    const dupPatch = await t.api.patch(`/api/contacts/${c2.id}`, { custom: { kundennummer: 'KD-100' } });
+    expect(dupPatch.status).toBe(400);
+    expect(dupPatch.data.error).toMatch(/eindeutig/);
+
+    // CSV import checks required & unique (both against DB and within same CSV batch)
+    const imp = await t.api.post('/api/contacts/import', {
+      csv: [
+        'Vorname,E-Mail,kundennummer',
+        'Valid,imp1@example.com,KD-300',
+        'MissingReq,imp2@example.com,',
+        'DupDb,imp3@example.com,KD-100',
+        'DupBatch,imp4@example.com,KD-300',
+      ].join('\n'),
+    });
+    expect(imp.data).toMatchObject({ created: 1, updated: 0, skipped: 3 });
+    expect(imp.data.errors).toHaveLength(3);
+    expect(imp.data.errors[0].error).toMatch(/Pflichtfeld/);
+    expect(imp.data.errors[1].error).toMatch(/eindeutig/);
+    expect(imp.data.errors[2].error).toMatch(/eindeutig/);
+
+    // Export & re-import properties preserves required + unique for contact
+    const exp = (await t.api.get('/api/properties/export?object=contact')).data;
+    const exportedProp = exp.objects.contact.properties.find((p: any) => p.key === 'kundennummer');
+    expect(exportedProp).toMatchObject({ required: true, unique: true, description: 'Eindeutige Kunden-ID' });
+
+    // Clean up required field so later tests (if any) aren't blocked
+    await t.api.del(`/api/properties/${p1.id}`);
+  });
+});

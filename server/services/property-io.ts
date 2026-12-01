@@ -533,8 +533,8 @@ export function exportPropertiesPayload(
               options: parseOptions(f.options),
               group_key: String(f.group_key ?? ''),
               description: String(f.description ?? ''),
-              required: false,
-              unique: false,
+              required: !!f.is_required,
+              unique: !!f.is_unique,
               position: Number(f.position) || 0,
             }))
         : db
@@ -717,7 +717,16 @@ export function importPropertyBundles(
             db.update(
               'custom_fields',
               existing.id,
-              { label: def.label, type: def.type, options: def.options, position: def.position, group_key: def.group_key, description: def.description },
+              {
+                label: def.label,
+                type: def.type,
+                options: def.options,
+                position: def.position,
+                group_key: def.group_key,
+                description: def.description,
+                is_required: def.required ? 1 : 0,
+                is_unique: def.unique ? 1 : 0,
+              },
               locationId,
             );
           } else {
@@ -756,6 +765,8 @@ export function importPropertyBundles(
             position: pos,
             group_key: def.group_key,
             description: def.description,
+            is_required: def.required ? 1 : 0,
+            is_unique: def.unique ? 1 : 0,
             created_at: now(),
           };
           db.insert('custom_fields', row);

@@ -219,4 +219,5 @@ export default {
   'Alle {n} passenden Kontakte sind ausgewählt.': 'All {n} matching contacts are selected.',
   'Alle {n} passenden Kontakte auswählen': 'Select all {n} matching contacts',
   'Auswahl aufheben': 'Clear selection',
+  'Zeile {row}: {error}': 'Row {row}: {error}',
 } satisfies Catalog;

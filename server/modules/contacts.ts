@@ -97,10 +97,33 @@ export const contactsModule: Module = {
       return { ids: findContacts(app, ctx.locationId, { ...listFilter(ctx), idsOnly: true }).ids };
     });
 
+    const validateContactCustom = (loc: string, custom: unknown, opts: { partial?: boolean; current?: Record<string, unknown>; recordId?: string } = {}) => {
+      const schema = app.services.objectSchema;
+      if (!schema) return (custom && typeof custom === 'object' ? custom : {}) as Record<string, unknown>;
+      return schema.validate(loc, 'contact', custom ?? {}, opts);
+    };
+
+    const existingForInput = (loc: string, input: Record<string, any>) => {
+      if (input.id) {
+        const byId = getContact(app, loc, String(input.id));
+        if (byId) return byId;
+      }
+      const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
+      if (email) {
+        const byEmail = parseJson(db.get('SELECT * FROM contacts WHERE location_id = ? AND email = ?', loc, email), ['tags', 'custom']);
+        if (byEmail) return byEmail;
+      }
+      const phone = typeof input.phone === 'string' ? input.phone.trim() : '';
+      if (phone) return parseJson(db.get('SELECT * FROM contacts WHERE location_id = ? AND phone = ?', loc, phone), ['tags', 'custom']);
+      return undefined;
+    };
+
     router.post('/api/contacts', 'location', (ctx) => {
       const b = ctx.body;
       if (!b.email && !b.phone && !b.first_name && !b.last_name && !b.name) throw bad('Name, E-Mail oder Telefon angeben');
-      const { contact, created } = upsertContact(app, ctx.locationId, b, { source: ctx.viaApiKey ? 'API' : 'manuell' });
+      const ex = existingForInput(ctx.locationId, b);
+      const custom = validateContactCustom(ctx.locationId, b.custom ?? {}, ex ? { partial: true, current: ex.custom, recordId: ex.id } : { partial: false });
+      const { contact, created } = upsertContact(app, ctx.locationId, { ...b, custom }, { source: ctx.viaApiKey ? 'API' : 'manuell' });
       // `consent` in the body (true or { channels, purposes, doi, text, proof_url, note }): the yes goes into the consent ledger (modules/consent.ts).
       if (b.consent) app.services.consent?.captureApi?.(ctx, ctx.locationId, contact.id, b.consent);
       return { ...contact, created };
@@ -141,9 +164,10 @@ export const contactsModule: Module = {
       let created = 0;
       let updated = 0;
       let skipped = 0;
+      const errors: { row: number; error: string }[] = [];
       const touched: string[] = [];
       db.tx(() => {
-        for (const row of rows.slice(1)) {
+        rows.slice(1).forEach((row, idx) => {
           const input: Record<string, any> = { custom: {} };
           for (const [i, field] of Object.entries(mapping)) {
             const v = row[Number(i)]?.trim();
@@ -154,16 +178,23 @@ export const contactsModule: Module = {
           }
           if (!input.email && !input.phone && !input.first_name && !input.name) {
             skipped++;
-            continue;
+            return;
           }
-          const r = upsertContact(app, ctx.locationId, input, { source: 'CSV-Import', tags: extraTags, quiet: !ctx.body.triggerWorkflows });
-          r.created ? created++ : updated++;
-          touched.push(r.contact.id);
-        }
+          try {
+            const ex = existingForInput(ctx.locationId, input);
+            input.custom = validateContactCustom(ctx.locationId, input.custom, ex ? { partial: true, current: ex.custom, recordId: ex.id } : { partial: false });
+            const r = upsertContact(app, ctx.locationId, input, { source: 'CSV-Import', tags: extraTags, quiet: !ctx.body.triggerWorkflows });
+            r.created ? created++ : updated++;
+            touched.push(r.contact.id);
+          } catch (e) {
+            if (errors.length < 50) errors.push({ row: idx + 2, error: (e as Error).message });
+            skipped++;
+          }
+        });
       });
       // Consent of the imported contacts (modules/consent.ts): `consent` = legacy (default: no proof, "Altbestand"), confirmed (proven elsewhere, `consent_note` says how) or doi.
       const consent = app.services.consent?.importBatch?.(ctx.locationId, touched, { mode: ctx.body.consent, note: str(ctx.body.consent_note, 'Nachweis', { max: 1000 }), label: str(ctx.body.source_label, 'Quelle', { max: 120 }) || 'CSV-Import', actor: ctx.user?.id });
-      return { created, updated, skipped, mapped: Object.values(mapping), ...(consent ? { consent } : {}) };
+      return { created, updated, skipped, errors, mapped: Object.values(mapping), ...(consent ? { consent } : {}) };
     });
 
     router.post('/api/contacts/bulk', 'location', (ctx) => {
@@ -208,7 +239,15 @@ export const contactsModule: Module = {
       const patch: Record<string, any> = {};
       for (const k of CONTACT_FIELDS) if (b[k] !== undefined) patch[k] = b[k] === null ? null : String(b[k]).trim();
       if (patch.email !== undefined) patch.email = String(patch.email).toLowerCase();
-      if (b.custom && typeof b.custom === 'object') patch.custom = { ...c.custom, ...b.custom };
+      if (b.custom && typeof b.custom === 'object') {
+        const cleanCustom = validateContactCustom(ctx.locationId, b.custom, { partial: true, current: c.custom, recordId: c.id });
+        const nextCustom = { ...c.custom };
+        for (const [k, v] of Object.entries(cleanCustom)) {
+          if (v === null) delete nextCustom[k];
+          else nextCustom[k] = v;
+        }
+        patch.custom = nextCustom;
+      }
       if (b.dnd !== undefined) patch.dnd = b.dnd ? 1 : 0;
       patch.updated_at = now();
       db.update('contacts', c.id, patch);
@@ -342,7 +381,13 @@ export const contactsModule: Module = {
 
     // --- custom fields ------------------------------------------------------
     const FIELD_TYPES = ['text', 'textarea', 'number', 'date', 'select', 'checkbox', 'email', 'phone', 'url'];
-    router.get('/api/custom-fields', 'location', (ctx) => parseRows(db.all('SELECT * FROM custom_fields WHERE location_id = ? ORDER BY position, label', ctx.locationId), ['options']));
+    router.get('/api/custom-fields', 'location', (ctx) =>
+      parseRows(db.all('SELECT * FROM custom_fields WHERE location_id = ? ORDER BY position, label', ctx.locationId), ['options']).map((f) => ({
+        ...f,
+        required: !!f.is_required,
+        unique: !!f.is_unique,
+      })),
+    );
     router.post('/api/custom-fields', 'location', (ctx) => {
       const label = str(ctx.body.label, 'Bezeichnung', { required: true, max: 100 });
       const key = (str(ctx.body.key, 'Schlüssel') || slugify(label)).replace(/-/g, '_');
