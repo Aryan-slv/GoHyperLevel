@@ -3,6 +3,7 @@ import { HttpError, bad, num, type Ctx } from '../core/http.js';
 import { ymdInTz, zonedToUtc } from '../core/time.js';
 import { now } from '../core/util.js';
 import { DEFAULT_RETENTION_DAYS, createJournal } from '../services/undo-journal.js';
+import { translateConflictMessage, translateUndoEntry, translateUndoLabel, translateUndoPreview } from '../i18n/undo-en.js';
 
 /**
  * Rückgängig, Verlauf and Papierkorb for the whole app (docs/undo.md).
@@ -86,9 +87,19 @@ export const undoModule: Module = {
     app.services.privacyErase = [...(app.services.privacyErase ?? []), (a: App, locationId: string, contact: { id: string }) => void journal.eraseContact(locationId, contact.id)];
 
     // --- reading ---------------------------------------------------------------------------------------
-    router.get('/api/undo', 'location', (ctx) => journal.list(ctx, ctx.query));
-    router.get('/api/undo/last', 'location', (ctx) => journal.last(ctx));
-    router.get('/api/undo/trash', 'location', (ctx) => journal.trash(ctx, ctx.query));
+    const isEn = (ctx: Ctx) => String(ctx.req.headers['x-pghl-lang'] ?? '') === 'en';
+    router.get('/api/undo', 'location', (ctx) => {
+      const r = journal.list(ctx, ctx.query);
+      return isEn(ctx) ? { ...r, items: r.items.map(translateUndoEntry) } : r;
+    });
+    router.get('/api/undo/last', 'location', (ctx) => {
+      const r = journal.last(ctx);
+      return isEn(ctx) ? { undo: r.undo ? translateUndoEntry(r.undo) : null, redo: r.redo ? translateUndoEntry(r.redo) : null } : r;
+    });
+    router.get('/api/undo/trash', 'location', (ctx) => {
+      const r = journal.trash(ctx, ctx.query);
+      return isEn(ctx) ? { ...r, items: r.items.map(translateUndoEntry) } : r;
+    });
 
     const mayConfigure = (ctx: Ctx) => ctx.user?.role === 'admin' || (!!ctx.user && (!ctx.user.permissions || ctx.user.permissions.includes('settings')));
     router.get('/api/undo/settings', 'location', (ctx) => ({ retention_days: journal.retentionDays(ctx.locationId), default_days: DEFAULT_RETENTION_DAYS, can_edit: mayConfigure(ctx) }));
@@ -112,8 +123,22 @@ export const undoModule: Module = {
       );
     });
 
-    router.get('/api/undo/:id/preview', 'location', (ctx) => journal.preview(ctx, ctx.params.id, ctx.query.get('single') === '1'));
-    router.post('/api/undo/:id', 'location', (ctx) => journal.undo(ctx, ctx.params.id, { force: ctx.body?.force === true, single: ctx.body?.single === true }));
+    router.get('/api/undo/:id/preview', 'location', (ctx) => {
+      const pv = journal.preview(ctx, ctx.params.id, ctx.query.get('single') === '1');
+      return isEn(ctx) ? translateUndoPreview(pv) : pv;
+    });
+    router.post('/api/undo/:id', 'location', (ctx) => {
+      try {
+        const res = journal.undo(ctx, ctx.params.id, { force: ctx.body?.force === true, single: ctx.body?.single === true });
+        return isEn(ctx) ? { ...res, label: translateUndoLabel(res.label) } : res;
+      } catch (e) {
+        if (isEn(ctx) && e instanceof HttpError) {
+          const data = e.data ? translateUndoPreview(e.data) : e.data;
+          throw new HttpError(e.status, translateConflictMessage(e.message), data);
+        }
+        throw e;
+      }
+    });
     router.delete('/api/undo/trash', 'location', (ctx) => journal.purge(ctx));
     router.delete('/api/undo/:id', 'location', (ctx) => journal.purge(ctx, ctx.params.id));
   },
