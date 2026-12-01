@@ -108,10 +108,10 @@ describe('provider settings', () => {
 describe('aiRun with OpenAI', () => {
   it('reply suggestions go to the Responses API with the knowledge as instructions and are logged with OpenAI prices', async () => {
     await t.api.put('/api/ai/settings', { facts: 'Webdesign-Agentur in Leipzig.' });
-    respond = () => out('Hallo Anna, ab 990 €.');
+    respond = () => out('Hallo Anna, ab 990 $.');
     const r = await t.api.post('/api/ai/suggest', { conversation_id: convId });
     expect(r.status).toBe(200);
-    expect(r.data).toMatchObject({ text: 'Hallo Anna, ab 990 €.', model: 'gpt-5-mini-2025-08-07' });
+    expect(r.data).toMatchObject({ text: 'Hallo Anna, ab 990 $.', model: 'gpt-5-mini-2025-08-07' });
     expect(calls).toHaveLength(1);
     expect(claudeCalls).toHaveLength(0);
     const req = calls[0];

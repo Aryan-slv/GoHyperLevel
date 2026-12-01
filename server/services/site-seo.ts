@@ -161,7 +161,7 @@ export const SCHEMA_TYPES: Record<string, { label: string; fields: { key: string
       { key: 'city', label: 'Ort' },
       { key: 'country', label: 'Land (z. B. DE)' },
       { key: 'opening_hours', label: 'Öffnungszeiten (z. B. Mo-Fr 09:00-18:00)' },
-      { key: 'price_range', label: 'Preisniveau (z. B. €€)' },
+      { key: 'price_range', label: 'Preisniveau (z. B. $$)' },
       { key: 'image', label: 'Bild-URL' },
     ],
   },

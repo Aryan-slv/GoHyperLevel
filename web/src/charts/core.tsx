@@ -56,14 +56,14 @@ export function fmt(v: number | null | undefined, format: Format): string {
   }
 }
 
-/** Short axis label: 1.200 · 12 Tsd. · 1,2 Mio. (+ € / %). */
+/** Short axis label: 1.200 · 12 Tsd. · 1,2 Mio. (+ $ / %). */
 export function fmtAxis(v: number, format: Format): string {
   const a = Math.abs(v);
   const t = tr('core');
   const n = a >= 1e6 ? t('{n} Mio.', { n: nf(1).format(v / 1e6) }) : a >= 1e4 ? t('{n} Tsd.', { n: nf(0).format(v / 1e3) }) : nf(a < 10 && !Number.isInteger(v) ? 1 : 0).format(v);
   if (format === 'money') {
     const cur = getDefaultCurrency();
-    if (cur === 'EUR') return t('{n} €', { n });
+    if (cur === 'EUR') return t('{n} $', { n });
     const sym = new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: cur, maximumFractionDigits: 0 }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? cur;
     return `${sym}${n}`;
   }

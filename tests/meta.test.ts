@@ -381,12 +381,12 @@ describe('Meta channels: Messenger and Instagram', () => {
     const c = (await t.api.get(`/api/contacts/${msg.contact_id}`)).data;
     expect(c).toMatchObject({ first_name: 'Max', last_name: 'Muster', source: 'Messenger' });
     expect(lastCall((x) => x.url.includes('/5551?'))!.auth).toBe(`Bearer ${PAGE_TOKEN}`);
-    const sent = (await t.api.post('/api/messages', { contact_id: c.id, channel: 'messenger', body: 'Ab 350 €.' })).data;
+    const sent = (await t.api.post('/api/messages', { contact_id: c.id, channel: 'messenger', body: 'Ab 350 $.' })).data;
     expect(sent.status).toBe('sent');
     const call = lastCall((x) => x.url.endsWith('/me/messages'))!;
     expect(call.url).toBe('https://graph.facebook.com/v21.0/me/messages');
     expect(call.auth).toBe(`Bearer ${PAGE_TOKEN}`);
-    expect(call.body).toEqual({ recipient: { id: '5551' }, messaging_type: 'RESPONSE', message: { text: 'Ab 350 €.' } });
+    expect(call.body).toEqual({ recipient: { id: '5551' }, messaging_type: 'RESPONSE', message: { text: 'Ab 350 $.' } });
     // Read receipt by watermark.
     await hook({ object: 'page', entry: [{ id: '3333', messaging: [{ sender: { id: '5551' }, recipient: { id: '3333' }, timestamp: Date.now(), read: { watermark: Date.now() + 1000 } }] }] });
     expect(t.app.db.get('SELECT status FROM messages WHERE id = ?', sent.id).status).toBe('read');

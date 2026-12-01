@@ -225,7 +225,7 @@ describe('campaign builder: review, publish – paused by default', () => {
     expect(rv).toMatchObject({ ready: true, status_after: 'paused', platform: 'meta', account: 'Testkonto GmbH' });
     expect(rv.errors).toEqual([]);
     const row = (label: string) => rv.rows.find((x: any) => x.label === label)?.value;
-    expect(row('Budget')).toMatch(/20,00\s€ pro Tag/);
+    expect(row('Budget')).toMatch(/20,00\s$ pro Tag/);
     expect(row('Link')).toBe(`http://localhost/p/yoga-landing`);
     expect(row('Tracking')).toContain('utm_source=facebook&utm_medium=paid_social&utm_campaign=Yoga Probestunde');
     expect(rv.note).toMatch(/pausiert angelegt/);
@@ -443,7 +443,7 @@ describe('status and budget: spending needs a person', () => {
     fake.reset();
     const need = await t.api.post(`/api/ads/campaigns/${camp.id}/budget`, { amount_cents: 3500 });
     expect(need.status).toBe(409);
-    expect(need.data.error).toMatch(/Bitte bestätigen: Budget von „Yoga Probestunde“ bei Meta \(Facebook & Instagram\): 20,00\s€ → 35,00\s€ pro Tag/);
+    expect(need.data.error).toMatch(/Bitte bestätigen: Budget von „Yoga Probestunde“ bei Meta \(Facebook & Instagram\): 20,00\s$ → 35,00\s$ pro Tag/);
     expect(fake.reqs.filter((x) => x.method === 'POST')).toHaveLength(0);
     expect((await t.api.post(`/api/ads/campaigns/${camp.id}/budget`, { amount_cents: 60_000, confirm: true })).status).toBe(400);
     expect((await t.api.post(`/api/ads/campaigns/${camp.id}/budget`, { amount_cents: 3500, type: 'lifetime', confirm: true })).status).toBe(400);
@@ -453,7 +453,7 @@ describe('status and budget: spending needs a person', () => {
     expect(set.path.endsWith(`/${adset.id}`)).toBe(true);
     expect(set.body).toEqual({ daily_budget: 3500 });
     expect((await t.api.get('/api/ads/campaigns')).data.campaigns.find((x: any) => x.id === camp.id)).toMatchObject({ budget_cents: 3500 });
-    expect(t.app.db.all(`SELECT summary FROM audit_log WHERE action = 'ads.campaign.budget'`).at(-1)!.summary).toMatch(/20,00\s€ → 35,00\s€/);
+    expect(t.app.db.all(`SELECT summary FROM audit_log WHERE action = 'ads.campaign.budget'`).at(-1)!.summary).toMatch(/20,00\s$ → 35,00\s$/);
     // a key only asks
     fake.reset();
     const viaKey = await asKey('POST', `/api/ads/campaigns/${camp.id}/budget`, { amount_cents: 5000, confirm: true });
@@ -771,7 +771,7 @@ describe('rules: pause when CPL > X (never switches anything on)', () => {
   beforeAll(async () => {
     const list = (await t.api.get('/api/ads/campaigns')).data.campaigns;
     active = list.find((x: any) => x.name === 'Yoga Probestunde' && x.platform === 'meta' && x.managed && x.remote_id);
-    // a campaign that is running, with 60 € spent and 2 platform leads (1 lead in the CRM from the list test: the CRM count wins)
+    // a campaign that is running, with 60 $ spent and 2 platform leads (1 lead in the CRM from the list test: the CRM count wins)
     t.app.db.run(`UPDATE ads_remote SET status = 'active' WHERE location_id = ? AND platform = 'meta' AND campaign_id = ?`, loc, active.remote_id);
     t.app.db.run(`DELETE FROM ads_daily WHERE location_id = ?`, loc);
     t.app.db.run(`INSERT INTO ads_daily (location_id, platform, campaign_id, campaign_name, date, spend_cents, impressions, clicks, leads, currency, updated_at) VALUES (?, 'meta', ?, 'Yoga Probestunde', ?, 6000, 4000, 80, 2, 'EUR', ?)`, loc, active.remote_id, new Date().toISOString().slice(0, 10), new Date().toISOString());
@@ -784,12 +784,12 @@ describe('rules: pause when CPL > X (never switches anything on)', () => {
   });
 
   it('dry run says what would happen without doing it', async () => {
-    const rule = (await t.api.post('/api/ads/rules', { name: 'CPL über 25 €', metric: 'cpl', op: '>', value: 2500, window_days: 3, min_spend_cents: 3000, action: 'pause' })).data;
-    expect(rule.text).toMatch(/Kosten pro Lead über 25,00\s€/);
+    const rule = (await t.api.post('/api/ads/rules', { name: 'CPL über 25 $', metric: 'cpl', op: '>', value: 2500, window_days: 3, min_spend_cents: 3000, action: 'pause' })).data;
+    expect(rule.text).toMatch(/Kosten pro Lead über 25,00\s$/);
     fake.reset();
     const r = (await t.api.post('/api/ads/rules/run', { dry_run: true })).data;
     expect(r.hits).toHaveLength(1);
-    expect(r.hits[0]).toMatchObject({ rule: 'CPL über 25 €', campaign_id: active.remote_id, value: 6000, action: 'pause', result: 'würde ausgelöst' });
+    expect(r.hits[0]).toMatchObject({ rule: 'CPL über 25 $', campaign_id: active.remote_id, value: 6000, action: 'pause', result: 'würde ausgelöst' });
     expect(fake.reqs.filter((x) => x.method === 'POST')).toHaveLength(0);
   });
 
@@ -801,7 +801,7 @@ describe('rules: pause when CPL > X (never switches anything on)', () => {
     expect((await t.api.get('/api/ads/campaigns')).data.campaigns.find((x: any) => x.remote_id === active.remote_id).status).toBe('paused');
     const audit = t.app.db.get(`SELECT actor, via, summary FROM audit_log WHERE action = 'ads.rule.trigger' ORDER BY at DESC LIMIT 1`)!;
     expect(audit).toMatchObject({ via: 'system' });
-    expect(audit.summary).toMatch(/CPL über 25 €.*pausiert/);
+    expect(audit.summary).toMatch(/CPL über 25 $.*pausiert/);
     expect(t.app.db.get(`SELECT result FROM ads_rule_log WHERE location_id = ?`, loc)).toEqual({ result: 'pausiert' });
     expect((await t.api.get(`/api/ads/campaigns/${active.id}`)).data.activity.some((a: any) => a.kind === 'rule')).toBe(true);
     // a person switches it on again: the rule does not fight back within 24 h
@@ -846,7 +846,7 @@ describe('MCP tools: five tools, paused drafts, spending only by approval', () =
     const r = await mcp('ghl_ads_create_campaign', { location_id: loc, platform: 'meta', name: 'Agent-Kampagne', goal: 'traffic', kind: 'website', daily_budget: 12.5, countries: ['DE'], primary_text: 'Text', headline: 'Titel', funnel_id: funnelId, media_upload_ids: [upload], cta: 'LEARN_MORE' });
     expect(r.isError).toBe(false);
     expect(r.data).toMatchObject({ status: 'draft', ready: true, errors: [] });
-    expect(r.data.review.find((x: any) => x.label === 'Budget').value).toMatch(/12,50\s€ pro Tag/);
+    expect(r.data.review.find((x: any) => x.label === 'Budget').value).toMatch(/12,50\s$ pro Tag/);
     expect(fake.reqs.filter((x) => x.method === 'POST')).toHaveLength(0);
     const row = t.app.db.get(`SELECT created_via, spec FROM ads_campaigns WHERE id = ?`, r.data.campaign_id)!;
     expect(row.created_via).toBe('mcp');

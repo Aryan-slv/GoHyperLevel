@@ -13,7 +13,7 @@ describe('templates', () => {
     const data = { contact: { first_name: 'Anna', custom: { budget: '5000' } }, location: { name: 'ACME' } };
     expect(render('Hallo {{contact.first_name}} von {{ location.name }}', data)).toBe('Hallo Anna von ACME');
     expect(render('Hi {{contact.last_name|du}}', data)).toBe('Hi du');
-    expect(render('{{contact.custom.budget}} €', data)).toBe('5000 €');
+    expect(render('{{contact.custom.budget}} $', data)).toBe('5000 $');
     expect(render('{{x}}', { x: '<b>' }, { escape: true })).toBe('&lt;b&gt;');
   });
 });

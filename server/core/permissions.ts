@@ -137,6 +137,8 @@ const ROUTES: [prefix: string, perm: Permission, readableByAll?: boolean][] = [
   ['/api/deal-smart-tags', 'opportunities', true],
   ['/api/deal-forecast', 'opportunities'],
   ['/api/opportunities', 'opportunities'],
+  // Land Comps (parcel reports from the team's repository, modules/land-comps.ts): part of the deal work.
+  ['/api/land-comps', 'opportunities'],
   ['/api/pipelines', 'opportunities', true],
   ['/api/campaigns', 'campaigns'],
   ['/api/trigger-links', 'campaigns', true],

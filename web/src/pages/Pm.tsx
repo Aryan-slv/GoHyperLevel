@@ -244,7 +244,7 @@ function NewProject({ meta, onClose }: { meta?: Meta; onClose: () => void }) {
         </Field>
       </div>
       <div className="grid2">
-        <Field label={t('Stundensatz (€, optional)')}>
+        <Field label={t('Stundensatz ($, optional)')}>
           <input value={f.rate} inputMode="decimal" placeholder={t('z. B. 95')} onChange={(e) => setF({ ...f, rate: e.target.value })} />
         </Field>
         <label className="check pm-check-end">

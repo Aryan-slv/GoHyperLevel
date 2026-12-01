@@ -105,7 +105,7 @@ interface Incoming {
 /** Checks a batch completely before anything is written: shape, paths, sizes, duplicates. */
 function parseBatch(list: unknown): Incoming[] {
   if (!Array.isArray(list) || !list.length) throw bad('files: Liste mit mindestens einer Datei erwartet');
-  if (list.length > BATCH_MAX_FILES) throw new HttpError(413, `Höchstens ${BATCH_MAX_FILES} Dateien je Aufruf – bitte aufteilen`);
+  if (list.length > BATCH_MAX_FILES) throw new HttpError(413, `Höchstens ${BATCH_MAX_FILES} Dateien je Aufruf – bitte aufSplit`);
   const seen = new Set<string>();
   let total = 0;
   return list.map((raw, i) => {
@@ -126,7 +126,7 @@ function parseBatch(list: unknown): Incoming[] {
     }
     if (buf.length > FILE_MAX) throw new HttpError(413, `${path}: Datei größer als ${FILE_MAX / MB} MB`);
     total += buf.length;
-    if (total > BATCH_MAX_BYTES) throw new HttpError(413, `Mehr als ${BATCH_MAX_BYTES / MB} MB in einem Aufruf – bitte aufteilen`);
+    if (total > BATCH_MAX_BYTES) throw new HttpError(413, `Mehr als ${BATCH_MAX_BYTES / MB} MB in einem Aufruf – bitte aufSplit`);
     const mime = cleanMime(f.mime) ?? guessMime(path, hasContent);
     return { path, mime, buf, sha256: createHash('sha256').update(buf).digest('hex') };
   });
@@ -179,7 +179,7 @@ const TOOLS: Tool[] = [
   {
     name: 'ghl_upload_files',
     title: 'Projektdateien hochladen',
-    description: `Legt Dateien eines Projekts ab oder ersetzt sie (gleicher path = gleiche Datei; unveränderte Dateien bleiben stehen): Anweisungen und Wissensdateien eines claude.ai-Projekts, die wichtigen Dateien eines Repos aus Claude Code, Notizen. files: [{path: relativer Pfad wie „docs/plan.md“, content: Text (UTF-8)} oder {path, data: Base64 für Binärdateien}, mime?]. source z. B. „claude-project“ oder „claude-code“. Grenzen: ${FILE_MAX / MB} MB je Datei, ${BATCH_MAX_FILES} Dateien und ${BATCH_MAX_BYTES / MB} MB je Aufruf; ein MCP-Aufruf darf insgesamt etwa 12 MB groß sein – größere Mengen auf mehrere Aufrufe verteilen.`,
+    description: `Legt Dateien eines Projekts ab oder ersetzt sie (gleicher path = gleiche Datei; unveränderte Dateien bleiben stehen): Anweisungen und Wissensdateien eines claude.ai-Projekts, die wichtigen Dateien eines Repos aus Claude Code, Notizen. files: [{path: relativer Pfad wie „docs/plan.md“, content: Text (UTF-8)} oder {path, data: Base64 für Binärdateien}, mime?]. source z. B. „claude-project“ oder „claude-code“. Grenzen: ${FILE_MAX / MB} MB je Datei, ${BATCH_MAX_FILES} Dateien und ${BATCH_MAX_BYTES / MB} MB je Aufruf; ein MCP-Aufruf darf insgesamt etwa 12 MB groß sein – größere Mengen auf mehrere Aufrufe verSplit.`,
     inputSchema: {
       type: 'object',
       properties: {

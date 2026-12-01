@@ -74,7 +74,7 @@ describe('schema and parsing', () => {
     const text = describeCatalogue(reg.catalogue());
     for (const type of ['kpi', 'chart', 'list', 'pipeline', 'agenda', 'inbox', 'tasks', 'wiki', 'notes', 'embed', 'actions', 'calc', 'plugin']) expect(text).toContain(`• ${type} – `);
     expect(text).toContain('revenue_by_month=Umsatz je Monat');
-    expect(text).toContain('min_value: Mindestwert (€)');
+    expect(text).toContain('min_value: Mindestwert ($)');
   });
 });
 
@@ -82,17 +82,17 @@ describe('compose: the example request', () => {
   it('shows a preview card first and changes nothing until it is confirmed; then it is a version with the wish attached', async () => {
     const chart = board.spec.widgets[0];
     say('Ich lege oben die großen Deals an, daneben deine Aufgaben, und vergrößere die Kurve.', [
-      op({ type: 'list', ref: 'neu1', placement: 'top', title: 'Offene Deals über 5.000 €', config_json: '{"entity":"deals","status":"open","min_value":5000}' }),
+      op({ type: 'list', ref: 'neu1', placement: 'top', title: 'Offene Deals über 5.000 $', config_json: '{"entity":"deals","status":"open","min_value":5000}' }),
       op({ type: 'tasks', ref: 'neu2', placement: 'beside:neu1', config_json: '{"due":"today","mine":true}' }),
       op({ op: 'resize', id: chart.id, dw: 2, dh: 1 }),
     ]);
-    const r = await compose(null, { prompt: 'Zeig mir oben die offenen Deals über 5.000 €, daneben meine Aufgaben für heute, und mach die Umsatzkurve größer' });
+    const r = await compose(null, { prompt: 'Zeig mir oben die offenen Deals über 5.000 $, daneben meine Aufgaben für heute, und mach die Umsatzkurve größer' });
     expect(r.status, JSON.stringify(r.data)).toBe(200);
     expect(r.data.applied).toBe(false);
     const p = r.data.proposal;
     expect(p).toMatchObject({ status: 'pending', risk: 'normal', base_version: 2 });
     expect(p.changes.map((c: any) => c.kind)).toEqual(['add', 'add', 'resize']);
-    expect(p.changes[0].text).toContain('Offene Deals über 5.000 €');
+    expect(p.changes[0].text).toContain('Offene Deals über 5.000 $');
     expect(p.after.spec.widgets).toHaveLength(3);
     // the board is untouched
     expect((await t.api.get(`/api/boards/${board.id}`)).data).toMatchObject({ version: 2, widgets: 1 });

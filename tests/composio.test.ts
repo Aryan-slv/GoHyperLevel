@@ -483,7 +483,7 @@ describe('composio: app events (trigger → contact → workflow)', () => {
     const stored = t.app.db.get(`SELECT value FROM agency_settings WHERE key = 'composio'`)!.value;
     expect(stored).not.toContain('whsec_test_secret_123');
 
-    const wf = await t.api.post('/api/workflows', { name: 'Shop-Bestellung', trigger: { type: 'composio.event', config: { subscription_id: triggerId } }, steps: [{ type: 'add_tag', tags: ['bestellt'] }, { type: 'add_note', body: 'Bestellung über {{event.total_price}} € ({{event.app}})' }] });
+    const wf = await t.api.post('/api/workflows', { name: 'Shop-Bestellung', trigger: { type: 'composio.event', config: { subscription_id: triggerId } }, steps: [{ type: 'add_tag', tags: ['bestellt'] }, { type: 'add_note', body: 'Bestellung über {{event.total_price}} $ ({{event.app}})' }] });
     expect(wf.status, JSON.stringify(wf.data)).toBe(200);
     wfId = wf.data.id;
     await t.api.patch(`/api/workflows/${wfId}`, { status: 'active' });
@@ -497,7 +497,7 @@ describe('composio: app events (trigger → contact → workflow)', () => {
     const c = (await t.api.get(`/api/contacts/${r.data.contactId}`)).data;
     expect(c).toMatchObject({ first_name: 'Kim', last_name: 'Ko', email: 'kim@shop.de', source: 'App: Shopify' });
     expect(c.tags).toEqual(expect.arrayContaining(['shop-kunde', 'bestellt']));
-    expect(t.app.db.all('SELECT body FROM notes WHERE contact_id = ?', c.id).map((n) => n.body)).toContain('Bestellung über 49.90 € (shopify)');
+    expect(t.app.db.all('SELECT body FROM notes WHERE contact_id = ?', c.id).map((n) => n.body)).toContain('Bestellung über 49.90 $ (shopify)');
     const runEvent = JSON.parse(t.app.db.get('SELECT event FROM workflow_runs WHERE workflow_id = ?', wfId)!.event);
     expect(runEvent).toMatchObject({ subscriptionId: triggerId, app: 'shopify', trigger: 'SHOPIFY_NEW_ORDER', total_price: '49.90' });
     // the same delivery again (Composio retries): processed once

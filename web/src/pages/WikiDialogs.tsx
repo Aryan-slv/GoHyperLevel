@@ -296,7 +296,7 @@ export function ShareDialog({ page, onChanged, onClose }: { page: { id: string; 
     }
   };
   return (
-    <Dialog title={t('Teilen und veröffentlichen')} onClose={onClose} wide>
+    <Dialog title={t('Split und veröffentlichen')} onClose={onClose} wide>
       <h3 style={{ marginBottom: 4 }}>
         <Link2 size={16} /> {t('Öffentlicher Link (nur lesen)')}
       </h3>

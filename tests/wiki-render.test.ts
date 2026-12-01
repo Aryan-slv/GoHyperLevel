@@ -401,7 +401,7 @@ describe('text tools', () => {
 
 describe('PDF export', () => {
   it('lays out headings, lists, tables, code and long words on several pages', () => {
-    const body = ['# Überschrift', '', 'Ein **langer** Absatz mit `code` und Umlauten äöüß € – ' + 'Wort '.repeat(4000), '', '- [x] erledigt', '- [ ] offen', '  - verschachtelt', '', '| A | B |', '|---|---:|', '| ' + 'lang '.repeat(30) + ' | 2 |', '', '```', 'x = 1', '```', '', '> [!INFO] Hinweis', '> Text', '', 'Superlongword' + 'x'.repeat(300)].join('\n');
+    const body = ['# Überschrift', '', 'Ein **langer** Absatz mit `code` und Umlauten äöüß $ – ' + 'Wort '.repeat(4000), '', '- [x] erledigt', '- [ ] offen', '  - verschachtelt', '', '| A | B |', '|---|---:|', '| ' + 'lang '.repeat(30) + ' | 2 |', '', '```', 'x = 1', '```', '', '> [!INFO] Hinweis', '> Text', '', 'Superlongword' + 'x'.repeat(300)].join('\n');
     const pages = [{ id: 'p1', location_id: 'l', title: 'Test-Seite', body, updated_at: new Date().toISOString(), updated_by_name: 'Chef' }] as any[];
     const app: any = { config: { dataDir: '/nonexistent' }, location: () => ({ timezone: 'Europe/Berlin' }) };
     const bytes = buildWikiPdf(app, pages, { space: 'Wiki', baseUrl: 'https://x.example', author: 'Chef' });

@@ -11,7 +11,7 @@ export const PROPERTY_TYPES = {
   text: 'Text',
   textarea: 'Mehrzeiliger Text',
   number: 'Zahl',
-  currency: 'Währung (€)',
+  currency: 'Währung ($)',
   date: 'Datum',
   datetime: 'Datum & Uhrzeit',
   select: 'Auswahl',
@@ -109,7 +109,7 @@ function day(v: unknown): string | null {
 
 function parseNumber(v: unknown): number {
   if (typeof v === 'number') return v;
-  let s = String(v).trim().replace(/[€\s]/g, '');
+  let s = String(v).trim().replace(/[$\s]/g, '');
   // German notation 1.234,56 → 1234.56
   if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
   else if (/^-?\d+,\d+$/.test(s)) s = s.replace(',', '.');
@@ -231,13 +231,19 @@ export function coerceValue(def: Pick<PropertyDef, 'label' | 'type' | 'options'>
  * are checked (PATCH); otherwise required properties must be filled. Unknown keys are refused.
  * Returns the values to store (null = remove).
  */
-export function validateProps(defs: PropertyDef[], input: Record<string, unknown>, opts: { partial?: boolean; current?: Record<string, unknown>; /** Zone of wall-clock date-times without one (the sub-account's). */ tz?: string } = {}): Record<string, unknown> {
+export function validateProps(defs: PropertyDef[], input: Record<string, unknown>, opts: { partial?: boolean; current?: Record<string, unknown>; /** Zone of wall-clock date-times without one (the sub-account's). */ tz?: string; allowUnknown?: boolean } = {}): Record<string, unknown> {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw err('Eigenschaften als Objekt angeben');
   const byKey = new Map(defs.map((d) => [d.key, d]));
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(input)) {
     const def = byKey.get(k);
-    if (!def) throw err(`Unbekannte Eigenschaft: ${k}`);
+    if (!def) {
+      if (opts.allowUnknown) {
+        out[k] = v;
+        continue;
+      }
+      throw err(`Unbekannte Eigenschaft: ${k}`);
+    }
     out[k] = coerceValue(def, v, opts.tz);
   }
   for (const d of defs) {

@@ -2,7 +2,7 @@
 
 # Akademie – geführte Touren
 
-Die **Akademie** (Menüpunkt *Akademie*, ganz unten über *Einstellungen*) bringt jedem bei, wie man die Firma mit der App führt – direkt in der echten Oberfläche: Die Tour markiert das Feld oder den Knopf, erklärt ihn in ein, zwei Sätzen, sagt, was du klicken oder tippen sollst, wartet, bis du es gemacht hast (oder du klickst „Weiter“), und geht weiter – auch über mehrere Seiten.
+Die **Akademie** (Menüpunkt _Akademie_, ganz unten über _Einstellungen_) bringt jedem bei, wie man die Firma mit der App führt – direkt in der echten Oberfläche: Die Tour markiert das Feld oder den Knopf, erklärt ihn in ein, zwei Sätzen, sagt, was du klicken oder tippen sollst, wartet, bis du es gemacht hast (oder du klickst „Weiter“), und geht weiter – auch über mehrere Seiten.
 
 ![Die Akademie mit laufender Tour: der erste Schritt zeigt auf den Gesamt-Guide mit 14 Kapiteln](assets/academy.png)
 
@@ -15,17 +15,17 @@ Die **Akademie** (Menüpunkt *Akademie*, ganz unten über *Einstellungen*) bring
 - **Fortschritt & Abzeichen** – je Person auf dem Server gespeichert: angefangene Touren, erledigte Touren (✓), letzter Schritt. Wer die Seite neu lädt, ist sofort wieder in der laufenden Tour.
 - **Übungs-Firma** (nur Agentur) – ein eigener Sub-Account „Übungs-Firma (Akademie)“ mit erfundenen Kontakten (und den Firmen dazu), Deals, Aufgaben, Termin, Formular, Website, Produkten, Rechnung, Kampagne, Workflow, zwei Tickets, einem Hilfe-Artikel, dem eigenen Objekt „Projekte“ mit zwei Datensätzen, Verknüpfungs-Labels und einem Lead-Scoring-Modell (alle E-Mails `…@example.com`). E-Mail und SMS stehen dort auf „Nur speichern“ – es wird nichts verschickt. Touren mit Übungen bieten am Anfang an, dorthin zu wechseln. Anlegen und Löschen in der Akademie; solange du drin bist, zeigt ein gelber Hinweis oben, dass alles nur Übung ist.
 - **Übergabe-Status** (nur Agentur) – was eingerichtet ist und was fehlt (E-Mail-/SMS-Versand, Rechnungsdaten, Kanäle, Telefonie, Browser-Telefon, KI-Assistent, KI-Telefonagent, Stripe, Google, Website-Chat, Social Planner, Service – Zuweisung, Support-Postfach, Hilfe-Center und offene Tickets ohne Zuständige –, HubSpot-Umzug, White-Label, Domains, OAuth, Postfächer, Supabase, Todoist, SaaS, Backups, Agentur-Schlüssel, Android-App mit gekoppelten Handys), **wer Zugang hat** (mit 2FA-Status) und **offene Punkte** (Admins ohne 2FA, fehlende Pflicht-Einrichtungen, ausgefallene Websites, überfällige Aufgaben). Gelesen wird aus den vorhandenen Status-Endpunkten – Passwörter, Tokens und Schlüssel werden nie angezeigt.
-- **Handbuch** – der ganze Gesamt-Guide als Dokument (*Akademie → Handbuch*), zum Drucken oder „Als PDF speichern“. Dieselbe Fassung liegt als Markdown in [handbook.de.md](handbook.de.md) (Englisch: [handbook.md](handbook.md)); in der App folgt es der Sprache der Oberfläche.
+- **Handbuch** – der ganze Gesamt-Guide als Dokument (_Akademie → Handbuch_), zum Drucken oder „Als PDF speichern“. Dieselbe Fassung liegt als Markdown in [handbook.de.md](handbook.de.md) (Englisch: [handbook.md](handbook.md)); in der App folgt es der Sprache der Oberfläche.
 - **Anleitungen in der App** – am Ende jeder Tour führt „Mehr dazu“ zur passenden Anleitung aus `docs/`, direkt in der App (nur angemeldet; Kunden-Logins sehen nur die Anleitungen ohne Server-Details).
 
 ## Einstieg
 
 Die Akademie wird dort angeboten, wo man sie braucht:
 
-- **Willkommenskarte „In 10 Minuten startklar – Academy starten“** – auf der Startseite (Dashboard und Agentur-Übersicht), bis die erste Tour („So findest du dich zurecht“) erledigt ist; in der Demo immer (alle Besucher teilen sich einen Login). ✕ blendet sie in diesem Browser aus. Neue Logins sehen sie zusätzlich oben im Dialog „Was willst du tun?“ des Einfach-Modus – „Academy starten“ übernimmt die gewählten Ziele und öffnet die Tour.
+- **Willkommenskarte „In 10 Minuten startklar – Academy starten“** – auf der Startseite (Dashboard und Agentur-Übersicht), bis die erste Tour („So findest du dich zurecht“) erledigt ist; in der Demo immer (alle Besucher Split sich einen Login). ✕ blendet sie in diesem Browser aus. Neue Logins sehen sie zusätzlich oben im Dialog „Was willst du tun?“ des Einfach-Modus – „Academy starten“ übernimmt die gewählten Ziele und öffnet die Tour.
 - **„Lernen“ / „Tour starten“** – in den leeren Ansichten der Hauptbereiche (Kontakte, Konversationen, Kalender, Formulare, Websites & Funnels, Workflows, Kampagnen), im Seitenkopf von Dashboard, Agentur und Einstellungen und im Demo-Banner („Geführte Tour starten“). Der Link startet die Tour, die zur Seite passt; gibt es keine, öffnet er die Akademie.
 - **Hilfe-Menü „?“** – bis die erste Tour erledigt ist, steht dort „Lernen: In 10 Minuten startklar“.
-- **Menü** – im Einfach-Modus gehört *Akademie* zu den festen Einträgen (neben Dashboard, Konversationen, Kontakte, Kalender, Aufgaben).
+- **Menü** – im Einfach-Modus gehört _Akademie_ zu den festen Einträgen (neben Dashboard, Konversationen, Kontakte, Kalender, Aufgaben).
 
 Technisch: `web/src/tour/learn.tsx` (klein, lädt die Tour-Engine erst beim Klick; `Empty` hat dafür das Prop `learn`) und `web/src/tour/welcome.tsx`.
 
@@ -50,11 +50,11 @@ Technisch: `web/src/tour/learn.tsx` (klein, lädt die Tour-Engine erst beim Klic
 
 ### API
 
-| Methode | Pfad | Zweck |
-| --- | --- | --- |
-| GET | `/api/academy` | Fortschritt je Tour, laufende Tour, Übungs-Firma |
-| PUT | `/api/academy/tours/:id` | `{step, total, active?, done?}` – Position speichern; `active` = läuft (wird nach dem Neuladen fortgesetzt) |
-| DELETE | `/api/academy/tours/:id` | Tour zurücksetzen |
-| DELETE | `/api/academy/active` | Keine Tour läuft mehr |
-| POST / DELETE | `/api/academy/sandbox` | Übungs-Firma anlegen (mit Demo-Daten) / löschen – nur Admins |
-| GET | `/api/academy/docs`, `/api/academy/docs/:name` | Anleitungen aus `docs/` (Admins alle, Kunden-Logins eine Auswahl) |
+| Methode       | Pfad                                           | Zweck                                                                                                       |
+| ------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| GET           | `/api/academy`                                 | Fortschritt je Tour, laufende Tour, Übungs-Firma                                                            |
+| PUT           | `/api/academy/tours/:id`                       | `{step, total, active?, done?}` – Position speichern; `active` = läuft (wird nach dem Neuladen fortgesetzt) |
+| DELETE        | `/api/academy/tours/:id`                       | Tour zurücksetzen                                                                                           |
+| DELETE        | `/api/academy/active`                          | Keine Tour läuft mehr                                                                                       |
+| POST / DELETE | `/api/academy/sandbox`                         | Übungs-Firma anlegen (mit Demo-Daten) / löschen – nur Admins                                                |
+| GET           | `/api/academy/docs`, `/api/academy/docs/:name` | Anleitungen aus `docs/` (Admins alle, Kunden-Logins eine Auswahl)                                           |

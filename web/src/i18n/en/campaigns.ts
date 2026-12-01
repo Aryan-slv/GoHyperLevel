@@ -160,13 +160,13 @@ export default {
   'Je Variante ca. {pct}': 'About {pct} per variant',
   'Gewinner nach': 'Winner by',
   'Wartezeit bis zur Entscheidung': 'Waiting time until the decision',
-  'So läuft es: {pct} der Empfänger bekommen die Varianten zu gleichen Teilen. Nach {wait} geht die Variante mit den meisten Öffnungen automatisch an alle übrigen.':
+  'So läuft es: {pct} der Empfänger bekommen die Varianten zu gleichen Split. Nach {wait} geht die Variante mit den meisten Öffnungen automatisch an alle übrigen.':
     'How it works: {pct} of the recipients get the variants in equal parts. After {wait}, the variant with the most opens goes to everyone else automatically.',
-  'So läuft es: {pct} der Empfänger bekommen die Varianten zu gleichen Teilen. Nach {wait} geht die Variante mit den meisten Klicks automatisch an alle übrigen.':
+  'So läuft es: {pct} der Empfänger bekommen die Varianten zu gleichen Split. Nach {wait} geht die Variante mit den meisten Klicks automatisch an alle übrigen.':
     'How it works: {pct} of the recipients get the variants in equal parts. After {wait}, the variant with the most clicks goes to everyone else automatically.',
-  'So läuft es: {pct} der Empfänger bekommen die Varianten zu gleichen Teilen. Nach {wait} geht die Variante mit den meisten Umsatz automatisch an alle übrigen.':
+  'So läuft es: {pct} der Empfänger bekommen die Varianten zu gleichen Split. Nach {wait} geht die Variante mit den meisten Umsatz automatisch an alle übrigen.':
     'How it works: {pct} of the recipients get the variants in equal parts. After {wait}, the variant with the most revenue goes to everyone else automatically.',
-  'So läuft es: {pct} der Empfänger bekommen die Varianten zu gleichen Teilen. Nach {wait} geht die Variante mit den meisten {metric} automatisch an alle übrigen.':
+  'So läuft es: {pct} der Empfänger bekommen die Varianten zu gleichen Split. Nach {wait} geht die Variante mit den meisten {metric} automatisch an alle übrigen.':
     'How it works: {pct} of the recipients get the variants in equal parts. After {wait}, the variant with the most {metric} goes to everyone else automatically.',
   '{n} Tag': '{n} day',
   '{n} Stunde': '{n} hour',

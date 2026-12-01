@@ -133,7 +133,7 @@ export interface IssueInput {
 /** A new card with its first ledger line. */
 export function issue(app: App, locationId: string, o: IssueInput): GiftCard {
   const amount = Math.round(o.amount_cents);
-  if (!Number.isInteger(amount) || amount < 100 || amount > 1_000_000_00) throw bad('Betrag: 1 € bis 1.000.000 €');
+  if (!Number.isInteger(amount) || amount < 100 || amount > 1_000_000_00) throw bad('Betrag: 1 $ bis 1.000.000 $');
   const currency = /^[A-Z]{3}$/.test(o.currency ?? '') ? o.currency! : 'EUR';
   let code = o.code ? normCode(o.code) : '';
   if (code && !/^[A-Z0-9-]{6,32}$/.test(code)) throw bad('Code: 6 bis 32 Buchstaben und Ziffern');

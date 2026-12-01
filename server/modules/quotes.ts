@@ -74,7 +74,7 @@ const TOOLS: Tool[] = [
   {
     name: 'ghl_quote_send',
     title: 'Angebot senden',
-    description: 'Vergibt die Angebotsnummer und schickt dem Kontakt den Link zur Angebotsseite per E-Mail (deliver=false: nur freigeben und den Link zurückgeben, z. B. zum Teilen im Chat). Der Kunde wählt, nimmt an und unterschreibt dort selbst.',
+    description: 'Vergibt die Angebotsnummer und schickt dem Kontakt den Link zur Angebotsseite per E-Mail (deliver=false: nur freigeben und den Link zurückgeben, z. B. zum Split im Chat). Der Kunde wählt, nimmt an und unterschreibt dort selbst.',
     inputSchema: { type: 'object', properties: { ...LOC, quote_id: { type: 'string' }, deliver: { type: 'boolean' }, subject: { type: 'string' }, body: { type: 'string' } }, required: ['quote_id'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     run: (call, a) => call.api('POST', `/api/quotes/${encodeURIComponent(a.quote_id)}/send`, { location: a.location_id, body: { deliver: a.deliver, subject: a.subject, body: a.body } }),

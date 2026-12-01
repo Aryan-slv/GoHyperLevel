@@ -151,7 +151,7 @@ function RentalEditor({ rental, onClose, onSaved }: { rental: Rental; onClose: (
             ]}
           />
         </Field>
-        <Field label={night ? t('Preis pro Nacht (€)') : t('Preis pro Tag (€)')} hint={t('0 = kostenlos')}>
+        <Field label={night ? t('Preis pro Nacht ($)') : t('Preis pro Tag ($)')} hint={t('0 = kostenlos')}>
           <Input inputMode="decimal" value={price} placeholder="0,00" onChange={setPrice} onBlur={() => setPrice(centsText(toCents(price)))} />
         </Field>
       </div>
@@ -159,7 +159,7 @@ function RentalEditor({ rental, onClose, onSaved }: { rental: Rental; onClose: (
         <Field label={t('Beschreibung')}>
           <Textarea value={r.description} onChange={(x) => set({ description: x })} rows={2} />
         </Field>
-        <Field label={t('Kaution je Stück (€)')} hint={t('Wird mit bezahlt und steht ohne Steuer auf der Rechnung')}>
+        <Field label={t('Kaution je Stück ($)')} hint={t('Wird mit bezahlt und steht ohne Steuer auf der Rechnung')}>
           <Input inputMode="decimal" value={deposit} placeholder="0,00" onChange={setDeposit} onBlur={() => setDeposit(centsText(toCents(deposit)))} />
         </Field>
         <div className="row">

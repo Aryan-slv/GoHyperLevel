@@ -16,7 +16,7 @@ const { ShopAbandoned } = lazyPages(() => import('./ShopAbandoned'), 'ShopAbando
  */
 
 export const parseCents = (s: string): number | null => {
-  const v = String(s ?? '').replace(/[€\s]/g, '').replace(/\./g, '').replace(',', '.');
+  const v = String(s ?? '').replace(/[$\s]/g, '').replace(/\./g, '').replace(',', '.');
   if (!v) return null;
   const n = Math.round(Number(v) * 100);
   return Number.isFinite(n) && n >= 0 ? n : null;
@@ -322,7 +322,7 @@ function ProductModal({ p, collections, onClose, onSaved }: { p: any; collection
         </Field>
       )}
       {p.variants.length > 0 ? (
-        <Field label={t('Varianten (aus Lager & Einkauf) – Preis netto in €, leer = Produktpreis')}>
+        <Field label={t('Varianten (aus Lager & Einkauf) – Preis netto in $, leer = Produktpreis')}>
           <table className="t">
             <tbody>
               {p.variants.map((v: any) => (
@@ -536,7 +536,7 @@ function SettingsTab({ onSaved }: { onSaved: () => void }) {
                 <Select value={r.type} onChange={(type) => setRate(i, { type: type as Rate['type'] })} options={[['flat', t('Pauschal')], ['weight', t('Nach Gewicht')]]} />
               </Field>
               {r.type === 'flat' && (
-                <Field label={t('Preis (€)')}>
+                <Field label={t('Preis ($)')}>
                   <Input value={r.price} onChange={(price) => setRate(i, { price })} inputMode="decimal" />
                 </Field>
               )}
@@ -548,7 +548,7 @@ function SettingsTab({ onSaved }: { onSaved: () => void }) {
                     <Field label={t('bis Gramm')}>
                       <Input type="number" value={x.up_to_g} onChange={(v) => setRate(i, { tiers: r.tiers.map((y, z) => (z === k ? { ...y, up_to_g: v } : y)) })} />
                     </Field>
-                    <Field label={t('Preis (€)')}>
+                    <Field label={t('Preis ($)')}>
                       <Input value={x.price} onChange={(v) => setRate(i, { tiers: r.tiers.map((y, z) => (z === k ? { ...y, price: v } : y)) })} inputMode="decimal" />
                     </Field>
                     <button className="btn small ghost" aria-label={t('Staffel entfernen')} onClick={() => setRate(i, { tiers: r.tiers.filter((_, z) => z !== k) })}>
@@ -566,7 +566,7 @@ function SettingsTab({ onSaved }: { onSaved: () => void }) {
               <Field label={t('Länder (z. B. DE, AT – leer = alle)')}>
                 <Input value={r.countries} onChange={(countries) => setRate(i, { countries })} spellCheck={false} />
               </Field>
-              <Field label={t('Kostenlos ab (€, brutto)')}>
+              <Field label={t('Kostenlos ab ($, brutto)')}>
                 <Input value={r.free_over} onChange={(free_over) => setRate(i, { free_over })} inputMode="decimal" />
               </Field>
               <Field label={t('Lieferzeit')}>

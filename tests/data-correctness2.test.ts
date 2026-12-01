@@ -31,7 +31,7 @@ const finalised = async (body: Record<string, unknown>) => {
 };
 
 describe('amounts in different currencies are never added up', () => {
-  it('the dashboard shows paid and open amounts per currency (100 EUR + 100 USD is not "200 €")', async () => {
+  it('the dashboard shows paid and open amounts per currency (100 EUR + 100 USD is not "200 $")', async () => {
     const before = (await t.api.get('/api/dashboard?days=30')).data.revenue;
     expect(before.by_currency).toEqual([]);
     for (const currency of ['EUR', 'USD']) {
@@ -141,7 +141,7 @@ describe('later dunning notices claim the fees of the earlier ones', () => {
     expect(reminder).toMatchObject({ level: 1, fee_cents: 0, prior_fee_cents: 0, total_cents: 10000 });
     const first = await next();
     expect(first).toMatchObject({ level: 2, fee_cents: 500, prior_fee_cents: 0, total_cents: 10500 });
-    // the preview of the last level already counts the 5 € of the 1. Mahnung
+    // the preview of the last level already counts the 5 $ of the 1. Mahnung
     const preview = (await t.api.get(`/api/dunning/preview?invoice_id=${inv.id}&level=3`)).data;
     expect(preview.amounts).toMatchObject({ fee_cents: 1000, prior_fee_cents: 500, total_cents: 11500 });
     const second = await next();

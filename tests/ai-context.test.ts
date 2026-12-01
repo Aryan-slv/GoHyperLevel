@@ -22,7 +22,7 @@ import {
 } from '../server/services/ai-context.js';
 
 const valid: BotOutput = {
-  reply: 'Eine Website kostet bei uns ab 990 €.',
+  reply: 'Eine Website kostet bei uns ab 990 $.',
   confidence: 0.9,
   handoff: false,
   handoff_reason: '',
@@ -84,26 +84,26 @@ describe('secrets never reach the model', () => {
     expect(s).not.toContain('pghl_abcdefghijklmnop1234');
     expect(s).toContain('+49 170 1234567');
     expect(s).toContain('Passwort: [entfernt]');
-    expect(redactSecrets('Rechnung 2026-0042 über 1.234,56 €')).toBe('Rechnung 2026-0042 über 1.234,56 €');
+    expect(redactSecrets('Rechnung 2026-0042 über 1.234,56 $')).toBe('Rechnung 2026-0042 über 1.234,56 $');
   });
 });
 
 describe('context building', () => {
   it('puts persona, facts, Q&A, profile and website FAQ into the knowledge block', () => {
-    const s = { ...defaultSettings(), persona: 'Locker, per du.', facts: 'Gegründet 2019 in Leipzig.', knowledge: [{ q: 'Was kostet eine Website?', a: 'Ab 990 €.' }], knowledge_text: 'Wir arbeiten remote.' };
+    const s = { ...defaultSettings(), persona: 'Locker, per du.', facts: 'Gegründet 2019 in Leipzig.', knowledge: [{ q: 'Was kostet eine Website?', a: 'Ab 990 $.' }], knowledge_text: 'Wir arbeiten remote.' };
     const k = knowledgeBlock({ locationName: 'Malerei Muster', website: 'https://maler.example', settings: s, profile: { tagline: 'Farbe für Leipzig', description: 'Malerbetrieb' }, faqs: [{ q: 'Wie lange dauert es?', a: 'Zwei Wochen.' }] });
-    for (const part of ['Malerei Muster', 'Locker, per du.', 'Gegründet 2019', 'F: Was kostet eine Website?', 'A: Ab 990 €.', 'Wir arbeiten remote.', 'Farbe für Leipzig', 'Wie lange dauert es?']) expect(k).toContain(part);
+    for (const part of ['Malerei Muster', 'Locker, per du.', 'Gegründet 2019', 'F: Was kostet eine Website?', 'A: Ab 990 $.', 'Wir arbeiten remote.', 'Farbe für Leipzig', 'Wie lange dauert es?']) expect(k).toContain(part);
     const off = knowledgeBlock({ locationName: 'X', settings: { ...s, use_project_profile: false, use_faq_blocks: false }, profile: { tagline: 'Farbe für Leipzig' }, faqs: [{ q: 'Wie lange dauert es?', a: 'x' }] });
     expect(off).not.toContain('Farbe für Leipzig');
     expect(off).not.toContain('Wie lange dauert es?');
   });
 
   it('describes the contact without credential-like fields', () => {
-    const block = contactBlock({ first_name: 'Anna', last_name: 'Beispiel', email: 'anna@example.com', tags: ['lead', 'vip'], custom: { budget: '5000', passwort: 'geheim123', api_key: 'x' }, created_at: '2026-01-02T10:00:00Z' }, { opportunities: ['Website (Vertrieb, 990 €)'] });
+    const block = contactBlock({ first_name: 'Anna', last_name: 'Beispiel', email: 'anna@example.com', tags: ['lead', 'vip'], custom: { budget: '5000', passwort: 'geheim123', api_key: 'x' }, created_at: '2026-01-02T10:00:00Z' }, { opportunities: ['Website (Vertrieb, 990 $)'] });
     expect(block).toContain('Vorname: Anna');
     expect(block).toContain('Tags: lead, vip');
     expect(block).toContain('Feld budget: 5000');
-    expect(block).toContain('Website (Vertrieb, 990 €)');
+    expect(block).toContain('Website (Vertrieb, 990 $)');
     expect(block).not.toContain('geheim123');
     expect(block).not.toContain('api_key');
     expect(contactBlock({ first_name: 'Website-Besucher' })).not.toContain('Website-Besucher');

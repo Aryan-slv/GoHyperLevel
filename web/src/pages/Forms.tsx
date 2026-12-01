@@ -253,7 +253,7 @@ export function FormEditor({ id }: { id: string }) {
           {t('Speichern')}
         </button>
       </PageHead>
-      <Tabs tabs={[['fields', t('Felder')], ['design', t('Design & Ablauf')], ['logic', t('Punkte & Ergebnis')], ['settings', t('Einstellungen')], ['analytics', t('Auswertung')], ['share', t('Teilen / Einbetten')], ['subs', t('Einsendungen ({n})', { n: subs.data?.length ?? 0 })]]} value={tab} onChange={setTab} />
+      <Tabs tabs={[['fields', t('Felder')], ['design', t('Design & Ablauf')], ['logic', t('Punkte & Ergebnis')], ['settings', t('Einstellungen')], ['analytics', t('Auswertung')], ['share', t('Split / Einbetten')], ['subs', t('Einsendungen ({n})', { n: subs.data?.length ?? 0 })]]} value={tab} onChange={setTab} />
       {tab === 'fields' && (
         <div className="builder">
           <div>

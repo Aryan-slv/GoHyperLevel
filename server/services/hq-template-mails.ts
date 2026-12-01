@@ -46,9 +46,9 @@ Was wir (noch) nicht können, sagen wir dir ehrlich. Die Roadmap ist öffentlich
 es ist so weit: Du kannst HyperLevel Cloud jetzt 14 Tage kostenlos testen. Keine Kreditkarte, kein automatischer Vertrag – nach der Testphase entscheidest du.
 
 Die Tarife (pro Monat):
-- Solo: 49,99 €
-- Team & Company: 99,99 €
-- Agency: 199 €
+- Solo: 49,99 $
+- Team & Company: 99,99 $
+- Agency: 199 $
 Selbst hosten bleibt kostenlos.
 
 Wenn du Fragen hast, antworte einfach auf diese Mail.${sign}`,
@@ -83,7 +83,7 @@ Tipp: Teste ihn mit dem Trockenlauf, bevor du ihn aktivierst – dann geht garan
 
 der Umzug ist meistens der größte Brocken. Darum gibt es den Bereich „Umzug“: Er holt Kontakte, Pipelines, Termine und mehr aus HighLevel, HubSpot und anderen Tools – mit Vorschau und Rückgängig.
 
-Wenn etwas nicht passt, schreib uns. Wir helfen dir beim Umzug, auch per Bildschirmteilen.${sign}`,
+Wenn etwas nicht passt, schreib uns. Wir helfen dir beim Umzug, auch per BildschirmSplit.${sign}`,
   },
   trialDay7: {
     name: 'Testphase Tag 7 – Halbzeit',
@@ -100,7 +100,7 @@ Antworte mit einem Satz, gern auch kritisch. Wenn du magst, machen wir einen 15-
     body: `Hallo {{contact.first_name|}},
 
 deine Testphase endet in zwei Tagen. Danach passiert nichts automatisch – du entscheidest:
-- Weiter mit Cloud: Solo 49,99 €, Team & Company 99,99 € oder Agency 199 € pro Monat.
+- Weiter mit Cloud: Solo 49,99 $, Team & Company 99,99 $ oder Agency 199 $ pro Monat.
 - Selbst hosten: kostenlos, deine Daten nimmst du mit.
 - Oder Pause: Deine Daten kannst du vorher jederzeit exportieren.
 

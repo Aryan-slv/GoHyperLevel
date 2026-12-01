@@ -4,10 +4,10 @@ import type { DraftType } from './companion-initiative.js';
  * Jarvis als Business Developer (docs/living-boards.md#business-developer): the Wachstums-Briefing and the Wochenbilanz, computed
  * from real numbers – pure, so it works without any AI and is tested with seeded data. modules/companion-growth.ts reads the data
  * with the person's own rights (deals, invoices, quotes, contacts, reviews, tasks, the project profile) and hands a GrowthData
- * snapshot in; this file turns it into KPIs (this week vs. the week before), the top three opportunities and risks with their €
+ * snapshot in; this file turns it into KPIs (this week vs. the week before), the top three opportunities and risks with their $
  * impact, one growth idea from the data – each with a prepared draft or a one-click hand-off to the agent – and the spoken words.
  *
- * Not repeating itself: every item has a key and a signature (counts, ids, rounded €). `applyMemory` drops what was said in the last
+ * Not repeating itself: every item has a key and a signature (counts, ids, rounded $). `applyMemory` drops what was said in the last
  * days with the same signature and what the person declined; the wording is picked per day and person from several phrasings and
  * never opens like the last briefing. Third-party text (names, titles) only goes into labels and drafts – never into an agent prompt,
  * which names the record as the agent's selected record instead.
@@ -180,7 +180,7 @@ const clip = (s: unknown, n: number) => {
 };
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 export const euro = (v: number, lang: Lang) => new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Math.round(v || 0));
-/** Rounded for signatures: 1 240 € and 1 260 € are "the same numbers", 2 000 € is not. */
+/** Rounded for signatures: 1 240 $ and 1 260 $ are "the same numbers", 2 000 $ is not. */
 const bucket = (v: number) => (v < 100 ? Math.round(v / 10) : Math.round(Math.log(v) * 8));
 
 /** Small stable hash (FNV-1a) – picks a phrasing per day, person and item. */
@@ -740,7 +740,7 @@ export function sayReview(r: Pick<GrowthReview, 'kind' | 'kpis' | 'prev' | 'oppo
 const IDEA_ORDER = ['growth:reactivation', 'growth:reviews', 'growth:best_source', 'growth:lead_flow'];
 
 /**
- * The review from a data snapshot: KPIs this week vs. the week before, candidates per area ranked by € impact, the top three
+ * The review from a data snapshot: KPIs this week vs. the week before, candidates per area ranked by $ impact, the top three
  * opportunities and risks, one growth idea (rotating, not repeated within a week), up to three actions, the spoken words. With
  * `memory` it leaves out what was said lately with the same numbers (`fresh` = something is left). Pure.
  */
@@ -758,7 +758,7 @@ export function computeReview(d: GrowthData, o: { lang: Lang; kind: GrowthKind; 
   // a growth idea that was the idea lately gives way to the next one (they rotate)
   const lastIdea = [...memory].filter((m) => m.key.startsWith('growth:') && d.now - t(m.at) < IDEA_ROTATE_MS).sort((a, b) => t(b.at) - t(a.at))[0]?.key;
   const idea = ideas.find((x) => x.key !== lastIdea) ?? ideas[0] ?? null;
-  // ideas that are not the idea still count as opportunities (with their € impact)
+  // ideas that are not the idea still count as opportunities (with their $ impact)
   const opportunities = kept.filter((x) => (x.kind === 'opportunity' || (x.kind === 'growth' && x !== idea))).sort(byImpact).slice(0, 3);
   const risks = kept.filter((x) => x.kind === 'risk').sort(byImpact).slice(0, 3);
   const actions: GrowthAction[] = [];
@@ -798,7 +798,7 @@ export const BIZDEV_AREAS = ['Umsatz und Pipeline', 'Lead-Fluss und Conversion',
 
 /**
  * The role prompt for the HyperLevel Agent when it speaks as the companion with the role "Business Developer": think about the whole
- * business, answer with numbers from tools, prioritise by € impact, end with 1–3 next actions it can prepare – never send without the
+ * business, answer with numbers from tools, prioritise by $ impact, end with 1–3 next actions it can prepare – never send without the
  * confirmation card – and do not repeat what it suggested lately. Pure.
  */
 export function bizdevPrompt(o: { name: string; goals: string; recent: string[]; lang: Lang }): string {
@@ -838,7 +838,7 @@ const AREA_WORDS: [Area, RegExp][] = [
 ];
 
 /**
- * A useful answer without any model: the items that fit the question's topic first (else the top ones), each with its € impact, and
+ * A useful answer without any model: the items that fit the question's topic first (else the top ones), each with its $ impact, and
  * the next steps – phrased per question and day, so it never repeats one canned sentence. Pure.
  */
 export function rulesAnswer(r: GrowthReview, o: { lang: Lang; question: string; seed: string }): string {

@@ -71,6 +71,42 @@ export const perfIndexesModule: Module = {
       CREATE INDEX IF NOT EXISTS ix_tickets_csat_due ON tickets(csat_due_at) WHERE csat_due_at IS NOT NULL;
       `,
     ],
+    [
+      '003-contacts-500k-indexes',
+      `
+      -- Large sub-accounts (100k–500k+ contacts): cover default sort (created_at DESC), name sort, and dashboard source grouping.
+      CREATE INDEX IF NOT EXISTS ix_contacts_loc_created_desc ON contacts(location_id, created_at DESC);
+      CREATE INDEX IF NOT EXISTS ix_contacts_loc_name ON contacts(location_id, first_name, last_name);
+      CREATE INDEX IF NOT EXISTS ix_contacts_loc_source ON contacts(location_id, source);
+      `,
+    ],
+    [
+      '004-opps-900k-indexes',
+      `
+      -- Large opportunity tables (500k–900k+ deals): covering index for dashboard pipeline stages, pipeline filters, and contact detail.
+      CREATE INDEX IF NOT EXISTS ix_opps_pipe_status_stage ON opportunities(pipeline_id, status, stage_id, value);
+      CREATE INDEX IF NOT EXISTS ix_opps_loc_pipe_updated ON opportunities(location_id, pipeline_id, updated_at DESC);
+      CREATE INDEX IF NOT EXISTS ix_opps_loc_pipe_status_updated ON opportunities(location_id, pipeline_id, status, updated_at DESC);
+      CREATE INDEX IF NOT EXISTS ix_opps_contact_updated ON opportunities(contact_id, updated_at DESC);
+      CREATE INDEX IF NOT EXISTS ix_appts_contact_start ON appointments(contact_id, start_at);
+      `,
+    ],
+    [
+      '005-import-board-duplicates',
+      `
+      -- Imports look every row up by external_id: without these each lookup read the whole sub-account.
+      CREATE INDEX IF NOT EXISTS ix_contacts_external ON contacts(location_id, external_id) WHERE external_id IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS ix_opps_external ON opportunities(location_id, external_id) WHERE external_id IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS ix_appts_external ON appointments(location_id, external_id) WHERE external_id IS NOT NULL;
+      -- board: the newest deals of each stage
+      CREATE INDEX IF NOT EXISTS ix_opps_board ON opportunities(location_id, pipeline_id, stage_id, status, updated_at DESC);
+      -- duplicate banner on the contact page; the expressions must equal those in modules/contact-duplicates.ts
+      CREATE INDEX IF NOT EXISTS ix_contacts_lower_email ON contacts(location_id, lower(email));
+      CREATE INDEX IF NOT EXISTS ix_contacts_lower_company ON contacts(location_id, lower(company));
+      CREATE INDEX IF NOT EXISTS ix_contacts_lower_last ON contacts(location_id, lower(last_name));
+      CREATE INDEX IF NOT EXISTS ix_contacts_phone_tail ON contacts(location_id, substr(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '/', ''), '(', ''), ')', ''), -7));
+      `,
+    ],
   ],
   register() {
     /* only indexes */

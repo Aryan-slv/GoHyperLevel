@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { api, currentLocation, money, name as contactName } from '../api';
+import { getLocale, useT } from '../i18n';
 import { Icon } from '../icons';
 import { Input, toastError } from '../ui';
 
@@ -9,10 +10,11 @@ export const DISCLAIMER =
   'Buchhaltung light zur Vorbereitung für den Steuerberater – keine zertifizierte Buchhaltungssoftware, keine GoBD-Zertifizierung, keine Steuerberatung und keine Übermittlung an das Finanzamt (ELSTER). Bitte alle Auswertungen und Exporte mit dem Steuerberater abstimmen.';
 
 export function Disclaimer({ text, compact }: { text?: string; compact?: boolean }) {
+  const t = useT('panels');
   return (
     <div className={`bo-note${compact ? ' compact' : ''}`} role="note" data-tour="acc-disclaimer">
       <Icon name="shield" size={16} />
-      <span>{compact ? 'Buchhaltung light – Vorbereitung für den Steuerberater. Keine zertifizierte Software, keine GoBD-Zertifizierung, kein ELSTER.' : text || DISCLAIMER}</span>
+      <span>{compact ? t('Buchhaltung light – Vorbereitung für den Steuerberater. Keine zertifizierte Software, keine GoBD-Zertifizierung, kein ELSTER.') : text || t(DISCLAIMER)}</span>
     </div>
   );
 }
@@ -20,7 +22,7 @@ export function Disclaimer({ text, compact }: { text?: string; compact?: boolean
 /** "1.234,56" / "1234.56" / "12,5" → cents (null when empty or not a number). */
 export function parseEuro(v: string | number | null | undefined): number | null {
   if (v === null || v === undefined) return null;
-  let s = String(v).trim().replace(/[\s€]/g, '');
+  let s = String(v).trim().replace(/[\s$$]/g, '');
   if (!s) return null;
   if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
   else if ((s.match(/\./g) ?? []).length > 1) s = s.replace(/\./g, '');
@@ -28,12 +30,12 @@ export function parseEuro(v: string | number | null | undefined): number | null 
   return Number.isFinite(n) ? Math.round(n * 100) : null;
 }
 
-/** Cents → "12,50" for an input field. */
-export const euroText = (cents: number | null | undefined) => (cents === null || cents === undefined ? '' : (cents / 100).toFixed(2).replace('.', ','));
+/** Cents → "12.50" or "12,50" for an input field. */
+export const euroText = (cents: number | null | undefined) => (cents === null || cents === undefined ? '' : (cents / 100).toFixed(2).replace('.', getLocale() === 'en' ? '.' : ','));
 
-/** A money field: the user types euros, the form holds text. */
+/** A money field: the user types currency amount, the form holds text. */
 export function EuroInput({ value, onChange, ...rest }: { value: string; onChange: (v: string) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
-  return <Input {...rest} inputMode="decimal" placeholder={rest.placeholder ?? '0,00'} value={value} onChange={onChange} />;
+  return <Input {...rest} inputMode="decimal" placeholder={rest.placeholder ?? (getLocale() === 'en' ? '0.00' : '0,00')} value={value} onChange={onChange} />;
 }
 
 export const signedMoney = (cents: number) => <span className={cents < 0 ? 'bo-neg' : undefined}>{money(cents)}</span>;
@@ -56,10 +58,11 @@ export const readDataUrl = (file: File): Promise<string> =>
 
 /** A file chooser button: hands each chosen file (as a data URL) to `onFile`; errors become toasts. */
 export function FileButton({ label, accept, multiple, onFile, tour, icon = 'upload', secondary = true }: { label: ReactNode; accept: string; multiple?: boolean; onFile: (f: { name: string; type: string; data: string }) => Promise<unknown>; tour?: string; icon?: 'upload' | 'camera'; secondary?: boolean }) {
+  const t = useT('panels');
   const [busy, setBusy] = useState(false);
   return (
     <label className={`btn${secondary ? ' secondary' : ''}${busy ? ' disabled' : ''}`} data-tour={tour} style={{ cursor: 'pointer' }}>
-      <Icon name={icon} /> {busy ? 'Lädt …' : label}
+      <Icon name={icon} /> {busy ? t('Lädt …') : label}
       <input
         type="file"
         accept={accept}
@@ -85,32 +88,33 @@ export function FileButton({ label, accept, multiple, onFile, tour, icon = 'uplo
 }
 
 export const ymdLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-export const germanDate = (ymd?: string | null) => (ymd ? `${ymd.slice(8, 10)}.${ymd.slice(5, 7)}.${ymd.slice(0, 4)}` : '–');
+export const germanDate = (ymd?: string | null) => (ymd ? (getLocale() === 'en' ? `${ymd.slice(5, 7)}/${ymd.slice(8, 10)}/${ymd.slice(0, 4)}` : `${ymd.slice(8, 10)}.${ymd.slice(5, 7)}.${ymd.slice(0, 4)}`) : '–');
 
-/** Cents of a stock quantity with up to three decimals ("1,5"). */
-export const qty = (n: number | null | undefined) => (n === null || n === undefined ? '–' : new Intl.NumberFormat('de-DE', { maximumFractionDigits: 3 }).format(n));
+/** Cents of a stock quantity with up to three decimals ("1.5" or "1,5"). */
+export const qty = (n: number | null | undefined) => (n === null || n === undefined ? '–' : new Intl.NumberFormat(getLocale() === 'en' ? 'en-US' : 'de-DE', { maximumFractionDigits: 3 }).format(n));
 
 /** Picks a CRM contact (supplier, linked person): type two letters, choose from the hits. */
 export function ContactPick({ value, onChange, placeholder }: { value: { id: string; name: string } | null; onChange: (v: { id: string; name: string } | null) => void; placeholder?: string }) {
+  const t = useT('panels');
   const [q, setQ] = useState('');
   const [res, setRes] = useState<any[]>([]);
   useEffect(() => {
     if (q.trim().length < 2) return setRes([]);
-    const t = setTimeout(() => api.get(`/api/search?q=${encodeURIComponent(q.trim())}`).then((r) => setRes(r.contacts ?? [])).catch(() => setRes([])), 200);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => api.get(`/api/search?q=${encodeURIComponent(q.trim())}`).then((r) => setRes(r.contacts ?? [])).catch(() => setRes([])), 200);
+    return () => clearTimeout(timer);
   }, [q]);
   if (value)
     return (
       <div className="bo-pick">
         <span>{value.name}</span>
-        <button type="button" className="icon-btn" aria-label="Kontakt entfernen" onClick={() => onChange(null)}>
+        <button type="button" className="icon-btn" aria-label={t('Kontakt entfernen')} onClick={() => onChange(null)}>
           ✕
         </button>
       </div>
     );
   return (
     <div className="bo-pick-wrap">
-      <Input value={q} onChange={setQ} placeholder={placeholder ?? 'Kontakt suchen …'} />
+      <Input value={q} onChange={setQ} placeholder={placeholder ?? t('Kontakt suchen …')} />
       {res.length > 0 && (
         <div className="bo-pick-results">
           {res.map((c) => (

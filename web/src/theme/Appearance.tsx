@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { DEPT_LEVELS, DEPT_PALETTES, ICON_PACKS, MODULE_SECTIONS, PREF_KEYS, hiddenForProfile, type DeptLevel, type DeptPalette, type IconPackId, type Mode, type Prefs, type Profile } from '../../../server/services/appearance-model';
 import { ICONS, Icon, type IconName } from '../icons';
@@ -48,9 +49,10 @@ const PACKS: Record<IconPackId, [string, string]> = {
 const SAMPLE_ICONS: IconName[] = ['dashboard', 'contacts', 'calendars', 'invoices', 'settings'];
 
 function Lock({ on }: { on?: boolean }) {
+  const t = useT('panels');
   return on ? (
-    <span className="ap-lock" title="Von deiner Agentur festgelegt">
-      <Icon name="lock" size={13} /> Festgelegt
+    <span className="ap-lock" title={t('Von deiner Agentur festgelegt')}>
+      <Icon name="lock" size={13} />{' '}{t('Festgelegt')}
     </span>
   ) : null;
 }
@@ -128,6 +130,7 @@ function Themes({ p, lock }: { p: Prefs; lock: boolean }) {
 }
 
 function AccentPicker({ p, lock }: { p: Prefs; lock: boolean }) {
+  const t = useT('panels');
   const look = useLook();
   const dark = resolveDark(p.mode);
   const k = modeTokens(p.theme, dark);
@@ -137,32 +140,32 @@ function AccentPicker({ p, lock }: { p: Prefs; lock: boolean }) {
   useEffect(() => setPicked(accent), [accent]);
   return (
     <>
-      <div className="ap-swatches" role="radiogroup" aria-label="Akzentfarbe">
-        <button className={`ap-swatch${!p.accent ? ' on' : ''}`} style={{ background: `linear-gradient(135deg, ${modeTokens(p.theme, false).accent} 50%, ${modeTokens(p.theme, true).accent} 50%)` }} onClick={() => void update({ accent: null })} disabled={lock} title="Standard des Themes" aria-label="Standard des Themes" role="radio" aria-checked={!p.accent} />
+      <div className="ap-swatches" role="radiogroup" aria-label={t('Akzentfarbe')}>
+        <button className={`ap-swatch${!p.accent ? ' on' : ''}`} style={{ background: `linear-gradient(135deg, ${modeTokens(p.theme, false).accent} 50%, ${modeTokens(p.theme, true).accent} 50%)` }} onClick={() => void update({ accent: null })} disabled={lock} title={t('Standard des Themes')} aria-label={t('Standard des Themes')} role="radio" aria-checked={!p.accent} />
         {ACCENTS.map((c) => (
           <button key={c} className={`ap-swatch${p.accent === c ? ' on' : ''}`} style={{ background: c, color: contrast('#fff', c) >= contrast('#000', c) ? '#fff' : '#000' }} onClick={() => void update({ accent: c })} disabled={lock} title={c} aria-label={`Akzentfarbe ${c}`} role="radio" aria-checked={p.accent === c}>
             {p.accent === c && <Icon name="ok" size={15} />}
           </button>
         ))}
         <label className="check small" style={{ margin: '0 0 0 8px' }}>
-          Eigene Farbe
-          <input type="color" value={isHex(picked) ? picked : '#2563eb'} disabled={lock} onChange={(e) => (setPicked(e.target.value), void update({ accent: e.target.value }, 350))} aria-label="Eigene Akzentfarbe" style={{ width: 44, height: 30, padding: 1 }} />
+          {t('Eigene Farbe')}
+          <input type="color" value={isHex(picked) ? picked : '#2563eb'} disabled={lock} onChange={(e) => (setPicked(e.target.value), void update({ accent: e.target.value }, 350))} aria-label={t('Eigene Akzentfarbe')} style={{ width: 44, height: 30, padding: 1 }} />
         </label>
       </div>
       <div className="ap-accent-preview" data-tour="appearance-accent-preview">
         <button className="btn" type="button">
-          Speichern
+          {t('Speichern')}
         </button>
         <button className="btn secondary" type="button">
-          Abbrechen
+          {t('Abbrechen')}
         </button>
         <a href="#" onClick={(e) => e.preventDefault()}>
-          Ein Link
+          {t('Ein Link')}
         </a>
         <span className="tag">Tag</span>
-        <input type="text" defaultValue="Fokus-Ring" style={{ width: 150 }} aria-label="Beispiel-Eingabefeld" />
+        <input type="text" defaultValue="Fokus-Ring" style={{ width: 150 }} aria-label={t('Beispiel-Eingabefeld')} />
         <span className="muted small">
-          Text auf der Farbe: {a.on === '#ffffff' ? 'Weiß' : 'Schwarz'} ({contrast(a.on, a.brand).toFixed(1)}:1) – Links {contrast(a.text, k.panel).toFixed(1)}:1
+          {t('Text auf der Farbe:')}{' '}{a.on === '#ffffff' ? t('Weiß') : t('Schwarz')} ({contrast(a.on, a.brand).toFixed(1)}{t(':1) – Links')}{' '}{contrast(a.text, k.panel).toFixed(1)}:1
         </span>
       </div>
     </>
@@ -170,11 +173,12 @@ function AccentPicker({ p, lock }: { p: Prefs; lock: boolean }) {
 }
 
 function DeptSection({ p, lock }: { p: Prefs; lock: boolean }) {
+  const t = useT('panels');
   const look = useLook();
   const dark = resolveDark(p.mode);
   return (
-    <Section title="Bereichsfarben" tour="appearance-dept" lock={lock} hint="Jeder Bereich hat seine eigene Farbe, damit du dich auf einen Blick zurechtfindest.">
-      <Seg label="Intensität" value={p.dept} options={DEPT_LEVELS.map((l) => [l, DEPT_LEVEL_LABEL[l]] as [DeptLevel, string])} onChange={(v) => void update({ dept: v })} disabled={lock} />
+    <Section title={t('Bereichsfarben')} tour="appearance-dept" lock={lock} hint={t('Jeder Bereich hat seine eigene Farbe, damit du dich auf einen Blick zurechtfindest.')}>
+      <Seg label={t('Intensität')} value={p.dept} options={DEPT_LEVELS.map((l) => [l, DEPT_LEVEL_LABEL[l]] as [DeptLevel, string])} onChange={(v) => void update({ dept: v })} disabled={lock} />
       <p className="muted small">{DEPT_LEVEL_HINT[p.dept]}</p>
       <div className="ap-pal" role="radiogroup" aria-label="Palette">
         {DEPT_PALETTES.map((id) => {
@@ -192,7 +196,7 @@ function DeptSection({ p, lock }: { p: Prefs; lock: boolean }) {
           );
         })}
       </div>
-      <Check checked={p.dept_tint} onChange={(v) => void update({ dept_tint: v })} label="Auch Buttons, Links und Reiter auf den Seiten eines Bereichs in dessen Farbe" tour="appearance-dept-tint" />
+      <Check checked={p.dept_tint} onChange={(v) => void update({ dept_tint: v })} label={t('Auch Buttons, Links und Reiter auf den Seiten eines Bereichs in dessen Farbe')} tour="appearance-dept-tint" />
       <div className="ap-dept-row">
         {DEPTS.map((d) => (
           <span key={d.id} className="ap-dept-chip" data-dept={d.id}>
@@ -221,6 +225,7 @@ function PackIcons({ id }: { id: IconPackId }) {
 }
 
 function Modules({ p, lock }: { p: Prefs; lock: boolean }) {
+  const t = useT('panels');
   const look = useLook();
   const [pick, setPick] = useState<Profile | null>(null);
   const hidden = new Set(p.hidden);
@@ -232,31 +237,31 @@ function Modules({ p, lock }: { p: Prefs; lock: boolean }) {
   };
   return (
     <Section
-      title="Sichtbare Bereiche"
+      title={t('Sichtbare Bereiche')}
       tour="appearance-modules"
       lock={lock}
       hint={
         <>
-          Blende aus, was du nicht brauchst: ausgeblendete Bereiche verschwinden aus Menü, Suche, Strg K und Dashboard. Das ist nur eine Ansicht – <b>keine Berechtigung</b>: nichts wird gelöscht, die Rechte der Agentur bleiben gleich, und über „Alle Bereiche anzeigen“ unten im Menü (oder die Adresse) ist alles erreichbar.
+          {t('Blende aus, was du nicht brauchst: ausgeblendete Bereiche verschwinden aus Menü, Suche, Strg K und Dashboard. Das ist nur eine Ansicht –')}{' '}<b>{t('keine Berechtigung')}</b>{t(': nichts wird gelöscht, die Rechte der Agentur bleiben gleich, und über „Alle Bereiche anzeigen“ unten im Menü (oder die Adresse) ist alles erreichbar.')}
         </>
       }
     >
-      <h3 style={{ margin: '4px 0 8px' }}>Starter-Profil</h3>
+      <h3 style={{ margin: '4px 0 8px' }}>{t('Starter-Profil')}</h3>
       <ProfileGrid value={pick?.id ?? p.profile} onPick={setPick} disabled={lock} />
       {pick && (
         <div style={{ marginTop: 10 }}>
           <ProfilePreview profile={pick} />
           <div className="actions" style={{ marginTop: 8 }}>
             <button className="btn" disabled={lock} onClick={async () => (await update({ hidden: hiddenForProfile(pick.id), profile: pick.id, asked: true }), setPick(null))} data-tour="profile-apply">
-              „{pick.label}“ übernehmen
+              „{pick.label}{t('“ übernehmen')}
             </button>
             <button className="btn secondary" onClick={() => setPick(null)}>
-              Abbrechen
+              {t('Abbrechen')}
             </button>
           </div>
         </div>
       )}
-      <h3 style={{ margin: '16px 0 4px' }}>Einzeln</h3>
+      <h3 style={{ margin: '16px 0 4px' }}>{t('Einzeln')}</h3>
       {MODULE_SECTIONS.map((s) => (
         <div key={s.id} className="ap-mod-sec">
           <h3>{s.label}</h3>
@@ -269,10 +274,10 @@ function Modules({ p, lock }: { p: Prefs; lock: boolean }) {
       ))}
       <div className="actions" style={{ marginTop: 10 }}>
         <button className="btn secondary small" disabled={lock || !hidden.size} onClick={() => void update({ hidden: [], profile: 'all' })}>
-          Alle einblenden
+          {t('Alle einblenden')}
         </button>
         <button className="btn secondary small" onClick={() => setShowAll(!look.showAll)}>
-          {look.showAll ? 'Ausgeblendete im Menü verbergen' : 'Im Menü vorübergehend alles zeigen'}
+          {look.showAll ? t('Ausgeblendete im Menü verbergen') : t('Im Menü vorübergehend alles zeigen')}
         </button>
       </div>
     </Section>
@@ -280,35 +285,36 @@ function Modules({ p, lock }: { p: Prefs; lock: boolean }) {
 }
 
 export function Appearance() {
+  const t = useT('panels');
   const look = useLook();
   const p = look.prefs;
   const L = look.locks;
   return (
     <div style={{ maxWidth: 1100 }}>
-      <p className="muted">Deine Darstellung gilt für dein Konto – auf jedem Gerät. Jede Änderung wirkt sofort{Object.values(L).some(Boolean) ? '; was deine Agentur festgelegt hat, ist gesperrt' : ''}.</p>
+      <p className="muted">{t('Deine Darstellung gilt für dein Konto – auf jedem Gerät. Jede Änderung wirkt sofort')}{Object.values(L).some(Boolean) ? t('; was deine Agentur festgelegt hat, ist gesperrt') : ''}.</p>
 
       <GoalCard goals={p.goals} locked={!!L.modules} />
 
-      <Section title="Theme" tour="appearance-theme" lock={L.theme} hint="Jedes Theme gibt es hell und dunkel; links die helle, rechts die dunkle Ansicht.">
+      <Section title="Theme" tour="appearance-theme" lock={L.theme} hint={t('Jedes Theme gibt es hell und dunkel; links die helle, rechts die dunkle Ansicht.')}>
         <div data-tour="appearance-mode" style={{ marginBottom: 12 }}>
-          <Seg label="Modus" value={p.mode} options={MODE_LABEL} onChange={(v) => void update({ mode: v })} disabled={L.theme} />
+          <Seg label={t('Modus')} value={p.mode} options={MODE_LABEL} onChange={(v) => void update({ mode: v })} disabled={L.theme} />
         </div>
         <Themes p={p} lock={!!L.theme} />
       </Section>
 
-      <Section title="Stil & Fenster" tour="appearance-style" lock={L.style} hint="Wie Fenster, Karten, Leisten und Hintergrund aussehen – unabhängig von den Farben. Ein Klick auf eine Voreinstellung, darunter fein abstimmen.">
+      <Section title={t('Stil & Fenster')} tour="appearance-style" lock={L.style} hint={t('Wie Fenster, Karten, Leisten und Hintergrund aussehen – unabhängig von den Farben. Ein Klick auf eine Voreinstellung, darunter fein abstimmen.')}>
         <LookStyle p={p} lock={!!L.style} />
       </Section>
 
-      <Section title="Akzentfarbe" tour="appearance-accent" lock={L.accent} hint="Für Buttons, Links, Auswahl und Fokus. Hover-Farbe und lesbare Schrift (schwarz oder weiß) werden automatisch abgeleitet.">
+      <Section title={t('Akzentfarbe')} tour="appearance-accent" lock={L.accent} hint={t('Für Buttons, Links, Auswahl und Fokus. Hover-Farbe und lesbare Schrift (schwarz oder weiß) werden automatisch abgeleitet.')}>
         <AccentPicker p={p} lock={!!L.accent} />
       </Section>
 
       <DeptSection p={p} lock={!!L.dept} />
 
-      <Section title="Seitenleiste" tour="appearance-sidebar" lock={L.sidebar} hint="„Nur Symbole“ macht die Leiste schmal – Namen erscheinen beim Darüberfahren. Umschalten mit Strg B (⌘ B). Am Handy bleibt das ausklappbare Menü.">
+      <Section title={t('Seitenleiste')} tour="appearance-sidebar" lock={L.sidebar} hint={t('„Nur Symbole“ macht die Leiste schmal – Namen erscheinen beim Darüberfahren. Umschalten mit Strg B (⌘ B). Am Handy bleibt das ausklappbare Menü.')}>
         <Seg
-          label="Seitenleiste"
+          label={t('Seitenleiste')}
           value={p.sidebar}
           options={[
             ['full', 'Voll'],
@@ -319,8 +325,8 @@ export function Appearance() {
         />
       </Section>
 
-      <Section title="Icon-Pack" tour="appearance-icons" lock={L.icons}>
-        <div className="ap-packs" role="radiogroup" aria-label="Icon-Pack">
+      <Section title={t('Icon-Pack')} tour="appearance-icons" lock={L.icons}>
+        <div className="ap-packs" role="radiogroup" aria-label={t('Icon-Pack')}>
           {ICON_PACKS.map((id) => (
             <button key={id} className={`ap-pack${p.icons === id ? ' on' : ''}`} onClick={() => void update({ icons: id })} disabled={!!L.icons} role="radio" aria-checked={p.icons === id} data-tour={`pack-${id}`}>
               <b>{PACKS[id][0]}</b>
@@ -331,14 +337,14 @@ export function Appearance() {
         </div>
       </Section>
 
-      <Section title="Dichte und Schrift" tour="appearance-density" lock={L.density}>
+      <Section title={t('Dichte und Schrift')} tour="appearance-density" lock={L.density}>
         <div className="row">
           <div>
             <div className="small muted" style={{ marginBottom: 4 }}>
-              Dichte
+              {t('Dichte')}
             </div>
             <Seg
-              label="Dichte"
+              label={t('Dichte')}
               value={p.density}
               options={[
                 ['compact', 'Kompakt'],
@@ -351,10 +357,10 @@ export function Appearance() {
           </div>
           <div>
             <div className="small muted" style={{ marginBottom: 4 }}>
-              Schriftgröße
+              {t('Schriftgröße')}
             </div>
             <Seg
-              label="Schriftgröße"
+              label={t('Schriftgröße')}
               value={p.font}
               options={[
                 ['small', 'Klein'],
@@ -378,9 +384,9 @@ export function Appearance() {
           className="btn secondary"
           onClick={() => void update(Object.fromEntries(PREF_KEYS.filter((k) => k !== 'asked' && k !== 'goal_asked' && k !== 'tile_order').map((k) => [k, null])) as { [K in keyof Prefs]?: null })}
         >
-          <Icon name="reset" size={15} /> Auf Standard zurücksetzen
+          <Icon name="reset" size={15} />{' '}{t('Auf Standard zurücksetzen')}
         </button>
-        <span className="muted small">Setzt alles zurück, was du selbst gewählt hast (nicht, was die Agentur festgelegt hat).</span>
+        <span className="muted small">{t('Setzt alles zurück, was du selbst gewählt hast (nicht, was die Agentur festgelegt hat).')}</span>
       </div>
     </div>
   );

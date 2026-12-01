@@ -26,7 +26,7 @@ export function Invoices() {
   const linkOf = Object.fromEntries((links.data ?? []).map((l) => [l.invoice_id, l]));
   const stripePaid = useStripePayments();
   const rows = list.data ?? [];
-  // per currency – 100 € and 100 $ are not 200 € (no exchange rates); a paid final invoice counts without its deducted partial invoices
+  // per currency – 100 $ and 100 $ are not 200 $ (no exchange rates); a paid final invoice counts without its deducted partial invoices
   const openSum = moneyList(sumByCurrency(rows.filter(isOpen), (i) => i.open_cents));
   const paidSum = moneyList(sumByCurrency(rows.filter((i) => i.state === 'paid'), (i) => i.total_cents - (i.deducted_cents ?? 0)));
   return (
@@ -314,7 +314,7 @@ function InvoiceEditorFor({ id }: { id: string }) {
                     <th>{t('Position')}</th>
                     <th style={{ width: 80 }}>{t('Menge')}</th>
                     <th style={{ width: 96 }}>{t('Einheit')}</th>
-                    <th style={{ width: 110 }}>{t('Preis (€)')}</th>
+                    <th style={{ width: 110 }}>{t('Preis ($)')}</th>
                     {mode === 'standard' && <th style={{ width: 84 }}>{t('USt %')}</th>}
                     <th style={{ width: 110, textAlign: 'right' }}>{t('Summe')}</th>
                     <th style={{ width: 30 }}></th>
@@ -658,7 +658,7 @@ function PriceInput({ cents, onChange, disabled }: { cents: number; onChange: (c
   const t = useT('invoices');
   const [v, setV] = useState(fromCents(cents));
   useEffect(() => setV(fromCents(cents)), [cents]);
-  return <input value={v} disabled={disabled} inputMode="decimal" aria-label={t('Preis (€)')} onChange={(e) => setV(e.target.value)} onBlur={() => onChange(toCents(v))} />;
+  return <input value={v} disabled={disabled} inputMode="decimal" aria-label={t('Preis ($)')} onChange={(e) => setV(e.target.value)} onBlur={() => onChange(toCents(v))} />;
 }
 
 export function Products() {
@@ -729,7 +729,7 @@ export function Products() {
             <Textarea value={edit.description} onChange={(v) => setEdit({ ...edit, description: v })} />
           </Field>
           <div className="grid2">
-            <Field label={t('Preis netto (€)')} tour="product-price">
+            <Field label={t('Preis netto ($)')} tour="product-price">
               <Input value={edit.price} onChange={(v) => setEdit({ ...edit, price: v })} inputMode="decimal" />
             </Field>
             <Field label={t('Intervall')} tour="product-interval">

@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { api } from '../api';
 import { useT } from '../i18n';
-import { act, Select, toast, useLoad } from '../ui';
+import { Select, toast, useLoad } from '../ui';
 
 /** Contact list bulk bar: give the selected contacts one owner, or take it away (modules/contact-bulk-owner.ts). */
-export function ContactBulkOwner({ ids, onDone }: { ids: string[]; onDone: () => void }) {
+export function ContactBulkOwner({ ids, onDone, run, confirm }: { ids: string[]; onDone: () => void; run: <R>(ids: string[], send: (part: string[]) => Promise<R>) => Promise<R[] | undefined>; confirm: () => boolean }) {
   const t = useT('crmgaps');
   const users = useLoad(() => api.get<{ id: string; name: string }[]>('/api/location-users').catch(() => []), []);
   const [owner, setOwner] = useState('');
   const assign = async () => {
-    const r = await act(() => api.post<{ count: number }>('/api/contacts/bulk-owner', { ids, assigned_to: owner === '-' ? null : owner }));
+    if (!confirm()) return;
+    const r = await run(ids, (part) => api.post<{ count: number }>('/api/contacts/bulk-owner', { ids: part, assigned_to: owner === '-' ? null : owner }));
     if (r) {
-      toast(t.plural(r.count, { one: '{n} Kontakt neu zugewiesen', other: '{n} Kontakte neu zugewiesen' }));
+      toast(t.plural(r.reduce((n, x) => n + x.count, 0), { one: '{n} Kontakt neu zugewiesen', other: '{n} Kontakte neu zugewiesen' }));
       setOwner('');
       onDone();
     }

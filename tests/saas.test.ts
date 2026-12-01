@@ -487,7 +487,7 @@ describe('SaaS mode', () => {
     expect(o.counts.active).toBeGreaterThanOrEqual(3);
     expect(o.churn.lost_30d).toBe(1);
     expect(o.churn.rate_percent).toBeGreaterThan(0);
-    // Pro (119 €) on Stripe + manual Starter/Pro accounts; the trial doesn't count.
+    // Pro (119 $) on Stripe + manual Starter/Pro accounts; the trial doesn't count.
     const proRow = o.plans.find((p: any) => p.id === pro.id);
     expect(proRow.count).toBeGreaterThanOrEqual(2);
     expect(o.mrr_cents).toBe(o.plans.reduce((s: number, p: any) => s + p.mrr_cents, 0));

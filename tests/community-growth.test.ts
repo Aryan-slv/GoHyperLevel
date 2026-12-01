@@ -254,7 +254,7 @@ describe('analytics', () => {
     expect(a.members).toHaveLength(30);
     expect(a.members.at(-1).total).toBe(a.totals.members);
     expect(a.totals.members).toBe(4); // Dora left
-    // Revenue: Anna 29 € + Ben 240 € / 12 = 20 €; Emil converted: 29 €; Cara's trial is listed apart.
+    // Revenue: Anna 29 $ + Ben 240 $ / 12 = 20 $; Emil converted: 29 $; Cara's trial is listed apart.
     expect(a.revenue).toMatchObject({ currency: 'EUR', mrr_cents: 2900 + 2000 + 2900, trial_mrr_cents: 2900, paying: 3, trialing: 1 });
     expect(a.revenue.arr_cents).toBe(a.revenue.mrr_cents * 12);
     expect(a.revenue.by_tier[0]).toMatchObject({ name: 'Pro', members: 4 });

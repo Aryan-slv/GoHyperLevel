@@ -39,7 +39,7 @@ export const FOCUS_TOOLS: Tool[] = [
     inputSchema: obj(
       {
         location_id: { type: 'string', description: 'Sub-Account/Projekt-ID (aus ghl_list_projects)' },
-        question: { type: 'string', description: 'Die Frage, z. B. „Offene Deals über 5.000 €“ oder „Was ist heute überfällig?“' },
+        question: { type: 'string', description: 'Die Frage, z. B. „Offene Deals über 5.000 $“ oder „Was ist heute überfällig?“' },
         history: { type: 'array', items: { type: 'string' }, description: 'Frühere Fragen (älteste zuerst) für Rückfragen wie „und nur meine?“' },
         lang: { type: 'string', enum: ['de', 'en'], description: 'Sprache von say und den Titeln (Standard de)' },
         rules_only: { type: 'boolean', description: 'Ohne KI, nur nach festen Regeln (kostet keine Tokens)' },

@@ -25,23 +25,24 @@ const MODELS: [string, string][] = [
 ];
 
 export function Attribution({ tab }: { tab?: string }) {
-  const t = ['report', 'ads', 'settings'].includes(tab ?? '') ? tab! : 'report';
+  const t = useT('panels');
+  const cur = ['report', 'ads', 'settings'].includes(tab ?? '') ? tab! : 'report';
   const [range, setRange] = useState({ from: ymd(new Date(Date.now() - 29 * 864e5)), to: ymd(new Date()) });
   return (
     <>
-      <PageHead title="Attribution" sub="Woher Leads, Kunden und Umsatz kommen – erster und letzter Kontaktpunkt, ganz ohne Fremd-Tracking." />
+      <PageHead title="Attribution" sub={t('Woher Leads, Kunden und Umsatz kommen – erster und letzter Kontaktpunkt, ganz ohne Fremd-Tracking.')} />
       <Tabs
         tabs={[
-          ['report', 'Bericht'],
-          ['ads', 'Werbung: CPL & ROAS'],
-          ['settings', 'Tracking & Werbekonten'],
+          ['report', t('Bericht')],
+          ['ads', t('Werbung: CPL & ROAS')],
+          ['settings', t('Tracking & Werbekonten')],
         ]}
-        value={t}
+        value={cur}
         onChange={(v) => navigate(`attribution/${v}`)}
       />
-      {t === 'report' && <Report range={range} setRange={(from, to) => setRange({ from, to })} />}
-      {t === 'ads' && <AdsReport range={range} setRange={(from, to) => setRange({ from, to })} />}
-      {t === 'settings' && (
+      {cur === 'report' && <Report range={range} setRange={(from, to) => setRange({ from, to })} />}
+      {cur === 'ads' && <AdsReport range={range} setRange={(from, to) => setRange({ from, to })} />}
+      {cur === 'settings' && (
         <>
           <TrackingSettings />
           <AdsAccounts />
@@ -55,6 +56,9 @@ export function Attribution({ tab }: { tab?: string }) {
 }
 
 function Report({ range, setRange }: { range: { from: string; to: string }; setRange: (from: string, to: string) => void }) {
+  const t = useT('panels');
+  const groups: [string, string][] = GROUPS.map(([k, l]) => [k, t(l)]);
+  const models: [string, string][] = MODELS.map(([k, l]) => [k, t(l)]);
   const [group, setGroup] = useState('source_medium');
   const [model, setModel] = useState('first');
   const qs = `from=${range.from}&to=${range.to}&group=${group}&model=${model}`;
@@ -64,21 +68,21 @@ function Report({ range, setRange }: { range: { from: string; to: string }; setR
   // One series: revenue when there is any, else leads.
   const metric: 'revenue_cents' | 'leads' = tot?.revenue_cents ? 'revenue_cents' : 'leads';
   const max = Math.max(1, ...rows.map((r) => r[metric]));
-  const fmt = (r: any) => (metric === 'revenue_cents' ? money(r.revenue_cents) : `${r.leads} Leads`);
+  const fmt = (r: any) => (metric === 'revenue_cents' ? money(r.revenue_cents) : t('{n} Leads', { n: r.leads }));
   return (
     <>
       <RangePicker from={range.from} to={range.to} onChange={setRange}>
         <div style={{ width: 168 }}>
-          <Field label="Gruppieren nach" tour="attribution-group">
-            <Select value={group} onChange={setGroup} options={GROUPS} />
+          <Field label={t('Gruppieren nach')} tour="attribution-group">
+            <Select value={group} onChange={setGroup} options={groups} />
           </Field>
         </div>
         <div style={{ width: 150 }}>
-          <Field label="Zuordnung" tour="attribution-model">
-            <Select value={model} onChange={setModel} options={MODELS} />
+          <Field label={t('Zuordnung')} tour="attribution-model">
+            <Select value={model} onChange={setModel} options={models} />
           </Field>
         </div>
-        <a className="btn secondary attr-export" data-tour="attribution-csv" title="Tabelle als CSV herunterladen" href={`/api/attribution/report.csv?${qs}&locationId=${encodeURIComponent(currentLocation())}`}>
+        <a className="btn secondary attr-export" data-tour="attribution-csv" title={t('Tabelle als CSV herunterladen')} href={`/api/attribution/report.csv?${qs}&locationId=${encodeURIComponent(currentLocation())}`}>
           <Icon name="download" /> CSV
         </a>
       </RangePicker>
@@ -88,23 +92,23 @@ function Report({ range, setRange }: { range: { from: string; to: string }; setR
       ) : (
         <>
           <SortableGrid id="attribution.stats" className="stats">
-            <Stat label="Neue Leads" value={tot?.leads ?? 0} sub="Kontakte, die im Zeitraum dazukamen" />
-            <Stat label="Gewonnene Deals" value={tot?.deals_won ?? 0} sub={`Deal-Wert ${euro(tot?.deal_value ?? 0)}`} />
-            <Stat label="Zahlende Kunden" value={tot?.customers ?? 0} sub="mit bezahlter Rechnung" />
-            <Stat label="Umsatz" value={money(tot?.revenue_cents ?? 0)} sub="bezahlte Rechnungen inkl. Stripe" />
+            <Stat label={t('Neue Leads')} value={tot?.leads ?? 0} sub={t('Kontakte, die im Zeitraum dazukamen')} />
+            <Stat label={t('Gewonnene Deals')} value={tot?.deals_won ?? 0} sub={t('Deal-Wert {val}', { val: euro(tot?.deal_value ?? 0) })} />
+            <Stat label={t('Zahlende Kunden')} value={tot?.customers ?? 0} sub={t('mit bezahlter Rechnung')} />
+            <Stat label={t('Umsatz')} value={money(tot?.revenue_cents ?? 0)} sub={t('bezahlte Rechnungen inkl. Stripe')} />
           </SortableGrid>
           {rows.length ? (
             <div className="table-wrap">
               <table className="t attr-table">
                 <thead>
                   <tr>
-                    <th>{GROUPS.find((g) => g[0] === group)?.[1]}</th>
+                    <th>{groups.find((g) => g[0] === group)?.[1]}</th>
                     <th className="num">Leads</th>
                     <th className="num">Deals</th>
-                    <th className="num">Deal-Wert</th>
-                    <th className="num">Kunden</th>
-                    <th className="num">Umsatz</th>
-                    <th style={{ width: '24%' }}>{metric === 'revenue_cents' ? 'Anteil am Umsatz' : 'Anteil an Leads'}</th>
+                    <th className="num">{t('Deal-Wert')}</th>
+                    <th className="num">{t('Kunden')}</th>
+                    <th className="num">{t('Umsatz')}</th>
+                    <th style={{ width: '24%' }}>{metric === 'revenue_cents' ? t('Anteil am Umsatz') : t('Anteil an Leads')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -133,10 +137,10 @@ function Report({ range, setRange }: { range: { from: string; to: string }; setR
               </table>
             </div>
           ) : (
-            <Empty>Im Zeitraum gibt es noch keine Leads oder Umsätze.</Empty>
+            <Empty>{t('Im Zeitraum gibt es noch keine Leads oder Umsätze.')}</Empty>
           )}
           <p className="muted small">
-            „Erster Kontakt“ rechnet jeden Lead der Quelle zu, über die er zum ersten Mal kam; „Letzter Kontakt“ der letzten Quelle vor dem Abschluss (direkte Aufrufe zählen dabei nicht). Deals zählen nach dem Datum, an dem sie gewonnen wurden, Umsatz nach dem Zahlungsdatum.
+            {t('„Erster Kontakt“ rechnet jeden Lead der Quelle zu, über die er zum ersten Mal kam; „Letzter Kontakt“ der letzten Quelle vor dem Abschluss (direkte Aufrufe zählen dabei nicht). Deals zählen nach dem Datum, an dem sie gewonnen wurden, Umsatz nach dem Zahlungsdatum.')}
           </p>
         </>
       )}
@@ -145,6 +149,7 @@ function Report({ range, setRange }: { range: { from: string; to: string }; setR
 }
 
 function TrackingSettings() {
+  const t = useT('panels');
   const s = useLoad(() => api.get('/api/attribution/settings'), []);
   const [f, setF] = useState<any>(null);
   useEffect(() => {
@@ -152,49 +157,49 @@ function TrackingSettings() {
   }, [s.data]);
   if (!f) return <Spinner />;
   const save = async () => {
-    const r = await act(() => api.put('/api/attribution/settings', { enabled: f.enabled, cookie: f.cookie, cookie_days: Number(f.cookie_days), banner: f.banner, banner_text: f.banner_text }), 'Gespeichert');
+    const r = await act(() => api.put('/api/attribution/settings', { enabled: f.enabled, cookie: f.cookie, cookie_days: Number(f.cookie_days), banner: f.banner, banner_text: f.banner_text }), t('Gespeichert'));
     if (r) s.setData({ ...s.data, ...r });
   };
   return (
     <div className="card" data-tour="attribution-tracking">
       <h2>Tracking</h2>
       <p className="muted" style={{ marginTop: 0 }}>
-        Funnels, Websites und Kauflinks erfassen UTM-Parameter, gclid/fbclid, Verweis-Seite und Einstiegsseite selbst – auf deinem Server, ohne Google Analytics oder Meta-Pixel. Formulare, Termine, Chat und Käufe übernehmen die Herkunft in den Kontakt.
+        {t('Funnels, Websites und Kauflinks erfassen UTM-Parameter, gclid/fbclid, Verweis-Seite und Einstiegsseite selbst – auf deinem Server, ohne Google Analytics oder Meta-Pixel. Formulare, Termine, Chat und Käufe übernehmen die Herkunft in den Kontakt.')}
       </p>
-      <Check checked={f.enabled} onChange={(v) => setF({ ...f, enabled: v })} label="Herkunft erfassen" />
+      <Check checked={f.enabled} onChange={(v) => setF({ ...f, enabled: v })} label={t('Herkunft erfassen')} />
       <div className="grid2">
-        <Field label="Besucher-Cookie" hint="Ohne Cookie zählt nur der Seitenaufruf, auf dem das Formular abgeschickt wird.">
+        <Field label={t('Besucher-Cookie')} hint={t('Ohne Cookie zählt nur der Seitenaufruf, auf dem das Formular abgeschickt wird.')}>
           <Select
             value={f.cookie}
             onChange={(v) => setF({ ...f, cookie: v })}
             options={[
-              ['consent', 'Nur mit Einwilligung (empfohlen)'],
-              ['always', 'Immer – nur mit eigener Rechtsgrundlage'],
-              ['never', 'Nie'],
+              ['consent', t('Nur mit Einwilligung (empfohlen)')],
+              ['always', t('Immer – nur mit eigener Rechtsgrundlage')],
+              ['never', t('Nie')],
             ]}
           />
         </Field>
-        <Field label="Cookie-Laufzeit (Tage)">
+        <Field label={t('Cookie-Laufzeit (Tage)')}>
           <Input type="number" min={1} max={730} value={f.cookie_days} onChange={(v) => setF({ ...f, cookie_days: v })} />
         </Field>
       </div>
-      <Check checked={f.banner} onChange={(v) => setF({ ...f, banner: v })} label="Eigenen kleinen Hinweis mit „Einverstanden / Nein“ auf Funnel-Seiten zeigen (nur bei „Nur mit Einwilligung“)" />
+      <Check checked={f.banner} onChange={(v) => setF({ ...f, banner: v })} label={t('Eigenen kleinen Hinweis mit „Einverstanden / Nein“ auf Funnel-Seiten zeigen (nur bei „Nur mit Einwilligung“)')} />
       {f.banner && (
-        <Field label="Text des Hinweises">
+        <Field label={t('Text des Hinweises')}>
           <Textarea value={f.banner_text} onChange={(v) => setF({ ...f, banner_text: v })} />
         </Field>
       )}
       <p>
         <button className="btn" onClick={save}>
-          Speichern
+          {t('Speichern')}
         </button>
       </p>
       <hr />
-      <h3>Andere Websites (WordPress & Co.)</h3>
-      <p className="muted small">Dieses Skript erfasst die Herkunft auch dort und gibt sie an eingebettete Formulare, Termin-Buchungen, Kauflinks und den Live-Chat weiter:</p>
+      <h3>{t('Andere Websites (WordPress & Co.)')}</h3>
+      <p className="muted small">{t('Dieses Skript erfasst die Herkunft auch dort und gibt sie an eingebettete Formulare, Termin-Buchungen, Kauflinks und den Live-Chat weiter:')}</p>
       <CodeBox text={s.data.snippet} />
       <p className="muted small">
-        Einwilligung: Dein Cookie-Banner setzt <code>window.pghlConsent = true</code> (oder ruft <code>pghl.consent(true)</code> auf) bzw. das Cookie <code>pghl_consent=1</code>; <code>false</code>/<code>0</code> heißt Nein. Global Privacy Control des Browsers gilt als Nein. Auf Funnel-Seiten setzt der Link <code>/pghl-consent?v=1</code> (bzw. <code>?v=0</code>) die Wahl.
+        {t('Einwilligung: Dein Cookie-Banner setzt window.pghlConsent = true (oder ruft pghl.consent(true) auf) bzw. das Cookie pghl_consent=1; false/0 heißt Nein. Global Privacy Control des Browsers gilt als Nein. Auf Funnel-Seiten setzt der Link /pghl-consent?v=1 (bzw. ?v=0) die Wahl.')}
       </p>
     </div>
   );

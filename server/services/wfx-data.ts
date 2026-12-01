@@ -105,8 +105,8 @@ export function dataActions(app: App): ActionDef[] {
       label: 'Text formatieren',
       category: 'data',
       icon: 'text',
-      summary: 'Groß/klein, ersetzen, teilen, extrahieren, kürzen, Telefonnummer vereinheitlichen …',
-      doc: 'Wendet eine Text-Aktion auf einen Wert an und speichert das Ergebnis. „Teilen“ liefert eine Liste (oder – mit Position im zweiten Feld – ein Stück). „Extrahieren“ nimmt einen regulären Ausdruck (Gruppe 1, wenn vorhanden); gefährliche Muster mit verschachtelten Wiederholungen werden abgelehnt. Beispiel: Eingabe {{contact.phone}}, Aktion „Telefonnummer vereinheitlichen“ → +49…',
+      summary: 'Groß/klein, ersetzen, Split, extrahieren, kürzen, Telefonnummer vereinheitlichen …',
+      doc: 'Wendet eine Text-Aktion auf einen Wert an und speichert das Ergebnis. „Split“ liefert eine Liste (oder – mit Position im zweiten Feld – ein Stück). „Extrahieren“ nimmt einen regulären Ausdruck (Gruppe 1, wenn vorhanden); gefährliche Muster mit verschachtelten Wiederholungen werden abgelehnt. Beispiel: Eingabe {{contact.phone}}, Aktion „Telefonnummer vereinheitlichen“ → +49…',
       keywords: 'formatter upper lower trim replace split extract regex',
       pure: true,
       fields: [
@@ -139,7 +139,7 @@ export function dataActions(app: App): ActionDef[] {
       category: 'data',
       icon: 'hash',
       summary: 'Runden, 1.234,56 schreiben, als Währung oder Prozent, Text in Zahl umwandeln.',
-      doc: 'Liest Zahlen auch im deutschen Format („1.234,56“) und gibt sie formatiert zurück. „Als Währung“ gibt z. B. „1.234,56 €“ aus (Währung wählbar). Kaufmännisches Runden, Auf-/Abrunden mit Nachkommastellen.',
+      doc: 'Liest Zahlen auch im deutschen Format („1.234,56“) und gibt sie formatiert zurück. „Als Währung“ gibt z. B. „1.234,56 $“ aus (Währung wählbar). Kaufmännisches Runden, Auf-/Abrunden mit Nachkommastellen.',
       keywords: 'rundung währung euro currency round prozent',
       pure: true,
       fields: [
@@ -413,7 +413,7 @@ export function dataActions(app: App): ActionDef[] {
 
   // --- lists --------------------------------------------------------------------------------------
   const ARRAY_OPS: [string, string][] = [
-    ['split', 'Text teilen (Trenner)'],
+    ['split', 'Text Split (Trenner)'],
     ['from_tags', 'Tags des Kontakts als Liste'],
     ['json', 'JSON-Text in Liste'],
     ['join', 'Liste zu Text verbinden'],
@@ -436,7 +436,7 @@ export function dataActions(app: App): ActionDef[] {
       label: 'Liste bearbeiten',
       category: 'data',
       icon: 'list',
-      summary: 'Listen bauen und umwandeln: teilen, verbinden, zählen, sortieren, filtern, Summe.',
+      summary: 'Listen bauen und umwandeln: Split, verbinden, zählen, sortieren, filtern, Summe.',
       doc: 'Die Eingabe kann eine Liste ({{var.items}}), JSON-Text oder Text mit einem Eintrag je Zeile (oder durch Komma getrennt) sein. Das Ergebnis (Liste, Text oder Zahl) geht in eine Variable – z. B. als Eingabe für die Schleife.',
       keywords: 'array liste list split join count sort unique',
       pure: true,
@@ -762,7 +762,7 @@ export function dataActions(app: App): ActionDef[] {
       const pipe = parseJson(db.get<any>('SELECT * FROM pipelines WHERE id = ? AND location_id = ?', o.pipeline_id, run.location_id), ['stages']);
       const stage = pipe?.stages?.find((s: any) => s.id === o.stage_id);
       const deal = { id: o.id, name: o.name, value: o.value, status: o.status, pipeline_id: o.pipeline_id, pipeline_name: pipe?.name ?? '', stage_id: o.stage_id, stage_name: stage?.name ?? '', created_at: o.created_at };
-      return { result: `Deal „${o.name}“ (${o.value} €, ${stage?.name ?? o.status})`, vars: { deal_found: true, deal }, output: deal };
+      return { result: `Deal „${o.name}“ (${o.value} $, ${stage?.name ?? o.status})`, vars: { deal_found: true, deal }, output: deal };
     },
   });
 

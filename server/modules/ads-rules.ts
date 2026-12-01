@@ -7,7 +7,7 @@ import { cleanRule, describeRule, evaluate, type Rule } from '../services/ads-ru
 import { PLATFORMS, activity, audit, connected, loadConnection, type Platform } from '../services/ads-store.js';
 
 /**
- * Rules for running campaigns ("pause when the cost per lead is above 30 €"): checked every 30 minutes against fresh
+ * Rules for running campaigns ("pause when the cost per lead is above 30 $"): checked every 30 minutes against fresh
  * numbers, and on demand. A rule can pause or notify – it can never switch a campaign on or raise a budget. Every
  * hit is logged (rule log, campaign history, audit log) and emits `ads.rule_triggered`.
  */

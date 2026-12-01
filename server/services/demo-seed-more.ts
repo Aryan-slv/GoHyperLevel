@@ -34,12 +34,12 @@ const THREADS: Record<string, Thread[]> = {
     ] },
     { channel: 'whatsapp', lines: [
       ['in', 'Kurze Frage: Unsere Google-Anzeige läuft seit gestern nicht mehr?'],
-      ['out', 'Guten Morgen! Das Tagesbudget war aufgebraucht – ich habe es für den Rest der Woche auf 25 € erhöht, die Anzeige läuft wieder.'],
+      ['out', 'Guten Morgen! Das Tagesbudget war aufgebraucht – ich habe es für den Rest der Woche auf 25 $ erhöht, die Anzeige läuft wieder.'],
       ['in', 'Super, danke dir! 👍'],
     ] },
     { channel: 'chat', lines: [
       ['in', 'Hallo, was kostet bei euch eine Website für einen kleinen Handwerksbetrieb?'],
-      ['out', 'Hallo! Unser Website-Paket S startet bei 2.490 € netto – bis zu fünf Seiten, inklusive Texte-Check. Magst du ein kostenloses Erstgespräch buchen?'],
+      ['out', 'Hallo! Unser Website-Paket S startet bei 2.490 $ netto – bis zu fünf Seiten, inklusive Texte-Check. Magst du ein kostenloses Erstgespräch buchen?'],
       ['in', 'Gern, am liebsten nächste Woche vormittags.'],
       ['out', 'Ich habe dir Dienstag um 10 Uhr reserviert – die Bestätigung kommt per E-Mail.'],
     ] },
@@ -66,7 +66,7 @@ const THREADS: Record<string, Thread[]> = {
     ] },
     { channel: 'chat', lines: [
       ['in', 'Bieten Sie auch Lymphdrainage an?'],
-      ['out', 'Ja, manuelle Lymphdrainage gibt es mit Verordnung oder als Selbstzahler (45 Min. für 65 €). Möchten Sie einen Termin?'],
+      ['out', 'Ja, manuelle Lymphdrainage gibt es mit Verordnung oder als Selbstzahler (45 Min. für 65 $). Möchten Sie einen Termin?'],
       ['in', 'Ich frage erst beim Arzt nach dem Rezept, danke!'],
     ] },
     { channel: 'sms', lines: [
@@ -160,7 +160,7 @@ const THREADS: Record<string, Thread[]> = {
     ] },
     { channel: 'email', subject: 'Firmengeschenke zu Weihnachten', lines: [
       ['in', 'Hallo,\n\nwir bräuchten 40 Geschenksets mit Kaffee und Karte bis zum 15.12. Ist das machbar und was kostet das?\n\nViele Grüße\n{first} {last}'],
-      ['out', 'Hallo {first},\n\ndas schaffen wir! Ein Set mit 250 g Kaffee, Karte und Schleife kostet 14,90 € netto, ab 30 Stück 12,90 €. Ich schicke dir ein Angebot mit Musterbild.\n\nLiebe Grüße\nRösterei Hafenbohne'],
+      ['out', 'Hallo {first},\n\ndas schaffen wir! Ein Set mit 250 g Kaffee, Karte und Schleife kostet 14,90 $ netto, ab 30 Stück 12,90 $. Ich schicke dir ein Angebot mit Musterbild.\n\nLiebe Grüße\nRösterei Hafenbohne'],
       ['in', 'Klingt gut, bitte das Angebot an mich.'],
     ] },
   ],
@@ -235,7 +235,7 @@ const GOOGLE: Record<string, [rating: number, text: string, reply: string][]> = 
   shop: [
     [5, 'Der beste Espresso in Kiel! Und der Barista-Kurs war richtig gut.', 'Moin und danke! Bis zum nächsten Kurs ☕'],
     [5, 'Frisch geröstet, schnell geliefert, super freundlich.', 'Danke dir – schön, dass es geschmeckt hat!'],
-    [4, 'Toller Kaffee, die Versandkosten könnten günstiger sein.', 'Danke! Ab 40 € liefern wir versandkostenfrei – vielleicht hilft das.'],
+    [4, 'Toller Kaffee, die Versandkosten könnten günstiger sein.', 'Danke! Ab 40 $ liefern wir versandkostenfrei – vielleicht hilft das.'],
     [5, 'Gemütlicher Laden mit Blick aufs Wasser, tolle Beratung.', ''],
     [5, 'Unsere Firmengeschenke kamen super an – alles pünktlich.', 'Das freut uns – danke für die Bestellung!'],
     [5, 'Fördeblick Filterkaffee ist mein neuer Liebling.', ''],
@@ -433,7 +433,7 @@ export async function seedLoyalty(k: Kit) {
     notify: false,
     points_per_euro: 1,
     tiers: [{ name: 'Bronze', min_points: 0 }, { name: 'Silber', min_points: 250 }, { name: 'Gold', min_points: 750 }],
-    rewards: [{ name: `Gutschein 10 €`, points: 200, kind: 'gift_card', value: 1000 }, { name: reward, points: 400, kind: 'gift_card', value: k.plan.key === 'shop' ? 1690 : 3900 }],
+    rewards: [{ name: `Gutschein 10 $`, points: 200, kind: 'gift_card', value: 1000 }, { name: reward, points: 400, kind: 'gift_card', value: k.plan.key === 'shop' ? 1690 : 3900 }],
   });
   const reasons = k.plan.key === 'shop' ? ['Einkauf im Laden', 'Online-Bestellung', 'Barista-Kurs', 'Bewertung geschrieben'] : k.plan.key === 'physio' ? ['Behandlung Selbstzahler', 'Präventionskurs', 'Freundin geworben', 'Bewertung geschrieben'] : ['Programm gekauft', 'Challenge abgeschlossen', 'Freund geworben', 'Bewertung geschrieben'];
   for (let i = 0; i < 18; i++) {

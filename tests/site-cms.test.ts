@@ -235,7 +235,7 @@ describe('collections on a website', () => {
     expect(h).toContain('<h1>Coaching</h1>');
     expect(h).toContain('Coaching-Paket');
     expect(h).toContain(`/buy/${prod.id}`);
-    expect(h).toMatch(/\d{3},\d{2}\s€/);
+    expect(h).toMatch(/\d{3},\d{2}\s$/);
     expect(h).toContain('Zur Bestellung');
     // the other sub-account's product id is refused
     const other = (await t.api.post('/api/locations', { name: 'Fremd-Shop' })).data.id;

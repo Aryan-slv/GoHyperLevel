@@ -356,7 +356,7 @@ export async function undoJob(app: App, job: JobRow, progress?: (done: number, t
 
   // Contacts: created ones go (unless something happened with them since), merged ones are put back.
   const touched = (cid: string) => {
-    for (const sql of ['SELECT 1 FROM messages WHERE contact_id = ? LIMIT 1', 'SELECT 1 FROM invoices WHERE contact_id = ? LIMIT 1', 'SELECT 1 FROM appointments WHERE contact_id = ? LIMIT 1', 'SELECT 1 FROM form_submissions WHERE contact_id = ? LIMIT 1']) {
+    for (const sql of ['SELECT 1 FROM messages WHERE contact_id = ? LIMIT 1', 'SELECT 1 FROM invoices WHERE contact_id = ? LIMIT 1', 'SELECT 1 FROM opportunities WHERE contact_id = ? LIMIT 1', 'SELECT 1 FROM appointments WHERE contact_id = ? LIMIT 1', 'SELECT 1 FROM form_submissions WHERE contact_id = ? LIMIT 1']) {
       try {
         if (db.get(sql, cid)) return true;
       } catch {

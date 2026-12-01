@@ -9,7 +9,7 @@ Die Oberfläche ist eine installierbare Web-App (PWA): eigenes Symbol auf dem Ho
 ## Installieren
 
 - **Chrome / Edge (Windows, Mac, Linux, Android):** Unten erscheint „App installieren“ – oder das Installieren-Symbol rechts in der Adressleiste. Auch unter **Einstellungen → Mein Konto** gibt es den Knopf, solange der Browser es anbietet.
-- **iPhone / iPad:** In Safari auf *Teilen* → **„Zum Home-Bildschirm“**. Push gibt es auf iOS ab 16.4 und nur in der so installierten App.
+- **iPhone / iPad:** In Safari auf _Split_ → **„Zum Home-Bildschirm“**. Push gibt es auf iOS ab 16.4 und nur in der so installierten App.
 
 Name, Farbe und Symbol kommen aus dem Branding (Agentur → White-Label; auf einer Kunden-Login-Domain das Kunden-Branding). Das Symbol (blaue Fläche mit zwei Pfeilen) liegt als `icon.svg` und PNG in 192/512 px sowie als „maskable“-Variante bei.
 
@@ -19,12 +19,12 @@ Name, Farbe und Symbol kommen aus dem Branding (Agentur → White-Label; auf ein
 
 Was benachrichtigt (abschaltbar, gilt für alle deine Geräte):
 
-| Art | Wann | An wen |
-| --- | --- | --- |
-| Neue Nachrichten | eingehende E-Mail, SMS, Live-Chat (je Unterhaltung höchstens alle 30 Sekunden) | dem Kontakt zugewiesene Person, sonst alle mit Zugriff auf Konversationen des Sub-Accounts |
-| Website nicht erreichbar / wieder online | Website-Überwachung im Projekt-Steckbrief | alle mit Zugriff auf den Sub-Account |
-| Aufgaben | dir zugewiesen (von jemand anderem, per Workflow, API oder MCP); morgens ab 8 Uhr: was heute fällig ist | die zugewiesene Person |
-| Zahlungen und Käufe | Rechnung über Stripe bezahlt, Produkt gekauft | alle mit Zugriff auf Rechnungen |
+| Art                                      | Wann                                                                                                    | An wen                                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Neue Nachrichten                         | eingehende E-Mail, SMS, Live-Chat (je Unterhaltung höchstens alle 30 Sekunden)                          | dem Kontakt zugewiesene Person, sonst alle mit Zugriff auf Konversationen des Sub-Accounts |
+| Website nicht erreichbar / wieder online | Website-Überwachung im Projekt-Steckbrief                                                               | alle mit Zugriff auf den Sub-Account                                                       |
+| Aufgaben                                 | dir zugewiesen (von jemand anderem, per Workflow, API oder MCP); morgens ab 8 Uhr: was heute fällig ist | die zugewiesene Person                                                                     |
+| Zahlungen und Käufe                      | Rechnung über Stripe bezahlt, Produkt gekauft                                                           | alle mit Zugriff auf Rechnungen                                                            |
 
 Ein Klick auf die Benachrichtigung öffnet die passende Seite (und wechselt in den richtigen Sub-Account).
 
@@ -50,7 +50,7 @@ Neben der Web-App gibt es eine native Android-App (Paket `org.gohigh.android` �
 
 Nach der Anmeldung in der App tauscht diese ihre Sitzung einmalig gegen einen **Geräte-Schlüssel** (`ghm_…`). Er bleibt nur auf dem Handy; der Server speichert ihn als SHA-256 und zeigt ihn nie wieder. Der Schlüssel gilt nur für die App-Schnittstelle (`/api/mobile/*`) und handelt als der angemeldete Nutzer – Agentur-Admins sehen alle Sub-Accounts, Kunden-Logins nur ihre eigenen und nur ihre freigegebenen Bereiche; der SaaS-Tarif (ausgeblendete Bereiche, pausiertes Konto = nur lesen) gilt genauso wie im Browser.
 
-**Einstellungen → Mein Konto → Geräte (App)** listet alle gekoppelten Handys (Name, App-Version, zuletzt genutzt, IP) mit **Abmelden**. Abgemeldet werden die Geräte außerdem bei *Passwort ändern*, *Alle anderen abmelden* und wenn ein Admin das Passwort des Logins neu setzt (*Team*) oder ihn überall abmeldet (`POST /api/users/:id/sessions/revoke`). Ein abgemeldetes Gerät bekommt `401` und bittet um neue Anmeldung. Jede Änderung aus der App steht im Änderungsprotokoll mit dem Weg **„App“**; je Gerät gelten höchstens 300 Anfragen pro Minute.
+**Einstellungen → Mein Konto → Geräte (App)** listet alle gekoppelten Handys (Name, App-Version, zuletzt genutzt, IP) mit **Abmelden**. Abgemeldet werden die Geräte außerdem bei _Passwort ändern_, _Alle anderen abmelden_ und wenn ein Admin das Passwort des Logins neu setzt (_Team_) oder ihn überall abmeldet (`POST /api/users/:id/sessions/revoke`). Ein abgemeldetes Gerät bekommt `401` und bittet um neue Anmeldung. Jede Änderung aus der App steht im Änderungsprotokoll mit dem Weg **„App“**; je Gerät gelten höchstens 300 Anfragen pro Minute.
 
 ### Widgets & Benachrichtigungen
 
@@ -73,4 +73,4 @@ Die Datei (bis 200 MB) liegt unter `<PGHL_DATA_DIR>/mobile-app/` (die letzten dr
 
 ### App Links
 
-`/.well-known/assetlinks.json` bestätigt Android, dass Links auf diese Domain in der App aufgehen dürfen. Standard ist das Release-Zertifikat der App (`51:33:42:92:…:05:DF`) – dafür ist nichts zu tun. Ein anderer Signatur-Schlüssel: unter *Neue App-Version hochladen* den SHA-256-Fingerabdruck eintragen (mehrere mit Komma), per `PUT /api/agency/mobile-app` `{cert_sha256, package_name, min_supported_code}` oder über die Umgebung `PGHL_ANDROID_CERT_SHA256` (gilt, solange in der Agentur nichts eingetragen ist). Die Datei muss auf jeder Domain erreichbar sein, deren Links die App öffnen soll (Haupt-Adresse und Agentur-App-Domain).
+`/.well-known/assetlinks.json` bestätigt Android, dass Links auf diese Domain in der App aufgehen dürfen. Standard ist das Release-Zertifikat der App (`51:33:42:92:…:05:DF`) – dafür ist nichts zu tun. Ein anderer Signatur-Schlüssel: unter _Neue App-Version hochladen_ den SHA-256-Fingerabdruck eintragen (mehrere mit Komma), per `PUT /api/agency/mobile-app` `{cert_sha256, package_name, min_supported_code}` oder über die Umgebung `PGHL_ANDROID_CERT_SHA256` (gilt, solange in der Agentur nichts eingetragen ist). Die Datei muss auf jeder Domain erreichbar sein, deren Links die App öffnen soll (Haupt-Adresse und Agentur-App-Domain).

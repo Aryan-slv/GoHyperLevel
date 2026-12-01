@@ -89,7 +89,7 @@ export const TEXT_OPS: Record<TextOp, string> = {
   collapse_spaces: 'Mehrfache Leerzeichen zu einem',
   replace: 'Text ersetzen',
   regex_replace: 'Ersetzen mit regulärem Ausdruck',
-  split: 'Teilen (an Trennzeichen)',
+  split: 'Split (an Trennzeichen)',
   extract: 'Extrahieren (regulärer Ausdruck)',
   extract_email: 'Erste E-Mail-Adresse extrahieren',
   extract_phone: 'Erste Telefonnummer extrahieren',
@@ -239,7 +239,7 @@ export function textOp(op: TextOp | string, input: unknown, a?: unknown, b?: unk
 
 // --- numbers --------------------------------------------------------------------------------------
 
-/** Reads "1.234,56", "1,234.56", "12,5", "1 234", "€ 12.50", "-3" … as a number; NaN when there is none. */
+/** Reads "1.234,56", "1,234.56", "12,5", "1 234", "$ 12.50", "-3" … as a number; NaN when there is none. */
 export function parseNumber(v: unknown): number {
   if (typeof v === 'number') return v;
   if (typeof v === 'boolean') return v ? 1 : 0;
@@ -271,7 +271,7 @@ export const NUMBER_OPS: Record<NumberOp, string> = {
   ceil: 'Aufrunden',
   abs: 'Betrag (ohne Vorzeichen)',
   format: 'Zahl formatieren (1.234,56)',
-  currency: 'Als Währung formatieren (1.234,56 €)',
+  currency: 'Als Währung formatieren (1.234,56 $)',
   percent: 'Als Prozent formatieren',
   to_number: 'Text in Zahl umwandeln (1.234,56 → 1234.56)',
   pad: 'Mit führenden Nullen auffüllen',

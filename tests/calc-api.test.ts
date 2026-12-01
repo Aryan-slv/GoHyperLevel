@@ -84,7 +84,7 @@ describe('run', () => {
     const before = audit('calc.run.create').length;
     const r = await t.api.post('/api/calc/run', {});
     expect(r.status).toBe(200);
-    expect(r.data.headline).toMatch(/^Bei 100 Kunden zu 49 €: Umsatz netto/);
+    expect(r.data.headline).toMatch(/^Bei 100 Kunden zu 49 $: Umsatz netto/);
     expect(r.data.headline).toContain('Schätzung, keine Steuerberatung');
     expect(r.data.disclaimer).toBe('Schätzung, keine Steuerberatung');
     expect(r.data.rows).toEqual([10, 25, 50, 100, 250, 500, 1000, 5000]);
@@ -202,7 +202,7 @@ describe('break-even', () => {
     expect(r.fixed_costs_per_month).toBe(800);
   });
 
-  it('answers "how many customers for X € net per month?" and "which price?"', async () => {
+  it('answers "how many customers for X $ net per month?" and "which price?"', async () => {
     const target = 3000;
     const r = (await t.api.post('/api/calc/breakeven', { target_net_profit_month: target, customers: 150 })).data;
     const n = r.current.customers_for_target as number;

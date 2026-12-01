@@ -20,7 +20,7 @@ const until = async (fn: () => boolean) => {
 
 describe('notes plus', () => {
   it('creates notes with title, colour and pin; Markdown comes back sanitised', async () => {
-    const r = await t.api.post('/api/notes', { contact_id: anna.id, title: 'Erstgespräch', body: '**Budget** 5.000 €\n\n- Website\n- Logo\n\n<script>alert(1)</script>', color: 'yellow', pinned: true });
+    const r = await t.api.post('/api/notes', { contact_id: anna.id, title: 'Erstgespräch', body: '**Budget** 5.000 $\n\n- Website\n- Logo\n\n<script>alert(1)</script>', color: 'yellow', pinned: true });
     expect(r.status, JSON.stringify(r.data)).toBe(200);
     expect(r.data).toMatchObject({ title: 'Erstgespräch', color: 'yellow', pinned: true });
     expect(r.data.html).toContain('<strong>Budget</strong>');

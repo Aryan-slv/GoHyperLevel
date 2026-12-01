@@ -57,7 +57,7 @@ afterAll(async () => {
 
 describe('pure helpers', () => {
   it('keeps pushes free of content unless preview is chosen', () => {
-    const m = minimalMessage({ kind: 'messages', title: 'Neue E-Mail von Max', body: 'Angebot 5.000 €', url: '/app/conversations/c1?x=1', tag: 'conv-c1', badge: 3 });
+    const m = minimalMessage({ kind: 'messages', title: 'Neue E-Mail von Max', body: 'Angebot 5.000 $', url: '/app/conversations/c1?x=1', tag: 'conv-c1', badge: 3 });
     expect(m).toEqual({ kind: 'messages', title: 'Neue Nachricht', body: '', url: '/app/conversations', badge: 3, tag: 'messages' });
     expect(minimalMessage({ kind: 'weird kind!', title: 'x' }).title).toBe('Neue Nachricht');
     const p = minimalMessage({ kind: 'tasks', title: '<b>Heute</b> fällig', body: 'x'.repeat(500), url: '//evil.example' }, 'preview');
@@ -160,7 +160,7 @@ describe('push relay', () => {
 
   it('sends every push of the instance through the relay without content', async () => {
     sent.length = 0;
-    await inst.app.services.pushNotify({ userIds: [adminId], kind: 'messages', title: 'Neue E-Mail von Max Mustermann', body: 'Geheimes Angebot über 5.000 €', url: '/app/conversations/conv123', tag: 'conv-conv123' });
+    await inst.app.services.pushNotify({ userIds: [adminId], kind: 'messages', title: 'Neue E-Mail von Max Mustermann', body: 'Geheimes Angebot über 5.000 $', url: '/app/conversations/conv123', tag: 'conv-conv123' });
     expect(sent).toHaveLength(1);
     expect(sent[0].target).toEqual({ provider: 'fcm', token: 'fcm-token-aaaaaaaaaaaaaaaaaaaaaaaa' });
     expect(sent[0].msg).toMatchObject({ title: 'Neue Nachricht', body: '', kind: 'messages', url: '/app/conversations' });

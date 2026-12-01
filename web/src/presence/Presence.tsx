@@ -333,7 +333,7 @@ function TeamPopover({ nav, manage, onClose }: { nav: NavEntry[]; manage: boolea
         </label>
         <Check checked={s.prefs.invisible} onChange={(v) => void savePrefs({ invisible: v })} label={t('Unsichtbar – die anderen sehen mich nicht')} />
         {manage && <Check checked={s.enabled} onChange={(v) => void setEnabled(v)} label={t('Live-Zusammenarbeit in diesem Sub-Account')} />}
-        <p className="muted small">{t('Nur der Live-Zustand: kein Verlauf, keine Protokolle. Dein Mauszeiger geht nur an Leute, die ihre Zeiger auch teilen.')}</p>
+        <p className="muted small">{t('Nur der Live-Zustand: kein Verlauf, keine Protokolle. Dein Mauszeiger geht nur an Leute, die ihre Zeiger auch Split.')}</p>
       </div>
     </div>
   );

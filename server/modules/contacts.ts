@@ -1,10 +1,12 @@
+import { localizedActivities } from '../i18n/activities-en.js';
 import { Readable } from 'node:stream';
 import type { Module } from '../core/app.js';
 import { gzipStream } from '../core/compress.js';
-import { parseCsv, guessContactField, toCsv } from '../core/csv.js';
+import { toCsv } from '../core/csv.js';
 import { parseJson, parseRows } from '../core/db.js';
-import { bad, html, notFound, num, str, clampLimit, type Ctx, type RawResult } from '../core/http.js';
+import { HttpError, bad, html, notFound, num, str, clampLimit, type Ctx, type RawResult } from '../core/http.js';
 import { messagePage, publicPage } from '../core/page.js';
+import { importContacts, summary } from '../services/record-import.js';
 import { escapeHtml } from '../core/template.js';
 import { id, now, slugify } from '../core/util.js';
 import {
@@ -91,12 +93,39 @@ export const contactsModule: Module = {
       };
     };
 
-    router.get('/api/contacts', 'location', (ctx) => findContacts(app, ctx.locationId, listFilter(ctx)));
+    // `only=ids`: every id behind the same filters, for "select all" in the list.
+    router.get('/api/contacts', 'location', (ctx) => {
+      if (ctx.query.get('only') !== 'ids') return findContacts(app, ctx.locationId, listFilter(ctx));
+      return { ids: findContacts(app, ctx.locationId, { ...listFilter(ctx), idsOnly: true }).ids };
+    });
+
+    const validateContactCustom = (loc: string, custom: unknown, opts: { partial?: boolean; current?: Record<string, unknown>; recordId?: string } = {}) => {
+      const schema = app.services.objectSchema;
+      if (!schema) return (custom && typeof custom === 'object' ? custom : {}) as Record<string, unknown>;
+      return schema.validate(loc, 'contact', custom ?? {}, opts);
+    };
+
+    const existingForInput = (loc: string, input: Record<string, any>) => {
+      if (input.id) {
+        const byId = getContact(app, loc, String(input.id));
+        if (byId) return byId;
+      }
+      const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
+      if (email) {
+        const byEmail = parseJson(db.get('SELECT * FROM contacts WHERE location_id = ? AND email = ?', loc, email), ['tags', 'custom']);
+        if (byEmail) return byEmail;
+      }
+      const phone = typeof input.phone === 'string' ? input.phone.trim() : '';
+      if (phone) return parseJson(db.get('SELECT * FROM contacts WHERE location_id = ? AND phone = ?', loc, phone), ['tags', 'custom']);
+      return undefined;
+    };
 
     router.post('/api/contacts', 'location', (ctx) => {
       const b = ctx.body;
       if (!b.email && !b.phone && !b.first_name && !b.last_name && !b.name) throw bad('Name, E-Mail oder Telefon angeben');
-      const { contact, created } = upsertContact(app, ctx.locationId, b, { source: ctx.viaApiKey ? 'API' : 'manuell' });
+      const ex = existingForInput(ctx.locationId, b);
+      const custom = validateContactCustom(ctx.locationId, b.custom ?? {}, ex ? { partial: true, current: ex.custom, recordId: ex.id } : { partial: false });
+      const { contact, created } = upsertContact(app, ctx.locationId, { ...b, custom }, { source: ctx.viaApiKey ? 'API' : 'manuell' });
       // `consent` in the body (true or { channels, purposes, doi, text, proof_url, note }): the yes goes into the consent ledger (modules/consent.ts).
       if (b.consent) app.services.consent?.captureApi?.(ctx, ctx.locationId, contact.id, b.consent);
       return { ...contact, created };
@@ -106,7 +135,7 @@ export const contactsModule: Module = {
     router.get('/api/contacts/export.csv', 'location', (ctx) => {
       const filter = listFilter(ctx);
       const fields = db.all('SELECT key, label FROM custom_fields WHERE location_id = ? ORDER BY position', ctx.locationId);
-      const header = [...CONTACT_FIELDS, 'tags', 'dnd', 'created_at', ...fields.map((f) => f.key)];
+      const header = ['id', ...CONTACT_FIELDS, 'tags', 'dnd', 'created_at', ...fields.map((f) => f.key)];
       const PAGE = 1000;
       const MAX = 100_000;
       async function* chunks() {
@@ -114,7 +143,7 @@ export const contactsModule: Module = {
         for (let offset = 0; offset < MAX; offset += PAGE) {
           const { contacts } = findContacts(app, ctx.locationId, { ...filter, limit: PAGE, offset, noTotal: true });
           if (!contacts.length) return;
-          yield '\r\n' + toCsv(contacts.map((c) => [...CONTACT_FIELDS.map((k) => c[k] ?? ''), c.tags.join(', '), c.dnd ? 'ja' : '', c.created_at, ...fields.map((f) => c.custom?.[f.key] ?? '')]));
+          yield '\r\n' + toCsv(contacts.map((c) => [c.id, ...CONTACT_FIELDS.map((k) => c[k] ?? ''), c.tags.join(', '), c.dnd ? 'ja' : '', c.created_at, ...fields.map((f) => c.custom?.[f.key] ?? '')]));
           if (contacts.length < PAGE) return;
           await new Promise<void>((r) => setImmediate(r));
         }
@@ -124,53 +153,32 @@ export const contactsModule: Module = {
     });
 
     router.post('/api/contacts/import', 'location', (ctx) => {
-      const rows = parseCsv(String(ctx.body.csv ?? ''));
-      if (rows.length < 2) throw bad('CSV braucht eine Kopfzeile und mindestens eine Zeile');
-      const header = rows[0];
-      const customKeys = new Set(db.all('SELECT key FROM custom_fields WHERE location_id = ?', ctx.locationId).map((r) => r.key));
-      const mapping: Record<number, string> = {};
-      header.forEach((h, i) => {
-        const m = ctx.body.mapping?.[h] ?? guessContactField(h) ?? (customKeys.has(slugify(h).replace(/-/g, '_')) ? `custom.${slugify(h).replace(/-/g, '_')}` : undefined);
-        if (m) mapping[i] = m;
-      });
-      const extraTags = String(ctx.body.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean);
-      let created = 0;
-      let updated = 0;
-      let skipped = 0;
-      const touched: string[] = [];
-      db.tx(() => {
-        for (const row of rows.slice(1)) {
-          const input: Record<string, any> = { custom: {} };
-          for (const [i, field] of Object.entries(mapping)) {
-            const v = row[Number(i)]?.trim();
-            if (!v) continue;
-            if (field === 'tags') input.tags = v.split(/[,;|]/).map((t) => t.trim()).filter(Boolean);
-            else if (field.startsWith('custom.')) input.custom[field.slice(7)] = v;
-            else input[field] = v;
-          }
-          if (!input.email && !input.phone && !input.first_name && !input.name) {
-            skipped++;
-            continue;
-          }
-          const r = upsertContact(app, ctx.locationId, input, { source: 'CSV-Import', tags: extraTags, quiet: !ctx.body.triggerWorkflows });
-          r.created ? created++ : updated++;
-          touched.push(r.contact.id);
-        }
-      });
+      // `preview: true`: where the columns would go, what is missing and what would happen – nothing is written.
+      const preview = !!ctx.body.preview;
+      const r = importContacts(app, ctx.locationId, ctx.body, preview);
+      if (preview) return summary(r, ctx);
       // Consent of the imported contacts (modules/consent.ts): `consent` = legacy (default: no proof, "Altbestand"), confirmed (proven elsewhere, `consent_note` says how) or doi.
-      const consent = app.services.consent?.importBatch?.(ctx.locationId, touched, { mode: ctx.body.consent, note: str(ctx.body.consent_note, 'Nachweis', { max: 1000 }), label: str(ctx.body.source_label, 'Quelle', { max: 120 }) || 'CSV-Import', actor: ctx.user?.id });
-      return { created, updated, skipped, mapped: Object.values(mapping), ...(consent ? { consent } : {}) };
+      const consent = app.services.consent?.importBatch?.(ctx.locationId, r.touched, { mode: ctx.body.consent, note: str(ctx.body.consent_note, 'Nachweis', { max: 1000 }), label: str(ctx.body.source_label ?? ctx.body.name, 'Quelle', { max: 120 }) || 'CSV-Import', actor: ctx.user?.id });
+      return { ...summary(r, ctx), ...(consent ? { consent } : {}) };
     });
+
+    // Deleting a contact would take its opportunities with it (foreign key cascade): refused while it has any.
+    const dealCount = (cid: string) => db.get<{ n: number }>('SELECT COUNT(*) AS n FROM opportunities WHERE contact_id = ?', cid)!.n;
 
     router.post('/api/contacts/bulk', 'location', (ctx) => {
       const ids: string[] = Array.isArray(ctx.body.ids) ? ctx.body.ids.map(String) : [];
       const tag = str(ctx.body.tag, 'Tag');
       let n = 0;
+      let kept = 0;
       for (const cid of ids) {
         if (!getContact(app, ctx.locationId, cid)) continue;
         if (ctx.body.action === 'add_tag' && tag) addTags(app, ctx.locationId, cid, [tag]);
         else if (ctx.body.action === 'remove_tag' && tag) removeTags(app, ctx.locationId, cid, [tag]);
         else if (ctx.body.action === 'delete') {
+          if (dealCount(cid)) {
+            kept++;
+            continue;
+          }
           const files = contactFiles(app, ctx.locationId, cid);
           if (db.run('DELETE FROM contacts WHERE id = ? AND location_id = ?', cid, ctx.locationId).changes) {
             removeContactFiles(files);
@@ -182,7 +190,7 @@ export const contactsModule: Module = {
         else throw bad('Unbekannte Aktion');
         n++;
       }
-      return { count: n };
+      return { count: n, kept };
     });
 
     router.get('/api/contacts/:id', 'location', (ctx) => {
@@ -193,7 +201,7 @@ export const contactsModule: Module = {
         name: contactName(c),
         notes: db.all('SELECT n.*, u.name AS user_name FROM notes n LEFT JOIN users u ON u.id = n.user_id WHERE n.contact_id = ? ORDER BY n.created_at DESC', c.id),
         tasks: db.all('SELECT * FROM tasks WHERE contact_id = ? ORDER BY done, due_at', c.id),
-        activities: parseRows(db.all('SELECT * FROM activities WHERE contact_id = ? ORDER BY created_at DESC LIMIT 100', c.id), ['data']),
+        activities: localizedActivities(ctx, parseRows(db.all('SELECT * FROM activities WHERE contact_id = ? ORDER BY created_at DESC LIMIT 100', c.id), ['data'])),
       };
     });
 
@@ -204,7 +212,15 @@ export const contactsModule: Module = {
       const patch: Record<string, any> = {};
       for (const k of CONTACT_FIELDS) if (b[k] !== undefined) patch[k] = b[k] === null ? null : String(b[k]).trim();
       if (patch.email !== undefined) patch.email = String(patch.email).toLowerCase();
-      if (b.custom && typeof b.custom === 'object') patch.custom = { ...c.custom, ...b.custom };
+      if (b.custom && typeof b.custom === 'object') {
+        const cleanCustom = validateContactCustom(ctx.locationId, b.custom, { partial: true, current: c.custom, recordId: c.id });
+        const nextCustom = { ...c.custom };
+        for (const [k, v] of Object.entries(cleanCustom)) {
+          if (v === null) delete nextCustom[k];
+          else nextCustom[k] = v;
+        }
+        patch.custom = nextCustom;
+      }
       if (b.dnd !== undefined) patch.dnd = b.dnd ? 1 : 0;
       patch.updated_at = now();
       db.update('contacts', c.id, patch);
@@ -220,6 +236,8 @@ export const contactsModule: Module = {
     });
 
     router.delete('/api/contacts/:id', 'location', (ctx) => {
+      const deals = getContact(app, ctx.locationId, ctx.params.id) ? dealCount(ctx.params.id) : 0;
+      if (deals) throw new HttpError(409, `Kontakt hat noch Opportunities (${deals}) – bitte zuerst diese löschen`);
       // The rows that know the person's files (uploads, recordings, certificates) go with the contact: read them first.
       const files = contactFiles(app, ctx.locationId, ctx.params.id);
       if (!db.run('DELETE FROM contacts WHERE id = ? AND location_id = ?', ctx.params.id, ctx.locationId).changes) throw notFound();
@@ -299,13 +317,22 @@ export const contactsModule: Module = {
     });
 
     // --- tags ---------------------------------------------------------------
-    router.get('/api/tags', 'location', (ctx) =>
-      db.all(
-        `SELECT t.id, t.name, (SELECT COUNT(*) FROM contacts c, json_each(c.tags) j WHERE c.location_id = t.location_id AND j.value = t.name) AS count
-         FROM tags t WHERE t.location_id = ? ORDER BY t.name`,
-        ctx.locationId,
-      ),
-    );
+    router.get('/api/tags', 'location', (ctx) => {
+      if (ctx.query.get('counts') === '0') {
+        return db.all('SELECT id, name, 0 AS count FROM tags WHERE location_id = ? ORDER BY name', ctx.locationId);
+      }
+      return db.memo(`tags:${ctx.locationId}`, 120_000, () => {
+        const rows = db.all<{ id: string; name: string }>('SELECT id, name FROM tags WHERE location_id = ? ORDER BY name', ctx.locationId);
+        const counts = new Map<string, number>();
+        for (const r of db.all<{ name: string; n: number }>(
+          `SELECT j.value AS name, COUNT(*) AS n FROM contacts c, json_each(c.tags) j WHERE c.location_id = ? AND c.tags != '[]' GROUP BY j.value`,
+          ctx.locationId,
+        )) {
+          counts.set(r.name, r.n);
+        }
+        return rows.map((t) => ({ id: t.id, name: t.name, count: counts.get(t.name) ?? 0 }));
+      });
+    });
     router.post('/api/tags', 'location', (ctx) => {
       const name = str(ctx.body.name, 'Tag', { required: true, max: 80 });
       db.run('INSERT OR IGNORE INTO tags (id, location_id, name, created_at) VALUES (?, ?, ?, ?)', id(), ctx.locationId, name, now());
@@ -329,7 +356,13 @@ export const contactsModule: Module = {
 
     // --- custom fields ------------------------------------------------------
     const FIELD_TYPES = ['text', 'textarea', 'number', 'date', 'select', 'checkbox', 'email', 'phone', 'url'];
-    router.get('/api/custom-fields', 'location', (ctx) => parseRows(db.all('SELECT * FROM custom_fields WHERE location_id = ? ORDER BY position, label', ctx.locationId), ['options']));
+    router.get('/api/custom-fields', 'location', (ctx) =>
+      parseRows(db.all('SELECT * FROM custom_fields WHERE location_id = ? ORDER BY position, label', ctx.locationId), ['options']).map((f) => ({
+        ...f,
+        required: !!f.is_required,
+        unique: !!f.is_unique,
+      })),
+    );
     router.post('/api/custom-fields', 'location', (ctx) => {
       const label = str(ctx.body.label, 'Bezeichnung', { required: true, max: 100 });
       const key = (str(ctx.body.key, 'Schlüssel') || slugify(label)).replace(/-/g, '_');
@@ -360,7 +393,7 @@ export const contactsModule: Module = {
     router.get('/api/activities', 'location', (ctx) => {
       // A person with a limited view sees the activity of the contacts they may open.
       const scope = contactScopeClause(resolve(app, ctx), 'a.contact_id');
-      return parseRows(
+      return localizedActivities(ctx, parseRows(
         db.all(
           `SELECT a.*, c.first_name, c.last_name, c.email FROM activities a LEFT JOIN contacts c ON c.id = a.contact_id
            WHERE a.location_id = ?${scope ? ` AND ${scope.sql}` : ''} ORDER BY a.created_at DESC LIMIT ?`,
@@ -369,7 +402,7 @@ export const contactsModule: Module = {
           clampLimit(ctx.query.get('limit'), 50, 200),
         ),
         ['data'],
-      );
+      ));
     });
 
     // --- one-click unsubscribe (linked from every email) --------------------

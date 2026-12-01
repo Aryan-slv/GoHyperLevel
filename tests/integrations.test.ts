@@ -241,13 +241,13 @@ describe('integrations: REST hooks, actions, OpenAPI, inbound webhooks, catalogu
     expect(upd.data).toMatchObject({ email: 'dora@neu.de', city: 'Köln' });
     expect(upd.data.tags).toContain('vip');
 
-    const opp = await keyCall('POST', '/api/hooks/actions/create_opportunity', { email: 'dora@neu.de', pipeline: 'vertrieb', stage: 'Kontaktiert', value: '1500,5', name: 'Relaunch' });
+    const opp = await keyCall('POST', '/api/hooks/actions/create_opportunity', { email: 'dora@neu.de', pipeline: 'sales', stage: 'Contacted', value: '1500,5', name: 'Relaunch' });
     expect(opp.status).toBe(200);
     const pipe = (await keyCall('GET', '/api/pipelines')).data[0];
-    expect(opp.data).toMatchObject({ pipeline_id: pipe.id, stage_id: pipe.stages.find((s: any) => s.name === 'Kontaktiert').id, name: 'Relaunch', value: 1501, contact_id: created.data.id });
+    expect(opp.data).toMatchObject({ pipeline_id: pipe.id, stage_id: pipe.stages.find((s: any) => s.name === 'Contacted').id, name: 'Relaunch', value: 1501, contact_id: created.data.id });
     expect((await keyCall('POST', '/api/hooks/actions/create_opportunity', { email: 'dora@neu.de', stage: 'Gibtsnicht' })).status).toBe(400);
-    const moved = await keyCall('POST', '/api/hooks/actions/move_stage', { opportunity_id: opp.data.id, stage: 'gewonnen', status: 'won' });
-    expect(moved.data).toMatchObject({ stage_id: pipe.stages.find((s: any) => s.name === 'Gewonnen').id, status: 'won' });
+    const moved = await keyCall('POST', '/api/hooks/actions/move_stage', { opportunity_id: opp.data.id, stage: 'won', status: 'won' });
+    expect(moved.data).toMatchObject({ stage_id: pipe.stages.find((s: any) => s.name === 'Won').id, status: 'won' });
 
     const task = await keyCall('POST', '/api/hooks/actions/create_task', { email: 'dora@neu.de', title: 'Nachfassen', due_at: '2026-10-10T09:00:00Z' });
     expect(task.data).toMatchObject({ title: 'Nachfassen', contact_id: created.data.id, due_at: '2026-10-10T09:00:00.000Z' });

@@ -2,15 +2,18 @@ import { useEffect, useState } from 'react';
 import { ElsewhereHint } from './AgencyLists';
 import { api, name } from '../api';
 import { CanvasPin } from '../canvas/pin';
-import { act, confirmAsk, Field, Input, Link, Modal, PageHead, Select, Spinner, Tabs, Textarea, toastError, useLoad } from '../ui';
+import { act, confirmAsk, Copy, Field, Input, Modal, PageHead, Select, Spinner, Tabs, Textarea, toastError, useLoad, useRoute } from '../ui';
 import { lazyPages } from '../lazy';
 import { AssociationsPanel, DealProperties } from './ObjectKit';
 import { PluginPanels } from '../werkstatt/PluginFrame';
 import './quickwins.css';
 import { useT } from '../i18n';
 import { ColorPick } from '../color-pick';
-import { DealBoard, PipelineOrder } from './DealBoard';
+import { DealBoard, PipelineOrder, type StageTotal } from './DealBoard';
 import { DealList } from './DealList';
+import { DealContacts } from './DealContacts';
+import { RecordImport } from './RecordImport';
+import { NotesPanel } from './NotesPlus';
 import { Icon } from '../icons';
 import { sums } from './deal-kit';
 import { MoreFields, useSimple } from '../areas/fields';
@@ -59,6 +62,20 @@ function PipelineEditor({ pipeline, onClose, onSaved }: { pipeline?: any; onClos
       <Field label={t('Name')}>
         <Input value={nameV} onChange={setName} />
       </Field>
+      {pipeline && (
+        // IDs for import files: the Pipeline and Stage columns take a name or an ID.
+        <details className="prop-folder" data-tour="pipeline-ids">
+          <summary>{t('IDs für den Import')}</summary>
+          {[[t('Pipeline'), pipeline.name, pipeline.id], ...pipeline.stages.map((s: any) => [t('Stufe'), s.name, s.id])].map(([kind, label, value]) => (
+            <div key={value} className="row small" style={{ alignItems: 'center', gap: 8, marginTop: 4 }}>
+              <span className="muted">{kind}:</span>
+              <span className="grow">{label}</span>
+              <code style={{ userSelect: 'all' }}>{value}</code>
+              <Copy text={value} />
+            </div>
+          ))}
+        </details>
+      )}
       <Field label={t('Stufen')} hint={t('Zahl rechts: Gewinn-Wahrscheinlichkeit in % für die Prognose (leer = automatisch).')}>
         {stages.map((s, i) => (
           <div className="row" key={s.id ?? i} style={{ marginBottom: 6, alignItems: 'center' }}>
@@ -96,10 +113,38 @@ function PipelineEditor({ pipeline, onClose, onSaved }: { pipeline?: any; onClos
   );
 }
 
-function OppModal({ opp, pipeline, onClose, onSaved }: { opp?: any; pipeline: any; onClose: () => void; onSaved: () => void }) {
+/** One opportunity by id in its side panel, from anywhere (the assistant opens it beside the chat). */
+export function OppPeek({ id, onClose }: { id: string; onClose: () => void }) {
+  const t = useT('deals');
+  const [found, setFound] = useState<{ opp: any; pipeline: any } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setFound(null);
+    void Promise.all([api.get<any[]>(`/api/opportunities?deal_id=${encodeURIComponent(id)}&status=all`), api.get<any[]>('/api/pipelines')])
+      .then(([deals, pipelines]) => {
+        if (!alive) return;
+        const opp = deals?.[0];
+        const pipeline = pipelines.find((p) => p.id === opp?.pipeline_id);
+        if (opp && pipeline) return setFound({ opp, pipeline });
+        toastError(new Error(t('Opportunity nicht gefunden')));
+        onClose();
+      })
+      .catch((e) => alive && (toastError(e), onClose()));
+    return () => {
+      alive = false;
+    };
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!found) return null;
+  const saved = () => (onClose(), window.dispatchEvent(new Event('pghl:deals-changed')));
+  return <OppModal key={found.opp.id} opp={found.opp} pipeline={found.pipeline} className="drawer beside-agent" onClose={onClose} onSaved={saved} />;
+}
+
+function OppModal({ opp, pipeline, className = 'drawer', onClose, onSaved }: { opp?: any; pipeline: any; className?: string; onClose: () => void; onSaved: () => void }) {
   const t = useT('deals');
   // A deal with positions gets its amount from them: the field is locked and the old amount is never sent back.
   const [locked, setLocked] = useState(false);
+  // The primary contact can be changed in the dialog: notes and quotes follow it.
+  const [primaryId, setPrimaryId] = useState<string>(opp?.contact_id ?? '');
   const [o, setO] = useState<any>(opp ?? { stage_id: pipeline.stages[0].id, value: 0, currency: 'EUR', expected_close_date: '', contact: { first_name: '', email: '' } });
   // Reason of a lost deal: one of the pipeline's list, or free text behind "Anderer Grund".
   const reasonList: string[] = pipeline.lost_reason_options ?? [];
@@ -128,7 +173,7 @@ function OppModal({ opp, pipeline, onClose, onSaved }: { opp?: any; pipeline: an
     <Modal
       title={opp ? opp.name : t('Neue Opportunity')}
       onClose={onClose}
-      className="drawer"
+      className={className}
 
       footer={
         <>
@@ -163,11 +208,7 @@ function OppModal({ opp, pipeline, onClose, onSaved }: { opp?: any; pipeline: an
           )}
         </Field>
       )}
-      {opp && (
-        <p>
-          {t('Kontakt:')} <Link to={`contacts/${opp.contact_id}`}>{name(opp)}</Link>
-        </p>
-      )}
+      {opp && <DealContacts dealId={opp.id} externalId={opp.external_id} onPrimary={setPrimaryId} />}
       <Field label={t('Name (optional)')} tour="opp-name">
         <Input value={o.name} onChange={(v) => setO({ ...o, name: v })} />
       </Field>
@@ -228,13 +269,19 @@ function OppModal({ opp, pipeline, onClose, onSaved }: { opp?: any; pipeline: an
       )}
       {opp && <DealProperties oppId={opp.id} />}
       {opp && (
+        <details className="prop-folder">
+          <summary>{t('Notizen zum Kontakt')}</summary>
+          <NotesPanel key={primaryId} contactId={primaryId} />
+        </details>
+      )}
+      {opp && (
         // Einfach-Modus: line items, quotes and call notes fold away – open by themselves when the deal has line items
         <MoreFields key={simple && locked ? 'lines' : 'none'} id="opp-sales" label={t('Positionen, Angebote & Notizen')} values={[locked]}>
-          <DealSales deal={opp} onLock={setLocked} />
+          <DealSales deal={{ ...opp, contact_id: primaryId }} onLock={setLocked} />
         </MoreFields>
       )}
       {opp && <PluginPanels on="deal" entityId={opp.id} />}
-      {opp && <AssociationsPanel type="opportunity" id={opp.id} title={t('Firmen & Verknüpfungen')} compact />}
+      {opp && <AssociationsPanel type="opportunity" id={opp.id} title={t('Firmen & Verknüpfungen')} exclude={['contact']} compact />}
     </Modal>
   );
 }
@@ -278,23 +325,46 @@ export function Opportunities() {
       localStorage.setItem(VIEW_KEY, v);
     } catch {}
   };
+  // A link names the deal to open: ?deal=<id> (contact page) or opportunities/<id> (assistant, shared links).
+  const routeId = useRoute()[1];
+  useEffect(() => {
+    const url = new URL(location.href);
+    const wanted = url.searchParams.get('deal') ?? routeId;
+    if (!wanted) return;
+    url.searchParams.delete('deal');
+    url.pathname = url.pathname.replace(/(\/opportunities)\/[^/]+$/, '$1');
+    history.replaceState(history.state, '', url);
+    void act(() => api.get<any[]>(`/api/opportunities?deal_id=${encodeURIComponent(wanted)}&status=all`)).then((found) => found?.[0] && (setPid(found[0].pipeline_id), setModal({ kind: 'opp', opp: found[0] })));
+  }, [routeId]);
   // Without an explicit choice, open the pipeline that actually has deals in it.
   const pipeline = pipelines.data?.find((p) => p.id === pid) ?? [...(pipelines.data ?? [])].sort((a, b) => (b.open_count ?? 0) - (a.open_count ?? 0))[0];
-  const opps = useLoad(() => (pipeline && mode === 'board' ? api.get<any[]>(`/api/opportunities?pipeline_id=${pipeline.id}&status=${status}&q=${encodeURIComponent(q)}`) : Promise.resolve([])), [pipeline?.id, status, q, mode]);
+  // Stages with more than the first 50 cards loaded ("Mehr laden").
+  const [more, setMore] = useState<Record<string, number>>({});
+  const moreQs = Object.entries(more).map(([k, v]) => `${k}:${v}`).join(',');
+  const empty = { opportunities: [] as any[], totals: [] as StageTotal[] };
+  const opps = useLoad(() => (pipeline && mode === 'board' ? api.get<typeof empty>(`/api/opportunities?board=1&per_stage=50&pipeline_id=${pipeline.id}&status=${status}&q=${encodeURIComponent(q)}&more=${encodeURIComponent(moreQs)}`) : Promise.resolve(empty)), [pipeline?.id, status, q, mode, moreQs]);
+  // Saved in the side panel the assistant opened: show it on the board and list.
+  useEffect(() => {
+    const on = () => (void opps.reload(), setVersion((v) => v + 1));
+    window.addEventListener('pghl:deals-changed', on);
+    return () => window.removeEventListener('pghl:deals-changed', on);
+  });
   if (!pipelines.data) return <Spinner />;
   if (!pipeline) return <p>{t('Keine Pipeline.')}</p>;
-  const list = opps.data ?? [];
+  const list = opps.data?.opportunities ?? [];
+  const totals = opps.data?.totals ?? [];
 
   const drop = async (stageId: string, oppId: string) => {
     const o = list.find((x) => x.id === oppId);
     if (!o || o.stage_id === stageId) return;
-    opps.setData(list.map((x) => (x.id === oppId ? { ...x, stage_id: stageId } : x)));
+    opps.setData({ totals, opportunities: list.map((x) => (x.id === oppId ? { ...x, stage_id: stageId } : x)) });
     await act(() => api.patch(`/api/opportunities/${oppId}`, { stage_id: stageId }));
+    await opps.reload(); // stage counts and sums come from the server
   };
 
   return (
     <>
-      <PageHead title={t('Opportunities')} sub={mode === 'board' ? `${list.length} · ${sums(list)}` : undefined}>
+      <PageHead title={t('Opportunities')} sub={mode === 'board' ? `${totals.reduce((n, x) => n + x.n, 0)} · ${sums(totals)}` : undefined}>
         <div className="view-toggle" role="group" aria-label={t('Ansicht')} data-tour="opps-view">
           <button type="button" aria-pressed={mode === 'board'} onClick={() => setMode('board')}>
             <Icon name="kanban" size={15} /> {t('Board')}
@@ -321,6 +391,9 @@ export function Opportunities() {
             {t('Pipelines sortieren')}
           </button>
         )}
+        <button className="btn secondary" data-tour="opps-import" onClick={() => setModal({ kind: 'import' })}>
+          <Icon name="upload" size={15} /> {t('Importieren')}
+        </button>
         <button className="btn" data-tour="opps-new" onClick={() => setModal({ kind: 'opp' })}>
           + {t('Opportunity')}
         </button>
@@ -335,8 +408,19 @@ export function Opportunities() {
       )}
       <DealForecastPanel pipelineId={mode === 'board' ? pipeline.id : ''} />
       {pipelines.data.every((p) => !p.open_count) && <ElsewhereHint kind="opportunities" />}
-      {mode === 'board' ? <DealBoard pipeline={pipeline} list={list} onOpen={(o) => setModal({ kind: 'opp', opp: o })} onMove={drop} /> : <DealList pipelines={pipelines.data} version={version} onOpen={(o) => setModal({ kind: 'opp', opp: o })} />}
+      {mode === 'board' ? <DealBoard pipeline={pipeline} list={list} totals={totals} onMore={(stage, shown) => setMore({ ...more, [stage]: shown + 50 })} onOpen={(o) => setModal({ kind: 'opp', opp: o })} onMove={drop} /> : <DealList pipelines={pipelines.data} version={version} onOpen={(o) => setModal({ kind: 'opp', opp: o })} />}
       {modal?.kind === 'pipeline' && <PipelineEditor pipeline={modal.pipeline} onClose={() => setModal(null)} onSaved={() => (setModal(null), pipelines.reload(), opps.reload())} />}
+      {modal?.kind === 'import' && (
+        <RecordImport
+          object="opportunities"
+          title={t('Opportunities importieren (CSV)')}
+          hint={t('Eine Zeile je Opportunity. Mit ID wird die vorhandene aktualisiert, ohne ID entsteht eine neue. Für neue braucht es einen Kontakt: Kontakt-ID, E-Mail, Telefon oder Name. Zeilen ohne Pipeline oder Stufe kommen in die gewählte Pipeline. Automationen laufen für importierte Zeilen nicht.')}
+          pipelines={pipelines.data}
+          pipelineId={pipeline.id}
+          onClose={() => setModal(null)}
+          onDone={() => (pipelines.reload(), opps.reload(), setVersion(version + 1))}
+        />
+      )}
       {modal?.kind === 'order' && <PipelineOrder pipelines={pipelines.data} onClose={() => setModal(null)} onSaved={() => (setModal(null), pipelines.reload())} />}
       {modal?.kind === 'opp' && <OppModal opp={modal.opp} pipeline={pipelines.data.find((p) => p.id === modal.opp?.pipeline_id) ?? pipeline} onClose={() => (setModal(null), opps.reload(), setVersion(version + 1))} onSaved={() => (setModal(null), opps.reload(), setVersion(version + 1))} />}
     </>

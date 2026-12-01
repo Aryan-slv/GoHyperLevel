@@ -108,7 +108,7 @@ const LESSONS: Omit<Tour, 'group' | 'chapter' | 'next'>[] = [
       { title: 'SEPA-Lastschrift', route: 'sepa', target: 'nav-sepa', text: 'Für Kunden ohne Karte: Mandat online einholen, Lastschrift-Datei erzeugen, im Online-Banking hochladen. Ohne Zahlungsanbieter.' },
       { title: 'Mahnwesen', route: 'dunning', target: 'nav-dunning', text: 'Freundliche Erinnerung, dann Mahnstufen – automatisch, aber mit deiner Freigabe für die letzte Stufe.' },
       { title: 'Buchhaltung light und DATEV', route: 'accounting', target: 'nav-accounting', text: 'Belege hochladen, Bankumsätze zuordnen, monatlich den DATEV-Export an die Steuerberatung. Die Buchhaltung bereitet vor – die Steuerberatung entscheidet.' },
-      { title: 'Gewinnrechner', route: 'calc', target: 'nav-calc', text: 'Was bleibt bei 49,99 €, 99,99 € und 199 € nach USt, Gebühren, Kosten und Steuern? Lege ein Szenario mit deinen echten Zahlen an – eine Schätzung, keine Steuerberatung.' },
+      { title: 'Gewinnrechner', route: 'calc', target: 'nav-calc', text: 'Was bleibt bei 49,99 $, 99,99 $ und 199 $ nach USt, Gebühren, Kosten und Steuern? Lege ein Szenario mit deinen echten Zahlen an – eine Schätzung, keine Steuerberatung.' },
       task('Schreib eine Test-Rechnung an dich selbst, aktiviere eine Mahnstufe und lege im Gewinnrechner ein Szenario mit deinen drei Tarifen an.', 'Öffne den **Gewinnrechner** und nimm die Vorlage „HyperLevel Staffel“ als Start.', { route: 'calc' }),
     ],
   },

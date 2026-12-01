@@ -1,46 +1,50 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { useT } from '../i18n';
 import { Badge, Modal } from '../ui';
 
 /** Shared pieces of the ads manager pages: types, labels and a modal that gives focus back when it closes. */
 
+type T = ReturnType<typeof useT>;
 export type Platform = 'meta' | 'google';
 export const PLATFORM_LABEL: Record<Platform, string> = { meta: 'Meta', google: 'Google' };
-export const PLATFORM_FULL: Record<Platform, string> = { meta: 'Meta (Facebook & Instagram)', google: 'Google Ads' };
+export const getPlatformFull = (t: T): Record<Platform, string> => ({ meta: t('Meta (Facebook & Instagram)'), google: t('Google Ads') });
 
-export const GOALS: [string, string, string][] = [
-  ['leads', 'Leads gewinnen', 'Kontaktanfragen: Sofortformular bei Meta, Suchanzeigen bei Google'],
-  ['traffic', 'Website-Besucher', 'Menschen auf eine Seite bringen (Funnel, Website)'],
-  ['conversions', 'Conversions', 'Verkäufe oder Anmeldungen – braucht Pixel bzw. Conversion-Erfassung'],
-  ['reach', 'Reichweite', 'Möglichst viele Menschen erreichen (nur Meta)'],
+export const getGoals = (t: T): [string, string, string][] => [
+  ['leads', t('Leads gewinnen'), t('Kontaktanfragen: Sofortformular bei Meta, Suchanzeigen bei Google')],
+  ['traffic', t('Website-Besucher'), t('Menschen auf eine Seite bringen (Funnel, Website)')],
+  ['conversions', t('Conversions'), t('Verkäufe oder Anmeldungen – braucht Pixel bzw. Conversion-Erfassung')],
+  ['reach', t('Reichweite'), t('Möglichst viele Menschen erreichen (nur Meta)')],
 ];
 
-export const CTAS: [string, string][] = [
-  ['LEARN_MORE', 'Mehr dazu'],
-  ['SIGN_UP', 'Registrieren'],
-  ['CONTACT_US', 'Kontakt'],
-  ['GET_QUOTE', 'Angebot einholen'],
-  ['APPLY_NOW', 'Jetzt bewerben'],
-  ['DOWNLOAD', 'Herunterladen'],
-  ['SUBSCRIBE', 'Abonnieren'],
-  ['BOOK_TRAVEL', 'Jetzt buchen'],
-  ['SHOP_NOW', 'Jetzt kaufen'],
-  ['ORDER_NOW', 'Jetzt bestellen'],
-  ['GET_OFFER', 'Angebot sichern'],
+export const getCtas = (t: T): [string, string][] => [
+  ['LEARN_MORE', t('Mehr dazu')],
+  ['SIGN_UP', t('Registrieren')],
+  ['CONTACT_US', t('Kontakt')],
+  ['GET_QUOTE', t('Angebot einholen')],
+  ['APPLY_NOW', t('Jetzt bewerben')],
+  ['DOWNLOAD', t('Herunterladen')],
+  ['SUBSCRIBE', t('Abonnieren')],
+  ['BOOK_TRAVEL', t('Jetzt buchen')],
+  ['SHOP_NOW', t('Jetzt kaufen')],
+  ['ORDER_NOW', t('Jetzt bestellen')],
+  ['GET_OFFER', t('Angebot sichern')],
 ];
 
-export const STATUS: Record<string, [string, 'gray' | 'green' | 'red' | 'blue' | 'yellow' | 'purple']> = {
-  draft: ['Entwurf', 'gray'],
-  publishing: ['Wird angelegt …', 'blue'],
-  paused: ['Pausiert', 'yellow'],
-  active: ['Aktiv', 'green'],
-  error: ['Fehler', 'red'],
-  ended: ['Beendet', 'gray'],
-  deleted: ['Gelöscht', 'gray'],
-  other: ['Unbekannt', 'gray'],
-};
+export const getStatus = (t: T): Record<string, [string, 'gray' | 'green' | 'red' | 'blue' | 'yellow' | 'purple']> => ({
+  draft: [t('Entwurf'), 'gray'],
+  publishing: [t('Wird angelegt …'), 'blue'],
+  paused: [t('Pausiert'), 'yellow'],
+  active: [t('Aktiv'), 'green'],
+  error: [t('Fehler'), 'red'],
+  ended: [t('Beendet'), 'gray'],
+  deleted: [t('Gelöscht'), 'gray'],
+  other: [t('Unbekannt'), 'gray'],
+});
 
 export function StatusBadge({ status }: { status: string }) {
-  const [label, tone] = STATUS[status] ?? STATUS.other;
+  const t = useT('panels');
+  const map = getStatus(t);
+  const [label, tone] = map[status] ?? map.other;
   return <Badge tone={tone}>{label}</Badge>;
 }
 
@@ -134,7 +138,7 @@ export function AdsModal({ title, onClose, children, wide, footer }: { title: st
   );
 }
 
-/** €-input: shows euros, hands out cents. */
+/** $-input: shows euros, hands out cents. */
 export const toCents = (v: string) => {
   const n = Number(String(v).replace(',', '.'));
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0;

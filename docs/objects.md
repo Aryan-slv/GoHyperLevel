@@ -17,7 +17,7 @@ Menu **Companies** (under Contacts).
   - Changes without an event (CSV import, workflow “Set field”) are picked up by the background job within a few minutes.
 - **Automatically by e-mail domain:** contacts with `…@firma.de` are linked to the company `firma.de` (when the contact is created and when a company gets its domain) – never for free-mail addresses (gmail.com, web.de, gmx.de, t-online.de, outlook.com, icloud.com …). Optionally HyperLevel creates a company itself for unknown company domains. Settings are behind the gear icon in the company list (“Match all contacts now” then checks all contacts).
 - **Deals:** new opportunities are linked to the primary company of their contact; further companies can be linked in the deal dialog.
-- **Company page:** properties (by group), metrics (contacts, deal value excluding lost, open tasks), **activity** from company changes *and* all linked contacts, notes, tasks (they also appear under *Tasks*), all associations with labels.
+- **Company page:** properties (by group), metrics (contacts, deal value excluding lost, open tasks), **activity** from company changes _and_ all linked contacts, notes, tasks (they also appear under _Tasks_), all associations with labels.
 - **List:** search, filters on every field (including custom properties, number of contacts/deals, deal value), choose and sort columns, **saved views** per user (optionally visible to the team), CSV import (columns are detected, same domain – otherwise same name – updates; files in UTF-8 or – as from Excel “CSV (comma delimited)” – Windows-1252) and CSV export.
 - **Contact lists & smart lists** filter by properties of the linked companies (Contacts → “Company: …”), e.g. all contacts of companies in the industry “Software”; the filter becomes part of the smart list and so also of campaigns.
 
@@ -26,7 +26,7 @@ Menu **Companies** (under Contacts).
 Menu **Objects** shows all objects; custom objects are also listed directly below it in the sidebar.
 
 - **Create an object:** name in singular and plural, icon, description and the **display property** (the name of a record in lists and associations, e.g. “License plate” – optionally unique). Further properties right in the same dialog or later. The internal name always starts with `p_` (e.g. `p_fahrzeuge`) and so never collides with types from other modules.
-- **Properties** have a type: text, multi-line text, number, currency (€), date, date & time, select, multi-select, checkbox, URL, e-mail, phone, user, file (upload) – and optionally **required** and **unique**. Values are checked and normalized per type when saved (e.g. “1.234,50” → 1234.5, “03.10.2026” → 2026-10-03, “24.12.2026 18:00” → 6 pm in the sub-account's time zone, options case-insensitive; a day like 31 February does not exist).
+- **Properties** have a type: text, multi-line text, number, currency ($), date, date & time, select, multi-select, checkbox, URL, e-mail, phone, user, file (upload) – and optionally **required** and **unique**. Values are checked and normalized per type when saved (e.g. “1.234,50” → 1234.5, “03.10.2026” → 2026-10-03, “24.12.2026 18:00” → 6 pm in the sub-account's time zone, options case-insensitive; a day like 31 February does not exist).
 - **Records:** list with search, filters (comparisons that fit each type), columns, sorting and saved views per user; record page with properties, activity (every change with old → new), notes and associations; CSV import (column headers = names of the properties, unique properties update instead of creating duplicates, errors with line number) and export.
 - Deleting an object also removes its records, properties, views and associations (the interface asks first).
 
@@ -34,13 +34,13 @@ Menu **Objects** shows all objects; custom objects are also listed directly belo
 
 Every record can be associated with any other: contacts, companies, deals, tasks, records of custom objects, helpdesk **tickets** – and types that other modules register. The **Associations** field appears on contact, company and record pages and in the deal dialog: search, associate, set labels, mark as primary, remove.
 
-- **Labels** describe the relationship, e.g. contact ↔ company “Decision maker”, “Billing contact”, contact ↔ vehicle “Driver”. You create labels under *Properties* for the respective object; a deleted label disappears from all associations.
+- **Labels** describe the relationship, e.g. contact ↔ company “Decision maker”, “Billing contact”, contact ↔ vehicle “Driver”. You create labels under _Properties_ for the respective object; a deleted label disappears from all associations.
 - If a record is deleted (contact, deal, task, company, record, also via a deleted sub-account or a deleted pipeline), its associations disappear automatically.
 - The events `association.created` / `association.removed` go to webhooks.
 
 ## Properties
 
-Menu **Objects → Properties** (or *Settings → Fields & tags → All properties*): one page for the custom fields of **contacts** (the existing custom fields – usable unchanged, now with group and description), **companies**, **deals** and every **custom object**.
+Menu **Objects → Properties** (or _Settings → Fields & tags → All properties_): one page for the custom fields of **contacts** (the existing custom fields – usable unchanged, now with group and description), **companies**, **deals** and every **custom object**.
 
 - Arrange properties in **groups** (the groups structure the properties on company and record pages), label, type, options, description (help text under the field), required, unique. Standard properties are shown for reference.
 - Contact properties offer the types the contact page supports (text, multi-line, number, date, select, checkbox, e-mail, phone, URL); there is no required/unique there.
@@ -69,9 +69,9 @@ Menu **Lead scoring** (Marketing). One or more **models** per sub-account; one i
 ## Snapshots, Supabase, reports, import
 
 - **Snapshots** include the **definitions**: custom objects, all properties with groups, groups/descriptions of the contact fields, association labels and lead scoring models – never companies, records or scores.
-- **Supabase mirror:** additional tables `ghl_companies` (with `custom` as JSON), `ghl_object_records` (`object_type` = key such as `p_fahrzeuge`, `object_label`, `display`, `properties` as JSON) and `ghl_associations` (with label names). The SQL is, as usual, under *Agency → Integrations → Supabase mirror* (run it once more).
+- **Supabase mirror:** additional tables `ghl_companies` (with `custom` as JSON), `ghl_object_records` (`object_type` = key such as `p_fahrzeuge`, `object_label`, `display`, `properties` as JSON) and `ghl_associations` (with label names). The SQL is, as usual, under _Agency → Integrations → Supabase mirror_ (run it once more).
 - **Reports:** data sources “Companies” (industry, size, stage, owner, city, created on, deal value total/won/open, number of contacts/deals, custom company properties), for each custom object a source “<plural> (object)” with its properties as groupings and metrics, and “Lead scores” (model, threshold, score, average score, share above a threshold, contact fields).
-- **HubSpot import** (*Apps → HubSpot*): companies end up in this module (without duplicates even on a repeated import – via the HubSpot ID, otherwise the domain), their contacts are associated (first company = primary).
+- **HubSpot import** (_Apps → HubSpot_): companies end up in this module (without duplicates even on a repeated import – via the HubSpot ID, otherwise the domain), their contacts are associated (first company = primary).
 
 ## Permissions
 
@@ -90,7 +90,7 @@ curl -X POST https://crm.example.com/api/companies -H "Authorization: Bearer $KE
 curl -X POST https://crm.example.com/api/objects/p_fahrzeuge/records -H "Authorization: Bearer $KEY" -H 'content-type: application/json' \
   -d '{"properties":{"name":"HH-AB 123","marke":"VW","kilometer":"12.000"},"associations":[{"type":"contact","id":"…","label":"Fahrer"}]}'
 
-# Filter: companies in the software industry with more than €10,000 deal value, sorted by deal value descending
+# Filter: companies in the software industry with more than $10,000 deal value, sorted by deal value descending
 curl -G https://crm.example.com/api/companies -H "Authorization: Bearer $KEY" \
   --data-urlencode 'filters=[{"field":"industry","op":"eq","value":"Software"},{"field":"deals_value","op":"gt","value":10000}]' --data-urlencode 'sort=-deals_value'
 ```

@@ -377,14 +377,14 @@ object DiagnosticsSender {
         if (sent.number > 0) "Gesendet – Meldung #${sent.number}" else "Gesendet"
     } catch (e: ApiException.Unauthorized) {
         share(context, text)
-        "Die App ist nicht angemeldet – die Diagnose kannst du stattdessen teilen."
+        "Die App ist nicht angemeldet – die Diagnose kannst du stattdessen Split."
     } catch (e: ApiException) {
         share(context, text)
-        "Senden nicht möglich (${e.message}) – die Diagnose kannst du stattdessen teilen."
+        "Senden nicht möglich (${e.message}) – die Diagnose kannst du stattdessen Split."
     }
 
     private fun share(context: Context, text: String) {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-        context.startActivity(Intent.createChooser(send, "Diagnose teilen").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(Intent.createChooser(send, "Diagnose Split").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }

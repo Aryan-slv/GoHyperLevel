@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from '../api';
+import { useT } from '../i18n';
 import { Icon } from '../icons';
 import { Check, Field, Input, Select, Textarea, useFocusLayer } from '../ui';
 import { widgetIcon } from './WidgetCard';
@@ -39,18 +40,19 @@ function useOptions(source: string | undefined, query: string, enabled: boolean)
 }
 
 function Choice({ f, value, onChange, values }: { f: FieldDef; value: string; onChange: (v: string) => void; values: Values }) {
+  const t = useT('panels');
   const [search, setSearch] = useState('');
   const dep = f.dependsOn ? `pipeline_id=${encodeURIComponent(String(values[f.dependsOn] ?? ''))}` : '';
   const searchable = f.optionsFrom === 'wiki_pages';
   const query = [dep, searchable && search ? `q=${encodeURIComponent(search)}` : ''].filter(Boolean).join('&');
   const { options, error, loading } = useOptions(f.optionsFrom, query ? `?${query}` : '', !!f.optionsFrom);
   if (!f.optionsFrom) return <Select value={value} onChange={onChange} options={f.options ?? []} />;
-  const list = options.some((o) => o.value === value) || !value ? options : [{ value, label: `${value} (aktuell gewählt)` }, ...options];
+  const list = options.some((o) => o.value === value) || !value ? options : [{ value, label: t('{val} (aktuell gewählt)', { val: value }) }, ...options];
   return (
     <>
-      {searchable && <Input value={search} onChange={setSearch} placeholder="Seite suchen …" aria-label="Seite suchen" />}
+      {searchable && <Input value={search} onChange={setSearch} placeholder={t('Seite suchen …')} aria-label={t('Seite suchen')} />}
       <select value={value} onChange={(e) => onChange(e.target.value)} disabled={!!error} aria-busy={loading}>
-        <option value="">{loading ? 'Lädt …' : error ? 'Nicht verfügbar' : '– nichts gewählt –'}</option>
+        <option value="">{loading ? t('Lädt …') : error ? t('Nicht verfügbar') : t('– nichts gewählt –')}</option>
         {list.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
@@ -126,6 +128,7 @@ function Control({ f, values, set }: { f: FieldDef; values: Values; set: (v: unk
 }
 
 function JsonControl({ value, set }: { value: unknown; set: (v: unknown) => void }) {
+  const t = useT('panels');
   const [text, setText] = useState(value === null || value === undefined ? '' : JSON.stringify(value, null, 2));
   const [bad, setBad] = useState('');
   return (
@@ -142,7 +145,7 @@ function JsonControl({ value, set }: { value: unknown; set: (v: unknown) => void
             set(JSON.parse(e.target.value));
             setBad('');
           } catch {
-            setBad('Das ist kein gültiges JSON.');
+            setBad(t('Das ist kein gültiges JSON.'));
           }
         }}
       />
@@ -153,6 +156,7 @@ function JsonControl({ value, set }: { value: unknown; set: (v: unknown) => void
 
 /** A list of entries (e.g. the buttons of Schnellaktionen): each entry is a small form of its own. */
 function ListControl({ f, rows, set }: { f: FieldDef; rows: Values[]; set: (v: Values[]) => void }) {
+  const t = useT('panels');
   const item = f.item ?? [];
   const blank = (): Values => Object.fromEntries(item.map((i) => [i.key, empty(i)]));
   const put = (n: number, patch: Values) => set(rows.map((r, i) => (i === n ? { ...r, ...patch } : r)));
@@ -164,13 +168,13 @@ function ListControl({ f, rows, set }: { f: FieldDef; rows: Values[]; set: (v: V
             {f.label} {n + 1}
           </legend>
           <span className="bd-entry-tools">
-            <button type="button" className="bd-iconbtn" disabled={n === 0} onClick={() => set(swap(rows, n, n - 1))} aria-label={`Eintrag ${n + 1} nach oben`}>
+            <button type="button" className="bd-iconbtn" disabled={n === 0} onClick={() => set(swap(rows, n, n - 1))} aria-label={t('Eintrag {n} nach oben', { n: n + 1 })}>
               <Icon name="up" size={14} />
             </button>
-            <button type="button" className="bd-iconbtn" disabled={n === rows.length - 1} onClick={() => set(swap(rows, n, n + 1))} aria-label={`Eintrag ${n + 1} nach unten`}>
+            <button type="button" className="bd-iconbtn" disabled={n === rows.length - 1} onClick={() => set(swap(rows, n, n + 1))} aria-label={t('Eintrag {n} nach unten', { n: n + 1 })}>
               <Icon name="down" size={14} />
             </button>
-            <button type="button" className="bd-iconbtn danger" onClick={() => set(rows.filter((_, i) => i !== n))} aria-label={`Eintrag ${n + 1} entfernen`}>
+            <button type="button" className="bd-iconbtn danger" onClick={() => set(rows.filter((_, i) => i !== n))} aria-label={t('Eintrag {n} entfernen', { n: n + 1 })}>
               <Icon name="trash" size={14} />
             </button>
           </span>
@@ -185,7 +189,7 @@ function ListControl({ f, rows, set }: { f: FieldDef; rows: Values[]; set: (v: V
       ))}
       {rows.length < (f.maxItems ?? 20) && (
         <button type="button" className="btn secondary small" onClick={() => set([...rows, blank()])}>
-          <Icon name="plus" size={14} /> {f.label} hinzufügen
+          <Icon name="plus" size={14} /> {t('{label} hinzufügen', { label: f.label })}
         </button>
       )}
     </div>
@@ -198,6 +202,7 @@ const swap = <T,>(a: T[], i: number, j: number) => {
 };
 
 export function SettingsPanel({ widget, type, canEdit, onSave, onRemove, onClose }: { widget: Widget; type: WidgetType | undefined; canEdit: boolean; onSave: (patch: { config: Values; title: string }) => Promise<boolean>; onRemove: () => void; onClose: () => void }) {
+  const t = useT('panels');
   const fields = type?.fields ?? [];
   const [values, setValues] = useState<Values>(() => initial(fields, widget.config));
   const [title, setTitle] = useState(widget.title);
@@ -224,7 +229,7 @@ export function SettingsPanel({ widget, type, canEdit, onSave, onRemove, onClose
   return (
     <>
       <div className="bd-scrim" onMouseDown={onClose} />
-      <aside ref={box} className="bd-drawer" role="dialog" aria-modal="true" aria-label={`Einstellungen: ${type?.label ?? widget.type}`} data-tour="board-settings">
+      <aside ref={box} className="bd-drawer" role="dialog" aria-modal="true" aria-label={t('Einstellungen: {label}', { label: type?.label ?? widget.type })} data-tour="board-settings">
         <header>
           <span className="bd-pick-icon">
             <Icon name={widgetIcon(type)} size={18} />
@@ -233,15 +238,15 @@ export function SettingsPanel({ widget, type, canEdit, onSave, onRemove, onClose
             <h3>{type?.label ?? widget.type}</h3>
             <p className="muted small">{type?.description}</p>
           </div>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Schließen">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={t('Schließen')}>
             ✕
           </button>
         </header>
         <div className="bd-drawer-body">
-          {!type && <p className="bd-callout">Dieses Widget ist nicht mehr verfügbar (das Modul ist nicht aktiv). Du kannst es entfernen.</p>}
+          {!type && <p className="bd-callout">{t('Dieses Widget ist nicht mehr verfügbar (das Modul ist nicht aktiv). Du kannst es entfernen.')}</p>}
           {type && (
             <>
-              <Field label="Titel" hint={`Leer lassen für „${type.label}“`}>
+              <Field label={t('Titel')} hint={t('Leer lassen für „{label}“', { label: type.label })}>
                 <Input value={title} onChange={setTitle} maxLength={80} disabled={!canEdit} />
               </Field>
               {fields
@@ -251,21 +256,21 @@ export function SettingsPanel({ widget, type, canEdit, onSave, onRemove, onClose
                     <Control f={f} values={values} set={(v) => setValues((s) => ({ ...s, [f.key]: v }))} />
                   </Row>
                 ))}
-              {!fields.some((f) => !f.hidden) && <p className="muted small">Dieses Widget hat keine weiteren Einstellungen.</p>}
-              {type.access_label && <p className="muted small">Sichtbar nur für Personen mit dem Recht „{type.access_label}“. Jede Person sieht nur, was sie auch auf der eigenen Seite sehen dürfte.</p>}
+              {!fields.some((f) => !f.hidden) && <p className="muted small">{t('Dieses Widget hat keine weiteren Einstellungen.')}</p>}
+              {type.access_label && <p className="muted small">{t('Sichtbar nur für Personen mit dem Recht „{label}“. Jede Person sieht nur, was sie auch auf der eigenen Seite sehen dürfte.', { label: type.access_label })}</p>}
             </>
           )}
         </div>
         <footer>
           <button type="button" className="btn ghost danger-text" onClick={onRemove} disabled={!canEdit}>
-            <Icon name="trash" size={14} /> Entfernen
+            <Icon name="trash" size={14} /> {t('Entfernen')}
           </button>
           <span className="grow" />
           <button type="button" className="btn secondary bd-cancel" onClick={onClose}>
-            Abbrechen
+            {t('Abbrechen')}
           </button>
           <button type="button" className="btn" onClick={save} disabled={!canEdit || !dirty || busy || !type}>
-            Speichern
+            {t('Speichern')}
           </button>
         </footer>
       </aside>

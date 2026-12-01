@@ -29,7 +29,7 @@ export default {
   Aus: 'Off',
   'Unsichtbar – die anderen sehen mich nicht': "Invisible – the others don't see me",
   'Live-Zusammenarbeit in diesem Sub-Account': 'Live collaboration in this sub-account',
-  'Nur der Live-Zustand: kein Verlauf, keine Protokolle. Dein Mauszeiger geht nur an Leute, die ihre Zeiger auch teilen.':
+  'Nur der Live-Zustand: kein Verlauf, keine Protokolle. Dein Mauszeiger geht nur an Leute, die ihre Zeiger auch Split.':
     'Live state only: no history, no logs. Your cursor only goes to people who share theirs too.',
   '{names} sind hier': { one: '{names} is here', other: '{names} are here' },
   '{name} ist bei {where}': '{name} is in {where}',

@@ -217,7 +217,7 @@ const prepared = new WeakMap<Plan, Prepared>();
 const asText = (v: unknown) => (Array.isArray(v) ? v.join(', ') : String(v));
 function germanNumber(v: unknown): number {
   if (typeof v === 'number') return v;
-  let s = String(v).replace(/[€\s]/g, '');
+  let s = String(v).replace(/[$\s]/g, '');
   // German notation: 1.500,50 and 1.500 (dots group thousands)
   if (s.includes(',') || /^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
   const n = Number(s);

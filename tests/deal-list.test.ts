@@ -135,7 +135,7 @@ describe('CSV export', () => {
     const rows = parseCsv(String(r.data).replace(/^﻿/, ''));
     expect(rows[0]).toEqual(expect.arrayContaining(['Name', 'Kontakt', 'Pipeline', 'Stufe', 'Status', 'Wert', 'Tags', 'Region']));
     const body = rows.slice(1).filter((x) => x.length > 1);
-    expect(body.map((x) => x[0])).toEqual(['Shop', 'Website']);
+    expect(body.map((x) => x[rows[0].indexOf('Name')])).toEqual(['Shop', 'Website']);
     const shop = body[0];
     expect(shop[rows[0].indexOf('Pipeline')]).toBe('Projekte');
     expect(shop[rows[0].indexOf('Region')]).toBe('Süd');
@@ -146,6 +146,6 @@ describe('CSV export', () => {
   it('exports only the selected deals with ids=', async () => {
     const r = await t.api.get(`/api/opportunities/export.csv?ids=${deals.ben}`);
     const rows = parseCsv(String(r.data).replace(/^﻿/, '')).filter((x) => x.length > 1);
-    expect(rows.slice(1).map((x) => x[0])).toEqual(['Logo']);
+    expect(rows.slice(1).map((x) => x[rows[0].indexOf('Name')])).toEqual(['Logo']);
   });
 });

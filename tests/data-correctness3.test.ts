@@ -121,14 +121,14 @@ describe('online payment charges what is open, never the whole invoice again', (
     expect(c.lines[0]).toMatchObject({ name: `Restbetrag Rechnung ${inv.number}`, unit_amount: 69000, quantity: 1 });
     // what makes up the difference, and the VAT like on the other lines
     const desc = c.lines[0].description.replace(/ /g, ' ');
-    expect(desc).toContain('1.190,00 €');
-    expect(desc).toContain('bereits bezahlt 500,00 €');
+    expect(desc).toContain('1.190,00 $');
+    expect(desc).toContain('bereits bezahlt 500,00 $');
     expect(desc).toContain('inkl. 19 % USt.');
     expect(c.params!.get('payment_intent_data[description]')).toBe(`Restbetrag Rechnung ${inv.number}`);
     expect(t.app.db.get<any>('SELECT amount_cents FROM stripe_checkouts WHERE id = ?', c.sid)!.amount_cents).toBe(69000);
     // the page says what is open, and PayPal.me asks for the same amount
     const html = await page(inv);
-    expect(html).toContain('Offener Betrag: 690,00 €');
+    expect(html).toContain('Offener Betrag: 690,00 $');
     expect(html).toContain('https://www.paypal.me/musterpay/690.00EUR');
     // a second click within the half hour reuses the page with the same amount
     const again = await checkout(inv);
@@ -142,8 +142,8 @@ describe('online payment charges what is open, never the whole invoice again', (
     const c = await checkout(inv);
     expect(c.charged).toBe(95200);
     expect(c.lines).toEqual([expect.objectContaining({ name: `Restbetrag Rechnung ${inv.number}`, unit_amount: 95200, quantity: 1 })]);
-    expect(c.lines[0].description.replace(/ /g, ' ')).toContain('Gutschriften 238,00 €');
-    expect(await page(inv)).toContain('Offener Betrag: 952,00 €');
+    expect(c.lines[0].description.replace(/ /g, ' ')).toContain('Gutschriften 238,00 $');
+    expect(await page(inv)).toContain('Offener Betrag: 952,00 $');
   });
 
   it('a final invoice (Schlussrechnung): the partial invoices it deducts are not charged again', async () => {
@@ -154,7 +154,7 @@ describe('online payment charges what is open, never the whole invoice again', (
     const c = await checkout(fin);
     expect(c.charged).toBe(71400);
     expect(c.lines).toEqual([expect.objectContaining({ name: `Restbetrag Rechnung ${fin.number}`, unit_amount: 71400 })]);
-    expect(c.lines[0].description.replace(/ /g, ' ')).toContain('Abschlagsrechnungen 476,00 €');
+    expect(c.lines[0].description.replace(/ /g, ' ')).toContain('Abschlagsrechnungen 476,00 $');
   });
 
   it('nothing open (paid in part, credited for the rest): no button, and starting a payment is refused', async () => {
@@ -200,8 +200,8 @@ describe('online payment charges what is open, never the whole invoice again', (
     expect((await hook({ id: `evt_dc3_${++evt}`, type: 'payment_intent.succeeded', data: { object: { id: 'pi_dc3_b', object: 'payment_intent', amount_received: 40000, currency: 'eur', metadata: { invoice_id: b.id, location_id: loc } } } })).data).toMatchObject({ handled: 'already_paid' });
     expect((await get(b.id)).paid_cents).toBe(40000);
     const activity = (await t.api.get(`/api/contacts/${contactId}`)).data.activities.map((x: any) => x.summary.replace(/ /g, ' ')).join('\n');
-    expect(activity).toContain('400,00 €');
-    expect(activity).toContain('weniger als der offene Betrag 1.190,00 €');
+    expect(activity).toContain('400,00 $');
+    expect(activity).toContain('weniger als der offene Betrag 1.190,00 $');
 
     // more than open: a Checkout page from before a bank transfer arrived – the invoice is paid with what was open, the rest is flagged
     const c = await finalised({ items: ITEMS });
@@ -210,7 +210,7 @@ describe('online payment charges what is open, never the whole invoice again', (
     expect((await hook(completed(cc.session, { payment_intent: 'pi_dc3_c' }))).data).toMatchObject({ handled: 'invoice_paid' });
     expect(await get(c.id)).toMatchObject({ status: 'paid', paid_cents: 119000, open_cents: 0 });
     const trail = ((await t.api.get(`/api/invoices/${c.id}/audit`)).data as any[]).map((x) => `${x.action} ${x.detail}`.replace(/ /g, ' ')).join('\n');
-    expect(trail).toContain('190,00 €');
+    expect(trail).toContain('190,00 $');
     expect(trail).toContain('payment.mismatch');
 
     // money for an invoice that has nothing open any more is not booked either
@@ -237,8 +237,8 @@ describe('online payment charges what is open, never the whole invoice again', (
     const link = (await t.api.post('/api/dunning/billing-link', { contact_id: contactId })).data;
     const html = (await (await t.api.raw(new URL(link.url).pathname)).text()).replace(/ /g, ' ');
     const row = html.slice(html.indexOf(inv.number), html.indexOf('</tr>', html.indexOf(inv.number)));
-    expect(row).toContain('1.190,00 €');
-    expect(row).toContain('offen 571,00 €');
+    expect(row).toContain('1.190,00 $');
+    expect(row).toContain('offen 571,00 $');
   });
 });
 
@@ -251,9 +251,9 @@ describe('a Storno after a partial credit note credited more than the invoice wa
     const r = await t.api.post(`/api/invoices/${inv.id}/storno`, { reason: 'Auftrag storniert' });
     expect(r.status).toBe(409);
     const msg = String(r.data.error).replace(/ /g, ' ');
-    expect(msg).toContain('Gutschriften über 238,00 €');
+    expect(msg).toContain('Gutschriften über 238,00 $');
     expect(msg).toContain('Restbetrag gutschreiben');
-    expect(msg).toContain('952,00 €');
+    expect(msg).toContain('952,00 $');
     // the status change (and with it the MCP tool) is refused the same way; nothing was written
     expect((await t.api.patch(`/api/invoices/${inv.id}`, { status: 'void' })).status).toBe(409);
     expect(await get(inv.id)).toMatchObject({ status: 'sent', storno_id: null, credited_cents: 23800, open_cents: 95200 });
@@ -286,7 +286,7 @@ describe('a Storno after a partial credit note credited more than the invoice wa
     ]);
     expect(rest.total_cents).toBe(-(12970 - 3966));
     expect((await t.api.post(`/api/invoices/${rest.id}/finalise`)).status).toBe(200);
-    // paid in part and credited in full: nothing open, the 50,00 € paid are the customer's to get back
+    // paid in part and credited in full: nothing open, the 50,00 $ paid are the customer's to get back
     expect(await get(inv.id)).toMatchObject({ credited_cents: 12970, paid_cents: 5000, open_cents: 0 });
 
     // VAT rounding: crediting the plain rest of the net (8,51) would come to 10,13 – one cent above what is left (10,12)
@@ -301,7 +301,7 @@ describe('a Storno after a partial credit note credited more than the invoice wa
     await credit(b.id, [{ name: 'Teil', qty: 1, price_cents: 150, tax_rate: 19 }]);
     const rb = (await t.api.post(`/api/invoices/${b.id}/credit-note`, { remainder: true })).data;
     expect(rb.total_cents).toBe(-(1190 - 179 - 1));
-    expect(String(rb.warnings?.[0] ?? '').replace(/ /g, ' ')).toContain('0,01 €');
+    expect(String(rb.warnings?.[0] ?? '').replace(/ /g, ' ')).toContain('0,01 $');
 
     // a final invoice: like its Storno, the rest leaves the deducted partial invoices standing
     const partial = await finalised({ inv_type: 'partial', items: [{ name: 'Abschlag', qty: 1, price_cents: 40000, tax_rate: 19 }] });

@@ -100,7 +100,7 @@ describe('reasons per pipeline', () => {
   it('offers the default list until the pipeline brings its own', async () => {
     const list = (await t.api.get('/api/pipelines')).data.find((p: any) => p.id === pipe.id);
     expect(list.lost_reasons).toBeNull();
-    expect(list.lost_reason_options).toContain('Preis zu hoch');
+    expect(list.lost_reason_options).toContain('Price too high');
     expect(list.lost_reason_options.length).toBeGreaterThanOrEqual(5);
   });
 
@@ -113,7 +113,7 @@ describe('reasons per pipeline', () => {
     expect((await t.api.patch(`/api/pipelines/${pipe.id}`, { lost_reasons: Array.from({ length: 21 }, (_, i) => `Grund ${i}`) })).status).toBe(400);
     const reset = await t.api.patch(`/api/pipelines/${pipe.id}`, { lost_reasons: [] });
     expect(reset.data.lost_reasons).toBeNull();
-    expect(reset.data.lost_reason_options).toContain('Kein Budget');
+    expect(reset.data.lost_reason_options).toContain('No budget');
   });
 
   it('can be set when the pipeline is created', async () => {

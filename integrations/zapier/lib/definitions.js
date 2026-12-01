@@ -93,7 +93,7 @@ const ACTIONS = [
     noun: 'Opportunity',
     label: 'Opportunity anlegen',
     description: 'Legt einen Deal für einen Contact an.',
-    fields: [...WHO, { key: 'first_name', label: 'Vorname (falls neu)' }, { key: 'last_name', label: 'Nachname (falls neu)' }, { key: 'pipeline', label: 'Pipeline', dynamic: 'pipeline_list.id.name' }, { key: 'stage', label: 'Stufe', dynamic: 'stage_list.id.name', helpText: 'ID oder Name der Stufe' }, { key: 'name', label: 'Name' }, { key: 'value', label: 'Wert (€)', type: 'number' }, { key: 'status', label: 'Status', choices: STATUS_CHOICES }],
+    fields: [...WHO, { key: 'first_name', label: 'Vorname (falls neu)' }, { key: 'last_name', label: 'Nachname (falls neu)' }, { key: 'pipeline', label: 'Pipeline', dynamic: 'pipeline_list.id.name' }, { key: 'stage', label: 'Stufe', dynamic: 'stage_list.id.name', helpText: 'ID oder Name der Stufe' }, { key: 'name', label: 'Name' }, { key: 'value', label: 'Wert ($)', type: 'number' }, { key: 'status', label: 'Status', choices: STATUS_CHOICES }],
   },
   { key: 'move_stage', noun: 'Opportunity', label: 'Opportunity verschieben', description: 'Setzt Stufe und/oder Status eines Deals.', fields: [{ key: 'opportunity_id', label: 'Opportunity-ID', required: true }, { key: 'stage', label: 'Stufe', dynamic: 'stage_list.id.name' }, { key: 'status', label: 'Status', choices: STATUS_CHOICES }] },
   { key: 'create_task', noun: 'Task', label: 'Task anlegen', description: 'Legt eine Task an, optional für einen Contact.', fields: [...WHO, { key: 'title', label: 'Title', required: true }, { key: 'description', label: 'Beschreibung', type: 'text' }, { key: 'due_at', label: 'Fällig am', type: 'datetime' }] },
@@ -104,7 +104,7 @@ const ACTIONS = [
     noun: 'Rechnung',
     label: 'Rechnungsentwurf anlegen',
     description: 'Legt eine Rechnung als Entwurf an (wird nicht verschickt).',
-    fields: [...WHO, { key: 'title', label: 'Title' }, { key: 'items', label: 'Positionen', required: true, children: [{ key: 'name', label: 'Position', required: true }, { key: 'qty', label: 'Menge', type: 'number' }, { key: 'price', label: 'Preis netto (€)', type: 'number' }, { key: 'tax_rate', label: 'USt. %', type: 'number' }] }, { key: 'due_at', label: 'Fällig am', type: 'datetime' }, { key: 'notes', label: 'Hinweise', type: 'text' }],
+    fields: [...WHO, { key: 'title', label: 'Title' }, { key: 'items', label: 'Positionen', required: true, children: [{ key: 'name', label: 'Position', required: true }, { key: 'qty', label: 'Menge', type: 'number' }, { key: 'price', label: 'Preis netto ($)', type: 'number' }, { key: 'tax_rate', label: 'USt. %', type: 'number' }] }, { key: 'due_at', label: 'Fällig am', type: 'datetime' }, { key: 'notes', label: 'Hinweise', type: 'text' }],
   },
 ];
 

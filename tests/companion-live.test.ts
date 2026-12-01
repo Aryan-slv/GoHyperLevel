@@ -83,8 +83,8 @@ describe('speaking while the agent writes (pure)', () => {
   it('sentences come out as soon as they are complete – abbreviations and numbers do not split', () => {
     const sp = new SentenceSplitter();
     const got: string[] = [];
-    for (const d of ['Ich habe drei überfällige Rech', 'nungen gefunden, z. B. Nr. 5 von Anna. ', 'Die größte ist 1.200 € offen! Soll ich', ' erinnern?']) got.push(...sp.push(d));
-    expect(got).toEqual(['Ich habe drei überfällige Rechnungen gefunden, z. B. Nr. 5 von Anna.', 'Die größte ist 1.200 € offen!']);
+    for (const d of ['Ich habe drei überfällige Rech', 'nungen gefunden, z. B. Nr. 5 von Anna. ', 'Die größte ist 1.200 $ offen! Soll ich', ' erinnern?']) got.push(...sp.push(d));
+    expect(got).toEqual(['Ich habe drei überfällige Rechnungen gefunden, z. B. Nr. 5 von Anna.', 'Die größte ist 1.200 $ offen!']);
     expect(sp.flush()).toBe('Soll ich erinnern?');
     expect(new SentenceSplitter().push('Kurz. Das ist der zweite Satz. ')).toEqual(['Kurz. Das ist der zweite Satz.']);
     expect(new SentenceSplitter().push('Absatz eins ohne Punkt\n\nZweiter')).toEqual(['Absatz eins ohne Punkt']);

@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { canRecord, micError, startRecording, transcribe, type RecordingHandle } from '../agent/voice';
+import { useT } from '../i18n';
 import { Icon } from '../icons';
 import { Link, toastError } from '../ui';
 import { PatchCard } from './PatchCard';
 import type { BoardFull, Catalogue, ComposeResult } from './types';
-
-const EXAMPLES = ['Zeig mir die offenen Angebote und die heutigen Aufgaben', 'Mach das Umsatz-Diagramm größer und setz es nach oben', 'Füge einen Kalender neben der Pipeline hinzu', 'Entferne die Notizen und nenne das Board „Montag“', 'Färbe das Board violett'];
 
 /**
  * "Sag dem Board, was du sehen willst": text or push-to-talk (the same speech recognition as the HyperLevel Agent) → a checked
@@ -14,6 +13,14 @@ const EXAMPLES = ['Zeig mir die offenen Angebote und die heutigen Aufgaben', 'Ma
  * never confirm anything themselves.
  */
 export function PromptBar({ board, catalogue, call, onUndo, canEdit, wish }: { board: BoardFull; catalogue: Catalogue | null; call: <T extends { board?: BoardFull }>(path: string, body?: Record<string, unknown>) => Promise<T>; onUndo: () => Promise<unknown>; canEdit: boolean; wish?: { text: string; n: number } }) {
+  const t = useT('panels');
+  const examples = [
+    t('Zeig mir die offenen Angebote und die heutigen Aufgaben'),
+    t('Mach das Umsatz-Diagramm größer und setz es nach oben'),
+    t('Füge einen Kalender neben der Pipeline hinzu'),
+    t('Entferne die Notizen und nenne das Board „Montag“'),
+    t('Färbe das Board violett'),
+  ];
   const [text, setText] = useState(wish?.text ?? '');
   const [busy, setBusy] = useState(false);
   const [card, setCard] = useState<ComposeResult | null>(null);
@@ -38,19 +45,19 @@ export function PromptBar({ board, catalogue, call, onUndo, canEdit, wish }: { b
     setTimeout(() => input.current?.focus(), 60);
   }, [wish]);
   useEffect(() => {
-    const t = setInterval(() => setEx((n) => n + 1), 5000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setEx((n) => n + 1), 5000);
+    return () => clearInterval(timer);
   }, []);
   useEffect(() => {
     if (rec !== 'recording') return;
-    const t = setInterval(() => setRecMs(recRef.current?.elapsed() ?? 0), 250);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setRecMs(recRef.current?.elapsed() ?? 0), 250);
+    return () => clearInterval(timer);
   }, [rec]);
   useEffect(() => () => recRef.current?.cancel(), []);
   useEffect(() => {
     if (!applied) return;
-    const t = setTimeout(() => setApplied((a) => (a === applied ? null : a)), 9000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setApplied((a) => (a === applied ? null : a)), 9000);
+    return () => clearTimeout(timer);
   }, [applied]);
   // a change by somebody else makes an open proposal stale only visually (the server re-applies it), nothing to do here
 
@@ -64,7 +71,7 @@ export function PromptBar({ board, catalogue, call, onUndo, canEdit, wish }: { b
     try {
       const r = await call<ComposeResult>('compose', { prompt: p, voice });
       setText('');
-      if (r.applied) setApplied({ summary: r.proposal?.summary || r.message || 'Übernommen', id: Date.now() });
+      if (r.applied) setApplied({ summary: r.proposal?.summary || r.message || t('Übernommen'), id: Date.now() });
       else setCard(r);
     } catch (e) {
       const m = (e as Error).message;
@@ -81,7 +88,7 @@ export function PromptBar({ board, catalogue, call, onUndo, canEdit, wish }: { b
     try {
       if (apply) {
         const r = await call<{ summary: string; board: BoardFull }>(`proposals/${id}/apply`);
-        setApplied({ summary: r.summary || 'Übernommen', id: Date.now() });
+        setApplied({ summary: r.summary || t('Übernommen'), id: Date.now() });
       } else await call(`proposals/${id}/reject`);
       setCard(null);
     } catch (e) {
@@ -120,7 +127,7 @@ export function PromptBar({ board, catalogue, call, onUndo, canEdit, wish }: { b
       const blob = await h.stop();
       if (!blob) return;
       const said = (await transcribe(blob)).text.trim();
-      if (!said) return setError({ text: 'Ich habe nichts verstanden – bitte noch einmal sprechen.', setup: false });
+      if (!said) return setError({ text: t('Ich habe nichts verstanden – bitte noch einmal sprechen.'), setup: false });
       if (autoSend) void send(said, true);
       else {
         setText(said);
@@ -148,7 +155,7 @@ export function PromptBar({ board, catalogue, call, onUndo, canEdit, wish }: { b
     return (
       <div className="bd-dock">
         <p className="bd-dock-ro">
-          <Icon name="lock" size={14} /> Du darfst dieses Board ansehen, aber nicht ändern.
+          <Icon name="lock" size={14} /> {t('Du darfst dieses Board ansehen, aber nicht ändern.')}
         </p>
       </div>
     );
@@ -168,7 +175,7 @@ export function PromptBar({ board, catalogue, call, onUndo, canEdit, wish }: { b
               await onUndo();
             }}
           >
-            <Icon name="undo" size={14} /> Rückgängig
+            <Icon name="undo" size={14} /> {t('Rückgängig')}
           </button>
         </div>
       )}
@@ -176,7 +183,7 @@ export function PromptBar({ board, catalogue, call, onUndo, canEdit, wish }: { b
         <p className="bd-error" role="alert">
           {error.text}{' '}
           {error.setup && (
-            <Link to="settings/ai">KI-Assistent einrichten</Link>
+            <Link to="settings/ai">{t('KI-Assistent einrichten')}</Link>
           )}
         </p>
       )}
@@ -192,8 +199,8 @@ export function PromptBar({ board, catalogue, call, onUndo, canEdit, wish }: { b
           ref={input}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={rec === 'recording' ? `Ich höre zu … ${Math.floor(recMs / 1000)} s` : rec === 'working' ? 'Ich schreibe mit …' : (typeof matchMedia !== 'undefined' && matchMedia('(max-width: 720px)').matches ? 'Sag dem Board, was du willst …' : `Sag dem Board, was du sehen willst – z. B. „${EXAMPLES[ex % EXAMPLES.length]}“`)}
-          aria-label="Wunsch an das Board"
+          placeholder={rec === 'recording' ? t('Ich höre zu … {s} s', { s: Math.floor(recMs / 1000) }) : rec === 'working' ? t('Ich schreibe mit …') : (typeof matchMedia !== 'undefined' && matchMedia('(max-width: 720px)').matches ? t('Sag dem Board, was du willst …') : t('Sag dem Board, was du sehen willst – z. B. „{ex}“', { ex: examples[ex % examples.length] }))}
+          aria-label={t('Wunsch an das Board')}
           maxLength={1000}
           disabled={busy || rec !== 'idle'}
           autoComplete="off"
@@ -215,16 +222,16 @@ export function PromptBar({ board, catalogue, call, onUndo, canEdit, wish }: { b
               }
             }}
             disabled={busy || rec === 'working'}
-            aria-label={rec === 'recording' ? 'Aufnahme beenden' : 'Sprechen (Taste halten oder tippen)'}
+            aria-label={rec === 'recording' ? t('Aufnahme beenden') : t('Sprechen (Taste halten oder tippen)')}
             aria-pressed={rec === 'recording'}
-            title="Sprechen: Taste halten oder tippen"
+            title={t('Sprechen: Taste halten oder tippen')}
           >
             <Icon name={rec === 'recording' ? 'micOff' : 'mic'} size={17} />
           </button>
         )}
-        <button type="submit" className="btn bd-send" disabled={busy || !text.trim() || rec !== 'idle'} aria-label="Senden">
+        <button type="submit" className="btn bd-send" disabled={busy || !text.trim() || rec !== 'idle'} aria-label={t('Senden')}>
           {busy ? <span className="bd-spin" aria-hidden="true" /> : <Icon name="send" size={16} />}
-          <span className="bd-send-text">Los</span>
+          <span className="bd-send-text">{t('Los')}</span>
         </button>
       </form>
     </div>

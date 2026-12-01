@@ -291,7 +291,7 @@ export function cleanSettings(b: any, cur: CloudSettings): CloudSettings {
 
 /**
  * Yearly price: twelve months minus the discount, rounded *down* to whole euros – the customer never gets less than the
- * advertised discount (49,99 € × 12 − 20 % = 479,90 € → 479 €, not 480 €).
+ * advertised discount (49,99 $ × 12 − 20 % = 479,90 $ → 479 $, not 480 $).
  */
 export function yearlyCents(monthCents: number, discountPercent: number): number {
   return Math.floor(Math.round(monthCents * 12 * (100 - discountPercent)) / 10000) * 100;

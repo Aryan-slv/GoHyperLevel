@@ -12,7 +12,7 @@ export const BOARD_TOURS: Tour[] = [
     minutes: 7,
     routes: ['boards'],
     keywords: 'board boards living dashboard startseite arbeitsfläche widget baustein kachel kennzahl diagramm pipeline kalender notiz wunsch sprache sprechen vorlage marktplatz verlauf rückgängig team',
-    learned: ['Ein Board anlegen, aus einer Vorlage starten und festlegen, wer es sieht', 'Widgets verschieben, vergrößern, hinzufügen und einstellen – auch mit der Tastatur', 'Dem Board per Text oder Sprache sagen, was es zeigen soll, und die Änderung prüfen', 'Mit dem Verlauf jede Änderung zurückholen und ein Board als Vorlage teilen'],
+    learned: ['Ein Board anlegen, aus einer Vorlage starten und festlegen, wer es sieht', 'Widgets verschieben, vergrößern, hinzufügen und einstellen – auch mit der Tastatur', 'Dem Board per Text oder Sprache sagen, was es zeigen soll, und die Änderung prüfen', 'Mit dem Verlauf jede Änderung zurückholen und ein Board als Vorlage Split'],
     docs: { label: 'Living Boards', file: 'living-boards' },
     steps: [
       { title: 'Boards', route: 'boards', target: 'nav-boards', text: 'Ein Board ist eine Arbeitsfläche, die du dir aus Bausteinen zusammensetzt: Kennzahlen, Listen, Pipeline, Kalender, Notizen und mehr. Es zeigt dir immer, was gerade zählt.' },

@@ -132,8 +132,8 @@ const pick = (def: string, values: string[], desc: string): Leaf => ({ kind: 'en
 const obj = (desc: string, props: Record<string, Node>): ObjNode => ({ kind: 'object', desc, props });
 const arr = (desc: string, item: Node, def: unknown[], max: number, min = 0): ArrNode => ({ kind: 'array', desc, item, def, max, min });
 
-const EUR = '€';
-const EURM = '€/Monat';
+const EUR = '$';
+const EURM = '$/Monat';
 const PCT = '%';
 
 const PLAN: ObjNode = obj('Tarif / Staffel', {
@@ -213,7 +213,7 @@ export const SPEC: ObjNode = obj('Eingaben des Gewinnrechners', {
             label: text('Karte (EU)', 'Name', 60),
             share: num(100, 'Anteil der Zahlungen', { unit: PCT, max: 100 }),
             pct: num(1.5, 'Prozent vom Bruttobetrag (Stripe, EU-Karten: 1,5 %)', { unit: PCT, max: 100 }),
-            fixed: num(0.25, 'Fester Betrag je Abbuchung (Stripe: 0,25 €)', { unit: EUR, max: 1000 }),
+            fixed: num(0.25, 'Fester Betrag je Abbuchung (Stripe: 0,25 $)', { unit: EUR, max: 1000 }),
             cap: num(0, 'Höchstgebühr je Abbuchung (0 = keine)', { unit: EUR, max: 100_000 }),
           }),
           [{ label: 'Karte (EU)', share: 100, pct: 1.5, fixed: 0.25, cap: 0 }],
@@ -225,7 +225,7 @@ export const SPEC: ObjNode = obj('Eingaben des Gewinnrechners', {
       messaging: costLine('E-Mail/SMS', 0.5, 0, 0),
       support: obj('Support', {
         minutes_per_customer: num(5, 'Support-Minuten pro Kunde und Monat', { unit: 'Min.', max: 100_000 }),
-        hourly_rate: num(45, 'Stundensatz für Support (Vollkosten)', { unit: '€/Std.', max: 10_000 }),
+        hourly_rate: num(45, 'Stundensatz für Support (Vollkosten)', { unit: '$/Std.', max: 10_000 }),
       }),
       other: obj('Sonstiges', {
         per_customer: num(0, 'Sonstige variable Kosten pro Kunde und Monat', { unit: EURM, max: 1_000_000 }),
@@ -278,15 +278,15 @@ export const SPEC: ObjNode = obj('Eingaben des Gewinnrechners', {
       rate: num(9, 'Prozent der Einkommensteuer (8 in Bayern und Baden-Württemberg, sonst 9)', { unit: PCT, max: 20 }),
     }),
     joint: bool(false, 'Zusammenveranlagung (Splittingtarif) statt Einzelveranlagung'),
-    other_income: num(0, 'Weitere zu versteuernde Einkünfte pro Jahr (z. B. Gehalt, Partner); der Gewinn kommt obendrauf', { unit: '€/Jahr', max: 100_000_000 }),
-    deductions: num(0, 'Weitere Abzüge pro Jahr (Sonderausgaben, Freibeträge) neben der Vorsorge', { unit: '€/Jahr', max: 100_000_000 }),
+    other_income: num(0, 'Weitere zu versteuernde Einkünfte pro Jahr (z. B. Gehalt, Partner); der Gewinn kommt obendrauf', { unit: '$/Jahr', max: 100_000_000 }),
+    deductions: num(0, 'Weitere Abzüge pro Jahr (Sonderausgaben, Freibeträge) neben der Vorsorge', { unit: '$/Jahr', max: 100_000_000 }),
     vorsorge_monat: num(0, 'Kranken-, Pflege- und Rentenversicherung als fester Monatsbetrag (nur Einzelunternehmen; mindert Steuer und Gewinn)', { unit: EURM, max: 1_000_000 }),
     gewerbesteuer: obj('Gewerbesteuer', {
       enabled: bool(true, 'Gewerbesteuer berechnen (Freiberufler zahlen keine: ausschalten)'),
       hebesatz: num(400, 'Hebesatz der Gemeinde', { unit: PCT, max: 1000 }),
       messzahl: num(3.5, 'Steuermesszahl', { unit: PCT, max: 100 }),
-      freibetrag: num(24500, 'Freibetrag bei Einzelunternehmen (Kapitalgesellschaften haben keinen)', { unit: '€/Jahr', max: 10_000_000 }),
-      hinzurechnung: num(0, 'Hinzurechnungen zum Gewerbeertrag pro Jahr', { unit: '€/Jahr', max: 100_000_000 }),
+      freibetrag: num(24500, 'Freibetrag bei Einzelunternehmen (Kapitalgesellschaften haben keinen)', { unit: '$/Jahr', max: 10_000_000 }),
+      hinzurechnung: num(0, 'Hinzurechnungen zum Gewerbeertrag pro Jahr', { unit: '$/Jahr', max: 100_000_000 }),
       s35_factor: num(4, 'Anrechnung auf die Einkommensteuer nach § 35 EStG: Vielfaches des Messbetrags (Einzelunternehmen)', { max: 10 }),
     }),
     kst: obj('Kapitalgesellschaft (GmbH/UG)', {

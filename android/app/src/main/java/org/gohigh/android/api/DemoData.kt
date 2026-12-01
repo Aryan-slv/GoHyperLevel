@@ -69,7 +69,7 @@ class DemoData(private val nowMs: Long = System.currentTimeMillis(), private val
         channels = listOf("whatsapp", "sms", "email"),
         messages = listOf(
             ChatMessage("m1", direction = "inbound", channel = "whatsapp", body = "Hallo! Was kostet es, ein Wohnzimmer streichen zu lassen?", at = ago(240)),
-            ChatMessage("m2", direction = "outbound", channel = "whatsapp", body = "Hallo Lena! Ein Raum bis 20 m² kostet ab 290 € inkl. Material.", at = ago(230)),
+            ChatMessage("m2", direction = "outbound", channel = "whatsapp", body = "Hallo Lena! Ein Raum bis 20 m² kostet ab 290 $ inkl. Material.", at = ago(230)),
             ChatMessage("m3", direction = "inbound", channel = "whatsapp", body = "Super, dann passt Donnerstag um 9 Uhr! 👍", at = ago(3)),
         ),
     )

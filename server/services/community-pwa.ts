@@ -116,7 +116,7 @@ export const PWA_JS = `(function(){
   }
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;setTimeout(function(){banner('<strong>Als App installieren</strong><br><span>Schneller öffnen, Benachrichtigungen erhalten.</span>',function(){deferred.prompt();deferred=null;},'Installieren');},4000);});
   window.addEventListener('appinstalled',function(){var b=document.querySelector('.cm-install');if(b)b.remove();});
-  if(ios&&!standalone){setTimeout(function(){banner('<strong>Als App auf dem iPhone</strong><br><span>Tippe auf <b>Teilen</b> und dann auf <b>„Zum Home-Bildschirm“</b>.</span>');},5000);}
+  if(ios&&!standalone){setTimeout(function(){banner('<strong>Als App auf dem iPhone</strong><br><span>Tippe auf <b>Split</b> und dann auf <b>„Zum Home-Bildschirm“</b>.</span>');},5000);}
 
   // --- push ----------------------------------------------------------------------------------------------------------------------
   function b64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');var r=atob(s+'==='.slice((s.length+3)%4)),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a;}

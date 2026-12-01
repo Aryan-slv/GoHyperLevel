@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, currentLocation } from '../api';
+import { useT } from '../i18n';
 import { Icon } from '../icons';
 import { Link } from '../ui';
 
@@ -48,18 +49,19 @@ export function useWerkstattNotes() {
 }
 
 export function WerkstattNav() {
+  const t = useT('panels');
   const { unread, pending } = useWerkstattNotes();
   if (!unread && !pending) return null;
   return (
     <div className="nav-sub" data-tour="wk-nav-notes">
       {pending > 0 && (
         <Link to="werkstatt/approvals">
-          <Icon name="ok" size={15} /> {pending} zur Freigabe
+          <Icon name="ok" size={15} /> {t('{n} zur Freigabe', { n: pending })}
         </Link>
       )}
       {unread > 0 && (
         <Link to="werkstatt">
-          <Icon name="notify" size={15} /> {unread} neu
+          <Icon name="notify" size={15} /> {t('{n} neu', { n: unread })}
         </Link>
       )}
     </div>

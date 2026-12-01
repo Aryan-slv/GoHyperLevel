@@ -12,7 +12,7 @@ import { registerActions, registerTriggers, text as fill } from '../services/wfx
 
 /**
  * Mahnstufen for invoices: Zahlungserinnerung, 1. und 2. Mahnung after configurable days past the due date, with a fee per
- * level and default interest (§ 288 BGB: base rate + 5 points for consumers, + 9 for businesses, plus the 40 € flat fee
+ * level and default interest (§ 288 BGB: base rate + 5 points for consumers, + 9 for businesses, plus the 40 $ flat fee
  * between businesses). Runs by itself ("auto"), asks first ("approval") or stays off; stops the moment the invoice is paid or
  * put on hold. Every notice is an e-mail (optionally SMS) with a link to its PDF; every step is in the audit log.
  * Docs: docs/dunning.md.

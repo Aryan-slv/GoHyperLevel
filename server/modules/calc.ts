@@ -176,7 +176,7 @@ export const calcModule: Module = {
       let target: number | undefined;
       if (b.target_net_profit_month !== undefined && b.target_net_profit_month !== null && b.target_net_profit_month !== '') {
         target = Number(b.target_net_profit_month);
-        if (!Number.isFinite(target) || target < 0 || target > 1e9) throw bad('target_net_profit_month: Betrag in € pro Monat (0 bis 1 Mrd.) erwartet');
+        if (!Number.isFinite(target) || target < 0 || target > 1e9) throw bad('target_net_profit_month: Betrag in $ pro Monat (0 bis 1 Mrd.) erwartet');
       }
       return breakevenReport(input, o.customers ?? input.customers.count, target);
     });

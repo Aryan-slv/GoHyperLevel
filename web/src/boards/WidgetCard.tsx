@@ -1,4 +1,5 @@
 import { memo, type ReactNode } from 'react';
+import { useT } from '../i18n';
 import { Icon, ICONS, type IconName } from '../icons';
 import type { CardPart } from './Grid';
 import type { Widget, WidgetData, WidgetType } from './types';
@@ -13,6 +14,7 @@ export const widgetIcon = (t?: WidgetType): IconName => (t && t.icon in ICONS ? 
 
 /** The card around one widget: title, the handle and buttons while editing, the widget's view below. */
 export function WidgetCard({ w, type, data, loading, part, edit, selected, fresh, onSettings, onRemove, onRefresh, moveMenu }: { w: Widget; type?: WidgetType; data?: WidgetData; loading: boolean; part: CardPart; edit: boolean; selected: boolean; fresh?: boolean; onSettings: () => void; onRemove: () => void; onRefresh: () => void; moveMenu?: ReactNode }) {
+  const t = useT('panels');
   const view = data?.view;
   const title = w.title || view?.title || type?.label || 'Widget';
   const url = view && 'url' in view ? view.url : undefined;
@@ -24,17 +26,17 @@ export function WidgetCard({ w, type, data, loading, part, edit, selected, fresh
         <h3 title={title}>{title}</h3>
         <span className="bd-card-tools">
           {!edit && url && (
-            <Go url={url} className="bd-iconbtn" label={`${title} öffnen`}>
+            <Go url={url} className="bd-iconbtn" label={t('{title} öffnen', { title })}>
               <Icon name="external" size={14} />
             </Go>
           )}
           {edit && (
             <>
               {moveMenu}
-              <button type="button" className="bd-iconbtn" onClick={onSettings} aria-label={`${title}: Einstellungen`} title="Einstellungen" data-tour="board-widget-settings">
+              <button type="button" className="bd-iconbtn" onClick={onSettings} aria-label={t('{title}: Einstellungen', { title })} title={t('Einstellungen')} data-tour="board-widget-settings">
                 <Icon name="properties" size={15} />
               </button>
-              <button type="button" className="bd-iconbtn danger" onClick={onRemove} aria-label={`${title} entfernen`} title="Entfernen">
+              <button type="button" className="bd-iconbtn danger" onClick={onRemove} aria-label={t('{title} entfernen', { title })} title={t('Entfernen')}>
                 <Icon name="trash" size={15} />
               </button>
             </>
@@ -42,7 +44,7 @@ export function WidgetCard({ w, type, data, loading, part, edit, selected, fresh
         </span>
       </header>
       <div className="bd-body" data-kind={view?.kind ?? 'loading'}>
-        {!view ? loading ? <Skeleton /> : <Quiet text="Keine Daten." /> : <Body view={view} title={title} height={part.height - HEAD - 22} onChanged={onRefresh} />}
+        {!view ? loading ? <Skeleton /> : <Quiet text={t('Keine Daten.')} /> : <Body view={view} title={title} height={part.height - HEAD - 22} onChanged={onRefresh} />}
       </div>
       {part.resizer}
       <span className="sr-only">{edit ? part.position : ''}</span>

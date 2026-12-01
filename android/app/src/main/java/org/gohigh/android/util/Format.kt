@@ -18,14 +18,14 @@ object Fmt {
     private val symbols = DecimalFormatSymbols(DE)
 
     private fun currencySymbol(currency: String) = when (currency.uppercase()) {
-        "EUR", "" -> "€"
+        "EUR", "" -> "$"
         "USD" -> "$"
         "CHF" -> "CHF"
         "GBP" -> "£"
         else -> currency.uppercase()
     }
 
-    /** 1.234,56 € (cents shown only below 100 € or when [cents] is true). */
+    /** 1.234,56 $ (cents shown only below 100 $ or when [cents] is true). */
     fun money(cents: Long, currency: String = "EUR", cents2: Boolean? = null): String {
         val euros = cents / 100.0
         val showCents = cents2 ?: (abs(cents) < 10_000 && cents % 100 != 0L)
@@ -34,7 +34,7 @@ object Fmt {
         return DecimalFormat(pattern, symbols).format(value) + " " + currencySymbol(currency)
     }
 
-    /** Short money for tight widgets: 980 €, 12,3k €, 1,2 Mio. € */
+    /** Short money for tight widgets: 980 $, 12,3k $, 1,2 Mio. $ */
     fun moneyShort(cents: Long, currency: String = "EUR"): String {
         val euros = cents / 100.0
         val sym = currencySymbol(currency)

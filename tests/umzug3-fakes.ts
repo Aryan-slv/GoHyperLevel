@@ -492,7 +492,7 @@ export class FakeAirtable extends FakeVendor {
           { id: 'fldPhone', name: 'Telefon', type: 'phoneNumber' },
           { id: 'fldBranche', name: 'Branche', type: 'singleSelect', options: { choices: [{ id: 's1', name: 'IT' }, { id: 's2', name: 'Handel' }] } },
           { id: 'fldTags', name: 'Tags', type: 'multipleSelects', options: { choices: [{ id: 't1', name: 'vip' }, { id: 't2', name: 'neu' }] } },
-          { id: 'fldUmsatz', name: 'Umsatz', type: 'currency', options: { precision: 2, symbol: '€' } },
+          { id: 'fldUmsatz', name: 'Umsatz', type: 'currency', options: { precision: 2, symbol: '$' } },
           { id: 'fldQuote', name: 'Quote', type: 'percent', options: { precision: 1 } },
           { id: 'fldRating', name: 'Bewertung', type: 'rating', options: { max: 5 } },
           { id: 'fldDauer', name: 'Dauer', type: 'duration', options: { durationFormat: 'h:mm' } },

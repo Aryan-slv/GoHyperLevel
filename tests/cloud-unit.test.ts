@@ -31,7 +31,7 @@ describe('cloud: prices and plans', () => {
   });
 
   it('computes the yearly price from the discount, in whole euros, never below the advertised discount', () => {
-    // 49,99 € × 12 = 599,88 €, minus 20 % = 479,90 € → 479 € (rounding up to 480 € would give less than 20 %)
+    // 49,99 $ × 12 = 599,88 $, minus 20 % = 479,90 $ → 479 $ (rounding up to 480 $ would give less than 20 %)
     expect(yearlyCents(4999, 20)).toBe(47900);
     expect(yearlyCents(9999, 20)).toBe(95900);
     expect(yearlyCents(19900, 20)).toBe(191000);

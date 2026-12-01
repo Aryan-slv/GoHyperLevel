@@ -40,7 +40,7 @@ export const NAMESPACES = {
   shell: {
     complete: true,
     // `file#A,B` = only those components of a file (the top-bar buttons of areas that are not translated yet)
-    files: ['main.tsx', 'nav.tsx', 'nav-palette.tsx', 'theme/Sidebar.tsx', 'ios/TabBar.tsx', 'ios/tabs.ts', 'ios/MasterDetail.tsx', 'pages/PmGlobal.tsx', 'demo.tsx', 'undo/Undo.tsx#ToastView,HistoryButton', 'agent/Panel.tsx#AgentButton', 'pages/Feedback.tsx#FeedbackButton'],
+    files: ['main.tsx', 'nav.tsx', 'nav-palette.tsx', 'theme/Sidebar.tsx', 'ios/TabBar.tsx', 'ios/tabs.ts', 'ios/MasterDetail.tsx', 'pages/PmGlobal.tsx', 'demo.tsx', 'undo/Undo.tsx', 'undo/shared.ts', 'agent/Panel.tsx#AgentButton', 'pages/Feedback.tsx#FeedbackButton'],
   },
   login: { complete: true, files: ['pages/Login.tsx', 'webauthn.ts'] },
   dashboard: { complete: true, files: ['pages/Dashboard.tsx'] },
@@ -49,7 +49,7 @@ export const NAMESPACES = {
     // the list's filters and badges that live in their areas' files
     files: ['pages/Contacts.tsx', 'pages/ObjectKit.tsx#CompanyFilter', 'pages/LeadScoring.tsx#LeadScoreFilter', 'pages/HealthScore.tsx#HealthBadge,HealthFilter,ContactService', 'pages/Attribution.tsx#AttributionFilter,ContactAttribution', 'pages/ContactFollowUp.tsx'],
   },
-  deals: { complete: true, files: ['pages/Opportunities.tsx', 'pages/DealBoard.tsx', 'pages/deal-kit.ts', 'pages/DealList.tsx'] },
+  deals: { complete: true, files: ['pages/Opportunities.tsx', 'pages/DealContacts.tsx', 'pages/DealBoard.tsx', 'pages/deal-kit.ts', 'pages/DealList.tsx', 'pages/ObjectKit.tsx#PropInput,AssociationsPanel,AssocAdd,AssocEdit,DealProperties'] },
   inbox: { complete: true, files: ['pages/Conversations.tsx', 'pages/MsgDrafts.tsx', 'pages/TeamInboxKit.tsx', 'pages/MetaInbox.tsx#ChannelFilter', 'pages/Tickets.tsx#TicketFromConversation'] },
   calendar: { complete: true, files: ['pages/Calendars.tsx', 'pages/OAuthConnect.tsx#CalendarConnectionInfo'] },
   // the calendar view (day/week/month/team/agenda, drawer, booking from a slot, series) and the chat bot's "Termin buchen" settings
@@ -59,7 +59,7 @@ export const NAMESPACES = {
     // Mein Konto's panels from other files (sign-in methods, push, app devices, iPhone app, calendar connections)
     files: ['pages/Settings.tsx', 'pages/SignInMethods.tsx', 'pages/PushSettings.tsx', 'ios/push-flow.ts', 'pages/MobileApp.tsx#AppDevices', 'ios/IosAppCard.tsx', 'ios/install.ts', 'pages/OAuthConnect.tsx#CalendarConnections,ConnectionCard'],
   },
-  invoices: { complete: true, files: ['pages/Payments.tsx', 'pages/InvoiceLegal.tsx#StateBadge', 'pages/Stripe.tsx#StripeStatusBadge,StripePaidBadge'] },
+  invoices: { complete: true, files: ['pages/Payments.tsx', 'pages/InvoiceLegal.tsx', 'pages/Stripe.tsx#StripeStatusBadge,StripePaidBadge'] },
   // Live-Zusammenarbeit überall (top bar, sidebar avatars, banners, the Canvas header's people)
   presence: { complete: true, files: ['presence/Presence.tsx', 'presence/canvas.tsx'] },
   // phase 2 – automations: list, editor (builder, trigger and step settings, action picker, conditions), runs, test run, versions, import, AI builder
@@ -119,7 +119,7 @@ export const NAMESPACES = {
   // tag colours and categories (settings card, the shared chip component)
   tags: { complete: true, files: ['pages/TagMeta.tsx', 'tag-chip.tsx', 'color-pick.tsx'] },
   // the shared list-view building block: smart-list tabs, column picker, filter rows, table with selection, bulk bar, pager
-  lists: { complete: true, files: ['pages/ListKit.tsx'] },
+  lists: { complete: true, files: ['pages/ListKit.tsx', 'pages/RecordImport.tsx'] },
   // mark as spam and block sender (conversation header)
   spam: { complete: true, files: ['pages/InboxSpam.tsx'] },
   // call scripts: the panel in the browser phone and power dialer, the editor under Anrufe → Leitfäden
@@ -169,11 +169,13 @@ export const NAMESPACES = {
   // Einstellungen → Darstellung → Stil & Fenster: presets, window style, corners, typeface, sidebar/top bar, background
   look: { complete: true, files: ['theme/LookStyle.tsx', 'theme/look.ts', 'theme/look-presets.ts'] },
   // Ersteinstieg: the welcome wizard (goals → data → first success), the "Erste Schritte" card on the dashboard, the academy hint and the practice-company banner
-  onboarding: { complete: true, files: ['onboarding/FirstRun.tsx', 'onboarding/FirstSteps.tsx', 'onboarding/first-run-model.ts', 'tour/welcome.tsx', 'tour/help.tsx#SandboxBanner'] },
+  onboarding: { complete: true, files: ['onboarding/FirstRun.tsx', 'onboarding/FirstSteps.tsx', 'onboarding/first-run-model.ts', 'tour/welcome.tsx', 'tour/help.tsx'] },
   // the Akademie page with its badges, the handbook and the guides from docs/ (tour titles and summaries: tour/handbook.en.ts)
   academy: { complete: true, files: ['pages/Academy.tsx', 'tour/docs.tsx', 'tour/catalog.ts#badges'] },
   // the assistant's panel (Strg/⌘+J): chat, history, tool cards, confirmations, voice (its top-bar button is in `shell`)
   agent: { complete: true, files: ['agent/Panel.tsx#MODE_LABEL,StatusIcon,SOURCE_LABEL,STATUS_TEXT,ToolCardView,ARG_LABELS,argValue,friendlyError,ConfirmCard,AgentPanel,TypingDots'] },
+  // screens converted together: Settings panels, companies/objects/properties/project, calls, team calendar, sales
+  panels: { complete: false, files: ['pages/UmzugZustellung.tsx', 'pages/UmzugPointer.tsx', 'pages/RestHooks.tsx', 'pages/GoogleReviews.tsx', 'pages/GoogleBusiness.tsx', 'pages/ChannelProviders.tsx', 'pages/ChannelSettings.tsx', 'pages/MetaChannels.tsx', 'pages/InvoiceSettings.tsx', 'pages/Consent.tsx', 'pages/VoiceAi.tsx', 'pages/Voice.tsx', 'pages/AiConnections.tsx', 'pages/AiAssistant.tsx', 'pages/AiTools.tsx', 'pages/Mailboxes.tsx', 'pages/TeamInboxSettings.tsx', 'pages/CogneeSettings.tsx', 'pages/HubSpotImport.tsx', 'theme/Appearance.tsx', 'pages/Companies.tsx', 'pages/Objects.tsx', 'pages/Properties.tsx', 'pages/Project.tsx', 'pages/Calls.tsx', 'pages/CallsDialer.tsx', 'pages/CallsFlows.tsx', 'pages/CallsIntel.tsx', 'pages/CallsNumbers.tsx', 'pages/CallsRouting.tsx', 'pages/CallsKit.tsx', 'pages/TeamCalendarEditor.tsx', 'pages/Sales.tsx', 'pages/SalesAccess.tsx', 'pages/SalesDupes.tsx', 'pages/SalesQuotas.tsx', 'pages/SalesSequences.tsx', 'pages/SalesDeal.tsx', 'pages/SalesQuotes.tsx', 'pages/SalesKit.tsx', 'pages/ContactSales.tsx', 'pages/Stripe.tsx', 'pages/Phone.tsx', 'pages/AiProvider.tsx', 'pages/AiSubscriptions.tsx', 'pages/AiGallery.tsx', 'pages/AiEffort.tsx', 'pages/LoginSettings.tsx', 'pages/ConsentLegal.tsx', 'pages/ConsentCmp.tsx', 'xr/SpatialCard.tsx', 'xr/SpatialSuggest.tsx', 'xr/XrButton.tsx', 'xr/XrViewer.tsx', 'xr/Workspace.tsx', 'boards/Actions.tsx', 'boards/BoardList.tsx', 'boards/BoardSettings.tsx', 'boards/BoardView.tsx', 'boards/EmbedHosts.tsx', 'boards/Grid.tsx', 'boards/History.tsx', 'boards/PatchCard.tsx', 'boards/Picker.tsx', 'boards/PromptBar.tsx', 'boards/Settings.tsx', 'boards/TemplateSave.tsx', 'boards/Templates.tsx', 'boards/WidgetCard.tsx', 'boards/views.tsx', 'canvas/CanvasPage.tsx', 'canvas/Editor.tsx', 'canvas/ai.tsx', 'canvas/comments.tsx', 'canvas/dialogs-crm.tsx', 'canvas/dialogs-help.tsx', 'canvas/dialogs-insert.tsx', 'canvas/dialogs-share.tsx', 'canvas/panels.tsx', 'pages/KnowledgeBase.tsx', 'pages/Surveys.tsx', 'pages/Attribution.tsx#Attribution,Report,TrackingSettings', 'pages/LeadScoring.tsx#RuleRow,ModelEditor,LeadScoring', 'pages/CommentDm.tsx', 'pages/KiStudio.tsx', 'pages/VideoStudio.tsx', 'pages/VideoRecycle.tsx', 'pages/Ads.tsx', 'pages/AdsAudiences.tsx', 'pages/AdsConnect.tsx', 'pages/AdsConversions.tsx', 'pages/AdsKit.tsx', 'pages/AdsManager.tsx', 'pages/AdsRules.tsx', 'pages/AdsWizard.tsx', 'pages/Webinars.tsx', 'pages/WebinarEditor.tsx', 'pages/WebinarKit.tsx', 'pages/WebinarRoomTab.tsx', 'pages/WebinarStats.tsx', 'pages/WebinarTabs.tsx', 'pages/Quizzes.tsx', 'pages/QuizReviews.tsx', 'pages/Reviews.tsx', 'pages/ReviewReplies.tsx', 'pages/Contracts.tsx', 'pages/PaymentPlans.tsx', 'pages/Dunning.tsx', 'pages/Sepa.tsx', 'pages/SepaRuns.tsx', 'pages/Affiliates.tsx', 'pages/Calc.tsx', 'pages/CalcInputs.tsx', 'pages/CalcResults.tsx', 'pages/Community.tsx', 'pages/CommunityParts.tsx', 'pages/CommunityStats.tsx', 'pages/CommunityGrowth.tsx', 'pages/CommunityEngage.tsx', 'pages/CommunityImport.tsx', 'pages/CommunityMessages.tsx', 'pages/CommunityJoin.tsx', 'pages/Accounting.tsx', 'pages/AccountingMore.tsx', 'pages/AccountingBankSync.tsx', 'pages/boCommon.tsx', 'pages/Inventory.tsx', 'pages/Hr.tsx', 'pages/HrAdmin.tsx', 'agent/AgentsPage.tsx', 'agent/AgentEditor.tsx', 'agent/WorkflowStep.tsx', 'werkstatt/Werkstatt.tsx', 'werkstatt/Marktplatz.tsx', 'werkstatt/Build.tsx', 'werkstatt/Plugins.tsx', 'werkstatt/Admin.tsx', 'werkstatt/badges.tsx', 'werkstatt/scopes.tsx', 'werkstatt/shared.tsx', 'werkstatt/PluginFrame.tsx', 'werkstatt/WorkflowStep.tsx', 'werkstatt/Nav.tsx', 'pages/Composio.tsx', 'pages/Integrations.tsx', 'pages/Connectors.tsx', 'pages/BooksSync.tsx', 'pages/Nango.tsx', 'pages/McpServers.tsx', 'pages/Agency.tsx', 'pages/Feedback.tsx', 'pages/Wishes.tsx', 'pages/LandComps.tsx', 'theme/BrandingLook.tsx', 'pages/PermissionPicker.tsx', 'pages/AgencyLists.tsx', 'pages/AgencyPlatform.tsx', 'pages/Docs.tsx', 'pages/PartnerLinks.tsx', 'pages/SystemHealth.tsx', 'pages/SupabaseMirror.tsx', 'pages/TodoistSync.tsx', 'pages/CogneeAgency.tsx', 'pages/Saas.tsx', 'pages/SaasBilling.tsx', 'pages/FeedbackAdmin.tsx', 'pages/OAuthConnect.tsx#OAuthApps', 'pages/UmzugAssistent.tsx', 'pages/UmzugConnect.tsx', 'pages/UmzugMapping.tsx', 'pages/UmzugRun.tsx', 'pages/umzug-format.ts'] },
 } as const satisfies Record<string, { complete: boolean; server?: boolean; files: readonly string[] }>;
 export type Namespace = keyof typeof NAMESPACES;
 
@@ -183,6 +185,7 @@ type Loader = () => Promise<{ default: Catalog }>;
 export const CATALOGS: { [L in Exclude<Locale, typeof SOURCE_LOCALE>]: Partial<Record<Namespace, Loader>> } = {
   en: {
     core: () => import('./en/core'),
+    panels: () => import('./en/panels'),
     errors: () => import('./en/errors'),
     shell: () => import('./en/shell'),
     login: () => import('./en/login'),

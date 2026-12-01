@@ -1,5 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import {
+  ChevronDown,
+  ChevronRight,
+  Folder,
+  FolderOpen,
   ChartGantt,
   PanelLeftClose,
   PanelLeftOpen,
@@ -400,6 +404,10 @@ export const ICONS = {
   kb: LibraryBig,
   merge: Merge,
   list: List,
+  folder: Folder,
+  folderOpen: FolderOpen,
+  chevronRight: ChevronRight,
+  chevronDown: ChevronDown,
   kanban: Kanban,
   survey: ClipboardCheck,
   health: HeartPulse,

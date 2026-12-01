@@ -13,7 +13,8 @@ const MAX_LENGTH = 2000;
 /** A value left in German prose: filling it into an English frame would give a half-German sentence. */
 const GERMAN = /[äöüÄÖÜß]|\b(der|die|das|des|dem|den|ein|eine|einen|einer|eines|und|oder|nicht|ist|sind|für|von|vom|mit|im|zum|zur|bei|kein|keine|fehlt|ungültig)\b/i;
 
-export function makeTranslator(map: Record<string, string>): Translator {
+/** `mixed`: translate the frame even when an inserted value (a name, a note someone typed) stays German. */
+export function makeTranslator(map: Record<string, string>, opts: { mixed?: boolean } = {}): Translator {
   let patterns: { re: RegExp; en: string; frame: number }[] | undefined;
   const compiled = () =>
     (patterns ??= Object.entries(map)
@@ -41,7 +42,7 @@ export function makeTranslator(map: Record<string, string>): Translator {
         return { en, german: en === v && GERMAN.test(v) };
       });
       // a value we cannot translate keeps the whole text German rather than mixing the two languages
-      if (vals.some((v) => v.german)) continue;
+      if (!opts.mixed && vals.some((v) => v.german)) continue;
       return p.en.replace(/\{v(\d)\}/g, (_, i: string) => vals[Number(i)]?.en ?? '');
     }
     if (de.includes(' · ')) return de.split(' · ').map((x) => t(x, depth + 1)).join(' · ');

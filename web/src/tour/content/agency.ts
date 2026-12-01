@@ -41,7 +41,7 @@ export const AGENCY_TOURS: Tour[] = [
       { title: 'Neuer Kunde', target: 'clients-new', text: 'Name, Kontaktdaten, optional ein Snapshot als Startpaket und ein Login für den Kunden mit ausgewählten Bereichen.' },
       { title: 'Snapshots', route: 'agency/snapshots', target: 'snapshots-create', text: 'Ein Snapshot ist ein Startpaket aus einem Sub-Account: Websites, Funnels, Formulare, Kalender, Workflows, Pipelines, Vorlagen, Produkte, Kurse – **ohne** Kontakte oder Beiträge.' },
       { title: 'Kunden-Branding', route: 'agency/clients', target: 'clients-list', text: 'Über „Branding“ bekommt ein Kunde eigenes Logo, eigene Farbe und optional eine eigene Login-Domain (z. B. crm.kunde.de).' },
-      { title: 'Anwenden & teilen', route: 'agency/snapshots', target: 'page-head', text: 'Snapshots wendest du auf bestehende Sub-Accounts an oder exportierst sie als Datei, z. B. als Sicherung deiner Vorlagen.' },
+      { title: 'Anwenden & Split', route: 'agency/snapshots', target: 'page-head', text: 'Snapshots wendest du auf bestehende Sub-Accounts an oder exportierst sie als Datei, z. B. als Sicherung deiner Vorlagen.' },
     ],
   },
   {

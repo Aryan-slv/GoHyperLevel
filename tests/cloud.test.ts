@@ -40,10 +40,10 @@ describe('cloud signup', () => {
       expect(r.text).not.toMatch(/<script/i);
     }
     const pricing = (await b.get('/cloud')).text.replace(/\u00a0/g, ' ');
-    for (const s of ['49,99 €', '99,99 €', '199 €', 'Cloud Team &amp; Company', 'Alle Funktionen in jedem Tarif', 'White-Label und Kunden-Accounts nur im Tarif Cloud Agentur', 'Keine Gebühr pro Nutzer', 'Selbst hosten: 0 €', 'zzgl. USt.', 'Stripe Tax'])
+    for (const s of ['49,99 $', '99,99 $', '199 $', 'Cloud Team &amp; Company', 'Alle Funktionen in jedem Tarif', 'White-Label und Kunden-Accounts nur im Tarif Cloud Agentur', 'Keine Gebühr pro Nutzer', 'Selbst hosten: 0 $', 'zzgl. USt.', 'Stripe Tax'])
       expect(pricing, s).toContain(s);
     // yearly: 20 % off, rounded down to whole euros
-    for (const s of ['479 € pro Jahr', '959 € pro Jahr', '1.910 € pro Jahr']) expect(pricing, s).toContain(s);
+    for (const s of ['479 $ pro Jahr', '959 $ pro Jahr', '1.910 $ pro Jahr']) expect(pricing, s).toContain(s);
     // Cloud or self-hosted, fairly side by side – and no SaaS mode promised for the cloud.
     expect(pricing).toContain('Cloud oder selbst hosten?');
     expect(pricing).toContain('Inklusive SaaS-Modus');
@@ -728,7 +728,7 @@ describe('operator console', () => {
     expect(saasGrace()).toBe(5);
     await new Promise((res) => setTimeout(res, 50));
     const pricing = (await browser(t.base).get('/cloud')).text.replace(/ /g, ' ');
-    expect(pricing).toContain('59 €');
+    expect(pricing).toContain('59 $');
     expect(pricing).toContain('https://status.example.com');
     expect((await browser(t.base).get('/api/public/cloud/pricing')).data.plans[0]).toMatchObject({ key: 'solo', price_month_cents: 5900, price_year_cents: 63700 });
     await setting({ prices: { solo: 4999 }, yearly_discount_percent: 20, trial_days: 14, grace_days: 7, status_url: '' });

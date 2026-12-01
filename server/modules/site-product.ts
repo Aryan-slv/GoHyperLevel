@@ -57,7 +57,7 @@ export const siteProductModule: Module = {
           // Visitors see nothing for a product that cannot be bought; the editor says what is missing.
           if (!env.preview) return '';
           // No product chosen yet (template preview, fresh block): show how the card will look.
-          if (!b.product_id) return wrap(env, b, o.bare, `<div class="pcard${b.highlight ? ' hl' : ''}">${b.badge ? `<span class="pbadge">${escapeHtml(String(b.badge))}</span>` : ''}<h3>${escapeHtml(String(b.heading || 'Dein Produkt'))}</h3><div class="pdesc"><p>Name, Beschreibung und Preis kommen aus deinem Produkt.</p></div><p class="pprice">99,00 €<span></span></p><p class="ptax">inkl. 19 % USt.</p><a class="btn" href="#">${escapeHtml(String(b.button_text || 'Zur Bestellung'))}</a><p class="plaw">Vorschau – wähle im Block ein Produkt.</p></div>`);
+          if (!b.product_id) return wrap(env, b, o.bare, `<div class="pcard${b.highlight ? ' hl' : ''}">${b.badge ? `<span class="pbadge">${escapeHtml(String(b.badge))}</span>` : ''}<h3>${escapeHtml(String(b.heading || 'Dein Produkt'))}</h3><div class="pdesc"><p>Name, Beschreibung und Preis kommen aus deinem Produkt.</p></div><p class="pprice">99,00 $<span></span></p><p class="ptax">inkl. 19 % USt.</p><a class="btn" href="#">${escapeHtml(String(b.button_text || 'Zur Bestellung'))}</a><p class="plaw">Vorschau – wähle im Block ein Produkt.</p></div>`);
           return wrap(env, b, o.bare, `<p class="muted" style="text-align:center">${!b.product_id || b.product_id.includes('{{') ? 'Produkt wählen' : of ? 'Stripe ist noch nicht verbunden – erst dann ist der Kauf-Button sichtbar.' : 'Dieses Produkt gibt es nicht (mehr) oder der Kauf-Link ist aus.'}</p>`);
         }
         const { p, link, tax, gross } = of;

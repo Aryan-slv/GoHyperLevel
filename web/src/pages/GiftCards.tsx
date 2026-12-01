@@ -30,7 +30,7 @@ function NewCard({ onClose, onSaved }: { onClose: () => void; onSaved: () => voi
   return (
     <Modal title={t('Gutschein ausstellen')} onClose={onClose} footer={<button className="btn" onClick={save} disabled={!cents || cents < 100}>{t('Ausstellen')}</button>}>
       <div className="row">
-        <Field label={t('Betrag (€)')}>
+        <Field label={t('Betrag ($)')}>
           <Input value={f.amount} onChange={set('amount')} inputMode="decimal" autoFocus />
         </Field>
         <Field label={t('Gültig bis (optional)')}>
@@ -116,7 +116,7 @@ function CardModal({ id, onClose, onChanged }: { id: string; onClose: () => void
               <Field label={t('Richtung')}>
                 <Select value={sign} onChange={setSign} options={[['-', t('abziehen')], ['+', t('aufladen')]]} />
               </Field>
-              <Field label={t('Betrag (€)')}>
+              <Field label={t('Betrag ($)')}>
                 <Input value={amount} onChange={setAmount} inputMode="decimal" />
               </Field>
               <Field label={t('Grund')}>

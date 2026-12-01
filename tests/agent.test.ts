@@ -104,7 +104,7 @@ describe('streaming parser and adapters (pure)', () => {
     expect(argsHash('x', { a: 1, b: [1, { c: 2, d: 3 }] })).toBe(argsHash('x', { b: [1, { d: 3, c: 2 }], a: 1 }));
     expect(argsHash('x', { a: 1 })).not.toBe(argsHash('x', { a: 2 }));
     expect(agentSchema({ type: 'object', properties: { location_id: { type: 'string' }, q: { type: 'string' } }, required: ['location_id', 'q'] }, false)).toEqual({ type: 'object', properties: { q: { type: 'string' } }, required: ['q'] });
-    expect(rank([{ title: 'Preise', text: 'Website ab 990 €' }, { title: 'Team', text: 'Wir sind drei' }], 'Was kostet eine Website?', 3)[0].title).toBe('Preise');
+    expect(rank([{ title: 'Preise', text: 'Website ab 990 $' }, { title: 'Team', text: 'Wir sind drei' }], 'Was kostet eine Website?', 3)[0].title).toBe('Preise');
   });
 });
 

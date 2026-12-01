@@ -406,11 +406,11 @@ describe('rates and billing', () => {
     await api().put('/api/pm/settings', { default_rate_cents: 5000 });
     const x = await task({ title: 'Satz-Aufgabe', project_id: proj.id });
     const other = await project({ name: 'Ohne Projektsatz' });
-    await anna('POST', '/api/pm/time', { task_id: x.id, minutes: 60, date: day(-2) }); // person on project: 120 €
-    await ben('POST', '/api/pm/time', { task_id: x.id, minutes: 60, date: day(-2) }); // project: 90 €
-    await ben('POST', '/api/pm/time', { project_id: other.id, minutes: 60, date: day(-2) }); // person default: 70 €
-    await anna('POST', '/api/pm/time', { project_id: other.id, minutes: 60, date: day(-2) }); // sub-account default: 50 €
-    const entry = (await api().post('/api/pm/time', { project_id: other.id, minutes: 60, date: day(-2), rate_cents: 20000, user_id: p.anna.id })).data; // the entry's own rate: 200 €
+    await anna('POST', '/api/pm/time', { task_id: x.id, minutes: 60, date: day(-2) }); // person on project: 120 $
+    await ben('POST', '/api/pm/time', { task_id: x.id, minutes: 60, date: day(-2) }); // project: 90 $
+    await ben('POST', '/api/pm/time', { project_id: other.id, minutes: 60, date: day(-2) }); // person default: 70 $
+    await anna('POST', '/api/pm/time', { project_id: other.id, minutes: 60, date: day(-2) }); // sub-account default: 50 $
+    const entry = (await api().post('/api/pm/time', { project_id: other.id, minutes: 60, date: day(-2), rate_cents: 20000, user_id: p.anna.id })).data; // the entry's own rate: 200 $
     expect(entry.rate_cents).toBe(20000);
     const unbilled = (await api().get('/api/pm/billing/unbilled')).data;
     const by = (name: string) => unbilled.projects.find((q: any) => q.name === name);

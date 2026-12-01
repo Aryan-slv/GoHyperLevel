@@ -1,6 +1,9 @@
+import { cached } from '../api-cache';
+import { BATCH, BatchProgress, useBatches } from '../bulk';
+import { useSession } from '../session';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, channelIcon } from '../icons';
-import { api, d, dt, euro, msgStatus, name } from '../api';
+import { api, d, dt, msgStatus, name } from '../api';
 import { ElsewhereHint } from './AgencyLists';
 import { AiComposerAddon } from './AiAssistant';
 import { MessageMedia, useMetaComposer, type ExtraChannel } from './MetaInbox';
@@ -13,21 +16,23 @@ import { messageText } from './EmailBuilder';
 import { useIntent } from '../onboarding/plan';
 import { MailEngagement } from './MailEngagement';
 import { PluginPanels } from '../werkstatt/PluginFrame';
-import { AssociationsPanel, CompanyFilter, companyQs, pickCompany, type CompanyFilterValue } from './ObjectKit';
+import { ContactDeals } from './DealContacts';
+import { RecordImport } from './RecordImport';
+import { AssociationsPanel, CompanyFilter, FieldFolders, companyQs, pickCompany, type CompanyFilterValue } from './ObjectKit';
 import { ContactLeadScore, LeadScoreFilter, ScoreBadge, pickScore, scoreQs, useLeadScores, type ScoreFilterValue } from './LeadScoring';
 import { ContactService, HealthBadge, HealthFilter, useHealthScores } from './HealthScore';
 import { ContactFollowUp, FollowUpFilter, followUpQs, type FollowUpView } from './ContactFollowUp';
 import { useTags } from '../tags';
 import { ContactTagInput, TagChips } from '../tag-chip';
 import { NotesPanel } from './NotesPlus';
-import { Later, PageSuspense, lazyPages } from '../lazy';
+import { Later, PageSuspense, lazyPages, preload, whenIdle } from '../lazy';
 import { IMPORT_CONSENT_DEFAULT, ImportConsentFields, type ImportConsent } from './ConsentKit';
 import { useT } from '../i18n';
-import { readCsvFile } from '../csv-file';
 import { MoreFields, useSimple, useSimpleColumns } from '../areas/fields';
 import { CONTACT_COLUMNS, CONTACT_ESSENTIAL, CONTACT_MAIN_FIELDS } from '../areas/easy-core';
 import '../areas/easy-core.css';
 import { ContactBulkOwner } from './ContactBulkOwner';
+import { ListPager, usePageSize } from './ListKit';
 import { DraftNote, DraftOffer, finishDraft, useDraftFill, type ComposerDraft } from './MsgDrafts';
 import { ColumnsButton, ExtraCells, ExtraHeads, SmartListBar, SortTh, useColumnFields, type ContactView, type SmartList } from './SmartLists';
 
@@ -50,7 +55,6 @@ const FIELDS: [string, string][] = [
   ['source', 'Quelle'],
 ];
 
-const OPP_STATUS: Record<string, string> = { open: 'offen', won: 'gewonnen', lost: 'verloren', abandoned: 'aufgegeben' };
 const APPT_STATUS: Record<string, string> = { confirmed: 'bestätigt', cancelled: 'abgesagt', showed: 'erschienen', noshow: 'nicht erschienen', blocked: 'blockiert' };
 
 export { useTags };
@@ -87,58 +91,23 @@ function NewContact({ onClose, onSaved }: { onClose: () => void; onSaved: (c: an
 
 function ImportCsv({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const t = useT('contacts');
-  const [csv, setCsv] = useState('');
-  const [tags, setTags] = useState('');
   const [wf, setWf] = useState(false);
   const [cons, setCons] = useState<ImportConsent>(IMPORT_CONSENT_DEFAULT);
-  const [res, setRes] = useState<any>();
   return (
-    <Modal
+    <RecordImport
+      object="contacts"
       title={t('Kontakte importieren (CSV)')}
+      hint={t('Kopfzeile mit z. B. Vorname, Nachname, E-Mail, Telefon, Firma, Tags. GHL-Exporte werden erkannt. Doppelte E-Mails/Telefonnummern werden zusammengeführt.')}
+      body={{ triggerWorkflows: wf, ...cons }}
       onClose={onClose}
-      footer={
-        res ? (
-          <button className="btn" onClick={() => (onDone(), onClose())}>
-            {t('Fertig')}
-          </button>
-        ) : (
-          <button className="btn" disabled={!csv || (cons.consent === 'confirmed' && !cons.consent_note.trim())} onClick={async () => setRes(await act(() => api.post('/api/contacts/import', { csv, tags, triggerWorkflows: wf, ...cons })))}>
-            {t('Importieren')}
-          </button>
-        )
-      }
-    >
-      {res ? (
-        <p>
-          {t('{created} neu, {updated} aktualisiert, {skipped} übersprungen.', { created: res.created, updated: res.updated, skipped: res.skipped })}
-          {res.consent && (
-            <>
-              <br />
-              <span className="muted">
-                {t('Einwilligung:')} {res.consent.mode === 'doi' ? t('Bestätigungs-Mails werden verschickt') : res.consent.mode === 'confirmed' ? t('als nachgewiesen vermerkt') : t('Altbestand ohne Nachweis vermerkt')} ({t.plural(res.consent.contacts, { one: '{n} Kontakt', other: '{n} Kontakte' })}).
-              </span>
-            </>
-          )}
-          <br />
-          <span className="muted">{t('Erkannte Spalten: {list}', { list: res.mapped.join(', ') })}</span>
-        </p>
-      ) : (
+      onDone={onDone}
+      options={
         <>
-          <p className="muted">{t('Kopfzeile mit z. B. Vorname, Nachname, E-Mail, Telefon, Firma, Tags. GHL-Exporte werden erkannt. Doppelte E-Mails/Telefonnummern werden zusammengeführt.')}</p>
-          <Field label={t('Datei')}>
-            <input type="file" accept=".csv,text/csv" onChange={async (e) => { const f = e.target.files?.[0]; setCsv(f ? await readCsvFile(f) : ''); }} />
-          </Field>
-          <Field label={t('…oder einfügen')}>
-            <Textarea value={csv} onChange={setCsv} rows={6} placeholder={t('Vorname,Nachname,E-Mail')} />
-          </Field>
-          <Field label={t('Allen diese Tags geben (Komma-getrennt)')}>
-            <Input value={tags} onChange={setTags} placeholder="import-2026" />
-          </Field>
           <Check checked={wf} onChange={setWf} label={t('Workflows auslösen (z. B. Willkommens-Mail)')} />
           <ImportConsentFields value={cons} onChange={setCons} />
         </>
-      )}
-    </Modal>
+      }
+    />
   );
 }
 
@@ -146,12 +115,25 @@ function BulkBar({ ids, onDone, workflows }: { ids: string[]; onDone: () => void
   const t = useT('contacts');
   const [tag, setTag] = useState('');
   const [wf, setWf] = useState('');
+  const batches = useBatches();
+  const admin = useSession().user?.role === 'admin';
+  const many = ids.length > BATCH;
+  const count = (results: any[], key: string) => results.reduce((n, r) => n + (r?.[key] ?? 0), 0);
+  // Beyond one batch the person confirms the number: automations that react to the change run for every contact.
+  const sure = () => !many || confirmAsk(t('{n} Kontakte ändern? Automationen, die darauf reagieren, laufen für jeden davon.', { n: ids.length }));
   const bulk = async (action: string, extra: any = {}) => {
-    const r = await act(() => api.post('/api/contacts/bulk', { ids, action, tag, ...extra }));
+    const r = await batches.run(ids, (part) => api.post('/api/contacts/bulk', { ids: part, action, tag, ...extra }));
     if (r) {
-      toast(t.plural(r.count, { one: '{n} Kontakt aktualisiert', other: '{n} Kontakte aktualisiert' }));
+      toast(t.plural(count(r, 'count'), { one: '{n} Kontakt aktualisiert', other: '{n} Kontakte aktualisiert' }));
+      const kept = count(r, 'kept');
+      if (kept) window.alert(t('Nicht gelöscht, weil noch Opportunities vorhanden sind: {n}', { n: kept }));
       onDone();
     }
+  };
+  const remove = () => {
+    if (!many) return confirmAsk(t.plural(ids.length, { one: '{n} Kontakt löschen?', other: '{n} Kontakte löschen?' })) && void bulk('delete');
+    const typed = window.prompt(t('Wirklich {n} Kontakte löschen? Zum Bestätigen die Zahl eintippen.', { n: ids.length }));
+    if (typed?.replace(/\D/g, '') === String(ids.length)) void bulk('delete');
   };
   return (
     <div className="card row" style={{ marginBottom: 12, alignItems: 'center' }}>
@@ -159,10 +141,10 @@ function BulkBar({ ids, onDone, workflows }: { ids: string[]; onDone: () => void
       <div style={{ width: 160 }}>
         <Input value={tag} onChange={setTag} placeholder={t('Tag')} aria-label={t('Tag')} />
       </div>
-      <button className="btn small secondary" disabled={!tag} onClick={() => bulk('add_tag')}>
+      <button className="btn small secondary" disabled={!tag || !!batches.progress} onClick={() => sure() && bulk('add_tag')}>
         + {t('Tag')}
       </button>
-      <button className="btn small secondary" disabled={!tag} onClick={() => bulk('remove_tag')}>
+      <button className="btn small secondary" disabled={!tag || !!batches.progress} onClick={() => sure() && bulk('remove_tag')}>
         − {t('Tag')}
       </button>
       {/* Einfach-Modus: workflow and "Nicht stören" behind one "Mehr" */}
@@ -173,23 +155,27 @@ function BulkBar({ ids, onDone, workflows }: { ids: string[]; onDone: () => void
           </div>
           <button
             className="btn small secondary"
-            disabled={!wf}
+            disabled={!wf || !!batches.progress}
             onClick={async () => {
-              const r = await act(() => api.post(`/api/workflows/${wf}/enroll`, { contact_ids: ids }));
-              if (r) toast(t('{n} aufgenommen', { n: r.enrolled }));
+              if (!sure()) return;
+              const r = await batches.run(ids, (part) => api.post(`/api/workflows/${wf}/enroll`, { contact_ids: part }));
+              if (r) toast(t('{n} aufgenommen', { n: count(r, 'enrolled') }));
             }}
           >
             {t('Starten')}
           </button>
-          <ContactBulkOwner ids={ids} onDone={onDone} />
-          <button className="btn small secondary" onClick={() => bulk('dnd', { value: true })}>
+          <ContactBulkOwner ids={ids} onDone={onDone} run={batches.run} confirm={sure} />
+          <button className="btn small secondary" disabled={!!batches.progress} onClick={() => sure() && bulk('dnd', { value: true })}>
             {t('Nicht stören')}
           </button>
         </MoreFields>
       </span>
-      <button className="btn small danger" onClick={() => confirmAsk(t.plural(ids.length, { one: '{n} Kontakt löschen?', other: '{n} Kontakte löschen?' })) && bulk('delete')}>
-        {t('Löschen')}
-      </button>
+      {(!many || admin) && (
+        <button className="btn small danger" disabled={!!batches.progress} onClick={remove}>
+          {t('Löschen')}
+        </button>
+      )}
+      <BatchProgress progress={batches.progress} onCancel={batches.cancel} />
     </div>
   );
 }
@@ -213,20 +199,25 @@ export function Contacts() {
   // Contacts put aside until a date ("Wiedervorlage") are out of the list until then.
   const [followUp, setFollowUp] = useState<FollowUpView>('hide');
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = usePageSize();
+  // The parts of a contact's page come before the first click, not after it.
+  useEffect(() => whenIdle(() => preload(ContactDupeBanner, ContactSequences), { delay: 1500 }), []);
   const [sel, setSel] = useState<string[]>([]);
   // `?import=1` (welcome wizard, "Erste Schritte"): the CSV import opens right away
   const importNow = useIntent('import');
   const [modal, setModal] = useState<'' | 'new' | 'import'>(importNow ? 'import' : '');
   const tags = useTags();
-  const workflows = useLoad(() => api.get<any[]>('/api/workflows'), []);
+  const workflows = useLoad(() => cached<any[]>('/api/workflows'), []);
   const [debounced, setDebounced] = useState('');
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(q), 250);
     return () => clearTimeout(timer);
   }, [q]);
   const qs = `q=${encodeURIComponent(debounced)}${tag ? `&tag=${encodeURIComponent(tag)}` : ''}${attrQs(attr)}${companyQs(company)}${scoreQs(score)}${health ? `&health=${health}` : ''}${followUpQs(followUp, !!debounced)}${sort ? `&sort=${encodeURIComponent(sort)}${dir ? `&dir=${dir}` : ''}` : ''}`;
-  const { data, loading, reload } = useLoad(() => api.get(`/api/contacts?${qs}&limit=50&offset=${page * 50}`), [qs, page]);
+  const { data, loading, reload } = useLoad(() => api.get(`/api/contacts?${qs}&limit=${pageSize}&offset=${page * pageSize}`), [qs, page, pageSize]);
   const all = data?.contacts ?? [];
+  // A selection belongs to the filter it was made with: never act on contacts the list no longer shows.
+  useEffect(() => setSel([]), [qs]);
   const leadScores = useLeadScores(all.map((c: any) => c.id));
   const scores = useHealthScores(all.map((c: any) => c.id));
   // Einfach-Modus: name, e-mail, phone and tags; the rest via the "Spalten" picker (web/src/areas/easy-core.ts).
@@ -295,6 +286,22 @@ export function Contacts() {
         {cols || !columns.picker ? <ColumnsButton fields={fields} value={visible} onChange={setCols} /> : columns.picker}
       </div>
       {sel.length > 0 && <BulkBar ids={sel} workflows={workflows.data ?? []} onDone={() => (setSel([]), reload())} />}
+      {data && all.length > 0 && data.total > all.length && all.every((c: any) => sel.includes(c.id)) && (
+        <p className="small" role="status">
+          {sel.length >= data.total ? (
+            <>
+              {t('Alle {n} passenden Kontakte sind ausgewählt.', { n: data.total })}{' '}
+              <button type="button" className="btn small ghost" onClick={() => setSel([])}>
+                {t('Auswahl aufheben')}
+              </button>
+            </>
+          ) : (
+            <button type="button" className="btn small secondary" onClick={async () => setSel((await act(() => api.get<{ ids: string[] }>(`/api/contacts?${qs}&only=ids`)))?.ids ?? sel)}>
+              {t('Alle {n} passenden Kontakte auswählen', { n: data.total })}
+            </button>
+          )}
+        </p>
+      )}
       {loading && !data ? (
         <Spinner />
       ) : all.length ? (
@@ -303,7 +310,7 @@ export function Contacts() {
             <thead>
               <tr>
                 <th style={{ width: 30 }}>
-                  <input type="checkbox" checked={sel.length === all.length} onChange={(e) => setSel(e.target.checked ? all.map((c: any) => c.id) : [])} aria-label={t('Alle wählen')} />
+                  <input type="checkbox" checked={all.every((c: any) => sel.includes(c.id))} onChange={(e) => setSel(e.target.checked ? all.map((c: any) => c.id) : [])} aria-label={t('Alle wählen')} />
                 </th>
                 <SortTh k="name" label={t('Name')} sort={sort} dir={dir} onSort={onSort} />
                 {col('email') && <SortTh k="email" label={t('E-Mail')} sort={sort} dir={dir} onSort={onSort} />}
@@ -357,17 +364,7 @@ export function Contacts() {
           <ElsewhereHint kind="contacts" />
         </>
       )}
-      {data && data.total > 50 && (
-        <div className="row" style={{ marginTop: 12, justifyContent: 'center' }}>
-          <button className="btn small secondary" disabled={!page} onClick={() => setPage(page - 1)}>
-            ← {t('Zurück')}
-          </button>
-          <span className="muted">{t('Seite {page} von {pages}', { page: page + 1, pages: Math.ceil(data.total / 50) })}</span>
-          <button className="btn small secondary" disabled={(page + 1) * 50 >= data.total} onClick={() => setPage(page + 1)}>
-            {t('Weiter')} →
-          </button>
-        </div>
-      )}
+      {data && <ListPager total={data.total} page={page} size={pageSize} onPage={setPage} onSize={(s) => (setPageSize(s), setPage(0))} />}
       {modal === 'new' && <NewContact onClose={() => setModal('')} onSaved={(c) => (setModal(''), navigate(`contacts/${c.id}`))} />}
       {modal === 'import' && <ImportCsv onClose={() => setModal('')} onDone={reload} />}
     </>
@@ -486,20 +483,24 @@ function PrivacyErase({ contact, onClose }: { contact: any; onClose: () => void 
 export function ContactDetail({ id }: { id: string }) {
   const t = useT('contacts');
   const { data: c, reload, setData } = useLoad(() => api.get(`/api/contacts/${id}`), [id]);
-  const fields = useLoad(() => api.get<any[]>('/api/custom-fields'), []);
+  const fields = useLoad(() => cached<any[]>('/api/custom-fields'), []);
   const msgs = useLoad(() => api.get<any[]>(`/api/contacts/${id}/messages`), [id]);
-  const opps = useLoad(() => api.get<any[]>(`/api/opportunities?contact_id=${id}&status=all`), [id]);
   const appts = useLoad(() => api.get<any[]>(`/api/appointments?contact_id=${id}&from=2000-01-01&to=2100-01-01`), [id]);
-  const workflows = useLoad(() => api.get<any[]>('/api/workflows'), []);
-  const pipelines = useLoad(() => api.get<any[]>('/api/pipelines'), []);
-  const templates = useLoad(() => api.get<any[]>('/api/templates'), []);
+  const workflows = useLoad(() => cached<any[]>('/api/workflows'), []);
+  const pipelines = useLoad(() => cached<any[]>('/api/pipelines'), []);
+  const templates = useLoad(() => cached<any[]>('/api/templates'), []);
   const tags = useTags();
   const [tab, setTab] = useState('activity');
   const [task, setTask] = useState({ title: '', due_at: '' });
   const [wf, setWf] = useState('');
   const [edit, setEdit] = useState<any>(null);
   const [erase, setErase] = useState(false);
+  const [hideEmpty, setHideEmpty] = useState(false);
   const meta = useMetaComposer(c, msgs.data);
+  // Notes from GoHighLevel, so the tab shows their number right away.
+  useEffect(() => {
+    api.post<{ added: number }>(`/api/contacts/${id}/ghl-notes`).then((r) => void (r.added && reload())).catch(() => undefined);
+  }, [id]);
   const simple = useSimple();
   if (!c) return <Spinner />;
 
@@ -564,41 +565,82 @@ export function ContactDetail({ id }: { id: string }) {
               {FIELDS.filter(([k]) => isMain(k)).map(([k, l]) => fieldInput(k, l))}
               {/* Einfach-Modus: address, birthday, source and custom fields behind "Weitere Felder" – open when one holds a value
                   (the source does not count: forms and imports set it, and the page head shows it anyway) */}
-              <MoreFields id="contact-edit" values={[...FIELDS.filter(([k]) => !isMain(k) && k !== 'source').map(([k]) => edit[k]), ...Object.values(edit.custom ?? {})]} count={FIELDS.filter(([k]) => !isMain(k)).length + (fields.data ?? []).length}>
+              <MoreFields id="contact-edit" values={[...FIELDS.filter(([k]) => !isMain(k) && k !== 'source').map(([k]) => edit[k])]} count={FIELDS.filter(([k]) => !isMain(k)).length}>
                 {FIELDS.filter(([k]) => !isMain(k)).map(([k, l]) => fieldInput(k, l))}
-                {(fields.data ?? []).length > 0 && <hr />}
-                {(fields.data ?? []).map((f) => (
-                  <Field key={f.id} label={f.label}>
-                    {f.type === 'select' ? (
-                      <Select value={edit.custom[f.key]} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} placeholder="–" options={f.options} />
-                    ) : f.type === 'textarea' ? (
-                      <Textarea value={edit.custom[f.key]} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} />
-                    ) : (
-                      <Input value={edit.custom[f.key]} type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} />
-                    )}
-                  </Field>
-                ))}
               </MoreFields>
+              {(fields.data ?? []).length > 0 && <hr />}
+              <FieldFolders
+                object="contact"
+                fields={fields.data ?? []}
+                render={(list) => (
+                  <>
+                    {list.map((f) =>
+                      f.type === 'checkbox' ? (
+                        <div key={f.id} className="field">
+                          <Check checked={!!edit.custom[f.key]} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} label={f.required || f.is_required ? `${f.label} *` : f.label} />
+                          {f.description && <div className="muted small">{f.description}</div>}
+                        </div>
+                      ) : (
+                        <Field key={f.id} label={f.required || f.is_required ? `${f.label} *` : f.label} hint={f.description || undefined}>
+                          {f.type === 'select' ? (
+                            <Select value={edit.custom[f.key]} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} placeholder="–" options={f.options} />
+                          ) : f.type === 'textarea' ? (
+                            <Textarea value={edit.custom[f.key]} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} />
+                          ) : (
+                            <Input value={edit.custom[f.key]} type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'url' ? 'url' : 'text'} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} />
+                          )}
+                        </Field>
+                      ),
+                    )}
+                  </>
+                )}
+              />
             </>
           ) : (
             <>
+              <Check checked={hideEmpty} onChange={setHideEmpty} label={t('Leere Felder ausblenden')} />
               {FIELDS.map(([k, l]) =>
-                c[k] ? (
+                c[k] || !hideEmpty ? (
                   <div key={k} style={{ marginBottom: 8 }}>
                     <div className="muted small">{t(l)}</div>
-                    <div>{k === 'email' ? <a href={`mailto:${c[k]}`}>{c[k]}</a> : k === 'phone' ? <a href={`tel:${c[k]}`}>{c[k]}</a> : c[k]}</div>
+                    <div>
+                      {!c[k] ? (
+                        <span className="muted">–</span>
+                      ) : k === 'email' ? (
+                        <a href={`mailto:${c[k]}`}>{c[k]}</a>
+                      ) : k === 'phone' ? (
+                        <a href={`tel:${c[k]}`}>{c[k]}</a>
+                      ) : (
+                        c[k]
+                      )}
+                    </div>
                   </div>
                 ) : null,
               )}
-              {(fields.data ?? []).some((f) => c.custom?.[f.key] !== undefined && c.custom?.[f.key] !== '') && <hr />}
-              {(fields.data ?? []).map((f) =>
-                c.custom?.[f.key] !== undefined && c.custom?.[f.key] !== '' ? (
-                  <div key={f.id} style={{ marginBottom: 8 }}>
-                    <div className="muted small">{f.label}</div>
-                    <div>{String(c.custom[f.key])}</div>
-                  </div>
-                ) : null,
-              )}
+              {(fields.data ?? []).length > 0 && <hr />}
+              <FieldFolders
+                object="contact"
+                fields={hideEmpty ? (fields.data ?? []).filter((f) => c.custom?.[f.key] !== undefined && c.custom?.[f.key] !== '' && c.custom?.[f.key] !== null) : (fields.data ?? [])}
+                render={(list) => (
+                  <>
+                    {list.map((f) => {
+                      const val = c.custom?.[f.key];
+                      const has = val !== undefined && val !== '' && val !== null;
+                      if (hideEmpty && !has) return null;
+                      return (
+                        <div key={f.id} style={{ marginBottom: 8 }}>
+                          <div className="muted small">
+                            {f.label}
+                            {(f.required || f.is_required) && ' *'}
+                          </div>
+                          <div>{has ? (f.type === 'checkbox' ? (val ? t('Ja') : t('Nein')) : String(val)) : <span className="muted">–</span>}</div>
+                          {f.description && <div className="muted small">{f.description}</div>}
+                        </div>
+                      );
+                    })}
+                  </>
+                )}
+              />
             </>
           )}
           <hr />
@@ -720,28 +762,7 @@ export function ContactDetail({ id }: { id: string }) {
 
         <div style={{ flex: '1 1 260px', maxWidth: 340 }}>
           <PluginPanels on="contact" entityId={id} />
-          <div className="card">
-            <div className="row" style={{ justifyContent: 'space-between' }}>
-              <h2>{t('Opportunities')}</h2>
-              {pipelines.data?.[0] && (
-                <button className="btn small secondary" aria-label={t('Opportunity anlegen')} onClick={() => act(() => api.post('/api/opportunities', { pipeline_id: pipelines.data![0].id, contact_id: id }), t('Angelegt')).then(() => opps.reload())}>
-                  +
-                </button>
-              )}
-            </div>
-            {(opps.data ?? []).map((o) => {
-              const p = pipelines.data?.find((x) => x.id === o.pipeline_id);
-              return (
-                <div key={o.id} style={{ marginBottom: 10 }}>
-                  <Link to={`/app/opportunities?pipeline=${o.pipeline_id}`}>{o.name}</Link> <Badge tone={o.status === 'won' ? 'green' : o.status === 'lost' ? 'red' : 'blue'}>{OPP_STATUS[o.status] ? t(OPP_STATUS[o.status]) : o.status}</Badge>
-                  <div className="muted small">
-                    {p?.name} · {p?.stages.find((s: any) => s.id === o.stage_id)?.name} · {euro(o.value)}
-                  </div>
-                </div>
-              );
-            })}
-            {!opps.data?.length && <p className="muted">{t('Keine.')}</p>}
-          </div>
+          <ContactDeals contactId={id} externalId={c.external_id} pipelines={pipelines.data ?? []} />
           {/* no appointments: no card saying so */}
           {(appts.data ?? []).length > 0 && (
             <div className="card">

@@ -11,7 +11,7 @@ import type { Tool } from './mcp.js';
 import { createInvoice, markInvoicePaid } from './payments.js';
 
 /**
- * Ratenzahlung (payment plans) on products: "3 × 99 € monatlich" next to "297 € einmalig" on the buy page, run as a Stripe
+ * Ratenzahlung (payment plans) on products: "3 × 99 $ monatlich" next to "297 $ einmalig" on the buy page, run as a Stripe
  * subscription that ends by itself after the last payment (the app counts the paid invoices and ends the subscription right
  * after the last one; `cancel_at` is the safety net). Access comes with the first payment (the usual purchase tag); on a
  * default it is paused (comes back with the next payment), revoked or kept – per plan. Workflow triggers
@@ -159,7 +159,7 @@ export const creatorPlansModule: Module = {
         summary: 'Die letzte Rate eines Ratenzahlungsplans ist bezahlt.',
         doc: 'Läuft einmal je Kauf, sobald alle Raten bezahlt sind. {{event.plan.name}}, {{event.paid_cents}}, {{event.installments}} und {{event.product.name}} stehen bereit. Der Zugang bleibt dauerhaft – ein guter Moment für eine Dankes-Mail oder ein Upsell.',
         fields: [{ key: 'product_id', label: 'Nur für Produkt', type: 'product' }],
-        sample: { planSubscriptionId: 'ps1', productId: 'p1', product: { id: 'p1', name: 'Online-Kurs' }, plan: { name: '3 × 99,00 € monatlich', installments: 3, amount_cents: 9900 }, paid_count: 3, installments: 3, paid_cents: 29700, open_cents: 0, currency: 'EUR' },
+        sample: { planSubscriptionId: 'ps1', productId: 'p1', product: { id: 'p1', name: 'Online-Kurs' }, plan: { name: '3 × 99,00 $ monatlich', installments: 3, amount_cents: 9900 }, paid_count: 3, installments: 3, paid_cents: 29700, open_cents: 0, currency: 'EUR' },
         keywords: 'raten ratenzahlung zahlungsplan abbezahlt fertig',
       },
       {
@@ -169,7 +169,7 @@ export const creatorPlansModule: Module = {
         summary: 'Eine Rate konnte nicht eingezogen werden und der Plan ist ausgefallen oder wurde gekündigt.',
         doc: 'Läuft, wenn Stripe die Rate nach allen Versuchen nicht einziehen konnte (oder der Kunde den Plan beendet). {{event.reason}} nennt den Grund (payment_failed, unpaid, canceled), {{event.access}} was mit dem Zugang passiert ist (paused, revoked, active), {{event.open_cents}} den offenen Rest.',
         fields: [{ key: 'product_id', label: 'Nur für Produkt', type: 'product' }],
-        sample: { planSubscriptionId: 'ps1', productId: 'p1', product: { id: 'p1', name: 'Online-Kurs' }, plan: { name: '3 × 99,00 € monatlich', installments: 3, amount_cents: 9900 }, paid_count: 1, installments: 3, paid_cents: 9900, open_cents: 19800, reason: 'payment_failed', access: 'paused', currency: 'EUR' },
+        sample: { planSubscriptionId: 'ps1', productId: 'p1', product: { id: 'p1', name: 'Online-Kurs' }, plan: { name: '3 × 99,00 $ monatlich', installments: 3, amount_cents: 9900 }, paid_count: 1, installments: 3, paid_cents: 9900, open_cents: 19800, reason: 'payment_failed', access: 'paused', currency: 'EUR' },
         keywords: 'raten ratenzahlung zahlungsausfall mahnung offen',
       },
     ]);

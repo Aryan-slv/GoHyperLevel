@@ -245,7 +245,7 @@ export const cloudAbuseModule: Module = {
       hits.set(key, list);
       return list.length > max;
     };
-    const intro = 'Melde Inhalte auf Websites, Formularen oder E-Mails unserer Kunden, die du für rechtswidrig hältst oder die gegen unsere Regeln verstoßen (z. B. Phishing, Spam, Betrug). Wir prüfen jede Meldung und teilen dir unsere Entscheidung mit.';
+    const intro = 'Melde Inhalte auf Websites, Formularen oder E-Mails unserer Kunden, die du für rechtswidrig hältst oder die gegen unsere Regeln verstoßen (z. B. Phishing, Spam, Betrug). Wir prüfen jede Meldung und Split dir unsere Entscheidung mit.';
     const formPage = (o: { values?: ReturnType<typeof cleanReport>['values']; error?: string } = {}, status = 200) =>
       servePage(messagePage(pageCtx(app), { title: 'Missbrauch melden', text: intro, extra: reportForm({ ...o, token: formToken(app), abuseEmail: settings().abuse_email }) }), status);
 

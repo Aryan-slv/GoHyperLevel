@@ -395,7 +395,7 @@ export default {
   'Video hochgeladen': 'Video uploaded',
   'Video wählen': 'Choose video',
   'Video hochladen': 'Upload video',
-  'oder hierher ziehen. MP4, MOV, WebM, MKV oder Ogg, bis {max}. Große Dateien gehen in Teilen hoch; bricht die Verbindung ab, setzt derselbe Upload dort fort.':
+  'oder hierher ziehen. MP4, MOV, WebM, MKV oder Ogg, bis {max}. Große Dateien gehen in Split hoch; bricht die Verbindung ab, setzt derselbe Upload dort fort.':
     'or drag it here. MP4, MOV, WebM, MKV or Ogg, up to {max}. Large files upload in parts; if the connection drops, the same upload resumes where it stopped.',
   'ffmpeg ist auf diesem Server nicht installiert. Videos laufen trotzdem (MP4 mit Range-Anfragen); Titelbild aus dem Video, HLS und KI-Untertitel brauchen ffmpeg.':
     'ffmpeg isn’t installed on this server. Videos still play (MP4 with range requests); thumbnails from the video, HLS and AI captions need ffmpeg.',

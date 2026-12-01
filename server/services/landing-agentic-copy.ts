@@ -61,9 +61,9 @@ const de: AgenticCopy = {
   },
   jarvis: {
     h2: 'Dein KI-Assistent: Sprach-Begleiter und Business-Developer',
-    lead: 'Gib ihm einen Namen, ein Gesicht und einen Ton. Dann tipp auf Fokus, sag „Hey Max“ (oder wie er bei dir heißt) oder halte Alt+J: Die Menüs treten zur Seite, und ein einziges Eingabefeld antwortet mit Live-Zahlen aus deinen Daten. Als Business Developer denkt dein Assistent ans ganze Geschäft – Umsatz, Pipeline, Lead-Fluss, Kundenbindung –, ordnet nach €-Wirkung und endet mit ein bis drei Schritten, die er für dich vorbereitet.',
+    lead: 'Gib ihm einen Namen, ein Gesicht und einen Ton. Dann tipp auf Fokus, sag „Hey Max“ (oder wie er bei dir heißt) oder halte Alt+J: Die Menüs treten zur Seite, und ein einziges Eingabefeld antwortet mit Live-Zahlen aus deinen Daten. Als Business Developer denkt dein Assistent ans ganze Geschäft – Umsatz, Pipeline, Lead-Fluss, Kundenbindung –, ordnet nach $-Wirkung und endet mit ein bis drei Schritten, die er für dich vorbereitet.',
     items: [
-      ['Wachstums-Briefing am Morgen', 'Die Top-3-Chancen und -Risiken mit €-Betrag und eine Wachstumsidee mit fertigem Entwurf – nur, wenn es Neues gibt. Du schaltest es ein.'],
+      ['Wachstums-Briefing am Morgen', 'Die Top-3-Chancen und -Risiken mit $-Betrag und eine Wachstumsidee mit fertigem Entwurf – nur, wenn es Neues gibt. Du schaltest es ein.'],
       ['Wochenbilanz am Montag', 'Umsatz, neue Leads, gewonnene Deals, Abschlussquote und Pipeline gegenüber der Vorwoche.'],
       ['Check-ins und Meldungen', 'Zu deinen Uhrzeiten, mit Ruhezeit – und sofort, wenn ein Lead kommt, eine Nachricht zu lange wartet, eine Bewertung schlecht ist oder eine Zahlung fehlschlägt.'],
       ['Bereitet vor, entscheidet nicht', 'Antworten, E-Mails, Aufgaben und Social-Posts als Entwurf. Was rausgeht, wartet auf deinen Klick – die Stimme bestätigt nie.'],
@@ -87,7 +87,7 @@ const de: AgenticCopy = {
     h2: 'Was {b} anders macht',
     lead: 'Neun Gründe – jeder davon im Code des Repositorys belegt.',
     items: (n) => [
-      ['seat', '0 € pro Nutzer, auf deinem Server', 'Selbst gehostet ist das ganze Produkt: alle Funktionen, unbegrenzt Nutzer, Kontakte und Sub-Accounts. Du zahlst einen kleinen Server, nicht pro Person.'],
+      ['seat', '0 $ pro Nutzer, auf deinem Server', 'Selbst gehostet ist das ganze Produkt: alle Funktionen, unbegrenzt Nutzer, Kontakte und Sub-Accounts. Du zahlst einen kleinen Server, nicht pro Person.'],
       ['db', 'Eine Quelle der Wahrheit für Menschen und Agenten', 'Agenten füllen und pflegen das CRM über MCP und die REST-API; alle arbeiten auf denselben Daten – mit denselben Rechten, Protokoll und Rückgängig.'],
       ['jarvis', 'Ein agentischer Assistent mit deinem Namen', 'Brieft dich am Morgen, meldet sich, wenn etwas passiert, und bereitet den nächsten Schritt vor – du bestätigst mit einem Klick.'],
       ['key', 'Dein eigenes Claude- oder ChatGPT-Abo', 'Für deine persönlichen Chats: Claude über die offizielle Claude-Code-CLI auf deinem eigenen Rechner (die Bridge), ChatGPT mit „Mit ChatGPT anmelden“ bei selbst gehosteten Installationen. Automationen, Teams und Kunden nutzen API-Schlüssel – so wollen es die Regeln der Anbieter.'],
@@ -188,7 +188,7 @@ const en: AgenticCopy = {
     h2: 'Your AI assistant: voice companion and business developer',
     lead: 'Give it a name, a face and a tone. Then tap Fokus, say “Hey Max” (or whatever you call it) or hold Alt+J: the menus step aside and one prompt answers with live numbers from your data. As business developer, your assistant looks at the whole business – revenue, pipeline, lead flow, retention – ranks what matters by its impact in euros and ends with one to three steps it prepares for you.',
     items: [
-      ['Growth briefing in the morning', 'The top three opportunities and risks with their € amount, and one growth idea with a ready draft – only when there is something new. You switch it on.'],
+      ['Growth briefing in the morning', 'The top three opportunities and risks with their $ amount, and one growth idea with a ready draft – only when there is something new. You switch it on.'],
       ['Weekly review on Mondays', 'Revenue, new leads, won deals, win rate and pipeline against the week before.'],
       ['Check-ins and alerts', 'At the times you choose, with quiet hours – and right away when a lead comes in, a message waits too long, a review is bad or a payment fails.'],
       ['Prepares, never presumes', 'Replies, e-mails, tasks and social posts as drafts. Anything that goes out waits for your click – voice never confirms.'],
@@ -212,7 +212,7 @@ const en: AgenticCopy = {
     h2: 'What makes {b} different',
     lead: 'Nine reasons – each one backed by the code in the repository.',
     items: (n) => [
-      ['seat', '€0 per seat, on your server', 'Self-hosted is the full product: every feature, unlimited users, contacts and sub-accounts. You pay for a small server, not per person.'],
+      ['seat', '$0 per seat, on your server', 'Self-hosted is the full product: every feature, unlimited users, contacts and sub-accounts. You pay for a small server, not per person.'],
       ['db', 'One source of truth for people and agents', 'Agents fill and maintain the CRM over MCP and the REST API; everyone works on the same data – with the same permissions, audit log and undo.'],
       ['jarvis', 'An agentic assistant with your name', 'Briefs you in the morning, speaks up when something happens and prepares the next step – you confirm with one click.'],
       ['key', 'Your own Claude or ChatGPT plan', "For your personal chats: Claude through the official Claude Code CLI on your own computer (the bridge), ChatGPT with “Sign in with ChatGPT” on self-hosted installs. Automations, teams and clients use API keys – that is what the providers' rules ask for."],

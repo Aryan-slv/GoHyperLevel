@@ -212,7 +212,7 @@ export function exportTenant(app: App, t: { id: string; name: string }, location
     'csv/     – dieselben Tabellen als CSV (UTF-8, Excel-tauglich)',
     'dateien/ – hochgeladene Dateien (Bilder, Anhänge, Dokumente)',
     'daten/team.json – die Nutzer deines Kontos',
-    skipped ? `\nHinweis: ${skipped} Datei(en) fehlen, weil das Größenlimit des Exports erreicht wurde. Melde dich beim Support für einen Export in Teilen.` : '',
+    skipped ? `\nHinweis: ${skipped} Datei(en) fehlen, weil das Größenlimit des Exports erreicht wurde. Melde dich beim Support für einen Export in Split.` : '',
   ].join('\n');
   files.unshift({ name: 'manifest.json', data: Buffer.from(JSON.stringify({ exported_at: now(), tenant: t.name, tables: manifest, files: count, skipped_files: skipped }, null, 2)) }, { name: 'LIESMICH.txt', data: Buffer.from(readme) });
   return { zip: buildZip(files), tables: Object.keys(manifest).length, rows, files: count };

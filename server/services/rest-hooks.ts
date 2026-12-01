@@ -261,7 +261,7 @@ export const HOOK_ACTIONS: HookAction[] = [
     key: 'create_invoice_draft',
     label: 'Rechnungsentwurf anlegen',
     description: 'Legt eine Rechnung als Entwurf an (wird nicht verschickt).',
-    fields: [...WHO, { key: 'title', label: 'Titel', type: 'string' }, { key: 'items', label: 'Positionen', type: 'array', required: true, help: '[{ "name": "Beratung", "qty": 2, "price": 120 }] – price in €, alternativ price_cents' }, { key: 'due_at', label: 'Fällig am', type: 'datetime' }, { key: 'notes', label: 'Hinweise', type: 'text' }, { key: 'currency', label: 'Währung', type: 'string' }],
+    fields: [...WHO, { key: 'title', label: 'Titel', type: 'string' }, { key: 'items', label: 'Positionen', type: 'array', required: true, help: '[{ "name": "Beratung", "qty": 2, "price": 120 }] – price in $, alternativ price_cents' }, { key: 'due_at', label: 'Fällig am', type: 'datetime' }, { key: 'notes', label: 'Hinweise', type: 'text' }, { key: 'currency', label: 'Währung', type: 'string' }],
   },
 ];
 

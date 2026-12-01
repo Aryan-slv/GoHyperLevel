@@ -113,11 +113,11 @@ describe.skipIf(!process.env.PGHL_BROWSER_TESTS || !playwright)('public forms in
     );
     const { page, seen } = await open(f.id);
     expect(await page.locator('.pf-q[data-name=produkte]').isVisible()).toBe(false);
-    expect(await text(page, '.pf-calc-v')).toBe('100,00 €');
+    expect(await text(page, '.pf-calc-v')).toBe('100,00 $');
     await page.locator('.pf-opt', { hasText: 'Shop' }).click();
     expect(await page.locator('.pf-q[data-name=produkte]').isVisible()).toBe(true);
     await page.fill('[name=produkte]', '4');
-    expect(await text(page, '.pf-calc-v')).toBe('140,00 €');
+    expect(await text(page, '.pf-calc-v')).toBe('140,00 $');
     await page.locator('.pf-opt', { hasText: 'Website' }).click();
     expect(await page.locator('.pf-q[data-name=produkte]').isVisible()).toBe(false);
     await page.click('.pf-next');
@@ -268,7 +268,7 @@ describe.skipIf(!process.env.PGHL_BROWSER_TESTS || !playwright)('public forms in
     await page.waitForTimeout(150);
     await page.keyboard.type('4');
     await page.keyboard.press('Enter');
-    expect(await text(page, `${active} .pf-calc-v`)).toBe('69,00 €'); // 4 × 12,50 + 19 points
+    expect(await text(page, `${active} .pf-calc-v`)).toBe('69,00 $'); // 4 × 12,50 + 19 points
     await page.click('.pf-next');
     const box = await page.locator(`${active} canvas`).boundingBox();
     await page.mouse.move(box.x + 20, box.y + 40);

@@ -160,8 +160,8 @@ describe('install hint', () => {
   });
 
   it('says where the Share button is on an iPad (top) and on an iPhone (bottom), and what to do in an in-app browser', () => {
-    expect(installSteps('safari', false)[0]).toMatch(/unten auf Teilen/);
-    expect(installSteps('safari', true)[0]).toMatch(/oben rechts auf Teilen/);
+    expect(installSteps('safari', false)[0]).toMatch(/unten auf Split/);
+    expect(installSteps('safari', true)[0]).toMatch(/oben rechts auf Split/);
     expect(installSteps('safari', false).join(' ')).toMatch(/Zum Home-Bildschirm/);
     expect(installSteps('safari', false).join(' ')).toMatch(/Mitteilungen/); // only from the installed app
     expect(installSteps('in-app', false)[0]).toMatch(/Safari/);

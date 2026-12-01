@@ -33,7 +33,7 @@ export const TEAMTOOLS_TOURS: Tour[] = [
   {
     id: 'team-calendars',
     title: 'Team-Kalender: Round Robin, Fragen, Zahlung, Video',
-    summary: 'Buchungen im Team verteilen, Fragen stellen, bei der Buchung bezahlen lassen, Video-Links erzeugen und Routing-Formulare nutzen.',
+    summary: 'Buchungen im Team verSplit, Fragen stellen, bei der Buchung bezahlen lassen, Video-Links erzeugen und Routing-Formulare nutzen.',
     icon: 'calendars',
     group: 'crm',
     perm: 'calendars',

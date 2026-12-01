@@ -32,7 +32,7 @@ variables to set up; it uses the sub-account's invoice settings and member area.
   date (fixed rhythm) or from completion; ends never, after n times or on a date. Finishing a task creates the next one.
 - **Dates** follow the app's convention: a date without a time is stored as `YYYY-MM-DDT00:00:00.000Z`; a time of
   day on a task is kept when only the day changes.
-- **Project templates**: *Kunden-Onboarding* (17 tasks incl. subtasks) and *Website-Projekt* (18 tasks, 12
+- **Project templates**: _Kunden-Onboarding_ (17 tasks incl. subtasks) and _Website-Projekt_ (18 tasks, 12
   dependencies, own statuses) are built in; any project can be saved as a template. Dates count from the start date
   you pick when you create the project; "duplicate project" copies structure, dependencies and sections.
 
@@ -41,15 +41,15 @@ variables to set up; it uses the sub-account's invoice settings and member area.
 All views read the same tasks, so a change shows everywhere. The address keeps the view and the open task
 (`/app/pm/<project>?view=gantt&task=<id>`), `/app/pm/task/<id>` opens a task in its project.
 
-| View | What it does |
-| --- | --- |
-| List | Group by section, status, assignee, priority or due date; sort; filters (person, status, priority, due, tag, search); subtasks nested; inline status/assignee/priority/date; quick add per group; drag a row onto another group; **bulk edit** (status, assignee, priority, section, due date, tags, delete) |
-| Board | One column per status, drag cards between and within columns, quick add, estimate sum per column, keyboard moves (Alt + ←/→) |
-| Calendar | Month or week, tasks as bars from start to due date, drag to move, click a day to add, "no date" panel to drag onto a day |
-| Gantt | Bars with progress, **drag to move, drag the edges to resize, drag the end dot onto another task to link**, dependency arrows (click one to change type/lag or remove it), **critical path** in red with float, today line and weekends, zoom day/week/month, optional **baseline** (planned dates as a grey line below), conflicts marked, "automatically plan" (ASAP, with preview) |
-| Workload | Estimates spread over the working days of each task, per person, against a weekly capacity; logged time as a bar |
-| Meine Aufgaben | Everything assigned to you across all projects, grouped overdue / today / this week / later / no date, plus tasks you watch; start a timer from the row |
-| Saved views | Any view with its filters, grouping and sorting – personal, or shared with the team by the leadership |
+| View           | What it does                                                                                                                                                                                                                                                                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| List           | Group by section, status, assignee, priority or due date; sort; filters (person, status, priority, due, tag, search); subtasks nested; inline status/assignee/priority/date; quick add per group; drag a row onto another group; **bulk edit** (status, assignee, priority, section, due date, tags, delete)                                                                          |
+| Board          | One column per status, drag cards between and within columns, quick add, estimate sum per column, keyboard moves (Alt + ←/→)                                                                                                                                                                                                                                                          |
+| Calendar       | Month or week, tasks as bars from start to due date, drag to move, click a day to add, "no date" panel to drag onto a day                                                                                                                                                                                                                                                             |
+| Gantt          | Bars with progress, **drag to move, drag the edges to resize, drag the end dot onto another task to link**, dependency arrows (click one to change type/lag or remove it), **critical path** in red with float, today line and weekends, zoom day/week/month, optional **baseline** (planned dates as a grey line below), conflicts marked, "automatically plan" (ASAP, with preview) |
+| Workload       | Estimates spread over the working days of each task, per person, against a weekly capacity; logged time as a bar                                                                                                                                                                                                                                                                      |
+| Meine Aufgaben | Everything assigned to you across all projects, grouped overdue / today / this week / later / no date, plus tasks you watch; start a timer from the row                                                                                                                                                                                                                               |
+| Saved views    | Any view with its filters, grouping and sorting – personal, or shared with the team by the leadership                                                                                                                                                                                                                                                                                 |
 
 ## Time tracking
 
@@ -89,7 +89,7 @@ are already there. Margins and internal cost rates are only shown to the Leitung
   it (more budget, deleted time), so it can fire a second time when it is reached again.
 - Thresholds are checked right after time is logged and after every cost or budget change; a background check every
   10 minutes catches edits that send no event (deleted entries, changed rates).
-- The project head shows the use as bars with the numbers in text (*Im Rahmen*, *Schwelle erreicht*, *Überschritten*); the
+- The project head shows the use as bars with the numbers in text (_Im Rahmen_, _Schwelle erreicht_, _Überschritten_); the
   window shows a **burn-down** (remaining hours or euros per day, weekly beyond 120 days, with a straight plan line to the
   project's due date).
 
@@ -97,7 +97,7 @@ are already there. Margins and internal cost rates are only shown to the Leitung
 
 - **Internal cost rate** per person (what an hour costs you: salary, overhead) – separate from the bill rate – plus a
   default for everyone without one. Only the Leitung sees and changes them. Time of people without any cost rate counts
-  with 0 € and the report says so.
+  with 0 $ and the report says so.
 - **External costs** per project (date, description, category, net amount). People with the area "Buchhaltung" can link a
   **receipt of the bookkeeping** (Belege, [backoffice.md](backoffice.md#receipts-inbox-belege)) instead of typing it: the
   description, date and net amount are taken from it, and a receipt hangs on one project at most. The receipt itself is
@@ -122,8 +122,8 @@ client (Rentabilität → Retainer):
 
 - **Contingent** (hours per month), **price per month**, **overage rate** (empty = overage is not charged), **carry-over**:
   unused hours lapse, are carried over **up to N hours**, or carried over completely; first and optional last month.
-- **Closing a month** (button, or automatically on the first background run after the month when *automatisch
-  abschließen* is on): billable, finished time of the month in the retainer's projects that is not on another invoice yet
+- **Closing a month** (button, or automatically on the first background run after the month when _automatisch
+  abschließen_ is on): billable, finished time of the month in the retainer's projects that is not on another invoice yet
   (rounded like billing) is counted against contingent + carry-over. The result is an **invoice draft** with the invoices
   module: the fee and – if hours went over and there is a rate – an overage line in hours. The remaining hours are carried
   into the next month by the rule. The month's time entries then point at that invoice, so "In Rechnung stellen" cannot bill
@@ -136,18 +136,18 @@ client (Rentabilität → Retainer):
 
 All under `/api/pm/billing/` (area `payments`; L = Leitung only):
 
-| | |
-| --- | --- |
-| Budgets | `GET /budgets` (all), `GET /budgets/:projectId`, `PUT /budgets/:projectId` L `{hours?, amount_cents?, thresholds?, include_costs?, notify?}`, `DELETE /budgets/:projectId` L, `GET /burndown/:projectId` |
-| Costs | `GET/PUT /cost-rates` L `{user_id, cost_cents \| null}` or `{default_cost_cents}`, `GET /costs?project_id&from&to`, `POST /costs` `{project_id, description, amount_cents, day?, category?, receipt_id?}`, `PATCH/DELETE /costs/:id`, `GET /receipts?q=` (area `accounting` too) |
-| Profitability | `GET /profitability?group=project\|client&from&to&project_id` L, `GET /profitability/export.csv` L |
-| Retainers | `GET /retainers?project_id&contact_id&status`, `POST /retainers` L, `GET/PATCH/DELETE /retainers/:id` (PATCH/DELETE L), `GET /retainers/:id/preview?month`, `POST /retainers/:id/close` `{month?, include_unapproved?}` |
+|               |                                                                                                                                                                                                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Budgets       | `GET /budgets` (all), `GET /budgets/:projectId`, `PUT /budgets/:projectId` L `{hours?, amount_cents?, thresholds?, include_costs?, notify?}`, `DELETE /budgets/:projectId` L, `GET /burndown/:projectId`                                                                         |
+| Costs         | `GET/PUT /cost-rates` L `{user_id, cost_cents \| null}` or `{default_cost_cents}`, `GET /costs?project_id&from&to`, `POST /costs` `{project_id, description, amount_cents, day?, category?, receipt_id?}`, `PATCH/DELETE /costs/:id`, `GET /receipts?q=` (area `accounting` too) |
+| Profitability | `GET /profitability?group=project\|client&from&to&project_id` L, `GET /profitability/export.csv` L                                                                                                                                                                               |
+| Retainers     | `GET /retainers?project_id&contact_id&status`, `POST /retainers` L, `GET/PATCH/DELETE /retainers/:id` (PATCH/DELETE L), `GET /retainers/:id/preview?month`, `POST /retainers/:id/close` `{month?, include_unapproved?}`                                                          |
 
 Events: `project.budget_threshold` (workflow trigger), `retainer.closed`.
 
 ## Automations
 
-Per project (or for all projects), under *Einstellungen → Automationen*:
+Per project (or for all projects), under _Einstellungen → Automationen_:
 
 - **When**: status changed, task completed, task overdue, task created, task assigned – optionally only for a status,
   category, tag, minimum priority, assignee or words in the title.
@@ -161,9 +161,9 @@ Per project (or for all projects), under *Einstellungen → Automationen*:
 
 ## Customer portal
 
-A project with *Im Kundenportal freigeben* appears in the member area under **Meine Projekte** (`/portal/<name>/projects`)
+A project with _Im Kundenportal freigeben_ appears in the member area under **Meine Projekte** (`/portal/<name>/projects`)
 for the linked customer – the contact itself, contacts of a linked company, or the contact of a linked deal. It is
-read-only: progress, milestones and a board of the tasks. Tasks marked *Nur intern* (and everything below them),
+read-only: progress, milestones and a board of the tasks. Tasks marked _Nur intern_ (and everything below them),
 comments, time entries, estimates and rates are never shown. Archived and unshared projects are not found (404).
 
 ## Notifications

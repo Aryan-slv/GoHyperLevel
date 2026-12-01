@@ -13,7 +13,7 @@ export const CANVAS_TOURS: Tour[] = [
     routes: ['canvas'],
     practice: true,
     keywords: 'canvas whiteboard zeichnen design mindmap flussdiagramm board miro excalidraw figma skizze wireframe notiz agent ki',
-    learned: ['Ein Board anlegen – leer, aus einer Vorlage oder von der KI gezeichnet', 'Zeichnen, Pfeile an Formen heften und Rahmen für Designs nutzen', 'Live-Karten aus dem CRM aufs Board legen und Notizen zu Aufgaben machen', 'Zusammenarbeiten, kommentieren und das Board exportieren oder teilen'],
+    learned: ['Ein Board anlegen – leer, aus einer Vorlage oder von der KI gezeichnet', 'Zeichnen, Pfeile an Formen heften und Rahmen für Designs nutzen', 'Live-Karten aus dem CRM aufs Board legen und Notizen zu Aufgaben machen', 'Zusammenarbeiten, kommentieren und das Board exportieren oder Split'],
     docs: { label: 'Canvas', file: 'canvas' },
     steps: [
       { title: 'Canvas', route: 'canvas', target: 'page-head', text: 'Unendliche Boards zum Zeichnen, Planen und Gestalten: Ideen, Abläufe, Entwürfe – und Live-Daten aus dem CRM, alles an einem Ort. Jedes Board gehört zu diesem Sub-Account.' },
@@ -29,7 +29,7 @@ export const CANVAS_TOURS: Tour[] = [
       { title: 'Stil und Umwandeln', target: 'canvas-inspector', text: 'Farbe, Linie, Schrift, Ecken – und „Handgezeichnet“ für den Skizzen-Look. Bei einer Notiz legst du hier mit einem Klick eine Aufgabe oder einen Deal im CRM an.' },
       { title: 'Zusammen arbeiten', target: 'canvas-people', text: 'Wer gerade am Board ist, siehst du hier und auf der Fläche mit Cursor. Auch KI-Agenten (der HyperLevel-Agent, Claude, ChatGPT) zeichnen live mit – mit eigenem, beschriftetem Cursor.' },
       { title: 'Exportieren und verwenden', target: 'canvas-export', text: 'PNG, SVG oder PDF – ganzes Board, Auswahl oder ein Rahmen. Oder direkt als Social-Post, E-Mail-Entwurf oder Funnel-Bild weiterverwenden.' },
-      { title: 'Teilen', target: 'canvas-share', text: 'Team-Zugriff, einzelne Personen und ein öffentlicher Link zum Ansehen – ohne Anmeldung, ohne Live-Daten, jederzeit widerrufbar.' },
+      { title: 'Split', target: 'canvas-share', text: 'Team-Zugriff, einzelne Personen und ein öffentlicher Link zum Ansehen – ohne Anmeldung, ohne Live-Daten, jederzeit widerrufbar.' },
       { title: 'Versionen', target: 'canvas-history', text: 'Das Board sichert sich selbst Versionen. Du kannst eigene anlegen und eine ältere zurückholen – der aktuelle Stand wird vorher gesichert.' },
     ],
   },

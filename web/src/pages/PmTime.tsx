@@ -932,7 +932,7 @@ function SettingsTab({ meta, payments }: { meta: Meta; payments: boolean }) {
           <>
             <h3 className="pm-h3">{t('Abrechnung')}</h3>
             <div className="grid3">
-              <Field label={t('Standard-Stundensatz (€)')} hint={t('Wenn weder Projekt noch Person einen Satz haben')}>
+              <Field label={t('Standard-Stundensatz ($)')} hint={t('Wenn weder Projekt noch Person einen Satz haben')}>
                 <input value={s.default_rate} inputMode="decimal" onChange={(e) => setS({ ...s, default_rate: e.target.value })} />
               </Field>
               <Field label={t('Aufrunden auf')} hint={t('Jeder Eintrag wird beim Abrechnen aufgerundet')}>
@@ -975,7 +975,7 @@ function SettingsTab({ meta, payments }: { meta: Meta; payments: boolean }) {
                 <Avatar person={p} size={22} />
                 <span className="grow">{p.name}</span>
                 <PersonRate value={r?.rate_cents} onSave={async (cents) => (await act(() => api.put('/api/pm/billing/rates', { user_id: p.id, rate_cents: cents }), t('Gespeichert'))) && rates.reload()} />
-                <span className="muted small">{t('€ / Std.')}</span>
+                <span className="muted small">{t('$ / Std.')}</span>
               </div>
             );
           })}

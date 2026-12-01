@@ -16,7 +16,7 @@ import type { Tool } from './mcp.js';
 /**
  * Jarvis als Business Developer (docs/living-boards.md#business-developer) – a module of its own next to the companion:
  *
- *   GET  /api/companion/growth?kind=daily|weekly&lang=   the review as JSON (KPIs vs. last week, top 3 opportunities and risks with €,
+ *   GET  /api/companion/growth?kind=daily|weekly&lang=   the review as JSON (KPIs vs. last week, top 3 opportunities and risks with $,
  *                                                         one growth idea, actions), read with the caller's rights – also MCP
  *                                                         `ghl_growth_review` and the agent's read tool of the same name
  *   POST /api/companion/growth/run {kind}                 deliver it now as a check-in ("Jetzt ausprobieren")
@@ -29,7 +29,7 @@ import type { Tool } from './mcp.js';
  * memory as the initiative). Nothing is sent or changed: every action goes to the HyperLevel Agent and its confirmation card.
  *
  * The role: with "Business Developer" (prefs.role, the default) the agent in focus mode gets the role prompt (business areas, numbers
- * from tools, € priority, 1–3 next actions, what it said lately). When no model answers at all, `agentRulesFallback` answers from the
+ * from tools, $ priority, 1–3 next actions, what it said lately). When no model answers at all, `agentRulesFallback` answers from the
  * review by rules (services/growth-review.ts rulesAnswer) instead of an error.
  */
 
@@ -47,7 +47,7 @@ export const GROWTH_TOOLS: Tool[] = [
     name: 'ghl_growth_review',
     title: 'Wachstums-Review: Chancen, Risiken, Idee (Business Developer)',
     description:
-      'Der Business-Developer-Überblick für den genannten Sub-Account als JSON: kpis (Umsatz, neue Leads, gewonnene Deals und ihr Wert, Abschlussquote, Ø Deal-Größe, offene Pipeline, überfällige Forderungen – diese Woche) mit prev (Vorwoche) und deltas (in %), opportunities und risks (je bis zu drei, nach €-Wirkung sortiert: liegen gebliebene Deals, offene Angebote, unbeantwortete Leads, Upsell, Reaktivierung, überfällige Rechnungen, Deals über dem Abschlussdatum, Lead- oder Umsatzeinbruch, schwache Bewertungen, Engpässe – mit Titel, Detail, impact_eur, estimate, Link und vorbereiteter Aktion), idea (eine Wachstumsidee aus den Daten) und actions (1–3 nächste Schritte). kind "weekly" = Wochenbilanz. Gelesen mit den Rechten der Verbindung, nur lesend.',
+      'Der Business-Developer-Überblick für den genannten Sub-Account als JSON: kpis (Umsatz, neue Leads, gewonnene Deals und ihr Wert, Abschlussquote, Ø Deal-Größe, offene Pipeline, überfällige Forderungen – diese Woche) mit prev (Vorwoche) und deltas (in %), opportunities und risks (je bis zu drei, nach $-Wirkung sortiert: liegen gebliebene Deals, offene Angebote, unbeantwortete Leads, Upsell, Reaktivierung, überfällige Rechnungen, Deals über dem Abschlussdatum, Lead- oder Umsatzeinbruch, schwache Bewertungen, Engpässe – mit Titel, Detail, impact_eur, estimate, Link und vorbereiteter Aktion), idea (eine Wachstumsidee aus den Daten) und actions (1–3 nächste Schritte). kind "weekly" = Wochenbilanz. Gelesen mit den Rechten der Verbindung, nur lesend.',
     inputSchema: obj(
       {
         location_id: { type: 'string', description: 'Sub-Account/Projekt-ID (aus ghl_list_projects)' },
@@ -143,7 +143,7 @@ export async function gatherGrowth(app: App, ctx: Ctx, at: Date = new Date()): P
   };
 }
 
-/** A review item as a Brennpunkt of the check-in view (title, detail with the € impact, its step for the agent). */
+/** A review item as a Brennpunkt of the check-in view (title, detail with the $ impact, its step for the agent). */
 export function itemHotspot(x: GrowthItem, lang: Lang): Hotspot {
   const impact = x.impact_eur > 0 ? ` · ${x.estimate ? (lang === 'en' ? 'about ' : 'ca. ') : ''}${euro(x.impact_eur, lang)}` : '';
   return { key: x.key.replace(':', '_'), title: x.title, detail: `${x.detail}${impact && !x.detail.includes(euro(x.impact_eur, lang)) ? impact : ''}`, count: x.count, score: x.impact_eur, url: x.url, step: { key: x.key, label: x.action.label, prompt: x.action.prompt, ...(x.action.entity ? { entity: x.action.entity } : {}) }, sig: x.sig };

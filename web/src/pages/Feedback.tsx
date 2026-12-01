@@ -53,7 +53,8 @@ export function useFeedbackMe(): FeedbackMe | undefined {
 
 export const KIND: Record<string, [string, IconName]> = { bug: ['Fehler', 'bug'], question: ['Frage', 'faq'], wish: ['Wunsch', 'idea'], auto: ['Automatisch erfasst', 'activity'] };
 export function StatusPill({ s }: { s: { label: string; tone: string } }) {
-  return <Badge tone={(s.tone as Tone) ?? 'gray'}>{s.label}</Badge>;
+  const t = useT('panels');
+  return <Badge tone={(s.tone as Tone) ?? 'gray'}>{t(s.label)}</Badge>;
 }
 
 /** Opens the report modal from anywhere (menu, shortcut, Meine Meldungen, Android deep link). */
@@ -129,6 +130,7 @@ export async function captureScreen(): Promise<string> {
 
 /** Paste (Strg+V), file or screen capture → preview with ✕. */
 export function ScreenshotPicker({ value, onChange, compact }: { value: string; onChange: (v: string) => void; compact?: boolean }) {
+  const t = useT('panels');
   const file = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const take = async (src: Promise<string>) => {
@@ -155,8 +157,8 @@ export function ScreenshotPicker({ value, onChange, compact }: { value: string; 
   if (value)
     return (
       <div className="fb-shot">
-        <img src={value} alt="Screenshot" />
-        <button type="button" className="icon-btn fb-shot-x" onClick={() => onChange('')} aria-label="Screenshot entfernen">
+        <img src={value} alt={t('Screenshot')} />
+        <button type="button" className="icon-btn fb-shot-x" onClick={() => onChange('')} aria-label={t('Screenshot entfernen')}>
           ✕
         </button>
       </div>
@@ -165,19 +167,19 @@ export function ScreenshotPicker({ value, onChange, compact }: { value: string; 
     <div className={`fb-drop${compact ? ' compact' : ''}`} data-tour="fb-screenshot">
       {!compact && (
         <span className="muted small">
-          <Icon name="image" size={14} /> Screenshot einfügen (<kbd>Strg</kbd>+<kbd>V</kbd>), Datei wählen{canCaptureScreen() ? ' oder Bildschirm aufnehmen' : ''} – optional
+          <Icon name="image" size={14} />{' '}{t('Screenshot einfügen (')}<kbd>{t('Strg')}</kbd>+<kbd>V</kbd>{t('), Datei wählen')}{canCaptureScreen() ? ` ${t('oder Bildschirm aufnehmen')}` : ''}{' '}{t('– optional')}
         </span>
       )}
       <span className="actions">
         <button type="button" className="btn small secondary" disabled={busy} onClick={() => file.current?.click()}>
-          <Icon name="imageUp" size={13} /> Datei wählen
+          <Icon name="imageUp" size={13} />{' '}{t('Datei wählen')}
         </button>
         {canCaptureScreen() && (
           <button type="button" className="btn small secondary" disabled={busy} onClick={() => take(captureScreen())}>
-            <Icon name="screenCapture" size={13} /> Bildschirm aufnehmen
+            <Icon name="screenCapture" size={13} />{' '}{t('Bildschirm aufnehmen')}
           </button>
         )}
-        {busy && <span className="muted small">Bild wird vorbereitet…</span>}
+        {busy && <span className="muted small">{t('Bild wird vorbereitet…')}</span>}
       </span>
       <input
         ref={file}
@@ -219,6 +221,7 @@ function diagPayload(d: DiagnosticsBlock, removed: Set<DiagKey>) {
 }
 
 function DiagnosticsView({ d, removed, setRemoved, accountName, role }: { d: DiagnosticsBlock; removed: Set<DiagKey>; setRemoved: (s: Set<DiagKey>) => void; accountName: string; role: string }) {
+  const t = useT('panels');
   const [open, setOpen] = useState(false);
   const value: Record<DiagKey, string> = {
     page: d.route,
@@ -226,29 +229,29 @@ function DiagnosticsView({ d, removed, setRemoved, accountName, role }: { d: Dia
     version: `Build ${d.build}`,
     browser: `${d.browser} · ${d.os}`,
     window: d.viewport,
-    errors: d.errors.length ? `${d.errors.length}` : 'keine',
-    api: d.api_errors.length ? `${d.api_errors.length}` : 'keine',
+    errors: d.errors.length ? `${d.errors.length}` : t('keine'),
+    api: d.api_errors.length ? `${d.api_errors.length}` : t('keine'),
   };
   const keys = (Object.keys(DIAG_LABEL) as DiagKey[]).filter((k) => !removed.has(k));
   return (
     <div className="fb-diag" data-tour="fb-diagnostics">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <strong className="small">
-          <Icon name="shield" size={13} /> Diagnosedaten {keys.length ? 'werden mitgeschickt' : '– alle entfernt'}
+          <Icon name="shield" size={13} />{' '}{t('Diagnosedaten')}{' '}{keys.length ? t('werden mitgeschickt') : t('– alle entfernt')}
         </strong>
         <span className="actions">
           {keys.length > 0 && (
             <button type="button" className="btn small ghost" onClick={() => setOpen(!open)} aria-expanded={open}>
-              {open ? 'Ausblenden' : 'Ansehen'}
+              {open ? t('Ausblenden') : t('Ansehen')}
             </button>
           )}
           {removed.size > 0 ? (
             <button type="button" className="btn small ghost" onClick={() => setRemoved(new Set())}>
-              Wiederherstellen
+              {t('Wiederherstellen')}
             </button>
           ) : (
             <button type="button" className="btn small ghost" onClick={() => setRemoved(new Set(Object.keys(DIAG_LABEL) as DiagKey[]))}>
-              Alle entfernen
+              {t('Alle entfernen')}
             </button>
           )}
         </span>
@@ -257,8 +260,8 @@ function DiagnosticsView({ d, removed, setRemoved, accountName, role }: { d: Dia
         <div className="fb-diag-chips">
           {keys.map((k) => (
             <span key={k} className="fb-chip">
-              <span className="muted">{DIAG_LABEL[k]}:</span> {value[k]}
-              <button type="button" onClick={() => setRemoved(new Set([...removed, k]))} aria-label={`${DIAG_LABEL[k]} entfernen`}>
+              <span className="muted">{t(DIAG_LABEL[k])}:</span> {value[k]}
+              <button type="button" onClick={() => setRemoved(new Set([...removed, k]))} aria-label={t('{name} entfernen', { name: t(DIAG_LABEL[k]) })}>
                 ✕
               </button>
             </span>
@@ -267,7 +270,7 @@ function DiagnosticsView({ d, removed, setRemoved, accountName, role }: { d: Dia
       )}
       {open && keys.length > 0 && <pre className="fb-pre">{JSON.stringify(diagPayload(d, removed), null, 2)}</pre>}
       <p className="muted small" style={{ margin: '6px 0 0' }}>
-        Nur technische Angaben – keine Formularinhalte, Passwörter oder Schlüssel. Hilft uns, den Fehler schnell zu finden.
+        {t('Nur technische Angaben – keine Formularinhalte, Passwörter oder Schlüssel. Hilft uns, den Fehler schnell zu finden.')}
       </p>
     </div>
   );
@@ -275,6 +278,7 @@ function DiagnosticsView({ d, removed, setRemoved, accountName, role }: { d: Dia
 
 // --- the report modal --------------------------------------------------------------------------------
 export function ReportModal({ initial = 'bug', onClose }: { initial?: 'bug' | 'wish' | 'question'; onClose: () => void }) {
+  const t = useT('panels');
   const session = useSession();
   const me = useFeedbackMe();
   const [category, setCategory] = useState<'bug' | 'wish' | 'question'>(initial);
@@ -285,12 +289,12 @@ export function ReportModal({ initial = 'bug', onClose }: { initial?: 'bug' | 'w
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<any>(null);
   const loc = session.locations.find((l) => l.id === currentLocation());
-  const role = session.user.role === 'admin' ? 'Agentur-Admin' : 'Kunden-Login';
+  const role = session.user.role === 'admin' ? t('Agentur-Admin') : t('Kunden-Login');
   const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
 
   const send = async () => {
     if (category === 'wish' ? !f.title.trim() : !f.what.trim())
-      return toastError(new Error(category === 'wish' ? 'Bitte gib dem Wunsch einen Titel' : category === 'question' ? 'Bitte schreib deine Frage' : 'Bitte beschreibe kurz, was passiert ist'));
+      return toastError(new Error(category === 'wish' ? t('Bitte gib dem Wunsch einen Titel') : category === 'question' ? t('Bitte schreib deine Frage') : t('Bitte beschreibe kurz, was passiert ist')));
     setBusy(true);
     try {
       const body: Record<string, unknown> = { category, location_id: currentLocation(), screenshot: shot || undefined };
@@ -315,13 +319,13 @@ export function ReportModal({ initial = 'bug', onClose }: { initial?: 'bug' | 'w
 
   if (done)
     return (
-      <Modal title="Danke!" onClose={onClose}>
+      <Modal title={t('Danke!')} onClose={onClose}>
         <div className="fb-done" data-tour="fb-done">
           <Icon name="ok" size={36} />
-          <h2>{done.kind === 'wish' ? 'Dein Wunsch steht in der Wunschliste' : `Deine ${done.kind === 'question' ? 'Frage' : 'Meldung'} ist angekommen`}</h2>
+          <h2>{done.kind === 'wish' ? t('Dein Wunsch steht in der Wunschliste') : done.kind === 'question' ? t('Deine Frage ist angekommen') : t('Deine Meldung ist angekommen')}</h2>
           <p>
-            {done.kind === 'wish' ? 'Andere können jetzt dafür stimmen.' : 'Ticketnummer'} <strong>#{done.number}</strong>
-            {done.kind !== 'wish' && <> – du bekommst Bescheid, sobald das Team antwortet oder sich der Status ändert.</>}
+            {done.kind === 'wish' ? t('Andere können jetzt dafür stimmen.') : t('Ticketnummer')} <strong>#{done.number}</strong>
+            {done.kind !== 'wish' && <>{' '}{t('– du bekommst Bescheid, sobald das Team antwortet oder sich der Status ändert.')}</>}
           </p>
           <div className="actions" style={{ justifyContent: 'center' }}>
             <button
@@ -331,11 +335,11 @@ export function ReportModal({ initial = 'bug', onClose }: { initial?: 'bug' | 'w
                 navigate(done.kind === 'wish' ? `wishes/${done.id}` : `feedback/${done.id}`);
               }}
             >
-              {done.kind === 'wish' ? 'Wunsch ansehen' : 'In „Meine Meldungen“ ansehen'}
+              {done.kind === 'wish' ? t('Wunsch ansehen') : t('In „Meine Meldungen“ ansehen')}
             </button>
             {done.kind === 'wish' && <BuildHint wishId={done.id} onBefore={onClose} />}
             <button className="btn secondary" onClick={onClose}>
-              Schließen
+              {t('Schließen')}
             </button>
           </div>
         </div>
@@ -344,20 +348,20 @@ export function ReportModal({ initial = 'bug', onClose }: { initial?: 'bug' | 'w
 
   return (
     <Modal
-      title={category === 'wish' ? 'Wunsch einreichen' : category === 'question' ? 'Frage stellen' : 'Fehler melden'}
+      title={category === 'wish' ? t('Wunsch einreichen') : category === 'question' ? t('Frage stellen') : t('Fehler melden')}
       onClose={onClose}
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
+            {t('Abbrechen')}
           </button>
           <button className="btn" data-tour="fb-send" disabled={busy} onClick={send}>
-            <Icon name="send" size={14} /> {busy ? 'Wird gesendet…' : 'Senden'}
+            <Icon name="send" size={14} /> {busy ? t('Wird gesendet…') : t('Senden')}
           </button>
         </>
       }
     >
-      <div className="fb-seg" role="radiogroup" aria-label="Art" data-tour="fb-category">
+      <div className="fb-seg" role="radiogroup" aria-label={t('Art')} data-tour="fb-category">
         {(
           me?.categories ?? [
             ['bug', 'Fehler'],
@@ -366,54 +370,54 @@ export function ReportModal({ initial = 'bug', onClose }: { initial?: 'bug' | 'w
           ]
         ).map(([k, l]) => (
           <button key={k} type="button" role="radio" aria-checked={category === k} className={category === k ? 'on' : ''} onClick={() => setCategory(k as any)}>
-            <Icon name={KIND[k]?.[1] ?? 'bug'} size={14} /> {l}
+            <Icon name={KIND[k]?.[1] ?? 'bug'} size={14} /> {k === 'bug' ? t('Programmfehler') : t(l)}
           </button>
         ))}
       </div>
       {category === 'wish' ? (
         <>
-          <Field label="Titel" tour="fb-title">
-            <Input value={f.title} onChange={set('title')} placeholder="z. B. Termine direkt aus der Rechnung buchen" maxLength={200} autoFocus />
+          <Field label={t('Titel')} tour="fb-title">
+            <Input value={f.title} onChange={set('title')} placeholder={t('z. B. Termine direkt aus der Rechnung buchen')} maxLength={200} autoFocus />
           </Field>
-          <Field label="Beschreibung" hint="Was möchtest du erreichen? Wie oft brauchst du das?">
+          <Field label={t('Beschreibung')} hint={t('Was möchtest du erreichen? Wie oft brauchst du das?')}>
             <Textarea value={f.what} onChange={set('what')} rows={4} />
           </Field>
-          <Field label="Bereich">
-            <Select value={f.area} onChange={set('area')} options={me?.areas ?? ['Sonstiges']} />
+          <Field label={t('Bereich')}>
+            <Select value={f.area} onChange={set('area')} options={(me?.areas ?? ['Sonstiges']).map((a) => [a, t(a)] as [string, string])} />
           </Field>
           <p className="muted small fb-hint">
-            <Icon name="community" size={13} /> Wünsche sind für alle Nutzer sichtbar – ohne deinen Namen und ohne Sub-Account. Andere können dafür stimmen.
+            <Icon name="community" size={13} />{' '}{t('Wünsche sind für alle Nutzer sichtbar – ohne deinen Namen und ohne Sub-Account. Andere können dafür stimmen.')}
           </p>
         </>
       ) : (
         <>
-          <Field label={category === 'question' ? 'Deine Frage' : 'Was ist passiert?'} tour="fb-what">
+          <Field label={category === 'question' ? t('Deine Frage') : t('Was ist passiert?')} tour="fb-what">
             <Textarea
               value={f.what}
               onChange={set('what')}
               rows={3}
               autoFocus
-              placeholder={category === 'question' ? 'Wie kann ich …' : 'z. B. Beim Speichern eines Kontakts dreht sich der Kreis endlos.'}
+              placeholder={category === 'question' ? t('Wie kann ich …') : t('z. B. Beim Speichern eines Kontakts dreht sich der Kreis endlos.')}
             />
           </Field>
           {category === 'bug' && (
             <>
               <div className="grid2">
-                <Field label="Was hast du erwartet?">
+                <Field label={t('Was hast du erwartet?')}>
                   <Textarea value={f.expected} onChange={set('expected')} rows={2} />
                 </Field>
-                <Field label="Schritte zum Nachstellen">
+                <Field label={t('Schritte zum Nachstellen')}>
                   <Textarea value={f.steps} onChange={set('steps')} rows={2} placeholder={'1. …\n2. …'} />
                 </Field>
               </div>
-              <Field label="Wie schlimm ist es?" tour="fb-severity">
-                <Select value={f.severity} onChange={set('severity')} options={me?.severities ?? [['mittel', 'Stört bei der Arbeit']]} />
+              <Field label={t('Wie schlimm ist es?')} tour="fb-severity">
+                <Select value={f.severity} onChange={set('severity')} options={(me?.severities ?? [['mittel', 'Stört bei der Arbeit']]).map(([v, l]) => [v, t(l)] as [string, string])} />
               </Field>
             </>
           )}
         </>
       )}
-      <Field label="Screenshot">
+      <Field label={t('Screenshot')}>
         <ScreenshotPicker value={shot} onChange={setShot} />
       </Field>
       {category !== 'wish' && <DiagnosticsView d={diag} removed={removed} setRemoved={setRemoved} accountName={loc?.name ?? ''} role={role} />}
@@ -548,43 +552,45 @@ export function FeedbackButton() {
 
 // --- „Meine Meldungen“ ------------------------------------------------------------------------------------
 function Prefs() {
+  const t = useT('panels');
   const me = useFeedbackMe();
   if (!me) return null;
   const save = async (p: Record<string, unknown>) => {
-    if (await act(() => api.put('/api/feedback/prefs', p), 'Gespeichert')) void refreshFeedback();
+    if (await act(() => api.put('/api/feedback/prefs', p), t('Gespeichert'))) void refreshFeedback();
   };
   return (
     <div className="card" data-tour="fb-prefs">
-      <h2>Einstellungen</h2>
+      <h2>{t('Einstellungen')}</h2>
       <Check
         checked={me.prefs.auto_capture}
         onChange={(v) => save({ auto_capture: v })}
         label={
           <span>
-            Fehler automatisch melden <span className="muted small">– technische Fehler im Browser gehen ohne Inhalte ans Team{me.auto_capture_default ? ' (für Admins Standard)' : ''}</span>
+            {t('Fehler automatisch melden')}{' '}<span className="muted small">{t('– technische Fehler im Browser gehen ohne Inhalte ans Team')}{me.auto_capture_default ? ` ${t('(für Admins Standard)')}` : ''}</span>
           </span>
         }
       />
-      <Check checked={me.prefs.email} onChange={(v) => save({ email: v })} label="E-Mail, wenn das Team antwortet oder sich der Status ändert" />
+      <Check checked={me.prefs.email} onChange={(v) => save({ email: v })} label={t('E-Mail, wenn das Team antwortet oder sich der Status ändert')} />
       <p className="muted small" style={{ margin: '6px 0 0' }}>
-        Push-Benachrichtigungen stellst du unter Einstellungen → Mein Konto ein.
+        {t('Push-Benachrichtigungen stellst du unter Einstellungen → Mein Konto ein.')}
       </p>
     </div>
   );
 }
 
 export function MyReports() {
+  const t = useT('panels');
   const { data, loading } = useLoad(() => api.get<any[]>('/api/feedback/reports'), []);
   const [filter, setFilter] = useState<'open' | 'done' | 'all'>('all');
   const list = (data ?? []).filter((r) => (filter === 'all' ? true : filter === 'open' ? !r.status.done : r.status.done));
   return (
     <>
-      <PageHead title="Meine Meldungen" sub="Deine Fehlermeldungen, Fragen und Wünsche – mit Status und Antworten des Teams.">
+      <PageHead title={t('Meine Meldungen')} sub={t('Deine Fehlermeldungen, Fragen und Wünsche – mit Status und Antworten des Teams.')}>
         <button className="btn secondary" onClick={() => navigate('wishes')}>
-          <Icon name="vote" size={14} /> Wunschliste
+          <Icon name="vote" size={14} />{' '}{t('Wunschliste')}
         </button>
         <button className="btn" data-tour="fb-new" onClick={() => openReport('bug')}>
-          <Icon name="bug" size={14} /> Fehler melden
+          <Icon name="bug" size={14} />{' '}{t('Fehler melden')}
         </button>
       </PageHead>
       <div className="chips" style={{ marginBottom: 12 }} data-tour="fb-filter">
@@ -596,7 +602,7 @@ export function MyReports() {
           ] as const
         ).map(([k, l]) => (
           <button key={k} className={`chip${filter === k ? ' on' : ''}`} onClick={() => setFilter(k)}>
-            {l}
+            {t(l)}
           </button>
         ))}
       </div>
@@ -615,12 +621,12 @@ export function MyReports() {
                   {r.title}
                 </strong>
                 <small className="muted">
-                  {KIND[r.kind]?.[0]} · aktualisiert {ago(r.updated_at)}
+                  {t(KIND[r.kind]?.[0] ?? '')}{' '}{t('· aktualisiert')}{' '}{ago(r.updated_at)}
                   {r.version ? ` · Version ${r.version}` : ''}
-                  {r.duplicate_of ? ` · zusammengeführt mit #${r.duplicate_of.number}` : ''}
+                  {r.duplicate_of ? ` · ${t('zusammengeführt mit #{n}', { n: r.duplicate_of.number })}` : ''}
                 </small>
               </span>
-              {r.unread && <span className="fb-dot" aria-label="Neu" />}
+              {r.unread && <span className="fb-dot" aria-label={t('Neu')} />}
               <StatusPill s={r.status} />
             </a>
           ))}
@@ -630,11 +636,11 @@ export function MyReports() {
           tour="fb-list"
           action={
             <button className="btn" onClick={() => openReport('bug')}>
-              Fehler melden
+              {t('Fehler melden')}
             </button>
           }
         >
-          {filter === 'all' ? 'Noch keine Meldungen. Fällt dir etwas auf, das nicht klappt? Melde es mit einem Klick – mit Screenshot.' : 'Hier ist gerade nichts.'}
+          {filter === 'all' ? t('Noch keine Meldungen. Fällt dir etwas auf, das nicht klappt? Melde es mit einem Klick – mit Screenshot.') : t('Hier ist gerade nichts.')}
         </Empty>
       )}
       <Prefs />
@@ -644,13 +650,14 @@ export function MyReports() {
 
 /** Thread of team replies, own messages and status changes (never internal notes). */
 export function Thread({ items }: { items: any[] }) {
-  if (!items.length) return <p className="muted small">Noch keine Antworten – du bekommst Bescheid.</p>;
+  const t = useT('panels');
+  if (!items.length) return <p className="muted small">{t('Noch keine Antworten – du bekommst Bescheid.')}</p>;
   return (
     <div className="fb-thread">
       {items.map((e) =>
         e.type === 'status' ? (
           <div key={e.id} className="tl-sys">
-            <Icon name="flag" size={13} /> Status: {e.label} · {dt(e.at)}
+            <Icon name="flag" size={13} />{' '}{t('Status:')}{' '}{t(e.label)} · {dt(e.at)}
           </div>
         ) : (
           <div key={e.id} className={`fb-msg ${e.type === 'team' ? 'team' : e.mine ? 'mine' : 'other'}`}>
@@ -666,25 +673,27 @@ export function Thread({ items }: { items: any[] }) {
 }
 
 export function Shots({ files }: { files: { id: string; url: string }[] }) {
+  const t = useT('panels');
   if (!files.length) return null;
   return (
     <div className="fb-shots">
       {files.map((f) => (
-        <a key={f.id} href={f.url} target="_blank" rel="noreferrer" title="Screenshot öffnen">
-          <img src={f.url} alt="Screenshot" loading="lazy" />
+        <a key={f.id} href={f.url} target="_blank" rel="noreferrer" title={t('Screenshot öffnen')}>
+          <img src={f.url} alt={t('Screenshot')} loading="lazy" />
         </a>
       ))}
     </div>
   );
 }
 
-function ReplyBox({ id, onDone, placeholder = 'Weitere Infos für das Team…' }: { id: string; onDone: (d: any) => void; placeholder?: string }) {
+function ReplyBox({ id, onDone, placeholder }: { id: string; onDone: (d: any) => void; placeholder?: string }) {
+  const t = useT('panels');
   const [text, setText] = useState('');
   const [shot, setShot] = useState('');
   const [busy, setBusy] = useState(false);
   return (
     <div className="card" data-tour="fb-reply">
-      <Textarea value={text} onChange={setText} rows={3} placeholder={placeholder} />
+      <Textarea value={text} onChange={setText} rows={3} placeholder={placeholder ?? t('Weitere Infos für das Team…')} />
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
         <ScreenshotPicker value={shot} onChange={setShot} compact />
         <button
@@ -692,12 +701,12 @@ function ReplyBox({ id, onDone, placeholder = 'Weitere Infos für das Team…' }
           disabled={busy || (!text.trim() && !shot)}
           onClick={async () => {
             setBusy(true);
-            const r = await act(() => api.post(`/api/feedback/reports/${id}/messages`, { body: text, screenshot: shot || undefined }), 'Gesendet');
+            const r = await act(() => api.post(`/api/feedback/reports/${id}/messages`, { body: text, screenshot: shot || undefined }), t('Gesendet'));
             setBusy(false);
             if (r) (setText(''), setShot(''), onDone(r));
           }}
         >
-          <Icon name="send" size={14} /> Senden
+          <Icon name="send" size={14} />{' '}{t('Senden')}
         </button>
       </div>
     </div>
@@ -705,27 +714,29 @@ function ReplyBox({ id, onDone, placeholder = 'Weitere Infos für das Team…' }
 }
 
 function DiagnosticsDetails({ d }: { d: any }) {
+  const t = useT('panels');
   if (!d || !Object.keys(d).length) return null;
   return (
     <details className="card fb-details">
-      <summary>Mitgeschickte Diagnosedaten</summary>
+      <summary>{t('Mitgeschickte Diagnosedaten')}</summary>
       <pre className="fb-pre">{JSON.stringify(d, null, 2)}</pre>
     </details>
   );
 }
 
 export function ReportDetail({ id }: { id: string }) {
+  const t = useT('panels');
   const { data, error, setData } = useLoad(() => api.get(`/api/feedback/reports/${id}`), [id]);
   const [reopen, setReopen] = useState(false);
   const [reason, setReason] = useState('');
   useEffect(() => void (data && refreshFeedback()), [data?.report.id]);
-  if (error) return <Empty action={<Link to="feedback">Zu „Meine Meldungen“</Link>}>{error}</Empty>;
+  if (error) return <Empty action={<Link to="feedback">{t('Zu „Meine Meldungen“')}</Link>}>{error}</Empty>;
   if (!data) return <Spinner />;
   const r = data.report;
   return (
     <>
       <div className="crumb-line">
-        <Link to="feedback">← Meine Meldungen</Link>
+        <Link to="feedback">{t('← Meine Meldungen')}</Link>
       </div>
       <PageHead
         title={`${r.number ? `#${r.number} ` : ''}${r.title}`}
@@ -733,55 +744,55 @@ export function ReportDetail({ id }: { id: string }) {
           <span className="row" style={{ gap: 8, alignItems: 'center' }}>
             <StatusPill s={r.status} />{' '}
             <span className="muted small">
-              {KIND[r.kind]?.[0]} · gemeldet {dt(r.created_at)}
-              {r.platform === 'android' ? ' · Android-App' : ''}
+              {t(KIND[r.kind]?.[0] ?? '')}{' '}{t('· gemeldet')}{' '}{dt(r.created_at)}
+              {r.platform === 'android' ? ` ${t('· Android-App')}` : ''}
             </span>
           </span>
         }
       >
         {data.can_reopen && (
           <button className="btn secondary" data-tour="fb-reopen" onClick={() => setReopen(true)}>
-            <Icon name="refresh" size={14} /> Wieder öffnen
+            <Icon name="refresh" size={14} />{' '}{t('Wieder öffnen')}
           </button>
         )}
       </PageHead>
       {r.duplicate_of && (
         <div className="card notice-card">
-          Diese Meldung wurde mit{' '}
+          {t('Diese Meldung wurde mit')}{' '}
           <Link to={r.duplicate_of.url.replace('/app/', '')}>
             #{r.duplicate_of.number} {r.duplicate_of.title}
           </Link>{' '}
-          zusammengeführt – du wirst dort informiert.
+          {t('zusammengeführt – du wirst dort informiert.')}
         </div>
       )}
       {r.version && (
         <div className="card notice-card ok">
-          <Icon name="ok" size={15} /> {r.kind === 'wish' ? 'Umgesetzt' : 'Behoben'} in Version <strong>{r.version}</strong>
+          <Icon name="ok" size={15} /> {r.kind === 'wish' ? t('Umgesetzt') : t('Behoben')}{' '}{t('in Version')}{' '}<strong>{r.version}</strong>
           {r.note ? ` – ${r.note}` : ''}
         </div>
       )}
-      {r.reason && <div className="card notice-card">Begründung des Teams: {r.reason}</div>}
+      {r.reason && <div className="card notice-card">{t('Begründung des Teams:')}{' '}{r.reason}</div>}
       <div className="fb-detail">
         <div>
           <div className="card">
-            <h2>{r.kind === 'question' ? 'Deine Frage' : r.kind === 'auto' ? 'Fehler' : 'Deine Meldung'}</h2>
-            {data.body ? <p className="fb-text">{data.body}</p> : <p className="muted">Automatisch erfasst – Details sieht das Team.</p>}
+            <h2>{r.kind === 'question' ? t('Deine Frage') : r.kind === 'auto' ? t('Fehler') : t('Deine Meldung')}</h2>
+            {data.body ? <p className="fb-text">{data.body}</p> : <p className="muted">{t('Automatisch erfasst – Details sieht das Team.')}</p>}
             {data.expected && (
               <>
-                <h3>Erwartet</h3>
+                <h3>{t('Erwartet')}</h3>
                 <p className="fb-text">{data.expected}</p>
               </>
             )}
             {data.steps && (
               <>
-                <h3>Schritte</h3>
+                <h3>{t('Schritte')}</h3>
                 <p className="fb-text">{data.steps}</p>
               </>
             )}
             <Shots files={data.files} />
           </div>
           <div className="card" data-tour="fb-thread">
-            <h2>Verlauf</h2>
+            <h2>{t('Verlauf')}</h2>
             <Thread items={data.thread} />
           </div>
           {data.can_reply && <ReplyBox id={id} onDone={setData} />}
@@ -792,21 +803,21 @@ export function ReportDetail({ id }: { id: string }) {
       </div>
       {reopen && (
         <Modal
-          title="Meldung wieder öffnen"
+          title={t('Meldung wieder öffnen')}
           onClose={() => setReopen(false)}
           footer={
             <button
               className="btn"
               onClick={async () => {
-                const d = await act(() => api.post(`/api/feedback/reports/${id}/reopen`, { reason }), 'Wieder geöffnet');
+                const d = await act(() => api.post(`/api/feedback/reports/${id}/reopen`, { reason }), t('Wieder geöffnet'));
                 if (d) (setData(d), setReopen(false));
               }}
             >
-              Wieder öffnen
+              {t('Wieder öffnen')}
             </button>
           }
         >
-          <Field label="Was klappt noch nicht?">
+          <Field label={t('Was klappt noch nicht?')}>
             <Textarea value={reason} onChange={setReason} rows={3} autoFocus />
           </Field>
         </Modal>

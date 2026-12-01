@@ -29,7 +29,7 @@ export const MIN_SAMPLE = 100;
 const TIPS: Record<Metric, string> = {
   bounce: 'Zu viele Adressen sind unzustellbar. Adressen prüfen (Zustellbarkeit → Adressprüfung), alte oder gekaufte Listen nicht verwenden und Kontakte mit wiederholten Soft Bounces ausschließen.',
   complaint: 'Zu viele Empfänger markieren die Mail als Spam. Nur an Kontakte mit Einwilligung senden, den Abmeldelink gut sichtbar halten, seltener und relevanter schreiben.',
-  unsubscribe: 'Viele melden sich ab. Betreff und Inhalt auf die Erwartung der Empfänger abstimmen, die Häufigkeit senken oder die Liste in Segmente teilen.',
+  unsubscribe: 'Viele melden sich ab. Betreff und Inhalt auf die Erwartung der Empfänger abstimmen, die Häufigkeit senken oder die Liste in Segmente Split.',
 };
 
 export interface Rates {

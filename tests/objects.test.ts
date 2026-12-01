@@ -371,9 +371,9 @@ describe('properties page', () => {
     expect(all.standard.company.map((s: any) => s.key)).toContain('domain');
     expect(all.properties.filter((p: any) => p.object_key === 'company').map((p: any) => p.key)).toEqual(['kundennummer', 'tier']);
     // Rename/regroup, then delete the group: the property stays without group.
-    await t.api.patch(`/api/properties/${f.id}`, { label: 'Budget (€)' });
+    await t.api.patch(`/api/properties/${f.id}`, { label: 'Budget ($)' });
     await t.api.del(`/api/property-groups/${g.id}`);
-    expect((await t.api.get('/api/custom-fields')).data.find((x: any) => x.key === 'budget')).toMatchObject({ label: 'Budget (€)', group_key: '' });
+    expect((await t.api.get('/api/custom-fields')).data.find((x: any) => x.key === 'budget')).toMatchObject({ label: 'Budget ($)', group_key: '' });
 
     // Deal property values live next to the opportunity.
     const pipe = (await t.api.get('/api/pipelines')).data[0];
@@ -384,6 +384,114 @@ describe('properties page', () => {
     // Deleting a property removes its values.
     await t.api.del(`/api/properties/${deal.id}`);
     expect((await t.api.get(`/api/opportunities/${opp.id}/properties`)).data.properties).toEqual({});
+  });
+
+  it('exports and imports groups and properties via JSON, CSV and XLSX', async () => {
+    const expJson = await t.api.get('/api/properties/export?object=contact&format=json');
+    expect(expJson.status).toBe(200);
+    expect(expJson.data.format).toBe('hyperlevel-properties');
+    expect(expJson.data.objects.contact.properties.map((p: any) => p.key)).toContain('budget');
+
+    const expCsv = await t.api.get('/api/properties/export?object=all&format=csv');
+    expect(expCsv.status).toBe(200);
+    expect(String(expCsv.data)).toContain('object,group_key,group_label,key,label,type');
+    expect(String(expCsv.data)).toContain('kundennummer');
+
+    // Column-folder CSV (headers = groups, dividers & standard columns skipped, reserved disambiguated, duplicates skipped)
+    const folderCsv = [
+      'Folder One,Folder Two',
+      'First name,APN Number',
+      '----------- Separator --------------,APN Number',
+      'ID,Soil Quality',
+    ].join('\n');
+    const impCsv = await t.api.post('/api/properties/import', { object: 'contact', format: 'csv', content: folderCsv });
+    expect(impCsv.status).toBe(200);
+    expect(impCsv.data).toMatchObject({
+      created_groups: 2,
+      created_properties: 3,
+      skipped_standard: 1,
+      skipped_dividers: 1,
+      skipped_existing: 1,
+    });
+    const afterCsv = (await t.api.get('/api/properties?object=contact')).data;
+    expect(afterCsv.groups.map((g: any) => g.key)).toEqual(expect.arrayContaining(['folder_one', 'folder_two']));
+    expect(afterCsv.properties.find((p: any) => p.key === 'id_custom')).toMatchObject({ label: 'ID', group_key: 'folder_one', type: 'text' });
+
+    // Structured JSON round-trip on deals (opportunity) with select options, description & flags
+    const jsonImport = await t.api.post('/api/properties/import', {
+      mode: 'skip',
+      data: {
+        object: 'opportunity',
+        groups: [{ key: 'underwriting', label: 'Underwriting', position: 1 }],
+        properties: [
+          { key: 'deal_tier', label: 'Deal Tier', type: 'select', options: ['A', 'B'], group_key: 'underwriting', description: 'Internal rating', required: true },
+        ],
+      },
+    });
+    expect(jsonImport.status).toBe(200);
+    expect(jsonImport.data).toMatchObject({ created_groups: 1, created_properties: 1 });
+    // Re-importing same payload skips existing idempotently; upsert updates description
+    const skipAgain = await t.api.post('/api/properties/import', {
+      mode: 'skip',
+      data: { object: 'opportunity', groups: [{ key: 'underwriting', label: 'Underwriting' }], properties: [{ key: 'deal_tier', label: 'Deal Tier', type: 'select', options: ['A', 'B'], group_key: 'underwriting' }] },
+    });
+    expect(skipAgain.data.skipped_existing).toBe(1);
+    const upsertRes = await t.api.post('/api/properties/import', {
+      mode: 'upsert',
+      data: { object: 'opportunity', groups: [{ key: 'underwriting', label: 'Underwriting Updated' }], properties: [{ key: 'deal_tier', label: 'Deal Tier', type: 'select', options: ['A', 'B', 'C'], group_key: 'underwriting', description: 'Updated' }] },
+    });
+    expect(upsertRes.data).toMatchObject({ updated_groups: 1, updated_properties: 1 });
+
+    // Minimal uncompressed XLSX workbook (Contacts + Opportunities tabs)
+    const zipStore = (files: Record<string, string>) => {
+      const locals: Buffer[] = [];
+      const centrals: Buffer[] = [];
+      let offset = 0;
+      const entries = Object.entries(files);
+      for (const [name, body] of entries) {
+        const nb = Buffer.from(name, 'utf8');
+        const db = Buffer.from(body, 'utf8');
+        const lh = Buffer.alloc(30);
+        lh.writeUInt32LE(0x04034b50, 0);
+        lh.writeUInt16LE(20, 4);
+        lh.writeUInt32LE(db.length, 18);
+        lh.writeUInt32LE(db.length, 22);
+        lh.writeUInt16LE(nb.length, 26);
+        locals.push(lh, nb, db);
+        const cd = Buffer.alloc(46);
+        cd.writeUInt32LE(0x02014b50, 0);
+        cd.writeUInt16LE(20, 4);
+        cd.writeUInt16LE(20, 6);
+        cd.writeUInt32LE(db.length, 20);
+        cd.writeUInt32LE(db.length, 24);
+        cd.writeUInt16LE(nb.length, 28);
+        cd.writeUInt32LE(offset, 42);
+        centrals.push(cd, nb);
+        offset += lh.length + nb.length + db.length;
+      }
+      const cdBuf = Buffer.concat(centrals);
+      const eocd = Buffer.alloc(22);
+      eocd.writeUInt32LE(0x06054b50, 0);
+      eocd.writeUInt16LE(entries.length, 8);
+      eocd.writeUInt16LE(entries.length, 10);
+      eocd.writeUInt32LE(cdBuf.length, 12);
+      eocd.writeUInt32LE(offset, 16);
+      return Buffer.concat([...locals, cdBuf, eocd]).toString('base64');
+    };
+    const xlsxB64 = zipStore({
+      'xl/workbook.xml': '<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Contacts" sheetId="1" r:id="rId1"/><sheet name="Opportunities" sheetId="2" r:id="rId2"/></sheets></workbook>',
+      'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Target="worksheets/sheet2.xml"/></Relationships>',
+      'xl/sharedStrings.xml': '<sst><si><t>Land Info</t></si><si><t>Parcel Size</t></si><si><t>TC</t></si><si><t>TYPE</t></si><si><t>----------- Closing --------------</t></si><si><t>Escrow Agent</t></si></sst>',
+      'xl/worksheets/sheet1.xml': '<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c></row><row r="2"><c r="A2" t="s"><v>1</v></c></row></sheetData></worksheet>',
+      'xl/worksheets/sheet2.xml': '<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>2</v></c></row><row r="2"><c r="A2" t="s"><v>3</v></c></row><row r="3"><c r="A3" t="s"><v>4</v></c></row><row r="4"><c r="A4" t="s"><v>5</v></c></row></sheetData></worksheet>',
+    });
+    const impXlsx = await t.api.post('/api/properties/import', { format: 'xlsx', fileBase64: xlsxB64 });
+    expect(impXlsx.status).toBe(200);
+    expect(impXlsx.data).toMatchObject({ objects: ['contact', 'opportunity'], created_groups: 2, created_properties: 3, skipped_dividers: 1 });
+    const afterXlsx = (await t.api.get('/api/properties')).data;
+    expect(afterXlsx.properties.find((p: any) => p.object_key === 'contact' && p.key === 'parcel_size')).toMatchObject({ group_key: 'land_info' });
+    expect(afterXlsx.properties.find((p: any) => p.object_key === 'opportunity' && p.key === 'type_custom')).toMatchObject({ label: 'TYPE', group_key: 'tc' });
+    expect(afterXlsx.properties.find((p: any) => p.object_key === 'opportunity' && p.key === 'escrow_agent')).toMatchObject({ group_key: 'tc' });
   });
 });
 
@@ -561,5 +669,63 @@ describe('imports and reports', () => {
     expect(byBrand.rows.map((r: any) => r.l[0])).toEqual(expect.arrayContaining(['VW', 'BMW']));
     const bySize = await run({ source: 'companies', group_by: ['size'], filters: [{ field: 'custom_tier', op: 'in', value: ['A', 'B'] }], range: 'all' });
     expect(bySize.error, JSON.stringify(bySize)).toBeUndefined();
+  });
+});
+
+describe('contact required, unique, help & import enforcement', () => {
+  it('supports required, unique, description on contact properties and checks them on create, update, and import', async () => {
+    const p1 = (await t.api.post('/api/properties', {
+      object: 'contact',
+      label: 'Kundennummer',
+      type: 'text',
+      description: 'Eindeutige Kunden-ID',
+      required: true,
+      unique: true,
+    })).data;
+    expect(p1).toMatchObject({ object_key: 'contact', key: 'kundennummer', required: true, unique: true, description: 'Eindeutige Kunden-ID' });
+
+    // Missing required property on create → 400
+    const missing = await t.api.post('/api/contacts', { first_name: 'No', email: 'no-cust@example.com' });
+    expect(missing.status).toBe(400);
+    expect(missing.data.error).toMatch(/Pflichtfeld/);
+
+    // Valid create
+    const c1 = (await t.api.post('/api/contacts', { first_name: 'One', email: 'one@example.com', custom: { kundennummer: 'KD-100' } })).data;
+    expect(c1.created).toBe(true);
+
+    // Duplicate unique property on create → 400
+    const dup = await t.api.post('/api/contacts', { first_name: 'Two', email: 'two@example.com', custom: { kundennummer: 'KD-100' } });
+    expect(dup.status).toBe(400);
+    expect(dup.data.error).toMatch(/eindeutig/);
+
+    // Duplicate unique property on patch → 400
+    const c2 = (await t.api.post('/api/contacts', { first_name: 'Two', email: 'two@example.com', custom: { kundennummer: 'KD-200' } })).data;
+    const dupPatch = await t.api.patch(`/api/contacts/${c2.id}`, { custom: { kundennummer: 'KD-100' } });
+    expect(dupPatch.status).toBe(400);
+    expect(dupPatch.data.error).toMatch(/eindeutig/);
+
+    // CSV import checks required & unique (both against DB and within same CSV batch)
+    const imp = await t.api.post('/api/contacts/import', {
+      csv: [
+        'Vorname,E-Mail,kundennummer',
+        'Valid,imp1@example.com,KD-300',
+        'MissingReq,imp2@example.com,',
+        'DupDb,imp3@example.com,KD-100',
+        'DupBatch,imp4@example.com,KD-300',
+      ].join('\n'),
+    });
+    expect(imp.data).toMatchObject({ created: 1, updated: 0, skipped: 3 });
+    expect(imp.data.errors).toHaveLength(3);
+    expect(imp.data.errors[0].error).toMatch(/Pflichtfeld/);
+    expect(imp.data.errors[1].error).toMatch(/eindeutig/);
+    expect(imp.data.errors[2].error).toMatch(/eindeutig/);
+
+    // Export & re-import properties preserves required + unique for contact
+    const exp = (await t.api.get('/api/properties/export?object=contact')).data;
+    const exportedProp = exp.objects.contact.properties.find((p: any) => p.key === 'kundennummer');
+    expect(exportedProp).toMatchObject({ required: true, unique: true, description: 'Eindeutige Kunden-ID' });
+
+    // Clean up required field so later tests (if any) aren't blocked
+    await t.api.del(`/api/properties/${p1.id}`);
   });
 });

@@ -67,14 +67,14 @@ describe('landing: replaces your stack', () => {
     expect(st.rows.map((r) => r.id)).toEqual(['crm', 'email', 'voice', 'mcp']);
     expect(st.sums).toEqual({ USD: 313, EUR: 19 });
     expect(st.converted).toBeUndefined();
-    expect(sumsText(st, 'de-DE').replace(/\u00a0/g, ' ')).toBe('313 $ + 19 €');
+    expect(sumsText(st, 'de-DE').replace(/\u00a0/g, ' ')).toBe('313 $ + 19 $');
     expect(st.rows[2].tools[0].source).toBe('');
     const out = stackHtml(st, COPY.de, 'de', 'HyperLevel').replace(/\u00a0/g, ' ');
     expect(out).toContain('<ul class="tchips"><li title="Starter · 20 $">HubSpot</li><li title="Lite · 14 $">Pipedrive</li></ul>');
     expect(out).toContain('title="Voice AI: nur eingehende Anrufe">◐ Teilweise');
     expect(out).toContain('★ Selbst hostbar nur bei HyperLevel');
     expect(out).toContain('Bland&lt;b&gt;');
-    expect(out).toContain('<b>0 € <small>(selbst gehostet)</small></b><em>Cloud ab 49,99 €/Monat</em>');
+    expect(out).toContain('<b>0 $ <small>(selbst gehostet)</small></b><em>Cloud ab 49,99 $/Monat</em>');
     expect(out).not.toMatch(/<img/);
     expect(stackHtml(st, COPY.de, 'de', 'X', 2).match(/<tr class=/g)).toHaveLength(2);
     // Converted here, at the rate the research names – only with its source.
@@ -128,7 +128,7 @@ describe('landing: the savings calculator', () => {
     expect(parseCalc(new URLSearchParams('p=pro&n=7&app=1&h=cloud'))).toEqual({ plan: 'pro', subs: 7, wlApp: true, hosting: 'cloud' });
     expect(parseCalc(new URLSearchParams('p=<x>&n=99999&app=yes&h=moon'))).toEqual({ plan: 'unlimited', subs: 100, wlApp: false, hosting: 'self' });
     expect(parseCalc(new URLSearchParams('n=-3'))).toMatchObject({ subs: 1 });
-    const s = shareLinks('https://gohyperlevel.com/?p=pro&n=2#rechner', 'I save €1 & more');
+    const s = shareLinks('https://gohyperlevel.com/?p=pro&n=2#rechner', 'I save $1 & more');
     expect(s.x).toBe('https://x.com/intent/post?text=I%20save%20%E2%82%AC1%20%26%20more&url=https%3A%2F%2Fgohyperlevel.com%2F%3Fp%3Dpro%26n%3D2%23rechner');
     expect(s.linkedin.startsWith('https://www.linkedin.com/sharing/share-offsite/?url=')).toBe(true);
     expect(s.reddit).toContain('https://www.reddit.com/submit?url=');
@@ -207,7 +207,7 @@ describe('landing: copy', () => {
       expect(all).toMatch(/49[,.]99/);
       expect(all).toMatch(/99[,.]99/);
       expect(all).toMatch(/199/);
-      expect(all).not.toMatch(/\b299\b|\b79 ?€|€79\b/);
+      expect(all).not.toMatch(/\b299\b|\b79 ?$|$79\b/);
       expect(c.pricing.lead).toMatch(/White-Label|white-label/);
       expect(c.wl.saas).toMatch(/SaaS/);
     }
@@ -432,11 +432,11 @@ describe('landing page (PGHL_LANDING=1)', () => {
     expect(home).toContain('curl -fsSL https://raw.githubusercontent.com/BAISESYSTEMS/GoHyperLevel/main/scripts/install.sh | bash');
     expect(home).toContain('https://demo.gohyperlevel.com');
     // Prices: list prices without cloud mode, VAT note, white-label headline of the Agentur plan.
-    for (const s of ['€49.99', '€99.99', '€199', 'or €479 a year', 'or €959 a year', 'or €1,910 a year', 'Stripe Tax', 'White-label on the Agency plan']) expect(home, s).toContain(s);
+    for (const s of ['$49.99', '$99.99', '$199', 'or $479 a year', 'or $959 a year', 'or $1,910 a year', 'Stripe Tax', 'White-label on the Agency plan']) expect(home, s).toContain(s);
     const de = await (await get('/de')).text();
     expect(de).toContain('<span aria-hidden="true">Deine Plattform für<br><span class="rot"><span class="rot-in" style="--n:7"><b>KI-Agenten</b>');
     expect(de).toContain('<span class="tail">für agentische Solopreneure, Agenturen, kleine Unternehmen und Startups</span></span></h1>');
-    for (const s of ['49,99 €', '99,99 €', '199 €', 'zzgl. gesetzlicher USt.', 'Gehostet in Deutschland (Frankfurt am Main)']) expect(de.replace(/ /g, ' '), s).toContain(s);
+    for (const s of ['49,99 $', '99,99 $', '199 $', 'zzgl. gesetzlicher USt.', 'Gehostet in Deutschland (Frankfurt am Main)']) expect(de.replace(/ /g, ' '), s).toContain(s);
     // The matrix from the research file, with the category chips' CSS in the head.
     expect(home).toContain('.cmpw:has(#cmp-c-crm:checked)');
     expect(home).toContain('<th scope="col" class="ours">HyperLevel</th>');
@@ -461,8 +461,8 @@ describe('landing page (PGHL_LANDING=1)', () => {
   it('puts the result of a shared calculator link into the page and its social title – the live script computes the same', async () => {
     const body = await (await get('/?m=hl&p=pro&n=5&app=1&h=self')).text();
     const save = Math.round((994 * 12) / EUR_USD).toLocaleString('en-GB');
-    expect(body).toContain(`<meta property="og:title" content="I save €${save} a year with HyperLevel instead of HighLevel`);
-    expect(body).toContain(`You save €${save} a year.`);
+    expect(body).toContain(`<meta property="og:title" content="I save $${save} a year with HyperLevel instead of HighLevel`);
+    expect(body).toContain(`You save $${save} a year.`);
     expect(body).toContain('https://x.com/intent/post?text=');
     // The script, fed the page's own data, writes the same number.
     const data = /<script type="application\/json" id="calc-data">([\s\S]*?)<\/script>/.exec(body)![1];

@@ -224,7 +224,7 @@ export async function canvasShowcase(context, base, loc) {
         { type: 'icon', icon: 'calendar-days', x: dx + 30, y: Y + 380, w: 44, h: 44, stroke: '#4263eb', in: 'm' },
         t(90, 382, 270, 'Live-Termine', 22, { bold: true, in: 'm' }),
         t(90, 416, 270, 'Jeden Dienstag Fragen stellen.', 15, { color: '#495057', in: 'm' }),
-        { type: 'table', x: dx + 24, y: Y + 480, w: 342, h: 120, cells: [['Paket', 'Preis'], ['Basis', '49 €'], ['Pro', '99 €']], header: true, fontSize: 15, in: 'm' },
+        { type: 'table', x: dx + 24, y: Y + 480, w: 342, h: 120, cells: [['Paket', 'Preis'], ['Basis', '49 $'], ['Pro', '99 $']], header: true, fontSize: 15, in: 'm' },
         { type: 'rect', x: dx + 24, y: Y + 630, w: 342, h: 52, fill: '#4263eb', stroke: '#4263eb', radius: 12, text: 'Zum Kurs', bold: true, color: '#ffffff', fontSize: 18, in: 'm' },
         { ref: 's', type: 'frame', name: 'Social-Post 1080', preset: 'social-square', x: dx + 450, y: Y, w: 540, h: 540 },
         { type: 'rect', x: dx + 450, y: Y, w: 540, h: 540, fill: '#fff3bf', stroke: '#fff3bf', radius: 0, in: 's' },

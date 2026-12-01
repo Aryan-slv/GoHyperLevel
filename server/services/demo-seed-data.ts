@@ -82,7 +82,7 @@ export const PLANS: LocPlan[] = [
     contacts: 52,
     fields: [
       { key: 'branche', label: 'Branche', type: 'select', options: ['Handwerk', 'Gastronomie', 'Gesundheit', 'Handel', 'Dienstleistung'] },
-      { key: 'monatsbudget', label: 'Monatsbudget (€)', type: 'number', range: [300, 4000] },
+      { key: 'monatsbudget', label: 'Monatsbudget ($)', type: 'number', range: [300, 4000] },
     ],
     values: [['Telefon Hotline', '+49 30 1234 900'], ['Bürozeiten', 'Mo–Fr 9–17 Uhr'], ['Buchungslink', 'https://nordlicht-digital.example/erstgespraech']],
     deals: [
@@ -122,8 +122,8 @@ export const PLANS: LocPlan[] = [
     webinar: 'Mehr Anfragen über Google',
     pm: { name: 'Relaunch Bäckerei Morgenrot', template: 'website-projekt' },
     office: [
-      ['docx', 'Angebot Relaunch Bäckerei Morgenrot', 'Angebot Website-Relaunch\n\nBäckerei Morgenrot, Berlin\n\nAusgangslage: Die bestehende Website ist nicht für Smartphones optimiert, lädt langsam und bietet keine Online-Vorbestellung.\n\nLeistungen: Konzept und Sitemap, Design (Startseite und sechs Unterseiten), Umsetzung im Baukasten, Vorbestellung für Torten, Texte-Check und SEO-Grundeinrichtung, Schulung (1 Stunde).\n\nZeitplan: Kick-off in KW 46, Entwurf nach zwei Wochen, Go-live nach sechs Wochen.\n\nInvestition: 6.800 € netto, zahlbar 50 % bei Auftrag und 50 % bei Go-live. Optional Wartung für 89 € im Monat.'],
-      ['xlsx', 'Kampagnenbudget Q4', [['Kunde', 'Kanal', 'Oktober (€)', 'November (€)', 'Dezember (€)', 'Summe (€)'], ['Bäckerei Morgenrot', 'Google Ads', 450, 520, 680, 1650], ['Holzwerk Brandt', 'Google Ads', 900, 900, 600, 2400], ['Hotel Am Kanal', 'Meta Ads', 600, 750, 1100, 2450], ['Café Sonnendeck', 'Instagram', 250, 250, 400, 900], ['Gesamt', '', 2200, 2420, 2780, 7400]]],
+      ['docx', 'Angebot Relaunch Bäckerei Morgenrot', 'Angebot Website-Relaunch\n\nBäckerei Morgenrot, Berlin\n\nAusgangslage: Die bestehende Website ist nicht für Smartphones optimiert, lädt langsam und bietet keine Online-Vorbestellung.\n\nLeistungen: Konzept und Sitemap, Design (Startseite und sechs Unterseiten), Umsetzung im Baukasten, Vorbestellung für Torten, Texte-Check und SEO-Grundeinrichtung, Schulung (1 Stunde).\n\nZeitplan: Kick-off in KW 46, Entwurf nach zwei Wochen, Go-live nach sechs Wochen.\n\nInvestition: 6.800 $ netto, zahlbar 50 % bei Auftrag und 50 % bei Go-live. Optional Wartung für 89 $ im Monat.'],
+      ['xlsx', 'Kampagnenbudget Q4', [['Kunde', 'Kanal', 'Oktober ($)', 'November ($)', 'Dezember ($)', 'Summe ($)'], ['Bäckerei Morgenrot', 'Google Ads', 450, 520, 680, 1650], ['Holzwerk Brandt', 'Google Ads', 900, 900, 600, 2400], ['Hotel Am Kanal', 'Meta Ads', 600, 750, 1100, 2450], ['Café Sonnendeck', 'Instagram', 250, 250, 400, 900], ['Gesamt', '', 2200, 2420, 2780, 7400]]],
       ['docx', 'Protokoll Jour fixe Hotel Am Kanal', 'Protokoll Jour fixe\n\nTeilnehmende: Hotel Am Kanal (Direktion, Marketing), Nordlicht Digital\n\n1. Buchungsstrecke: Die Absprungrate im zweiten Schritt ist von 48 % auf 31 % gesunken.\n\n2. Weihnachtsangebot: Landingpage bis Freitag, Kampagnenstart am Montag.\n\n3. Nächster Termin: Montag, 9:30 Uhr.\n\nAufgaben: Texte Weihnachtsangebot (Hotel), Bilder freigeben (Hotel), Landingpage bauen (Nordlicht).'],
     ],
     reports: ['sales', 'marketing', 'revenue'],
@@ -214,7 +214,7 @@ export const PLANS: LocPlan[] = [
       { key: 'objektart', label: 'Objektart', type: 'select', options: ['Einfamilienhaus', 'Mehrfamilienhaus', 'Gewerbe', 'Wohnung'] },
       { key: 'baujahr', label: 'Baujahr', type: 'number', range: [1955, 2024] },
     ],
-    values: [['Notdienst', '+49 30 1234 920 (24/7)'], ['Anfahrtspauschale', '39 € netto im Stadtgebiet'], ['Meisterbrief', 'Elektrotechnikermeister, eingetragen in der Handwerksrolle']],
+    values: [['Notdienst', '+49 30 1234 920 (24/7)'], ['Anfahrtspauschale', '39 $ netto im Stadtgebiet'], ['Meisterbrief', 'Elektrotechnikermeister, eingetragen in der Handwerksrolle']],
     deals: [
       ['PV-Anlage 9,8 kWp Familie Hoffmann', 18900],
       ['Wallbox-Installation Autohaus Riedel', 4200],
@@ -261,7 +261,7 @@ export const PLANS: LocPlan[] = [
     },
     office: [
       ['docx', 'Prüfprotokoll Vorlage', 'Prüfprotokoll nach DIN VDE 0100-600\n\nAnlage: ____________________   Auftraggeber: ____________________\n\nBesichtigen: Auswahl der Betriebsmittel, Schutz gegen direktes Berühren, Kennzeichnung der Stromkreise.\n\nErproben: Funktion der Fehlerstrom-Schutzeinrichtungen, Schalter und Taster.\n\nMessen: Schleifenimpedanz, Isolationswiderstand, Auslösestrom und Auslösezeit der RCD.\n\nErgebnis: mängelfrei / Mängel laut Anlage\n\nPrüfer: ____________________   Datum: ____________'],
-      ['xlsx', 'Materialliste Neubau Lindenstraße', [['Position', 'Menge', 'Einheit', 'Einzelpreis (€)', 'Summe (€)'], ['NYM-J 3×1,5 mm²', 6, 'Ring', 69, 414], ['NYM-J 5×2,5 mm²', 2, 'Ring', 98, 196], ['Schalterdosen UP', 140, 'Stk', 0.25, 35], ['Zählerschrank 4-feldrig', 1, 'Stk', 890, 890], ['FI/LS-Kombination', 12, 'Stk', 48, 576], ['Steckdosen reinweiß', 64, 'Stk', 3.9, 249.6]]],
+      ['xlsx', 'Materialliste Neubau Lindenstraße', [['Position', 'Menge', 'Einheit', 'Einzelpreis ($)', 'Summe ($)'], ['NYM-J 3×1,5 mm²', 6, 'Ring', 69, 414], ['NYM-J 5×2,5 mm²', 2, 'Ring', 98, 196], ['Schalterdosen UP', 140, 'Stk', 0.25, 35], ['Zählerschrank 4-feldrig', 1, 'Stk', 890, 890], ['FI/LS-Kombination', 12, 'Stk', 48, 576], ['Steckdosen reinweiß', 64, 'Stk', 3.9, 249.6]]],
     ],
     reports: ['sales', 'revenue'],
   },
@@ -316,7 +316,7 @@ export const PLANS: LocPlan[] = [
     },
     office: [
       ['docx', 'Content-Plan Januar', 'Content-Plan Januar\n\nWoche 1: Start der Neujahrs-Challenge – Reels mit dem Workout von Tag 1, Live am Sonntag.\n\nWoche 2: Ernährung – drei schnelle Frühstücksideen, Kundenstimme Sophie.\n\nWoche 3: Motivation – „Warum Konstanz schlägt Intensität“, Q&A live.\n\nWoche 4: Ergebnisse – Vorher/Nachher (mit Einverständnis), Angebot 1:1-Coaching.'],
-      ['xlsx', 'Umsatzplanung Challenge', [['Kanal', 'Besucher', 'Anmeldungen', 'Käufe', 'Umsatz (€)'], ['Instagram', 4200, 610, 96, 14304], ['Newsletter', 1800, 420, 88, 13112], ['Partner', 950, 140, 31, 4619], ['Gesamt', 6950, 1170, 215, 32035]]],
+      ['xlsx', 'Umsatzplanung Challenge', [['Kanal', 'Besucher', 'Anmeldungen', 'Käufe', 'Umsatz ($)'], ['Instagram', 4200, 610, 96, 14304], ['Newsletter', 1800, 420, 88, 13112], ['Partner', 950, 140, 31, 4619], ['Gesamt', 6950, 1170, 215, 32035]]],
     ],
     reports: ['marketing'],
   },
@@ -374,7 +374,7 @@ export const PLANS: LocPlan[] = [
     webinar: 'Live-Demo: Schichtplanung ohne Excel',
     office: [
       ['docx', 'Release Notes 1.8', 'Taktwerk 1.8 – Release Notes\n\nNeu: Schichtgruppen (Küche, Service, Lager) mit eigenen Farben und Vorlagen.\n\nNeu: Warnung bei weniger als 11 Stunden Ruhezeit direkt im Plan.\n\nVerbessert: Der CSV-Import erkennt Umlaute und Trennzeichen automatisch.\n\nBehoben: Das Kalender-Abo zeigt geänderte Schichten jetzt innerhalb von 15 Minuten.'],
-      ['xlsx', 'Investoren-Update KPIs', [['Monat', 'MRR (€)', 'Kunden', 'Testphasen', 'Churn (%)'], ['Juli', 2380, 24, 6, 2.1], ['August', 2790, 28, 7, 0], ['September', 3150, 32, 9, 3.1], ['Oktober', 3520, 35, 8, 0], ['November', 3890, 37, 8, 2.7]]],
+      ['xlsx', 'Investoren-Update KPIs', [['Monat', 'MRR ($)', 'Kunden', 'Testphasen', 'Churn (%)'], ['Juli', 2380, 24, 6, 2.1], ['August', 2790, 28, 7, 0], ['September', 3150, 32, 9, 3.1], ['Oktober', 3520, 35, 8, 0], ['November', 3890, 37, 8, 2.7]]],
     ],
     reports: ['sales'],
     hq: true,
@@ -397,7 +397,7 @@ export const PLANS: LocPlan[] = [
       { key: 'lieblingsroestung', label: 'Lieblingsröstung', type: 'select', options: ['Espresso', 'Filter', 'Entkoffeiniert'] },
       { key: 'zubereitung', label: 'Zubereitung', type: 'select', options: ['Siebträger', 'Handfilter', 'Vollautomat', 'French Press'] },
     ],
-    values: [['Öffnungszeiten Laden', 'Di–Sa 9–18 Uhr'], ['Versandkosten', '4,90 €, ab 40 € frei'], ['Rösttag', 'Jeden Donnerstag frisch geröstet']],
+    values: [['Öffnungszeiten Laden', 'Di–Sa 9–18 Uhr'], ['Versandkosten', '4,90 $, ab 40 $ frei'], ['Rösttag', 'Jeden Donnerstag frisch geröstet']],
     deals: [
       ['Kaffee-Abo Bürogemeinschaft Förde', 1440],
       ['Belieferung Café Kompass', 6200],

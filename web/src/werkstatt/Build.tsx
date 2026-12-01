@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, dt } from '../api';
+import { getLocale, useT } from '../i18n';
 import { Icon } from '../icons';
 import { Badge, Check, Field, Link, Modal, Spinner, Textarea, act, navigate, useLoad } from '../ui';
 import { NAMES, STATUS_TONE, openBuild, pendingBuild, refreshPlugins, usd } from './shared';
@@ -77,6 +78,7 @@ export function useBuild(id: string | undefined) {
 
 /** What the build is doing right now – with step names, updated by polling. */
 export function Progress({ b }: { b: Pick<Build, 'progress' | 'status'> }) {
+  const t = useT('panels');
   const p = b.progress;
   if (!p?.label || !['planning', 'building'].includes(b.status)) return null;
   const pct = p.total && p.total > 1 ? Math.round(((p.current ?? 0) / p.total) * 100) : 0;
@@ -84,7 +86,7 @@ export function Progress({ b }: { b: Pick<Build, 'progress' | 'status'> }) {
     <div className="wk-progress" role="status" aria-live="polite" data-tour="wk-progress">
       <div className="row" style={{ gap: 8, alignItems: 'center' }}>
         <Spinner /> <strong>{p.label}</strong>
-        {p.total && p.total > 1 ? <span className="muted small">{p.current} von {p.total}</span> : null}
+        {p.total && p.total > 1 ? <span className="muted small">{t('{current} von {total}', { current: p.current ?? 0, total: p.total })}</span> : null}
       </div>
       {pct > 0 && (
         <div className="wk-meter" aria-hidden>
@@ -106,11 +108,12 @@ export function LogView({ log }: { log: NonNullable<Build['log']> }) {
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'nearest' });
   }, [log.length]);
+  const loc = getLocale() === 'en' ? 'en-US' : 'de-DE';
   return (
     <div className="wk-log" data-tour="wk-log" role="log">
       {log.map((l, i) => (
         <div key={i} className={l.level === 'error' ? 'err' : ''}>
-          <span className="muted small">{new Date(l.at).toLocaleTimeString('de-DE')}</span> {l.text}
+          <span className="muted small">{new Date(l.at).toLocaleTimeString(loc)}</span> {l.text}
         </div>
       ))}
       <div ref={end} />
@@ -119,12 +122,16 @@ export function LogView({ log }: { log: NonNullable<Build['log']> }) {
 }
 
 function ManifestSummary({ m }: { m: any }) {
+  const t = useT('panels');
   const parts: string[] = [];
-  if (m.entries?.page) parts.push(`Seite im Menü: „${m.entries.page.title}“`);
-  for (const p of m.entries?.panels ?? []) parts.push(`Panel auf der ${p.on === 'contact' ? 'Kontakt' : 'Deal'}-Seite: „${p.title}“`);
-  for (const w of m.entries?.widgets ?? []) parts.push(`Dashboard-Widget: „${w.title}“`);
-  for (const a of m.entries?.actions ?? []) parts.push(`Automations-Schritt: „${a.label}“`);
-  for (const j of m.entries?.jobs ?? []) parts.push(`Geplanter Job: „${j.label}“ (${{ hourly: 'stündlich', daily: 'täglich', weekly: 'wöchentlich' }[j.every as 'daily']}${j.at ? ` um ${j.at}` : ''})`);
+  if (m.entries?.page) parts.push(t('Seite im Menü: „{title}“', { title: m.entries.page.title }));
+  for (const p of m.entries?.panels ?? []) parts.push(p.on === 'contact' ? t('Panel auf der Kontakt-Seite: „{title}“', { title: p.title }) : t('Panel auf der Deal-Seite: „{title}“', { title: p.title }));
+  for (const w of m.entries?.widgets ?? []) parts.push(t('Dashboard-Widget: „{title}“', { title: w.title }));
+  for (const a of m.entries?.actions ?? []) parts.push(t('Automations-Schritt: „{label}“', { label: a.label }));
+  for (const j of m.entries?.jobs ?? []) {
+    const every = { hourly: t('stündlich'), daily: t('täglich'), weekly: t('wöchentlich') }[j.every as 'daily'];
+    parts.push(t('Geplanter Job: „{label}“ ({every}{at})', { label: j.label, every, at: j.at ? ` ${t('um {time}', { time: j.at })}` : '' }));
+  }
   return (
     <div className="wk-manifest">
       <strong>{m.name}</strong>
@@ -132,7 +139,7 @@ function ManifestSummary({ m }: { m: any }) {
         {parts.map((x) => (
           <li key={x}>{x}</li>
         ))}
-        {m.server && <li>Server-Logik: {m.server.mode === 'script' ? 'Skript in der Sandbox' : 'deklarative Schritte (ohne Code)'}</li>}
+        {m.server && <li>{t('Server-Logik: {mode}', { mode: m.server.mode === 'script' ? t('Skript in der Sandbox') : t('deklarative Schritte (ohne Code)') })}</li>}
       </ul>
     </div>
   );
@@ -140,6 +147,7 @@ function ManifestSummary({ m }: { m: any }) {
 
 /** The plan: what gets created, which permissions it needs, what it costs – with the confirmation. */
 export function PlanView({ b, me, onChange }: { b: Build; me?: WerkstattMe; onChange: () => void }) {
+  const t = useT('panels');
   const plan = b.plan ?? {};
   const [ok, setOk] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -155,12 +163,12 @@ export function PlanView({ b, me, onChange }: { b: Build; me?: WerkstattMe; onCh
   return (
     <div className="wk-plan" data-tour="wk-plan">
       <div className="row" style={{ alignItems: 'baseline', gap: 8 }}>
-        <Badge tone={b.stage === 2 ? 'purple' : 'blue'}>{b.stage === 2 ? `Stufe 2 · ${NAMES.stage2}` : `Stufe 1 · ${NAMES.stage1}`}</Badge>
+        <Badge tone={b.stage === 2 ? 'purple' : 'blue'}>{b.stage === 2 ? t('Stufe 2 · {label}', { label: t(NAMES.stage2) }) : t('Stufe 1 · {label}', { label: t(NAMES.stage1) })}</Badge>
         <h3 style={{ margin: 0 }}>{plan.title ?? b.title}</h3>
       </div>
       <p>{plan.summary}</p>
       {plan.rationale && <p className="muted small">{plan.rationale}</p>}
-      <h4>Was gebaut wird</h4>
+      <h4>{t('Was gebaut wird')}</h4>
       {b.stage === 2 && plan.manifest ? (
         <ManifestSummary m={plan.manifest} />
       ) : (
@@ -168,7 +176,7 @@ export function PlanView({ b, me, onChange }: { b: Build; me?: WerkstattMe; onCh
           {(plan.steps ?? []).map((s: any, i: number) => (
             <li key={i}>
               {s.title}
-              {s.area && <span className="muted small"> · Bereich {label(s.area)}</span>}
+              {s.area && <span className="muted small"> · {t('Bereich {name}', { name: label(s.area) })}</span>}
             </li>
           ))}
         </ol>
@@ -180,47 +188,47 @@ export function PlanView({ b, me, onChange }: { b: Build; me?: WerkstattMe; onCh
           ))}
         </ul>
       )}
-      <h4>Berechtigungen</h4>
+      <h4>{t('Berechtigungen')}</h4>
       {b.stage === 2 ? (
         <ScopeList scopes={plan.scopes ?? []} />
       ) : (
         <p className="small">
-          {(plan.areas ?? []).length ? <>Legt Dinge in diesen Bereichen deines Sub-Accounts an: {(plan.areas as string[]).map(label).join(', ')}.</> : 'Keine besonderen Bereiche.'} Es läuft mit deinen Rechten, nur in diesem Sub-Account.
+          {(plan.areas ?? []).length ? t('Legt Dinge in diesen Bereichen deines Sub-Accounts an: {areas}.', { areas: (plan.areas as string[]).map(label).join(', ') }) : t('Keine besonderen Bereiche.')} {t('Es läuft mit deinen Rechten, nur in diesem Sub-Account.')}
         </p>
       )}
-      {(plan.missing_areas ?? []).length > 0 && <div className="card notice-card">Dir fehlt das Recht für: {(plan.missing_areas as string[]).map(label).join(', ')}. Ein Admin kann den Plan bestätigen.</div>}
+      {(plan.missing_areas ?? []).length > 0 && <div className="card notice-card">{t('Dir fehlt das Recht für: {areas}. Ein Admin kann den Plan bestätigen.', { areas: (plan.missing_areas as string[]).map(label).join(', ') })}</div>}
       {b.stage === 2 && plan.ai?.model && (
         <p className="wk-ai" data-tour="wk-plan-model">
-          Gebaut wird mit {plan.ai.model} · Denkstufe {plan.ai.effort?.label || 'nicht gesendet'}
+          {t('Gebaut wird mit {model} · Denkstufe {effort}', { model: plan.ai.model, effort: plan.ai.effort?.label || t('nicht gesendet') })}
           {plan.ai.effort?.note ? ` (${plan.ai.effort.note})` : ''}
         </p>
       )}
       {plan.model_gate && plan.model_gate.ok === false && me && <ModelGateNotice gate={{ ...me.model_gate, ok: false, message: plan.model_gate.message }} />}
-      <h4>Kosten</h4>
+      <h4>{t('Kosten')}</h4>
       {b.stage === 2 ? (
         <p className="small">
-          Geschätzt etwa <strong>{usd(plan.estimate?.typical_usd ?? 0)}</strong> KI-Kosten (höchstens {usd(plan.estimate?.max_usd ?? 0)} mit Korrekturrunden)
-          {me ? <> · Monatsbudget des Sub-Accounts: {usd(me.budget.used_usd)} von {usd(me.budget.limit_usd)} verbraucht</> : null}.
-          {tooBig && <strong style={{ color: 'var(--red)' }}> Das Budget reicht dafür nicht.</strong>}
+          {t('Geschätzt etwa')} <strong>{usd(plan.estimate?.typical_usd ?? 0)}</strong> {t('KI-Kosten (höchstens {max} mit Korrekturrunden)', { max: usd(plan.estimate?.max_usd ?? 0) })}
+          {me ? <> · {t('Monatsbudget des Sub-Accounts: {used} von {limit} verbraucht', { used: usd(me.budget.used_usd), limit: usd(me.budget.limit_usd) })}</> : null}.
+          {tooBig && <strong style={{ color: 'var(--red)' }}> {t('Das Budget reicht dafür nicht.')}</strong>}
         </p>
       ) : (
-        <p className="small">Der Bau selbst kostet keine KI – bisher {usd(b.cost_usd)} für die Analyse.</p>
+        <p className="small">{t('Der Bau selbst kostet keine KI – bisher {amount} für die Analyse.', { amount: usd(b.cost_usd) })}</p>
       )}
       {b.status === 'planned' && (
         <div className="wk-confirm">
-          <Check checked={ok} onChange={setOk} label="Ich habe gelesen, was gebaut wird und welche Berechtigungen es braucht." tour="wk-consent" />
-          {me?.needs_approval && <p className="muted small">Ein Admin muss den Bau danach noch freigeben.</p>}
+          <Check checked={ok} onChange={setOk} label={t('Ich habe gelesen, was gebaut wird und welche Berechtigungen es braucht.')} tour="wk-consent" />
+          {me?.needs_approval && <p className="muted small">{t('Ein Admin muss den Bau danach noch freigeben.')}</p>}
           <div className="actions">
             <button className="btn secondary" onClick={() => act(() => api.post(`/api/werkstatt/builds/${b.id}/cancel`)).then(onChange)}>
-              Verwerfen
+              {t('Verwerfen')}
             </button>
             {plan.model_gate?.ok === false && (
-              <button className="btn secondary" disabled={busy} title="Plant den Wunsch noch einmal, z. B. nachdem ein Spitzenmodell eingestellt wurde" onClick={() => act(() => api.post<{ id: string }>(`/api/werkstatt/builds/${b.id}/replan`)).then((r) => r && (navigate(`werkstatt/${r.id}`), onChange()))}>
-                Plan neu erstellen
+              <button className="btn secondary" disabled={busy} title={t('Plant den Wunsch noch einmal, z. B. nachdem ein Spitzenmodell eingestellt wurde')} onClick={() => act(() => api.post<{ id: string }>(`/api/werkstatt/builds/${b.id}/replan`)).then((r) => r && (navigate(`werkstatt/${r.id}`), onChange()))}>
+                {t('Plan neu erstellen')}
               </button>
             )}
             <button className="btn" data-tour="wk-confirm" disabled={!ok || busy || !!tooBig || plan.model_gate?.ok === false} onClick={confirm}>
-              <Icon name="hammer" size={14} /> {me?.needs_approval ? 'Zur Freigabe senden' : 'Jetzt bauen'}
+              <Icon name="hammer" size={14} /> {me?.needs_approval ? t('Zur Freigabe senden') : t('Jetzt bauen')}
             </button>
           </div>
         </div>
@@ -231,31 +239,32 @@ export function PlanView({ b, me, onChange }: { b: Build; me?: WerkstattMe; onCh
 
 /** Progress and result of a build (log, created items, links). */
 export function ResultView({ b, onChange }: { b: Build; onChange: () => void }) {
+  const t = useT('panels');
   const [busy, setBusy] = useState(false);
   return (
     <>
       <div className="row" style={{ gap: 8, alignItems: 'center' }}>
         <StatusBadge b={b} />
-        <span className="muted small">KI-Kosten bisher {usd(b.cost_usd)}</span>
+        <span className="muted small">{t('KI-Kosten bisher {amount}', { amount: usd(b.cost_usd) })}</span>
       </div>
       <Progress b={b} />
       <AiLine ai={b.ai} />
       <DiffList d={b.plan?.diff as DiffData | undefined} />
       {b.error && b.status !== 'planning' && <div className="card notice-card" style={{ whiteSpace: 'pre-wrap' }}>{b.error}</div>}
-      {b.status === 'awaiting_approval' && <div className="card notice-card">Wartet auf die Freigabe eines Admins. Du bekommst Bescheid, sobald es losgeht.</div>}
+      {b.status === 'awaiting_approval' && <div className="card notice-card">{t('Wartet auf die Freigabe eines Admins. Du bekommst Bescheid, sobald es losgeht.')}</div>}
       {(b.created ?? []).length > 0 && (
         <>
-          <h4>Angelegt</h4>
+          <h4>{t('Angelegt')}</h4>
           <ul className="wk-created">
             {b.created!.map((c, i) => (
               <li key={i} className={c.undone ? 'undone' : ''}>
-                {c.url && !c.undone ? <Link to={c.url}>{c.name}</Link> : c.name} <span className="muted small">· {BLOCK_LABEL[c.block] ?? c.block}{c.undone ? ' · rückgängig gemacht' : ''}</span>
+                {c.url && !c.undone ? <Link to={c.url}>{c.name}</Link> : c.name} <span className="muted small">· {t(BLOCK_LABEL[c.block] ?? c.block)}{c.undone ? ` · ${t('rückgängig gemacht')}` : ''}</span>
               </li>
             ))}
           </ul>
           {b.undoable && (
-            <button className="btn secondary small" disabled={busy} onClick={async () => (setBusy(true), await act(() => api.post(`/api/werkstatt/builds/${b.id}/undo`), 'Rückgängig gemacht'), setBusy(false), onChange())}>
-              <Icon name="undo" size={14} /> Alles rückgängig machen
+            <button className="btn secondary small" disabled={busy} onClick={async () => (setBusy(true), await act(() => api.post(`/api/werkstatt/builds/${b.id}/undo`), t('Rückgängig gemacht')), setBusy(false), onChange())}>
+              <Icon name="undo" size={14} /> {t('Alles rückgängig machen')}
             </button>
           )}
         </>
@@ -263,11 +272,11 @@ export function ResultView({ b, onChange }: { b: Build; onChange: () => void }) 
       {b.plugin_id && b.status === 'done' && (
         <p>
           <Link to={`werkstatt/plugins/${b.plugin_id}`} className="btn">
-            <Icon name="puzzle" size={14} /> Plugin ansehen
+            <Icon name="puzzle" size={14} /> {t('Plugin ansehen')}
           </Link>
         </p>
       )}
-      <h4>Protokoll</h4>
+      <h4>{t('Protokoll')}</h4>
       <LogView log={b.log ?? []} />
     </>
   );
@@ -275,6 +284,7 @@ export function ResultView({ b, onChange }: { b: Build; onChange: () => void }) 
 
 /** One screen for a build, whatever state it is in. */
 export function BuildView({ b, me, onChange }: { b: Build; me?: WerkstattMe; onChange: () => void }) {
+  const t = useT('panels');
   if (b.status === 'planning') {
     return (
       <>
@@ -282,10 +292,10 @@ export function BuildView({ b, me, onChange }: { b: Build; me?: WerkstattMe; onC
           <Progress b={b} />
         ) : (
           <div className="row" style={{ gap: 8 }}>
-            <Spinner /> <strong>Die KI analysiert deinen Wunsch …</strong>
+            <Spinner /> <strong>{t('Die KI analysiert deinen Wunsch …')}</strong>
           </div>
         )}
-        <p className="muted small">Das dauert meist eine halbe Minute. Du kannst das Fenster schließen – der Auftrag steht danach in der {NAMES.werkstatt}.</p>
+        <p className="muted small">{t('Das dauert meist eine halbe Minute. Du kannst das Fenster schließen – der Auftrag steht danach in der {werkstatt}.', { werkstatt: t(NAMES.werkstatt) })}</p>
         <LogView log={b.log ?? []} />
       </>
     );
@@ -324,6 +334,7 @@ export function BuildLayer() {
 }
 
 function BuildModal({ init, onClose }: { init: { wishId?: string; title?: string; text?: string }; onClose: () => void }) {
+  const t = useT('panels');
   const me = useWerkstattMe();
   const [text, setText] = useState(init.text ?? [init.title].filter(Boolean).join('\n'));
   const [id, setId] = useState<string>();
@@ -339,31 +350,31 @@ function BuildModal({ init, onClose }: { init: { wishId?: string; title?: string
   const m = me.data;
   return (
     <Modal
-      title={`${NAMES.build} – ${NAMES.werkstatt}`}
+      title={`${t(NAMES.build)} – ${t(NAMES.werkstatt)}`}
       wide
       onClose={onClose}
       footer={
         b ? (
           <>
             <button className="btn secondary" onClick={() => (onClose(), navigate(`werkstatt/${b.id}`))}>
-              In der {NAMES.werkstatt} öffnen
+              {t('In der {werkstatt} öffnen', { werkstatt: t(NAMES.werkstatt) })}
             </button>
             <button className="btn" onClick={onClose}>
-              Schließen
+              {t('Schließen')}
             </button>
           </>
         ) : (
           <button className="btn" data-tour="wk-start" disabled={busy || !m?.can_build || !!m?.ai_problem || !!m?.budget_problem || (!init.wishId && text.trim().length < 8)} onClick={start}>
-            <Icon name="hammer" size={14} /> Plan erstellen
+            <Icon name="hammer" size={14} /> {t('Plan erstellen')}
           </button>
         )
       }
     >
       {!b ? (
         <>
-          {init.wishId && <p className="muted small">Gebaut wird der Wunsch aus der Wunschliste – du kannst den Text unten ergänzen.</p>}
-          <Field label="Was soll gebaut werden?" hint="Ein bis zwei Sätze reichen: „Ich möchte …“. Die KI schlägt zuerst einen Plan vor – gebaut wird erst nach deiner Bestätigung.">
-            <Textarea value={text} onChange={setText} rows={5} placeholder="z. B. Ich möchte vor Geburtstagen meiner Kontakte erinnert werden." />
+          {init.wishId && <p className="muted small">{t('Gebaut wird der Wunsch aus der Wunschliste – du kannst den Text unten ergänzen.')}</p>}
+          <Field label={t('Was soll gebaut werden?')} hint={t('Ein bis zwei Sätze reichen: „Ich möchte …“. Die KI schlägt zuerst einen Plan vor – gebaut wird erst nach deiner Bestätigung.')}>
+            <Textarea value={text} onChange={setText} rows={5} placeholder={t('z. B. Ich möchte vor Geburtstagen meiner Kontakte erinnert werden.')} />
           </Field>
           {m && !m.can_build && <div className="card notice-card">{m.reason}</div>}
           {m?.can_build && m.ai_problem && (
@@ -373,9 +384,9 @@ function BuildModal({ init, onClose }: { init: { wishId?: string; title?: string
             </div>
           )}
           {m?.can_build && !m.ai_problem && m.budget_problem && <div className="card notice-card">{m.budget_problem}</div>}
-          {m?.can_build && !m.ai_problem && !m.budget_problem && <p className="muted small">KI: {m.ai.label} · {m.ai.model}{m.needs_approval ? ' · Ein Admin gibt den Bau nach deiner Bestätigung frei.' : ''}</p>}
+          {m?.can_build && !m.ai_problem && !m.budget_problem && <p className="muted small">{t('KI: {label} · {model}', { label: m.ai.label, model: m.ai.model })}{m.needs_approval ? ` · ${t('Ein Admin gibt den Bau nach deiner Bestätigung frei.')}` : ''}</p>}
           <p className="muted small">
-            Alles gilt nur für diesen Sub-Account. Ein Wunsch wird zuerst ein privates Plugin, das nur du siehst – später kann es für den Sub-Account, die ganze Agentur oder den {NAMES.marktplatz} freigegeben werden.
+            {t('Alles gilt nur für diesen Sub-Account. Ein Wunsch wird zuerst ein privates Plugin, das nur du siehst – später kann es für den Sub-Account, die ganze Agentur oder den {marktplatz} freigegeben werden.', { marktplatz: t(NAMES.marktplatz) })}
           </p>
         </>
       ) : (
@@ -389,6 +400,7 @@ function BuildModal({ init, onClose }: { init: { wishId?: string; title?: string
 
 /** On a wish: the „Bauen lassen“ button and the builds made for this wish. */
 export function WishBuilds({ wishId }: { wishId: string }) {
+  const t = useT('panels');
   const me = useWerkstattMe();
   const l = useLoad(() => api.get<Build[]>(`/api/werkstatt/wishes/${wishId}`).catch(() => [] as Build[]), [wishId]);
   const reload = l.reload;
@@ -403,14 +415,14 @@ export function WishBuilds({ wishId }: { wishId: string }) {
     <div className="card wk-wish" data-tour="wish-build">
       <div className="row" style={{ alignItems: 'center' }}>
         <div className="grow">
-          <h2 style={{ margin: 0 }}>{NAMES.build}</h2>
+          <h2 style={{ margin: 0 }}>{t(NAMES.build)}</h2>
           <p className="muted small" style={{ margin: '4px 0 0' }}>
-            Die KI schlägt einen Plan vor und baut ihn nach deiner Bestätigung – zuerst nur für dich.
+            {t('Die KI schlägt einen Plan vor und baut ihn nach deiner Bestätigung – zuerst nur für dich.')}
           </p>
         </div>
         {me.data.can_build && (
           <button className="btn" onClick={() => openBuild({ wishId })}>
-            <Icon name="hammer" size={14} /> {NAMES.build}
+            <Icon name="hammer" size={14} /> {t(NAMES.build)}
           </button>
         )}
       </div>
@@ -429,6 +441,7 @@ export function WishBuilds({ wishId }: { wishId: string }) {
 
 /** Done screen of a new wish: build it right away. */
 export function BuildHint({ wishId, onBefore }: { wishId: string; onBefore: () => void }) {
+  const t = useT('panels');
   const me = useWerkstattMe();
   if (!me.data?.can_build) return null;
   return (
@@ -440,7 +453,7 @@ export function BuildHint({ wishId, onBefore }: { wishId: string; onBefore: () =
         openBuild({ wishId });
       }}
     >
-      <Icon name="hammer" size={14} /> {NAMES.build}
+      <Icon name="hammer" size={14} /> {t(NAMES.build)}
     </button>
   );
 }

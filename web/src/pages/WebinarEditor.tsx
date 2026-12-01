@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
+import { useT } from '../i18n';
 import { Badge, Empty, PageHead, Spinner, Tabs, act, navigate, useLoad } from '../ui';
 import { setIn } from './WebinarKit';
 import { RemindersTab, RoomTab } from './WebinarRoomTab';
@@ -9,19 +10,22 @@ import { BasicsTab, RegistrationTab, ScheduleTab } from './WebinarTabs';
 /** The webinar editor: one form over six tabs, saved as a whole (the server validates everything and says what is wrong). */
 
 /** The tabs (the academy finds their `data-tour="tab-…"` keys from this list). */
-const TABS: [string, string][] = [
-  ['basics', 'Grunddaten'],
-  ['schedule', 'Termine'],
-  ['registration', 'Anmeldung'],
-  ['room', 'Raum & Angebot'],
-  ['reminders', 'Erinnerungen'],
-  ['stats', 'Auswertung'],
+type T = ReturnType<typeof useT>;
+const getTabs = (t: T): [string, string][] => [
+  ['basics', t('Grunddaten')],
+  ['schedule', t('Termine')],
+  ['registration', t('Anmeldung')],
+  ['room', t('Raum & Angebot')],
+  ['reminders', t('Erinnerungen')],
+  ['stats', t('Auswertung')],
 ];
 
 const FIELDS = ['title', 'slug', 'description', 'presenter_name', 'presenter_photo', 'video', 'duration_s', 'schedule', 'settings'] as const;
 const pick = (w: any) => Object.fromEntries(FIELDS.map((k) => [k, w[k]]));
 
 export function WebinarEditor({ id, tab = 'basics' }: { id: string; tab?: string }) {
+  const t = useT('panels');
+  const tabs = getTabs(t);
   const { data, error, loading } = useLoad(() => api.get(`/api/webinars/${id}`), [id]);
   const [w, setW] = useState<any>(null);
   const [form, setForm] = useState<any>(null);
@@ -55,7 +59,7 @@ export function WebinarEditor({ id, tab = 'basics' }: { id: string; tab?: string
     setForm(pick(fresh));
     setSaved(pick(fresh));
   };
-  const save = async (extra: Record<string, unknown> = {}, ok = 'Gespeichert') => {
+  const save = async (extra: Record<string, unknown> = {}, ok = t('Gespeichert')) => {
     setBusy(true);
     const r = await act(() => api.patch(`/api/webinars/${id}`, { ...(extra.status === 'draft' ? {} : form), ...extra }), ok);
     setBusy(false);
@@ -75,41 +79,41 @@ export function WebinarEditor({ id, tab = 'basics' }: { id: string; tab?: string
   return (
     <>
       <PageHead
-        title={form.title || 'Webinar'}
+        title={form.title || t('Webinar')}
         sub={
           <>
-            <Badge tone={published ? 'green' : 'gray'}>{published ? 'Veröffentlicht' : 'Entwurf'}</Badge> <a href={w.urls.page} target="_blank" rel="noreferrer">{w.urls.page}</a>
+            <Badge tone={published ? 'green' : 'gray'}>{published ? t('Veröffentlicht') : t('Entwurf')}</Badge> <a href={w.urls.page} target="_blank" rel="noreferrer">{w.urls.page}</a>
           </>
         }
       >
         <button className="btn secondary" onClick={() => navigate('webinars')}>
-          ← Alle Webinare
+          {t('← Alle Webinare')}
         </button>
         <button className="btn secondary" data-tour="webinar-save" disabled={!dirty || busy} onClick={() => save()}>
-          {dirty ? 'Speichern' : 'Gespeichert ✓'}
+          {dirty ? t('Speichern') : t('Gespeichert ✓')}
         </button>
         {published ? (
-          <button className="btn secondary" disabled={busy} onClick={() => save({ status: 'draft' }, 'Zurück im Entwurf – die Seite ist nicht mehr erreichbar')}>
-            Zurück zum Entwurf
+          <button className="btn secondary" disabled={busy} onClick={() => save({ status: 'draft' }, t('Zurück im Entwurf – die Seite ist nicht mehr erreichbar'))}>
+            {t('Zurück zum Entwurf')}
           </button>
         ) : (
-          <button className="btn" data-tour="webinar-publish" disabled={busy} onClick={() => save({ status: 'published' }, 'Veröffentlicht')}>
-            Veröffentlichen
+          <button className="btn" data-tour="webinar-publish" disabled={busy} onClick={() => save({ status: 'published' }, t('Veröffentlicht'))}>
+            {t('Veröffentlichen')}
           </button>
         )}
       </PageHead>
       {!published && w.problems?.length > 0 && (
         <div className="wb-callout" role="note">
-          <b>Zum Veröffentlichen fehlt noch:</b>
+          <b>{t('Zum Veröffentlichen fehlt noch:')}</b>
           <ul>
             {w.problems.map((p: string) => (
               <li key={p}>{p}</li>
             ))}
           </ul>
-          <span className="muted small">Das Video und die Termine speicherst du in den Tabs „Grunddaten“ und „Termine“.</span>
+          <span className="muted small">{t('Das Video und die Termine speicherst du in den Tabs „Grunddaten“ und „Termine“.')}</span>
         </div>
       )}
-      <Tabs tabs={TABS} value={tab} onChange={(t) => navigate(`webinars/${id}/${t}`)} />
+      <Tabs tabs={tabs} value={tab} onChange={(next) => navigate(`webinars/${id}/${next}`)} />
       <div className="wb-tab">
         {tab === 'basics' && <BasicsTab {...props} reload={reloadVideo} />}
         {tab === 'schedule' && <ScheduleTab {...props} />}
@@ -117,13 +121,13 @@ export function WebinarEditor({ id, tab = 'basics' }: { id: string; tab?: string
         {tab === 'room' && <RoomTab {...props} />}
         {tab === 'reminders' && <RemindersTab {...props} />}
         {tab === 'stats' && <StatsTab {...props} />}
-        {!TABS.some(([k]) => k === tab) && <Empty>Diesen Reiter gibt es nicht.</Empty>}
+        {!tabs.some(([k]) => k === tab) && <Empty>{t('Diesen Reiter gibt es nicht.')}</Empty>}
       </div>
       {dirty && tab !== 'stats' && (
         <div className="wb-savebar" role="status">
-          <span>Ungespeicherte Änderungen</span>
+          <span>{t('Ungespeicherte Änderungen')}</span>
           <button className="btn" disabled={busy} onClick={() => save()}>
-            Speichern
+            {t('Speichern')}
           </button>
         </div>
       )}

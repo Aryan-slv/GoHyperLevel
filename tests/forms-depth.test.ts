@@ -194,7 +194,7 @@ describe('logic jumps', () => {
 describe('scoring, calculators and endings', () => {
   it('scores the lead template and routes by score', async () => {
     const lead = (await t.api.post('/api/forms/templates/lead-qualifizierung/use', {})).data;
-    const full = { team: '6 bis 20', budget: '1.000 bis 5.000 €', start: 'Sofort', entscheider: 'Ja, allein', first_name: 'Hanna', email: 'hanna@example.de', consent: 'ja' };
+    const full = { team: '6 bis 20', budget: '1.000 bis 5.000 $', start: 'Sofort', entscheider: 'Ja, allein', first_name: 'Hanna', email: 'hanna@example.de', consent: 'ja' };
     const r = await submit(lead.id, full);
     expect(r.status).toBe(200);
     expect(r.data.result).toMatchObject({ title: 'Das passt sehr gut!', text: expect.stringContaining('10 von 12 Punkten') });
@@ -211,7 +211,7 @@ describe('scoring, calculators and endings', () => {
     await settle();
     expect((await t.api.get('/api/contacts?q=kalle')).data.contacts[0].tags).toContain('lead:kalt');
     // required answers of the path still count
-    expect((await submit(lead.id, { budget: 'Bis 1.000 €', first_name: 'X', email: 'x@example.de', consent: 'ja' })).data.error).toMatch(/Bitte „/);
+    expect((await submit(lead.id, { budget: 'Bis 1.000 $', first_name: 'X', email: 'x@example.de', consent: 'ja' })).data.error).toMatch(/Bitte „/);
   });
 
   it('computes calculator fields on the server (a forged value is ignored) and can show the result', async () => {
@@ -219,7 +219,7 @@ describe('scoring, calculators and endings', () => {
     const r = await submit(maler.id, { flaeche: '85', fenster: '4', decke: 'Ja', richtpreis: '1', first_name: 'Rita', email: 'rita@example.de', consent: 'ja' });
     expect(r.status).toBe(200);
     const [row] = await subs(maler.id);
-    expect(row.data['Dein Richtpreis (netto, ohne Gewähr)']).toBe('1.545,00 €');
+    expect(row.data['Dein Richtpreis (netto, ohne Gewähr)']).toBe('1.545,00 $');
     // no points, no ending: nothing extra is returned
     expect(r.data.result).toBeUndefined();
     const f = await mk(

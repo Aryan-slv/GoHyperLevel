@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Bot, Check, ChevronDown, ChevronRight, CircleX, Clock, History, LoaderCircle, Lock, Maximize2, Mic, MicOff, Minimize2, Paperclip, Plus, Send, ShieldAlert, Square, Trash2, Undo2, Volume2, VolumeX, X } from 'lucide-react';
 import { ago, api } from '../api';
 import { useSession } from '../session';
@@ -10,6 +11,7 @@ import { AgentMarkdown } from './markdown';
 import { fileToBase64, streamPost, type AgentEvent } from './stream';
 import { canRecord, micError, onPlaying, speak, speakableText, startRecording, stopSpeaking, transcribe, type RecordingHandle } from './voice';
 import './agent.css';
+const { OppPeek } = lazyPages(() => import('../pages/Opportunities'), 'OppPeek');
 import { useT } from '../i18n';
 import { useCompanion } from '../companion/store';
 import { A2uiView } from '../a2ui/A2uiView';
@@ -351,6 +353,10 @@ export function AgentPanel() {
   const routeStr = useMemo(() => currentRoute(), [route.join('/'), typeof location !== 'undefined' ? location.search : '']);
   const [open, setOpen] = useState(() => store.get('pghl.agent.open') === '1');
   const [full, setFull] = useState(false);
+  // An opportunity linked in an answer opens beside the chat; going to another page closes it.
+  const [peek, setPeek] = useState('');
+  const path = useRoute().join('/');
+  useEffect(() => setPeek(''), [path, open]);
   const [boot, setBoot] = useState<any>(null);
   const [agentId, setAgentId] = useState<string | null>(() => store.get(`pghl.agent.id.${session.locationId}`) || null);
   const [modelId, setModelId] = useState('');
@@ -425,7 +431,9 @@ export function AgentPanel() {
 
   const agents: any[] = boot?.agents ?? [];
   const agent = (agentId && agents.find((a) => a.id === agentId)) || boot?.default_agent;
-  const starters: string[] = agent?.starters?.length ? agent.starters : (boot?.default_agent?.starters ?? []);
+  // An agent's own questions stay as written; the built-in ones are translated (a click sends what is shown).
+  // The built-in agent is the one without an id.
+  const starters: string[] = agent?.id && agent.starters?.length ? agent.starters : (boot?.default_agent?.starters ?? []).map((q: string) => t(q));
   const noModel = boot && !boot.error && !boot.connection && !(boot.models ?? []).length && !boot.bridge?.paired;
 
   const reset = () => {
@@ -723,6 +731,16 @@ export function AgentPanel() {
   })();
 
   if (!open) return null;
+  const openBeside = (e: MouseEvent) => {
+    if (e.metaKey || e.ctrlKey) return;
+    const href = (e.target as HTMLElement).closest?.('a.agent-link')?.getAttribute('href') ?? '';
+    const id = /\/opportunities(?:\/|\?(?:[^#]*&)?deal=)([A-Za-z0-9_-]+)/.exec(href)?.[1];
+    if (!id) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setFull(false);
+    setPeek(id);
+  };
   const onNavigate = (to: string) => {
     navigate(to);
     if (window.innerWidth < 700) setOpen(false);
@@ -730,6 +748,13 @@ export function AgentPanel() {
 
   return (
     <aside ref={panelRef} className={`agent-panel${full ? ' full' : ''}`} data-tour="agent-panel" aria-label={agent?.name ?? t('KI-Agent')}>
+      {peek &&
+        createPortal(
+          <Suspense fallback={null}>
+            <OppPeek id={peek} onClose={() => setPeek('')} />
+          </Suspense>,
+          document.body,
+        )}
       <header className="agent-head">
         <div className="agent-who">
           <span className="agent-avatar" style={agent?.color ? { background: agent.color } : undefined}>
@@ -790,7 +815,7 @@ export function AgentPanel() {
           </button>
         </div>
       )}
-      <div className="agent-body" ref={bodyRef}>
+      <div className="agent-body" onClickCapture={openBeside} ref={bodyRef}>
         {view === 'history' ? (
           <div className="agent-history">
             <div className="agent-label">{t('Deine Unterhaltungen')}</div>

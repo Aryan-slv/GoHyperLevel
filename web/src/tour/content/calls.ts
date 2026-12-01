@@ -5,7 +5,7 @@ export const CALLS_TOURS: Tour[] = [
   {
     id: 'telephone-menu',
     title: 'Telefonmenü, Zeitpläne und Warteschlangen',
-    summary: 'Anrufer mit einer Ansage begrüßen, per Taste verteilen, Öffnungszeiten und Feiertage beachten, in Gruppen und Warteschlangen klingeln lassen – und den Ablauf vorab testen.',
+    summary: 'Anrufer mit einer Ansage begrüßen, per Taste verSplit, Öffnungszeiten und Feiertage beachten, in Gruppen und Warteschlangen klingeln lassen – und den Ablauf vorab testen.',
     icon: 'phone',
     group: 'settings',
     perm: 'settings',

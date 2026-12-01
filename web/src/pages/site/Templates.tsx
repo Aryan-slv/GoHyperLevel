@@ -73,8 +73,13 @@ export function TemplateGallery({ onClose, onApplied }: { onClose: () => void; o
 
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return (list.data?.templates ?? []).filter((x) => (!cat || x.category === cat) && (!kind || x.kind === kind) && (!s || `${x.name} ${x.description} ${x.tags.join(' ')} ${x.category}`.toLowerCase().includes(s)));
-  }, [list.data, cat, kind, q]);
+    return (list.data?.templates ?? []).filter(
+      (x) =>
+        (!cat || x.category === cat) &&
+        (!kind || x.kind === kind) &&
+        (!s || `${x.name} ${t(x.name)} ${x.description} ${t(x.description)} ${x.tags.join(' ')} ${x.category} ${t(x.category)}`.toLowerCase().includes(s)),
+    );
+  }, [list.data, cat, kind, q, t]);
 
   if (done)
     return (
@@ -109,7 +114,7 @@ export function TemplateGallery({ onClose, onApplied }: { onClose: () => void; o
     );
 
   return (
-    <Modal title={pick ? t('Vorlage: {name}', { name: pick.name }) : t('Vorlagen')} wide className="tpl-modal" onClose={onClose}>
+    <Modal title={pick ? t('Vorlage: {name}', { name: t(pick.name) }) : t('Vorlagen')} wide className="tpl-modal" onClose={onClose}>
       {pick ? (
         <Detail tpl={pick} onBack={() => setPick(null)} onDone={setDone} />
       ) : (
@@ -124,7 +129,7 @@ export function TemplateGallery({ onClose, onApplied }: { onClose: () => void; o
             </button>
             {(list.data?.categories ?? []).map((c) => (
               <button key={c} className={`btn small ${cat === c ? '' : 'secondary'}`} onClick={() => setCat(c === cat ? '' : c)}>
-                {c}
+                {t(c)}
               </button>
             ))}
           </div>
@@ -133,11 +138,11 @@ export function TemplateGallery({ onClose, onApplied }: { onClose: () => void; o
           ) : shown.length ? (
             <div className="tpl-grid">
               {shown.map((x) => (
-                <button key={x.id} className="tpl-card" onClick={() => setPick(x)} aria-label={t('Vorlage {name} ansehen', { name: x.name })}>
+                <button key={x.id} className="tpl-card" onClick={() => setPick(x)} aria-label={t('Vorlage {name} ansehen', { name: t(x.name) })}>
                   <Thumb id={x.id} />
                   <span className="tpl-info">
-                    <b>{x.name}</b>
-                    <span className="muted small">{x.description}</span>
+                    <b>{t(x.name)}</b>
+                    <span className="muted small">{t(x.description)}</span>
                     <span className="tpl-meta small">
                       <Badge tone={x.kind === 'website' ? 'blue' : 'purple'}>{x.kind === 'website' ? t('Website') : t('Funnel')}</Badge>
                       <span className="muted">{t.plural(x.pages.length, { other: '{n} Seiten' })}</span>
@@ -207,7 +212,7 @@ function Detail({ tpl, onBack, onDone }: { tpl: Meta; onBack: () => void; onDone
           <div className="tabs" style={{ margin: 0 }} role="group" aria-label={t('Seite der Vorlage')}>
             {tpl.pages.map((p) => (
               <button key={p.slug} className={p.slug === page ? 'on' : ''} onClick={() => setPage(p.slug)} aria-pressed={p.slug === page}>
-                {p.name}
+                {t(p.name)}
               </button>
             ))}
           </div>
@@ -220,15 +225,15 @@ function Detail({ tpl, onBack, onDone }: { tpl: Meta; onBack: () => void; onDone
           </button>
         </div>
         <div className="se-frame-wrap tpl-frame-wrap">
-          <iframe className="preview-frame se-frame" style={{ width: phone ? 390 : '100%' }} title={t('Vorschau {name}', { name: tpl.name })} sandbox="allow-scripts" srcDoc={html} />
+          <iframe className="preview-frame se-frame" style={{ width: phone ? 390 : '100%' }} title={t('Vorschau {name}', { name: t(tpl.name) })} sandbox="allow-scripts" srcDoc={html} />
         </div>
       </div>
 
       <div className="tpl-side card">
-        <h3>{tpl.name}</h3>
-        <p className="muted small">{tpl.description}</p>
+        <h3>{t(tpl.name)}</h3>
+        <p className="muted small">{t(tpl.description)}</p>
         <p>
-          <Badge tone={tpl.kind === 'website' ? 'blue' : 'purple'}>{tpl.kind === 'website' ? t('Website') : t('Funnel')}</Badge> <span className="muted small">{tpl.category}</span>
+          <Badge tone={tpl.kind === 'website' ? 'blue' : 'purple'}>{tpl.kind === 'website' ? t('Website') : t('Funnel')}</Badge> <span className="muted small">{t(tpl.category)}</span>
         </p>
         <Field label={t('Name deiner Website')}>
           <Input value={name} onChange={setName} placeholder={t('z. B. Müller Coaching')} autoFocus />

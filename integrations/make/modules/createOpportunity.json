@@ -71,7 +71,7 @@
     },
     {
       "name": "value",
-      "label": "Wert (€)",
+      "label": "Wert ($)",
       "required": false,
       "type": "number"
     },

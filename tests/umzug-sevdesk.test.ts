@@ -36,10 +36,10 @@ describe('sevDesk: pure parts', () => {
   });
   it('turns a document into a history entry, with the status words of sevDesk – and nothing for drafts', () => {
     const a = sevdeskDocument(KIND.inv as any, fake.invoices[2])!;
-    expect(nb(a.summary)).toBe('Rechnung RE-3 · 59,50 € · offen · aus sevDesk');
+    expect(nb(a.summary)).toBe('Rechnung RE-3 · 59,50 $ · offen · aus sevDesk');
     expect(a.data).toMatchObject({ number: 'RE-3', date: '2024-02-29', due: '2024-03-14', total: 59.5, open: 59.5, status: 'offen' });
     expect(sevdeskDocument(KIND.inv as any, fake.invoices[1])).toBeUndefined();
-    expect(nb(sevdeskDocument(KIND.inv as any, fake.invoices[3])!.summary)).toBe('Stornorechnung RE-4 · 1.190,00 € · teilweise bezahlt · aus sevDesk');
+    expect(nb(sevdeskDocument(KIND.inv as any, fake.invoices[3])!.summary)).toBe('Stornorechnung RE-4 · 1.190,00 $ · teilweise bezahlt · aus sevDesk');
     expect(sevdeskDocument(KIND.inv as any, fake.invoices[0])!.data?.open).toBeNull();
   });
 });
@@ -89,13 +89,13 @@ describe('sevDesk: import', () => {
 
   it('files the documents in the history of their contact, not as invoices', () => {
     expect(docs('info@muster.example.com').map((d: any) => d.summary)).toEqual([
-      'Rechnung RE-1 · 1.190,00 € · bezahlt · aus sevDesk',
-      'Gutschrift GU-1 · 100,00 € · offen · aus sevDesk',
-      'Angebot AN-1 · 500,00 € · angenommen · aus sevDesk',
-      'Lieferschein LI-1 · 0,00 € · versendet · aus sevDesk',
+      'Rechnung RE-1 · 1.190,00 $ · bezahlt · aus sevDesk',
+      'Gutschrift GU-1 · 100,00 $ · offen · aus sevDesk',
+      'Angebot AN-1 · 500,00 $ · angenommen · aus sevDesk',
+      'Lieferschein LI-1 · 0,00 $ · versendet · aus sevDesk',
     ]);
-    expect(docs('anna@muster.example.com').map((d: any) => d.summary)).toEqual(['Rechnung RE-3 · 59,50 € · offen · aus sevDesk']);
-    expect(docs('ben@example.com').map((d: any) => d.summary)).toEqual(['Stornorechnung RE-4 · 1.190,00 € · teilweise bezahlt · aus sevDesk']);
+    expect(docs('anna@muster.example.com').map((d: any) => d.summary)).toEqual(['Rechnung RE-3 · 59,50 $ · offen · aus sevDesk']);
+    expect(docs('ben@example.com').map((d: any) => d.summary)).toEqual(['Stornorechnung RE-4 · 1.190,00 $ · teilweise bezahlt · aus sevDesk']);
     expect(h.count('invoices')).toBe(0);
     // the draft and the invoice of an unknown contact are not written
     expect(h.lines(imported).activities).toMatchObject({ created: 6, skipped: 1 });

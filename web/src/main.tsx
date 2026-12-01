@@ -12,6 +12,7 @@ import { Deferred, Later, PageSuspense, lazyPages, preload, whenIdle } from './l
 import { Dashboard } from './pages/Dashboard';
 const { Contacts, ContactDetail } = lazyPages(() => import('./pages/Contacts'), 'Contacts', 'ContactDetail');
 const { Opportunities } = lazyPages(() => import('./pages/Opportunities'), 'Opportunities');
+const { LandComps } = lazyPages(() => import('./pages/LandComps'), 'LandComps');
 const { Sales } = lazyPages(() => import('./pages/Sales'), 'Sales');
 const { Calendars } = lazyPages(() => import('./pages/Calendars'), 'Calendars');
 const { Conversations } = lazyPages(() => import('./pages/Conversations'), 'Conversations');
@@ -149,6 +150,7 @@ const NAV: (['group', string] | NavItem)[] = [
   ['objects', 'objects', 'Objekte', 'contacts'],
   ['opportunities', 'opportunities', 'Opportunities', 'opportunities'],
   ['sales', 'trophy', 'Vertrieb', 'opportunities'],
+  ['land-comps', 'location', 'Land Comps', 'opportunities'],
   ['tasks', 'tasks', 'Aufgaben', 'tasks'],
   ['pm', 'gantt', 'Projektplanung', 'tasks'],
   ['time', 'schedule', 'Zeiterfassung', 'tasks'],
@@ -216,7 +218,7 @@ const NAV_CHILDREN: Record<string, ComponentType<{ cur: string[] }>> = { objects
 /** Route → its page, to load the chunk ahead of the click (hover, idle). Page() below renders them. */
 const ROUTE_PAGES: Record<string, unknown[]> = {
   agency: [Agency], dashboard: [Dashboard], boards: [Boards], workspace: [Workspace], reports: [Reports], project: [Project], conversations: [Conversations], calls: [Calls], calendars: [Calendars],
-  contacts: [Contacts, ContactDetail], companies: [Companies], objects: [ObjectsPage], opportunities: [Opportunities], sales: [Sales], tasks: [Tasks], pm: [Pm], time: [PmTime], profit: [PmProfit], tickets: [Tickets],
+  contacts: [Contacts, ContactDetail], companies: [Companies], objects: [ObjectsPage], opportunities: [Opportunities], 'land-comps': [LandComps], sales: [Sales], tasks: [Tasks], pm: [Pm], time: [PmTime], profit: [PmProfit], tickets: [Tickets],
   'help-center': [KnowledgeBase], surveys: [Surveys], campaigns: [Campaigns], workflows: [Workflows], social: [Social], 'video-studio': [VideoStudio],
   'ki-studio': [KiStudio], 'ai-studio': [AiStudio], attribution: [Attribution], ads: [AdsManager], 'lead-scoring': [LeadScoring], funnels: [Funnels], forms: [Forms], courses: [Courses],
   community: [Community], invoices: [Invoices], contracts: [Contracts], products: [Products], affiliates: [Affiliates], calc: [Calc], webinars: [Webinars], reviews: [Reviews], 'payment-plans': [PaymentPlans], dunning: [Dunning], sepa: [Sepa], shop: [Shop], 'gift-cards': [GiftCards], quizzes: [Quizzes], 'comment-dm': [CommentDm],
@@ -307,6 +309,8 @@ function Page({ route, session }: { route: string[]; session: Session }) {
       return <LeadScoring />;
     case 'opportunities':
       return <Opportunities />;
+    case 'land-comps':
+      return <LandComps id={id} />;
     case 'sales':
       return <Sales tab={id} />;
     case 'calls':
@@ -606,6 +610,8 @@ function App() {
 initViewport();
 registerPwa();
 resumeFocus();
+// Loaded on its own, so the first download stays within its budget.
+void import('./i18n/auto-en').then((m) => m.startAutoEnglish());
 createRoot(document.getElementById('root')!).render(
   <RootBoundary>
     {/* Texts of a language that are still loading (e.g. the login page after signing out in English): the start spinner. */}

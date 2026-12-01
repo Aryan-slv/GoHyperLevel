@@ -286,7 +286,7 @@ fun SettingsScreen(s: SettingsState, a: SettingsActions) {
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            SettingRow(R.drawable.ic_bug_report, "Diagnose senden", "Schickt diese Angaben als Meldung an das Team (oder zum Teilen)", onClick = a::sendDiagnostics)
+            SettingRow(R.drawable.ic_bug_report, "Diagnose senden", "Schickt diese Angaben als Meldung an das Team (oder zum Split)", onClick = a::sendDiagnostics)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             SettingRow(R.drawable.ic_refresh, "App zurücksetzen (Web-Daten)", "Löscht Cache, Offline-Daten und die Web-Anmeldung dieser App", onClick = { confirmReset = true }, tint = MaterialTheme.colorScheme.error)
         }

@@ -202,7 +202,7 @@ private fun AppMenuSheet(onDismiss: () -> Unit, onAction: (MenuAction) -> Unit) 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             MenuRow(R.drawable.ic_home, "Startseite") { onAction(MenuAction.HOME) }
             MenuRow(R.drawable.ic_refresh, "Neu laden") { onAction(MenuAction.RELOAD) }
-            MenuRow(R.drawable.ic_share, "Link teilen") { onAction(MenuAction.SHARE) }
+            MenuRow(R.drawable.ic_share, "Link Split") { onAction(MenuAction.SHARE) }
             MenuRow(R.drawable.ic_open_in_new, "Im Browser öffnen") { onAction(MenuAction.BROWSER) }
             MenuRow(R.drawable.ic_bug_report, "Fehler melden") { onAction(MenuAction.REPORT) }
             MenuRow(R.drawable.ic_settings, "App-Einstellungen") { onAction(MenuAction.SETTINGS) }

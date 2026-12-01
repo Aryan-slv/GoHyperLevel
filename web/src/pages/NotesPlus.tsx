@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, dt, name } from '../api';
 import { Icon } from '../icons';
 import { useT } from '../i18n';
@@ -84,6 +84,10 @@ export function NotesPanel({ contactId, onChanged }: { contactId: string; onChan
   const qs = new URLSearchParams({ ...(everywhere && q ? {} : { contact_id: contactId }), ...(q ? { q } : {}) }).toString();
   const notes = useLoad(() => api.get<Note[]>(`/api/notes?${qs}`), [qs]);
   const done = () => (notes.reload(), onChanged?.());
+  // Contacts that came from GoHighLevel get their notes the first time they are looked at.
+  useEffect(() => {
+    api.post<{ added: number }>(`/api/contacts/${contactId}/ghl-notes`).then((r) => r.added && done()).catch(() => undefined);
+  }, [contactId]);
   const patch = (n: Note, body: Record<string, unknown>) => act(() => api.patch(`/api/notes/${n.id}`, body)).then((r) => (r && done(), r));
   return (
     <div className="notes-plus" data-tour="contact-notes">

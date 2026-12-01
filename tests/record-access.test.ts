@@ -214,6 +214,8 @@ describe('record access – own only', () => {
     expect(viaDeal.status).toBe(409);
     const task = await r.alice('POST', '/api/tasks', { title: 'Meine' });
     expect(task.data.assigned_to).toBe(r.ids.alice);
+    // A contact with opportunities cannot be deleted: the deal goes first.
+    await r.admin('DELETE', `/api/opportunities/${deal.data.id}`);
     await r.admin('DELETE', `/api/contacts/${made.data.id}`);
   });
 });

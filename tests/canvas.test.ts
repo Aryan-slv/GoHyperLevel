@@ -144,7 +144,7 @@ describe('canvas SVG export escaping', () => {
   });
 
   it('has stroke glyphs for German text', () => {
-    for (const ch of 'AZaz09äöüÄÖÜß€?!.,-') expect(glyph(ch), ch).not.toBeNull();
+    for (const ch of 'AZaz09äöüÄÖÜß$?!.,-') expect(glyph(ch), ch).not.toBeNull();
   });
 });
 
@@ -540,7 +540,7 @@ describe('canvas API', () => {
   });
 
   it('turns sticky notes into tasks/deals, workflows into diagrams and frames into funnel pages', async () => {
-    const b = (await admin('POST', '/api/canvas', { name: 'Integration', elements: [{ id: 's1', type: 'sticky', text: 'Angebot nachfassen\nbis Freitag' }, { id: 's2', type: 'sticky', text: 'Webshop-Relaunch 8.000 €' }] })).data;
+    const b = (await admin('POST', '/api/canvas', { name: 'Integration', elements: [{ id: 's1', type: 'sticky', text: 'Angebot nachfassen\nbis Freitag' }, { id: 's2', type: 'sticky', text: 'Webshop-Relaunch 8.000 $' }] })).data;
     const task = await admin('POST', `/api/canvas/${b.id}/convert`, { element_ids: ['s1'], to: 'task' });
     expect(task.status).toBe(200);
     expect(task.data.created[0]).toMatchObject({ kind: 'task', title: 'Angebot nachfassen' });
@@ -554,7 +554,7 @@ describe('canvas API', () => {
     const deal = await admin('POST', `/api/canvas/${b.id}/convert`, { element_ids: ['s2'], to: 'deal', pipeline_id: pipe.id, create_contact: true });
     expect(deal.status).toBe(200);
     const opps = (await admin('GET', `/api/opportunities?pipeline_id=${pipe.id}`)).data;
-    expect((Array.isArray(opps) ? opps : opps.opportunities).find((o: any) => o.name === 'Webshop-Relaunch 8.000 €')?.value).toBe(8000);
+    expect((Array.isArray(opps) ? opps : opps.opportunities).find((o: any) => o.name === 'Webshop-Relaunch 8.000 $')?.value).toBe(8000);
     // the member without the opportunities area can't create deals through the canvas
     const own = (await member('POST', '/api/canvas', { name: 'M', elements: [{ id: 'x1', type: 'sticky', text: 'Deal' }] })).data;
     expect((await member('POST', `/api/canvas/${own.id}/convert`, { element_ids: ['x1'], to: 'deal', pipeline_id: pipe.id, create_contact: true })).status).toBe(403);

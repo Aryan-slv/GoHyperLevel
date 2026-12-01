@@ -157,7 +157,7 @@ export async function seedOffice(k: Kit) {
         kind,
         name,
         rows: Array.isArray(content) ? content : [
-          ['Position', 'Menge', 'Einzelpreis (€)', 'Summe (€)'],
+          ['Position', 'Menge', 'Einzelpreis ($)', 'Summe ($)'],
           ['Material', 12, 18.5, 222],
           ['Arbeitszeit (Std.)', 16, 78, 1248],
           ['Anfahrt', 3, 39, 117],

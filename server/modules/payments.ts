@@ -393,7 +393,7 @@ async function sendInvoiceNow(app: App, locationId: string, inv0: Inv, opts: Sen
   if (!isQuote && !inv.finalised_at) inv = (await finaliseChecked(app, locationId, inv.id, { actor, adopt: inv.status !== 'draft' })).invoice;
   const doc = docTitle(inv as any);
   const url = `${app.baseUrl()}/i/${inv.public_token}`;
-  // A credit note is stored with negative amounts; the mail says "deine Gutschrift … über 11,90 €", not "über -11,90 €".
+  // A credit note is stored with negative amounts; the mail says "deine Gutschrift … über 11,90 $", not "über -11,90 $".
   const shown = inv.kind === 'credit_note' ? Math.abs(inv.total_cents) : inv.total_cents;
   const vars = { contact: contactVars(c), location: loc, invoice: { ...stripSnapshot(inv), number: inv.number, url, pdf_url: `${url}/pdf`, doc, total: centsToMoney(shown, inv.currency) } };
   const subject = render(opts.subject || `${doc} {{invoice.number}} von {{location.name}}`, vars);

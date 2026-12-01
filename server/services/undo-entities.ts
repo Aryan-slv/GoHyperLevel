@@ -138,6 +138,13 @@ export function registerUndoEntities(app: App) {
     notice: taskNotice,
   });
 
+  // Links between records (a contact's deals and companies, a deal's contacts) have no foreign key – a delete trigger removes
+  // them –, so a deleted contact or deal keeps them here for undo. Edits do not (a link added later must stay).
+  const linkParts = (type: 'contact' | 'opportunity') => (_a: App, row: Row, ctx?: Ctx): PartSpec[] =>
+    (!ctx || ctx.method === 'DELETE' || ctx.body?.action === 'delete') && db.get(`SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'associations'`)
+      ? [{ name: 'links', table: 'associations', pk: ['id'], mode: 'replace', fp: false, where: { sql: `location_id = ? AND ((a_type = '${type}' AND a_id = ?) OR (b_type = '${type}' AND b_id = ?))`, params: [row.location_id, row.id, row.id] } }]
+      : [];
+
   // --- contacts ---------------------------------------------------------------------------------------------------------
   named(
     'contact',
@@ -146,6 +153,7 @@ export function registerUndoEntities(app: App) {
       plural: 'Kontakte',
       area: 'contacts',
       table: 'contacts',
+      parts: linkParts('contact'),
       title: (r) => fullName(r),
       volatile: ['updated_at', 'last_activity_at'],
       keep: ['updated_at', 'last_activity_at'],
@@ -258,6 +266,7 @@ export function registerUndoEntities(app: App) {
       plural: 'Deals',
       area: 'opportunities',
       table: 'opportunities',
+      parts: linkParts('opportunity'),
       title: (r) => String(r.name),
       // closed_at is set a moment later by the reports module's event listener.
       volatile: ['updated_at', 'closed_at'],

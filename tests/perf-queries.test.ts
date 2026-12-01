@@ -168,11 +168,11 @@ describe('big-data queries', () => {
     const csv = bytes.toString('utf8').slice(1);
     const lines = csv.split('\r\n');
     expect(lines).toHaveLength(total + 1);
-    expect(lines[0]).toContain('first_name,last_name,email');
+    expect(lines[0]).toContain('id,first_name,last_name,email');
     // Newest first, like the list; every contact exactly once.
     const newest = db().get('SELECT email FROM contacts WHERE location_id = ? ORDER BY created_at DESC LIMIT 1', loc)!.email;
     expect(lines[1]).toContain(newest);
-    expect(new Set(lines.slice(1).map((l) => l.split(',')[2])).size).toBe(total);
+    expect(new Set(lines.slice(1).map((l) => l.split(',')[3])).size).toBe(total);
 
     const gz = await t.api.raw('/api/contacts/export.csv', { headers: { ...headers, 'accept-encoding': 'gzip' } });
     // fetch decodes it: the content is the same

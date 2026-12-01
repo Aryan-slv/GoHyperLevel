@@ -1,3 +1,4 @@
+import { cached } from '../api-cache';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ICONS, Icon, type IconName } from '../icons';
 import { api, d, dt } from '../api';
@@ -37,7 +38,7 @@ export const TYPE_LABELS: Record<string, string> = {
   text: 'Text',
   textarea: 'Mehrzeiliger Text',
   number: 'Zahl',
-  currency: 'Währung (€)',
+  currency: 'Währung ($)',
   date: 'Datum',
   datetime: 'Datum & Uhrzeit',
   select: 'Auswahl',
@@ -139,6 +140,7 @@ const toLocalInput = (iso: string) => {
 
 /** An input for one property, by type. */
 export function PropInput({ def, value, onChange, users }: { def: FieldDef; value: any; onChange: (v: any) => void; users?: User[] }) {
+  const t = useT('deals');
   const [busy, setBusy] = useState(false);
   switch (def.type) {
     case 'textarea':
@@ -176,10 +178,10 @@ export function PropInput({ def, value, onChange, users }: { def: FieldDef; valu
               <Icon name="file" size={13} /> {value.name}
             </a>
           ) : typeof value === 'string' && value ? (
-            <span className="muted small">hochgeladen</span>
+            <span className="muted small">{t('hochgeladen')}</span>
           ) : null}
           <label className="btn small secondary" style={{ cursor: 'pointer' }}>
-            <Icon name="upload" size={13} /> {busy ? 'Lädt…' : 'Datei wählen'}
+            <Icon name="upload" size={13} /> {busy ? t('Lädt…') : t('Datei wählen')}
             <input
               type="file"
               hidden
@@ -200,7 +202,7 @@ export function PropInput({ def, value, onChange, users }: { def: FieldDef; valu
             />
           </label>
           {value && (
-            <button type="button" className="icon-btn" onClick={() => onChange('')} aria-label="Datei entfernen">
+            <button type="button" className="icon-btn" onClick={() => onChange('')} aria-label={t('Datei entfernen')}>
               ✕
             </button>
           )}
@@ -449,7 +451,8 @@ export const refreshAssocTypes = () => void (typesCache = null);
  * "Verknüpfungen": every record linked to this one, grouped by type, with labels and the primary
  * flag. Adding and editing happen inline (no second dialog, so it also works inside a modal).
  */
-export function AssociationsPanel({ type, id, exclude = [], title = 'Verknüpfungen', onChange, compact }: { type: string; id: string; exclude?: string[]; title?: string; onChange?: () => void; compact?: boolean }) {
+export function AssociationsPanel({ type, id, exclude = [], title, onChange, compact }: { type: string; id: string; exclude?: string[]; title?: string; onChange?: () => void; compact?: boolean }) {
+  const t = useT('deals');
   const list = useLoad(() => api.get<Linked[]>(`/api/associations?type=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}`), [type, id]);
   const types = useAssocTypes();
   const [adding, setAdding] = useState(false);
@@ -465,31 +468,31 @@ export function AssociationsPanel({ type, id, exclude = [], title = 'Verknüpfun
     <div className={compact ? 'assoc compact' : 'card assoc'} data-tour="assoc">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <h2 style={{ margin: 0 }}>
-          <Icon name="link" /> {title}
+          <Icon name="link" /> {title ?? t('Verknüpfungen')}
         </h2>
         <button className="btn small secondary" data-tour="assoc-add" onClick={() => setAdding(!adding)} aria-expanded={adding}>
-          {adding ? 'Schließen' : '+ Verknüpfen'}
+          {adding ? t('Schließen') : t('+ Verknüpfen')}
         </button>
       </div>
-      {adding && <AssocAdd from={{ type, id }} types={types.filter((t) => !exclude.includes(t.type))} onDone={() => (setAdding(false), reload())} />}
+      {adding && <AssocAdd from={{ type, id }} types={types.filter((x) => !exclude.includes(x.type))} onDone={() => (setAdding(false), reload())} />}
       {!list.data ? (
         <Spinner />
       ) : !groups.length ? (
-        <p className="muted small">Noch nichts verknüpft.</p>
+        <p className="muted small">{t('Noch nichts verknüpft.')}</p>
       ) : (
-        groups.map(([t, items]) => {
-          const meta = types.find((x) => x.type === t);
+        groups.map(([kind, items]) => {
+          const meta = types.find((x) => x.type === kind);
           return (
-            <div key={t} className="assoc-group">
+            <div key={kind} className="assoc-group">
               <div className="assoc-head">
-                <Icon name={objIcon(meta?.icon)} size={14} /> {meta?.plural ?? t} <span className="muted">({items.length})</span>
+                <Icon name={objIcon(meta?.icon)} size={14} /> {meta?.plural ?? kind} <span className="muted">({items.length})</span>
               </div>
               {items.map((l) => (
                 <div key={l.association_id} className="assoc-row">
                   <div className="grow">
                     {l.link ? <Link to={l.link}>{l.name}</Link> : <strong>{l.name}</strong>}
                     {l.primary && (l.primary_for === id || l.primary_for === l.record_id) && (
-                      <Badge tone="blue">{l.primary_for === id ? 'Primär' : type === 'company' ? 'Primäre Firma' : 'Primär (dort)'}</Badge>
+                      <Badge tone="blue">{l.primary_for === id ? t('Primär') : type === 'company' ? t('Primäre Firma') : t('Primär (dort)')}</Badge>
                     )}
                     {l.labels.map((x) => (
                       <Badge key={x.id} tone="purple">
@@ -500,10 +503,10 @@ export function AssociationsPanel({ type, id, exclude = [], title = 'Verknüpfun
                     {editing === l.association_id && <AssocEdit from={{ type, id }} item={l} onDone={() => (setEditing(''), reload())} />}
                   </div>
                   <span className="actions">
-                    <button className="icon-btn" data-tour="assoc-edit" title="Labels / primär" aria-label="Verknüpfung bearbeiten" onClick={() => setEditing(editing === l.association_id ? '' : l.association_id)}>
+                    <button className="icon-btn" data-tour="assoc-edit" title={t('Labels / primär')} aria-label={t('Verknüpfung bearbeiten')} onClick={() => setEditing(editing === l.association_id ? '' : l.association_id)}>
                       <Icon name="edit" size={14} />
                     </button>
-                    <button className="icon-btn" title="Verknüpfung lösen" aria-label="Verknüpfung lösen" onClick={() => confirmAsk(`Verknüpfung mit „${l.name}“ lösen?`) && act(() => api.del(`/api/associations/${l.association_id}`)).then(reload)}>
+                    <button className="icon-btn" title={t('Verknüpfung lösen')} aria-label={t('Verknüpfung lösen')} onClick={() => confirmAsk(t('Verknüpfung mit „{name}“ lösen?', { name: l.name })) && act(() => api.del(`/api/associations/${l.association_id}`)).then(reload)}>
                       <Icon name="unlink" size={14} />
                     </button>
                   </span>
@@ -522,8 +525,9 @@ function useLabels(a: string, b: string) {
 }
 
 function AssocAdd({ from, types, onDone }: { from: { type: string; id: string }; types: any[]; onDone: () => void }) {
-  const searchable = types.filter((t) => t.searchable && !(t.type === from.type && false));
-  const [to, setTo] = useState<string>(searchable.find((t) => t.type === 'company' && from.type === 'contact')?.type ?? searchable.find((t) => t.type !== from.type)?.type ?? searchable[0]?.type ?? '');
+  const t = useT('deals');
+  const searchable = types.filter((x) => x.searchable);
+  const [to, setTo] = useState<string>(searchable.find((x) => x.type === 'company' && from.type === 'contact')?.type ?? searchable.find((x) => x.type !== from.type)?.type ?? searchable[0]?.type ?? '');
   const [q, setQ] = useState('');
   const [found, setFound] = useState<any[]>([]);
   const [pick, setPick] = useState<any>();
@@ -532,18 +536,18 @@ function AssocAdd({ from, types, onDone }: { from: { type: string; id: string };
   const avail = useLabels(from.type, to);
   useEffect(() => {
     if (!to) return;
-    const t = setTimeout(() => api.get<any[]>(`/api/associations/search?type=${encodeURIComponent(to)}&q=${encodeURIComponent(q)}&limit=8`).then(setFound).catch(() => setFound([])), 180);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => api.get<any[]>(`/api/associations/search?type=${encodeURIComponent(to)}&q=${encodeURIComponent(q)}&limit=8`).then(setFound).catch(() => setFound([])), 180);
+    return () => clearTimeout(timer);
   }, [q, to]);
   const canPrimary = (from.type === 'contact' && to === 'company') || (from.type === 'opportunity' && to === 'company');
   return (
     <div className="assoc-add">
       <div className="row">
         <div style={{ width: 160 }}>
-          <Select value={to} onChange={(v) => (setTo(v), setPick(undefined), setLabels([]))} options={searchable.map((t) => [t.type, t.label] as [string, string])} />
+          <Select value={to} onChange={(v) => (setTo(v), setPick(undefined), setLabels([]))} options={searchable.map((x) => [x.type, x.label] as [string, string])} />
         </div>
         <div className="grow">
-          <Input value={q} onChange={setQ} placeholder="Suchen…" autoFocus />
+          <Input value={q} onChange={setQ} placeholder={t('Suchen…')} autoFocus />
         </div>
       </div>
       {!pick ? (
@@ -555,14 +559,14 @@ function AssocAdd({ from, types, onDone }: { from: { type: string; id: string };
                 <strong>{f.name}</strong> <span className="muted small">{f.sub}</span>
               </button>
             ))}
-          {!found.length && <span className="muted small">Nichts gefunden.</span>}
+          {!found.length && <span className="muted small">{t('Nichts gefunden.')}</span>}
         </div>
       ) : (
         <>
           <p style={{ margin: '8px 0' }}>
             <strong>{pick.name}</strong>{' '}
             <a href="#" onClick={(e) => (e.preventDefault(), setPick(undefined))}>
-              ändern
+              {t('ändern')}
             </a>
           </p>
           {(avail.data ?? []).length > 0 && (
@@ -574,15 +578,15 @@ function AssocAdd({ from, types, onDone }: { from: { type: string; id: string };
               ))}
             </div>
           )}
-          {canPrimary && <Check checked={primary} onChange={setPrimary} label="Als primäre Firma" />}
+          {canPrimary && <Check checked={primary} onChange={setPrimary} label={t('Als primäre Firma')} />}
           <button
             className="btn small"
             onClick={async () => {
-              const r = await act(() => api.post('/api/associations', { from_type: from.type, from_id: from.id, to_type: to, to_id: pick.id, labels, primary }), 'Verknüpft');
+              const r = await act(() => api.post('/api/associations', { from_type: from.type, from_id: from.id, to_type: to, to_id: pick.id, labels, primary }), t('Verknüpft'));
               if (r) onDone();
             }}
           >
-            Verknüpfen
+            {t('Verknüpfen')}
           </button>
         </>
       )}
@@ -591,6 +595,7 @@ function AssocAdd({ from, types, onDone }: { from: { type: string; id: string };
 }
 
 function AssocEdit({ from, item, onDone }: { from: { type: string; id: string }; item: Linked; onDone: () => void }) {
+  const t = useT('deals');
   const avail = useLabels(from.type, item.type);
   const [labels, setLabels] = useState(item.labels.map((l) => l.id));
   const [primary, setPrimary] = useState(item.primary && item.primary_for === from.id);
@@ -609,21 +614,21 @@ function AssocEdit({ from, item, onDone }: { from: { type: string; id: string };
         </div>
       ) : (
         <p className="muted small" style={{ margin: '4px 0' }}>
-          Keine Labels für diese Verknüpfung – unter <Link to="properties">Eigenschaften</Link> anlegen.
+          {t('Keine Labels für diese Verknüpfung.')} <Link to="properties">{t('Eigenschaften')}</Link>
         </p>
       )}
-      {canPrimary && <Check checked={primary} onChange={setPrimary} label="Primäre Firma" />}
-      {reverse && <Check checked={primaryOther} onChange={setPrimaryOther} label="Primäre Firma dieses Datensatzes" />}
+      {canPrimary && <Check checked={primary} onChange={setPrimary} label={t('Primäre Firma')} />}
+      {reverse && <Check checked={primaryOther} onChange={setPrimaryOther} label={t('Primäre Firma dieses Datensatzes')} />}
       <button
         className="btn small"
         onClick={async () => {
           const body: any = { labels };
           if (canPrimary) body.primary_for = primary ? from.id : item.primary_for === from.id ? '' : undefined;
           if (reverse) body.primary_for = primaryOther ? item.record_id : item.primary_for === item.record_id ? '' : undefined;
-          if (await act(() => api.patch(`/api/associations/${item.association_id}`, body), 'Gespeichert')) onDone();
+          if (await act(() => api.patch(`/api/associations/${item.association_id}`, body), t('Gespeichert'))) onDone();
         }}
       >
-        Speichern
+        {t('Speichern')}
       </button>
     </div>
   );
@@ -809,11 +814,41 @@ export function CompanyFilter({ value, onChange }: { value: CompanyFilterValue; 
 
 // --- deals: custom property values --------------------------------------------------------------------
 
+/**
+ * Fields in their folders (property groups), each folded; ungrouped ones first. Without any folder: the fields as they are.
+ * ponytail: folder contents are only built once opened, so hundreds of fields stay quick.
+ */
+export function FieldFolders<F extends { key: string; group_key?: string }>({ object, fields, render }: { object: string; fields: F[]; render: (list: F[]) => ReactNode }) {
+  const groups = useLoad(() => cached<{ groups: { key: string; label: string }[] }>(`/api/properties?object=${object}`), [object]);
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const known = groups.data?.groups ?? [];
+  const loose = fields.filter((f) => !known.some((g) => g.key === f.group_key));
+  return (
+    <>
+      {loose.length > 0 && render(loose)}
+      {known.map((g) => {
+        const list = fields.filter((f) => f.group_key === g.key);
+        if (!list.length) return null;
+        return (
+          <details key={g.key} className="prop-folder" onToggle={(e) => { const now = e.currentTarget.open; setOpen((o) => ({ ...o, [g.key]: now })); }}>
+            <summary>
+              {g.label} <span className="muted small">({list.length})</span>
+            </summary>
+            {open[g.key] && render(list)}
+          </details>
+        );
+      })}
+    </>
+  );
+}
+
 /** Deal properties from the properties page, inside the opportunity dialog (nothing when none exist). */
 export function DealProperties({ oppId }: { oppId: string }) {
   const data = useLoad(() => api.get<any>(`/api/opportunities/${oppId}/properties`), [oppId]);
   const users = useUsers();
   const [vals, setVals] = useState<Record<string, any> | null>(null);
+  const [hideEmpty, setHideEmpty] = useState(false);
+  const t = useT('deals');
   const simple = useSimple();
   if (!data.data?.definitions?.length) return null;
   const defs = data.data.definitions as FieldDef[];
@@ -821,24 +856,32 @@ export function DealProperties({ oppId }: { oppId: string }) {
   return (
     <div className="deal-props">
       {/* Einfach-Modus: folded under its own name unless a property is set */}
-      <MoreFields id="deal-props" label="Deal-Eigenschaften" values={Object.values(data.data.properties ?? {})}>
-      {!simple && <div className="prop-group">Deal-Eigenschaften</div>}
-      <div className="grid2">
-        {defs.map((f) =>
-          f.type === 'checkbox' ? (
-            <div key={f.key} className="field">
-              <PropInput def={f} value={v[f.key]} onChange={(x) => setVals({ ...v, [f.key]: x })} users={users} />
-            </div>
-          ) : (
-            <Field key={f.key} label={`${f.label}${f.required ? ' *' : ''}`}>
-              <PropInput def={f} value={v[f.key]} onChange={(x) => setVals({ ...v, [f.key]: x })} users={users} />
-            </Field>
-          ),
+      <MoreFields id="deal-props" label={t('Deal-Eigenschaften')} values={Object.values(data.data.properties ?? {})}>
+      {!simple && <div className="prop-group">{t('Deal-Eigenschaften')}</div>}
+      <Check checked={hideEmpty} onChange={setHideEmpty} label={t('Leere Felder ausblenden')} />
+      <FieldFolders
+        object="opportunity"
+        // Decided by the saved values, so a field being typed into does not vanish.
+        fields={hideEmpty ? defs.filter((f) => anyFilled([data.data.properties?.[f.key]])) : defs}
+        render={(list) => (
+          <div className="grid2">
+            {list.map((f) =>
+              f.type === 'checkbox' ? (
+                <div key={f.key} className="field">
+                  <PropInput def={f} value={v[f.key]} onChange={(x) => setVals({ ...v, [f.key]: x })} users={users} />
+                </div>
+              ) : (
+                <Field key={f.key} label={`${f.label}${f.required ? ' *' : ''}`}>
+                  <PropInput def={f} value={v[f.key]} onChange={(x) => setVals({ ...v, [f.key]: x })} users={users} />
+                </Field>
+              ),
+            )}
+          </div>
         )}
-      </div>
+      />
       {vals && (
-        <button className="btn small" onClick={() => act(() => api.put(`/api/opportunities/${oppId}/properties`, { properties: vals }), 'Eigenschaften gespeichert').then((r) => r && (setVals(null), data.reload()))}>
-          Eigenschaften speichern
+        <button className="btn small" onClick={() => act(() => api.put(`/api/opportunities/${oppId}/properties`, { properties: vals }), t('Eigenschaften gespeichert')).then((r) => r && (setVals(null), data.reload()))}>
+          {t('Eigenschaften speichern')}
         </button>
       )}
       </MoreFields>

@@ -120,7 +120,7 @@ export const adsConnectModule: Module = {
     router.put('/api/ads/settings', 'location', (ctx) => {
       person(ctx);
       const v = Math.round(Number(ctx.body?.max_daily_budget_cents));
-      if (!Number.isFinite(v) || v < 100 || v > 100_000_000) throw bad('Tageslimit: zwischen 1 € und 1.000.000 €');
+      if (!Number.isFinite(v) || v < 100 || v > 100_000_000) throw bad('Tageslimit: zwischen 1 $ und 1.000.000 $');
       db.run(
         `INSERT INTO ads_settings (location_id, max_daily_budget_cents, updated_at) VALUES (?, ?, ?) ON CONFLICT(location_id) DO UPDATE SET max_daily_budget_cents = excluded.max_daily_budget_cents, updated_at = excluded.updated_at`,
         ctx.locationId, v, now(),

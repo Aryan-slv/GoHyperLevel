@@ -1,3 +1,4 @@
+import { toolTitle } from '../i18n/agent-en.js';
 import { timingSafeEqual } from 'node:crypto';
 import { PassThrough } from 'node:stream';
 import type { Module } from '../core/app.js';
@@ -440,11 +441,14 @@ export const agentModule: Module = {
       const pending: RunResult['pending'] = [];
       const toolLog: RunResult['tools'] = [];
       const ui = o.ui;
+      // The app says its language; else the person's saved one. Other API clients keep German, runs without any request (automations) are English.
+      const lang = String(o.baseCtx?.req?.headers['x-pghl-lang'] || db.get<{ lang: string | null }>('SELECT lang FROM users WHERE id = ?', user.id)?.lang || (o.baseCtx?.req?.headers.host ? 'de' : 'en'));
+      const en = lang !== 'de';
       const contextNote = [
-        `[Kontext – nur zur Orientierung: ${formatInTz(new Date(), tz, { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} (${tz})`,
-        ui?.label || ui?.route ? `; Seite: ${ui.label || ui.route}${ui.label && ui.route?.includes('/') ? ` (${ui.route})` : ''}` : '',
-        ui?.from ? `; geöffnet von: ${ui.from}` : '',
-        ui?.entity ? `; ausgewählt: ${ui.entity.type} „${String(ui.entity.label ?? '').slice(0, 80)}“ (ID ${ui.entity.id})` : '',
+        `[${en ? 'Context – for orientation only' : 'Kontext – nur zur Orientierung'}: ${formatInTz(new Date(), tz, { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} (${tz})`,
+        ui?.label || ui?.route ? `; ${en ? 'page' : 'Seite'}: ${ui.label || ui.route}${ui.label && ui.route?.includes('/') ? ` (${ui.route})` : ''}` : '',
+        ui?.from ? `; ${en ? 'opened by' : 'geöffnet von'}: ${ui.from}` : '',
+        ui?.entity ? `; ${en ? 'selected' : 'ausgewählt'}: ${ui.entity.type} „${String(ui.entity.label ?? '').slice(0, 80)}“ (ID ${ui.entity.id})` : '',
         ']',
       ].join('');
       const purpose = o.automatic ? 'agent_auto' : 'agent';
@@ -454,14 +458,15 @@ export const agentModule: Module = {
         user,
         ctx: agentCtx(o.baseCtx, user, locId),
         locationId: locId,
+        lang: en ? 'en' : 'de',
         agent: cfg,
         connection: conn,
         effort: (app.services.aiEffort?.forCap(locId, 'agent') as { effort: Effort } | undefined)?.effort,
-        tools,
+        tools: en ? tools.map((t) => ({ ...t, title: toolTitle(t.title) })) : tools,
         conversationId: o.conv.id,
         automatic: o.automatic,
         ui,
-        system: systemPrompt({ brand: brand(), agent: cfg, user, locationName: loc.name, locationId: locId, today: ymdInTz(new Date(), tz), automatic: o.automatic, memory: cfg.memory ? memory.list() : [], knowledge: cfg.knowledge.text, extras: ((app.services.agentPromptExtras ?? []) as ((i: { user: User; locationId: string; automatic: boolean; source: string }) => string)[]).map((f) => f({ user, locationId: locId, automatic: o.automatic, source: o.source })).filter(Boolean) }),
+        system: systemPrompt({ brand: brand(), agent: en && cfg.description === DEFAULT_AGENT.description ? { ...cfg, description: 'All-round assistant for the whole CRM: finds, summarises, creates and does tasks on the user’s behalf.' } : cfg, user, locationName: loc.name, locationId: locId, today: ymdInTz(new Date(), tz), automatic: o.automatic, lang, memory: cfg.memory ? memory.list() : [], knowledge: cfg.knowledge.text, extras: ((app.services.agentPromptExtras ?? []) as ((i: { user: User; locationId: string; automatic: boolean; source: string }) => string)[]).map((f) => f({ user, locationId: locId, automatic: o.automatic, source: o.source })).filter(Boolean) }),
         contextNote,
         emit: (ev) => {
           if (ev.type === 'tool_result') toolLog.push({ name: String(ev.name ?? ''), status: String(ev.status) });
@@ -861,7 +866,7 @@ export const agentModule: Module = {
 
     // --- routes: misc ----------------------------------------------------------------------------------------------
     router.get('/api/agent/tools', 'location', async (ctx) =>
-      withExternal(toolCatalog(app, userOf(ctx), { webFetch: true }), await externalTools(app, userOf(ctx), ctx.locationId)).map((t) => ({ name: t.name, title: t.title, description: t.description.slice(0, 300), group: t.group, klass: t.klass, source: t.source })),
+      withExternal(toolCatalog(app, userOf(ctx), { webFetch: true }), await externalTools(app, userOf(ctx), ctx.locationId)).map((t) => ({ name: t.name, title: ctx.req.headers['x-pghl-lang'] === 'en' ? toolTitle(t.title) : t.title, description: t.description.slice(0, 300), group: t.group, klass: t.klass, source: t.source })),
     );
     router.get('/api/agent/bootstrap', 'location', (ctx) => {
       const u = userOf(ctx);

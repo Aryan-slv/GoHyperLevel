@@ -287,7 +287,7 @@ export function monthlyValue(app: App, t: Pick<Tier, 'location_id' | 'product_id
   return 0;
 }
 
-/** "19,00 € / Monat" style text. */
+/** "19,00 $ / Monat" style text. */
 export function priceText(p: ProductInfo): string {
   return `${centsToMoney(p.gross_cents, p.currency)}${p.recurring === 'month' ? ' / Monat' : p.recurring === 'year' ? ' / Jahr' : ' einmalig'}`;
 }

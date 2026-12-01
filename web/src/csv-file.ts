@@ -1,5 +1,5 @@
-/** Windows-1252 differs from Latin-1 only in 0x80–0x9F (€, „, “, –, Š …); 0x81, 0x8D, 0x8F, 0x90 and 0x9D are unassigned. */
-const CP1252 = '€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008DŽ\u008F\u0090‘’“”•–—˜™š›œ\u009DžŸ';
+/** Windows-1252 differs from Latin-1 only in 0x80–0x9F ($, „, “, –, Š …); 0x81, 0x8D, 0x8F, 0x90 and 0x9D are unassigned. */
+const CP1252 = '$\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008DŽ\u008F\u0090‘’“”•–—˜™š›œ\u009DžŸ';
 
 /** Windows-1252 bytes as text (done by hand: some runtimes decode the label "windows-1252" as plain Latin-1). */
 export function decodeWindows1252(bytes: Uint8Array): string {

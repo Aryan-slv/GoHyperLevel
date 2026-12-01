@@ -150,7 +150,7 @@ function Teams() {
           </div>
         ))
       ) : (
-        <p className="muted">{t('Noch keine Teams. Teams verteilen Tickets reihum (Round Robin) und dienen als Queue.')}</p>
+        <p className="muted">{t('Noch keine Teams. Teams verSplit Tickets reihum (Round Robin) und dienen als Queue.')}</p>
       )}
       {edit && (
         <Modal
@@ -329,7 +329,7 @@ export function HelpdeskSettings() {
                   <Input type="number" value={s.sla.warn_percent} onChange={(v) => set('sla', { warn_percent: Number(v) })} />
                 </Field>
                 <Field label={t('Bei Überschreitung an Team geben')}>
-                  <Select value={s.sla.breach_team_id} onChange={(v) => set('sla', { breach_team_id: v })} placeholder={t('– nicht umverteilen –')} options={teams.map((tk: any) => [tk.id, tk.name])} />
+                  <Select value={s.sla.breach_team_id} onChange={(v) => set('sla', { breach_team_id: v })} placeholder={t('– nicht umverSplit –')} options={teams.map((tk: any) => [tk.id, tk.name])} />
                 </Field>
               </div>
               <Check checked={s.sla.notify_owner} onChange={(v) => set('sla', { notify_owner: v })} label={t('Bei Überschreitung Zuständige/n per E-Mail und Push benachrichtigen')} />

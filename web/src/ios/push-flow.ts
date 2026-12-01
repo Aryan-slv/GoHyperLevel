@@ -39,7 +39,7 @@ export interface PushCopy {
 export function pushCopy(step: PushStep, ios: boolean): PushCopy {
   switch (step) {
     case 'needs-install':
-      return { title: 'Erst zum Home-Bildschirm hinzufügen', text: 'iPhone und iPad schicken Mitteilungen nur an Apps vom Home-Bildschirm: Teilen → „Zum Home-Bildschirm“, die App von dort öffnen und hier „Mitteilungen aktivieren“ tippen.', button: '' };
+      return { title: 'Erst zum Home-Bildschirm hinzufügen', text: 'iPhone und iPad schicken Mitteilungen nur an Apps vom Home-Bildschirm: Split → „Zum Home-Bildschirm“, die App von dort öffnen und hier „Mitteilungen aktivieren“ tippen.', button: '' };
     case 'ios-too-old':
       return { title: 'Dafür braucht es iOS 16.4 oder neuer', text: 'Mitteilungen von Web-Apps gibt es auf iPhone und iPad ab iOS/iPadOS 16.4. Die App läuft auch ohne – Nachrichten siehst du dann beim Öffnen.', button: '' };
     case 'unsupported':

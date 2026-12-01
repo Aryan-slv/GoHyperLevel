@@ -118,7 +118,7 @@ export default {
   'Widget entfernen': 'Remove widget',
   Titel: 'Title',
   Entfernen: 'Remove',
-  Teilen: 'Share',
+  Split: 'Share',
   'Freigabe gespeichert': 'Sharing saved',
   'Wer darf dieses Dashboard sehen?': 'Who may see this dashboard?',
   'Alle sehen nur Zahlen aus den Sub-Accounts und Bereichen, auf die sie selbst Zugriff haben.': 'Everyone only sees numbers from the sub-accounts and areas they have access to themselves.',

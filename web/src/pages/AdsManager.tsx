@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api, dt, money } from '../api';
+import { useT } from '../i18n';
 import { Icon } from '../icons';
 import { Badge, Empty, Field, Input, Link, PageHead, Spinner, Stat, Tabs, act, confirmAsk, navigate, useLoad } from '../ui';
 import { RangePicker, ymd } from './Ads';
@@ -16,28 +17,32 @@ import { SortableGrid } from '../sortable/Sortable';
  * under "Freigaben". Server side: server/modules/ads-*.ts, docs/ads-manager.md.
  */
 
-const TABS: [string, string][] = [
-  ['campaigns', 'Kampagnen'],
-  ['audiences', 'Zielgruppen'],
-  ['leads', 'Lead-Formulare'],
-  ['rules', 'Regeln'],
-  ['connections', 'Verbindungen'],
-];
+type T = ReturnType<typeof useT>;
+
+const TAB_KEYS = ['campaigns', 'audiences', 'leads', 'rules', 'connections'] as const;
 
 export function AdsManager({ path }: { path: string[] }) {
+  const t = useT('panels');
   const [first, id] = path;
   if (first === 'new' || first === 'edit') return <AdsWizard draftId={first === 'edit' ? id : undefined} />;
-  const tab = TABS.some(([k]) => k === first) ? first! : 'campaigns';
+  const tabs: [string, string][] = [
+    ['campaigns', t('Kampagnen')],
+    ['audiences', t('Zielgruppen')],
+    ['leads', t('Lead-Formulare')],
+    ['rules', t('Regeln')],
+    ['connections', t('Verbindungen')],
+  ];
+  const tab = TAB_KEYS.some((k) => k === first) ? first! : 'campaigns';
   return (
     <div className="ads">
-      <PageHead title="Anzeigen" sub="Kampagnen bei Meta und Google erstellen und steuern – alles wird pausiert angelegt, aktiviert wird mit deiner Bestätigung.">
+      <PageHead title={t('Anzeigen')} sub={t('Kampagnen bei Meta und Google erstellen und steuern – alles wird pausiert angelegt, aktiviert wird mit deiner Bestätigung.')}>
         {tab === 'campaigns' && (
           <button className="btn" data-tour="ads-new" onClick={() => navigate('ads/new')}>
-            + Neue Kampagne
+            {t('+ Neue Kampagne')}
           </button>
         )}
       </PageHead>
-      <Tabs tabs={TABS} value={tab} onChange={(v) => navigate(`ads/${v}`)} />
+      <Tabs tabs={tabs} value={tab} onChange={(v) => navigate(`ads/${v}`)} />
       {tab === 'campaigns' && <Campaigns />}
       {tab === 'audiences' && <AdsAudiences />}
       {tab === 'leads' && <AdsLeads />}
@@ -47,9 +52,14 @@ export function AdsManager({ path }: { path: string[] }) {
   );
 }
 
-const VIA: Record<string, string> = { mcp: 'MCP-Client', agent: 'KI-Agent', api_key: 'API-Schlüssel', agency_key: 'Agentur-Schlüssel' };
-const int = (v: number | null | undefined) => (v ?? 0).toLocaleString('de-DE');
-const pct = (v: number | null | undefined) => (v === null || v === undefined ? '–' : `${v.toLocaleString('de-DE', { maximumFractionDigits: 2 })} %`);
+const getVia = (t: T): Record<string, string> => ({
+  mcp: t('MCP-Client'),
+  agent: t('KI-Agent'),
+  api_key: t('API-Schlüssel'),
+  agency_key: t('Agentur-Schlüssel'),
+});
+const int = (v: number | null | undefined, locale = 'de-DE') => (v ?? 0).toLocaleString(locale);
+const pct = (v: number | null | undefined, locale = 'de-DE') => (v === null || v === undefined ? '–' : `${v.toLocaleString(locale, { maximumFractionDigits: 2 })} %`);
 
 type Row = {
   key: string;
@@ -67,6 +77,8 @@ type Row = {
 };
 
 function Campaigns() {
+  const t = useT('panels');
+  const viaMap = getVia(t);
   const [range, setRange] = useState({ from: ymd(new Date(Date.now() - 29 * 864e5)), to: ymd(new Date()) });
   const [busy, setBusy] = useState(false);
   const qs = `from=${range.from}&to=${range.to}&model=last`;
@@ -80,7 +92,7 @@ function Campaigns() {
     await act(async () => {
       await api.get(`/api/ads/campaigns?${qs}&refresh=1`);
       await api.post('/api/ads/sync', {}).catch(() => null);
-    }, 'Aktualisiert');
+    }, t('Aktualisiert'));
     setBusy(false);
     void reload();
     void approvals.reload();
@@ -97,22 +109,22 @@ function Campaigns() {
     <>
       {(approvals.data ?? []).length > 0 && (
         <div className="card ads-approvals" data-tour="ads-approvals">
-          <h2>Freigaben ({approvals.data!.length})</h2>
-          <p className="muted small">API-Schlüssel, MCP-Clients und der KI-Agent geben nie selbst Geld aus – sie fragen hier an. Prüfe die Änderung und entscheide.</p>
+          <h2>{t('Freigaben ({n})', { n: approvals.data!.length })}</h2>
+          <p className="muted small">{t('API-Schlüssel, MCP-Clients und der KI-Agent geben nie selbst Geld aus – sie fragen hier an. Prüfe die Änderung und entscheide.')}</p>
           {approvals.data!.map((a) => (
             <div key={a.id} className="ads-approval">
               <div>
                 <strong>{a.summary}</strong>
                 <div className="muted small">
-                  Angefragt über {VIA[a.requested_via] ?? a.requested_via ?? 'API'}{a.requested_by_name && a.requested_by_name !== VIA[a.requested_via] ? ` (${a.requested_by_name})` : ''} · {dt(a.created_at)} · gültig bis {dt(a.expires_at)}
+                  {t('Angefragt über {via}', { via: viaMap[a.requested_via] ?? a.requested_via ?? 'API' })}{a.requested_by_name && a.requested_by_name !== viaMap[a.requested_via] ? ` (${a.requested_by_name})` : ''} · {dt(a.created_at)} · {t('gültig bis {dt}', { dt: dt(a.expires_at) })}
                 </div>
               </div>
               <div className="actions">
                 <button className="btn small" onClick={() => setDialog({ kind: 'approve', approval: a })}>
-                  Prüfen & freigeben
+                  {t('Prüfen & freigeben')}
                 </button>
-                <button className="btn small secondary" onClick={() => confirmAsk('Anfrage ablehnen? Es wird nichts geändert.') && run(() => api.post(`/api/ads/approvals/${a.id}/reject`, {}), 'Abgelehnt')}>
-                  Ablehnen
+                <button className="btn small secondary" onClick={() => confirmAsk(t('Anfrage ablehnen? Es wird nichts geändert.')) && run(() => api.post(`/api/ads/approvals/${a.id}/reject`, {}), t('Abgelehnt'))}>
+                  {t('Ablehnen')}
                 </button>
               </div>
             </div>
@@ -121,8 +133,8 @@ function Campaigns() {
       )}
 
       <RangePicker from={range.from} to={range.to} onChange={(from, to) => setRange({ from, to })}>
-        <button className="btn secondary attr-export" disabled={busy} onClick={refresh} title="Status, Budgets und Zahlen von Meta und Google neu laden">
-          <Icon name="refresh" /> {busy ? 'Lädt …' : 'Aktualisieren'}
+        <button className="btn secondary attr-export" disabled={busy} onClick={refresh} title={t('Status, Budgets und Zahlen von Meta und Google neu laden')}>
+          <Icon name="refresh" /> {busy ? t('Lädt …') : t('Aktualisieren')}
         </button>
       </RangePicker>
 
@@ -131,8 +143,8 @@ function Campaigns() {
       ) : (
         <>
           {data && !anyConnected && (
-            <Empty action={<Link to="ads/connections" className="btn">Werbekonto verbinden</Link>} tour="ads-empty">
-              Verbinde Meta Ads oder Google Ads, um Kampagnen direkt hier zu erstellen und zu steuern.
+            <Empty action={<Link to="ads/connections" className="btn">{t('Werbekonto verbinden')}</Link>} tour="ads-empty">
+              {t('Verbinde Meta Ads oder Google Ads, um Kampagnen direkt hier zu erstellen und zu steuern.')}
             </Empty>
           )}
           {data && Object.entries(data.errors ?? {}).map(([p, e]) => (
@@ -142,28 +154,28 @@ function Campaigns() {
           ))}
           {tot && data.campaigns.length > 0 && (
             <SortableGrid id="ads-manager.stats" className="stats">
-              <Stat label="Ausgaben" value={money(tot.spend_cents)} sub={`${int(tot.impressions)} Impressionen · ${int(tot.clicks)} Klicks`} />
-              <Stat label="Leads im CRM" value={tot.crm_leads} sub={`laut Werbeplattform: ${int(tot.platform_leads)}`} />
-              <Stat label="Kosten pro Lead" value={tot.cpl_cents === null ? '–' : money(tot.cpl_cents)} sub="Ausgaben ÷ Leads im CRM" />
-              <Stat label="ROAS" value={tot.roas === null ? '–' : `${tot.roas.toLocaleString('de-DE', { minimumFractionDigits: 2 })}×`} sub="Umsatz ÷ Ausgaben" />
+              <Stat label={t('Ausgaben')} value={money(tot.spend_cents)} sub={t('{impr} Impressionen · {clicks} Klicks', { impr: int(tot.impressions, t.locale), clicks: int(tot.clicks, t.locale) })} />
+              <Stat label={t('Leads im CRM')} value={tot.crm_leads} sub={t('laut Werbeplattform: {n}', { n: int(tot.platform_leads, t.locale) })} />
+              <Stat label={t('Kosten pro Lead')} value={tot.cpl_cents === null ? '–' : money(tot.cpl_cents)} sub={t('Ausgaben ÷ Leads im CRM')} />
+              <Stat label={t('ROAS')} value={tot.roas === null ? '–' : `${tot.roas.toLocaleString(t.locale, { minimumFractionDigits: 2 })}×`} sub={t('Umsatz ÷ Ausgaben')} />
             </SortableGrid>
           )}
           {data && anyConnected && data.campaigns.length === 0 && (
-            <Empty action={<button className="btn" onClick={() => navigate('ads/new')}>Erste Kampagne anlegen</button>}>Noch keine Kampagnen. Lege eine an – sie startet pausiert, nichts wird ausgegeben.</Empty>
+            <Empty action={<button className="btn" onClick={() => navigate('ads/new')}>{t('Erste Kampagne anlegen')}</button>}>{t('Noch keine Kampagnen. Lege eine an – sie startet pausiert, nichts wird ausgegeben.')}</Empty>
           )}
           {data && data.campaigns.length > 0 && (
             <div className="table-wrap" data-tour="ads-table">
               <table className="t ads-table">
                 <thead>
                   <tr>
-                    <th>Kampagne</th>
-                    <th>Status</th>
-                    <th className="num">Budget</th>
-                    <th className="num">Ausgaben</th>
-                    <th className="num">Klicks</th>
-                    <th className="num">CTR</th>
-                    <th className="num">Leads (CRM)</th>
-                    <th className="num">CPL</th>
+                    <th>{t('Kampagne')}</th>
+                    <th>{t('Status')}</th>
+                    <th className="num">{t('Budget')}</th>
+                    <th className="num">{t('Ausgaben')}</th>
+                    <th className="num">{t('Klicks')}</th>
+                    <th className="num">{t('CTR')}</th>
+                    <th className="num">{t('Leads (CRM)')}</th>
+                    <th className="num">{t('CPL')}</th>
                     <th />
                   </tr>
                 </thead>
@@ -175,45 +187,45 @@ function Campaigns() {
                       <tr key={r.key}>
                         <td>
                           <PlatformBadge platform={r.platform} /> <strong>{r.name}</strong>
-                          {!r.managed && r.status !== 'ended' && <span className="muted small"> · aus dem Werbekonto</span>}
+                          {!r.managed && r.status !== 'ended' && <span className="muted small"> · {t('aus dem Werbekonto')}</span>}
                           {r.last_error && <div className="small" style={{ color: 'var(--red)' }}>{r.last_error}</div>}
                         </td>
                         <td>
                           <StatusBadge status={r.status} />
                         </td>
-                        <td className="num">{r.budget_cents ? `${money(r.budget_cents, r.currency)}${r.budget_type === 'lifetime' ? ' ges.' : ' / Tag'}` : '–'}</td>
+                        <td className="num">{r.budget_cents ? `${money(r.budget_cents, r.currency)}${r.budget_type === 'lifetime' ? ` ${t('ges.')}` : ` / ${t('Tag')}`}` : '–'}</td>
                         <td className="num">{m ? money(m.spend_cents, m.currency) : '–'}</td>
-                        <td className="num">{m ? int(m.clicks) : '–'}</td>
-                        <td className="num">{m ? pct(m.ctr) : '–'}</td>
+                        <td className="num">{m ? int(m.clicks, t.locale) : '–'}</td>
+                        <td className="num">{m ? pct(m.ctr, t.locale) : '–'}</td>
                         <td className="num">{m ? m.crm_leads : '–'}</td>
                         <td className="num">{m?.cpl_cents == null ? '–' : money(m.cpl_cents, m.currency)}</td>
                         <td className="ads-actions">
                           {draft ? (
                             <>
                               <button className="btn small secondary" onClick={() => navigate(`ads/edit/${r.id}`)}>
-                                {r.status === 'error' ? 'Korrigieren' : 'Weiter'}
+                                {r.status === 'error' ? t('Korrigieren') : t('Weiter')}
                               </button>
-                              <button className="btn small ghost" onClick={() => confirmAsk(`Entwurf „${r.name}“ löschen?`) && run(() => api.del(`/api/ads/campaigns/${r.id}`), 'Gelöscht')}>
-                                Löschen
+                              <button className="btn small ghost" onClick={() => confirmAsk(t('Entwurf „{name}“ löschen?', { name: r.name })) && run(() => api.del(`/api/ads/campaigns/${r.id}`), t('Gelöscht'))}>
+                                {t('Löschen')}
                               </button>
                             </>
                           ) : r.status === 'ended' ? null : (
                             <>
                               {r.status === 'active' ? (
-                                <button className="btn small secondary" onClick={() => run(() => api.post(`/api/ads/campaigns/${encodeURIComponent(ref(r))}/status`, { status: 'paused' }), 'Pausiert')}>
-                                  Pausieren
+                                <button className="btn small secondary" onClick={() => run(() => api.post(`/api/ads/campaigns/${encodeURIComponent(ref(r))}/status`, { status: 'paused' }), t('Pausiert'))}>
+                                  {t('Pausieren')}
                                 </button>
                               ) : (
                                 <button className="btn small" onClick={() => setDialog({ kind: 'activate', row: r })}>
-                                  Aktivieren
+                                  {t('Aktivieren')}
                                 </button>
                               )}
                               <button className="btn small secondary" onClick={() => setDialog({ kind: 'budget', row: r })}>
-                                Budget
+                                {t('Budget')}
                               </button>
                               {r.managed && r.id && (
-                                <button className="btn small ghost" title="Als neuen Entwurf kopieren" onClick={async () => { const c = await run(() => api.post(`/api/ads/campaigns/${r.id}/duplicate`, {}), 'Kopie als Entwurf angelegt'); if (c?.id) navigate(`ads/edit/${c.id}`); }}>
-                                  Duplizieren
+                                <button className="btn small ghost" title={t('Als neuen Entwurf kopieren')} onClick={async () => { const c = await run(() => api.post(`/api/ads/campaigns/${r.id}/duplicate`, {}), t('Kopie als Entwurf angelegt')); if (c?.id) navigate(`ads/edit/${c.id}`); }}>
+                                  {t('Duplizieren')}
                                 </button>
                               )}
                             </>
@@ -226,7 +238,7 @@ function Campaigns() {
               </table>
             </div>
           )}
-          {data?.campaigns?.length > 0 && !data.attribution && <p className="muted small">Leads im CRM werden über <code>utm_campaign</code> zugeordnet (Modul Attribution).</p>}
+          {data?.campaigns?.length > 0 && !data.attribution && <p className="muted small">{t('Leads im CRM werden über utm_campaign zugeordnet (Modul Attribution).')}</p>}
         </>
       )}
 
@@ -237,7 +249,7 @@ function Campaigns() {
           onDone={async () => {
             const r = dialog.row!;
             setDialog(null);
-            await run(() => api.post(`/api/ads/campaigns/${encodeURIComponent(r.id ?? `${r.platform}:${r.remote_id}`)}/status`, { status: 'active', confirm: true }), 'Aktiviert');
+            await run(() => api.post(`/api/ads/campaigns/${encodeURIComponent(r.id ?? `${r.platform}:${r.remote_id}`)}/status`, { status: 'active', confirm: true }), t('Aktiviert'));
           }}
         />
       )}
@@ -248,18 +260,18 @@ function Campaigns() {
           onDone={async (cents) => {
             const r = dialog.row!;
             setDialog(null);
-            await run(() => api.post(`/api/ads/campaigns/${encodeURIComponent(r.id ?? `${r.platform}:${r.remote_id}`)}/budget`, { amount_cents: cents, type: r.budget_type ?? undefined, confirm: true }), 'Budget geändert');
+            await run(() => api.post(`/api/ads/campaigns/${encodeURIComponent(r.id ?? `${r.platform}:${r.remote_id}`)}/budget`, { amount_cents: cents, type: r.budget_type ?? undefined, confirm: true }), t('Budget geändert'));
           }}
         />
       )}
       {dialog?.kind === 'approve' && dialog.approval && (
         <AdsModal
-          title="Freigabe prüfen"
+          title={t('Freigabe prüfen')}
           onClose={() => setDialog(null)}
           footer={
             <>
               <button className="btn secondary" onClick={() => setDialog(null)}>
-                Abbrechen
+                {t('Abbrechen')}
               </button>
               <button
                 className="btn"
@@ -267,10 +279,10 @@ function Campaigns() {
                 onClick={async () => {
                   const a = dialog.approval;
                   setDialog(null);
-                  await run(() => api.post(`/api/ads/approvals/${a.id}/approve`, {}), 'Freigegeben und ausgeführt');
+                  await run(() => api.post(`/api/ads/approvals/${a.id}/approve`, {}), t('Freigegeben und ausgeführt'));
                 }}
               >
-                Freigeben und ausführen
+                {t('Freigeben und ausführen')}
               </button>
             </>
           }
@@ -279,7 +291,7 @@ function Campaigns() {
             <strong>{dialog.approval.summary}</strong>
           </p>
           <p className="muted">
-            Angefragt über {VIA[dialog.approval.requested_via] ?? 'API'}{dialog.approval.requested_by_name && dialog.approval.requested_by_name !== VIA[dialog.approval.requested_via] ? ` (${dialog.approval.requested_by_name})` : ''}. Mit „Freigeben“ wird es sofort bei {dialog.approval.platform === 'meta' ? 'Meta' : 'Google'} ausgeführt und im Protokoll festgehalten.
+            {t('Angefragt über {via}', { via: viaMap[dialog.approval.requested_via] ?? 'API' })}{dialog.approval.requested_by_name && dialog.approval.requested_by_name !== viaMap[dialog.approval.requested_via] ? ` (${dialog.approval.requested_by_name})` : ''}. {t('Mit „Freigeben“ wird es sofort bei {platform} ausgeführt und im Protokoll festgehalten.', { platform: dialog.approval.platform === 'meta' ? 'Meta' : 'Google' })}
           </p>
         </AdsModal>
       )}
@@ -288,60 +300,62 @@ function Campaigns() {
 }
 
 function ActivateDialog({ row, onClose, onDone }: { row: Row; onClose: () => void; onDone: () => void }) {
-  const budget = row.budget_cents ? `${money(row.budget_cents, row.currency)} ${row.budget_type === 'lifetime' ? 'insgesamt' : 'pro Tag'}` : 'dem eingestellten Budget';
+  const t = useT('panels');
+  const budget = row.budget_cents ? `${money(row.budget_cents, row.currency)} ${row.budget_type === 'lifetime' ? t('insgesamt') : t('pro Tag')}` : t('dem eingestellten Budget');
   return (
     <AdsModal
-      title="Kampagne aktivieren?"
+      title={t('Kampagne aktivieren?')}
       onClose={onClose}
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
+            {t('Abbrechen')}
           </button>
           <button className="btn" data-tour="ads-confirm" onClick={onDone}>
-            Ja, jetzt aktivieren
+            {t('Ja, jetzt aktivieren')}
           </button>
         </>
       }
     >
       <p>
-        <strong>„{row.name}“</strong> bei {row.platform === 'meta' ? 'Meta (Facebook & Instagram)' : 'Google Ads'} wird aktiviert.
+        {t('„{name}“ bei {platform} wird aktiviert.', { name: row.name, platform: row.platform === 'meta' ? t('Meta (Facebook & Instagram)') : t('Google Ads') })}
       </p>
       <p>
-        Ab sofort wird <strong>Geld ausgegeben</strong> – bis zu {budget}. Du kannst die Kampagne jederzeit pausieren.
+        {t('Ab sofort wird Geld ausgegeben – bis zu {budget}. Du kannst die Kampagne jederzeit pausieren.', { budget })}
       </p>
     </AdsModal>
   );
 }
 
 function BudgetDialog({ row, onClose, onDone }: { row: Row; onClose: () => void; onDone: (cents: number) => void }) {
+  const t = useT('panels');
   const [v, setV] = useState(fromCents(row.budget_cents));
   const cents = toCents(v);
-  const unit = row.budget_type === 'lifetime' ? 'insgesamt' : 'pro Tag';
+  const unit = row.budget_type === 'lifetime' ? t('insgesamt') : t('pro Tag');
   return (
     <AdsModal
-      title="Budget ändern"
+      title={t('Budget ändern')}
       onClose={onClose}
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
+            {t('Abbrechen')}
           </button>
           <button className="btn" disabled={!cents || cents === row.budget_cents} onClick={() => onDone(cents)}>
-            Budget ändern
+            {t('Budget ändern')}
           </button>
         </>
       }
     >
-      <Field label={`Neues Budget (${unit}, €)`} hint={row.budget_cents ? `Bisher: ${money(row.budget_cents, row.currency)} ${unit}` : 'Bisheriges Budget unbekannt – bitte „Aktualisieren“ drücken'}>
+      <Field label={t('Neues Budget ({unit}, $)', { unit })} hint={row.budget_cents ? t('Bisher: {amount} {unit}', { amount: money(row.budget_cents, row.currency), unit }) : t('Bisheriges Budget unbekannt – bitte „Aktualisieren“ drücken')}>
         <Input inputMode="decimal" value={v} onChange={setV} autoFocus />
       </Field>
       {cents > 0 && row.budget_cents && cents !== row.budget_cents && (
         <p className={cents > row.budget_cents ? '' : 'muted'}>
-          {cents > row.budget_cents ? <Badge tone="yellow">Mehr Ausgaben</Badge> : <Badge tone="green">Weniger Ausgaben</Badge>} „{row.name}“: {money(row.budget_cents, row.currency)} → <strong>{money(cents, row.currency)}</strong> {unit}
+          {cents > row.budget_cents ? <Badge tone="yellow">{t('Mehr Ausgaben')}</Badge> : <Badge tone="green">{t('Weniger Ausgaben')}</Badge>} „{row.name}“: {money(row.budget_cents, row.currency)} → <strong>{money(cents, row.currency)}</strong> {unit}
         </p>
       )}
-      <p className="muted small">Das Tageslimit des Sub-Accounts gilt (Verbindungen). Die Änderung wird sofort bei der Plattform wirksam und im Protokoll festgehalten.</p>
+      <p className="muted small">{t('Das Tageslimit des Sub-Accounts gilt (Verbindungen). Die Änderung wird sofort bei der Plattform wirksam und im Protokoll festgehalten.')}</p>
     </AdsModal>
   );
 }

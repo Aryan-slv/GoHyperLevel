@@ -72,7 +72,7 @@ export function Dashboard() {
       case 'messages':
         return <Stat key={k} to="conversations" label={t('Nachrichten')} value={data.messages.sent} sub={t('{received} empfangen · {unread} ungelesen', { received: data.messages.received, unread: data.messages.unread })} />;
       case 'revenue': {
-        // per currency, never added up (100 € + 100 $ is not 200 €)
+        // per currency, never added up (100 $ + 100 $ is not 200 $)
         const rows: { currency: string; paid: number; outstanding: number }[] = data.revenue.by_currency ?? [{ currency: data.revenue.currency ?? getDefaultCurrency(), paid: data.revenue.paid, outstanding: data.revenue.outstanding }];
         const list = (key: 'paid' | 'outstanding') => moneyList(rows.filter((r) => r[key]).map((r) => [r.currency, r[key]]), data.revenue.currency);
         return <Stat key={k} to="invoices" label={t('Umsatz bezahlt')} value={list('paid')} sub={t('{amount} offen', { amount: list('outstanding') })} />;

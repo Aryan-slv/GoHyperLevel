@@ -45,8 +45,8 @@ class WidgetModelTest {
 
     @Test fun kpiFormatting() {
         val s = Summary(openDealsValueCents = 4_870_000, rating = org.gohigh.android.api.Rating(4.75, 10), tasksDueToday = 2, tasksOverdue = 1)
-        assertEquals("49k €", KpiMetric.OPEN_DEALS.format(s))
-        assertEquals("48.700 €", KpiMetric.OPEN_DEALS.format(s, short = false))
+        assertEquals("49k $", KpiMetric.OPEN_DEALS.format(s))
+        assertEquals("48.700 $", KpiMetric.OPEN_DEALS.format(s, short = false))
         assertEquals("4,8", KpiMetric.RATING.format(s))
         assertEquals("3", KpiMetric.TASKS_DUE.format(s))
     }

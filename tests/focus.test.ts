@@ -96,11 +96,11 @@ describe('schema and validation', () => {
       [
         { type: 'hologramm', title: 'Magie', config: {} },
         { type: 'embed', title: 'Seite', config: { url: 'https://www.youtube.com/watch?v=x' } },
-        { type: 'notes', title: 'Notiz', config: { text: 'Umsatz: 1.000.000 €' } },
+        { type: 'notes', title: 'Notiz', config: { text: 'Umsatz: 1.000.000 $' } },
         { type: 'list', title: 'Große Deals', config: { entity: 'deals', min_value: 5000, magic: 1, limit: 9999 } },
         { type: 'list', title: 'Kaputt', config: { entity: 'deals', status: 'irgendwas' } },
         { type: 'kpi', title: '', config: { preset: 'gibt_es_nicht' } },
-        { type: 'kpi', title: 'Umsatz 48.000 €', config: { preset: 'paid_revenue', range: 'this_month' } },
+        { type: 'kpi', title: 'Umsatz 48.000 $', config: { preset: 'paid_revenue', range: 'this_month' } },
         { type: 'kpi', title: 'doppelt', config: { preset: 'paid_revenue', range: 'this_month' } },
       ],
       reg,
@@ -127,7 +127,7 @@ describe('schema and validation', () => {
     expect(parseFocusAnswer('```json\n{"say":"ok","action":"","tiles":[{"type":"kpi","title":"","config_json":"{\\"preset\\":\\"open_deals\\"}"}]}\n```')).toMatchObject({ say: 'ok', tiles: [{ type: 'kpi', config: { preset: 'open_deals' } }] });
     expect(parseFocusAnswer('Hallo')).toBeNull();
     expect(parseFocusAnswer('{"say":"x","tiles":[{"type":"kpi","config_json":"kaputt"}]}')!.tiles[0].config).toBeNull();
-    expect(noInventedNumbers('Hier sind deine Deals über 5.000 €.', 'Deals über 5000')).toBe(true);
+    expect(noInventedNumbers('Hier sind deine Deals über 5.000 $.', 'Deals über 5000')).toBe(true);
     expect(noInventedNumbers('Du hast 12 offene Deals.', 'Offene Deals')).toBe(false);
     expect(noInventedNumbers('Hier sind deine Termine.', 'Termine heute')).toBe(true);
   });
@@ -205,16 +205,16 @@ describe('POST /api/focus/ask without AI', () => {
     expect(r.data.tiles[0].source).toMatchObject({ label: 'Opportunities · gesamt', url: '/app/opportunities' });
     const list = tile(r, 'list', 'deals');
     expect(list.data.view.rows.map((x: any) => x.title)).toEqual(['Alpha-Deal Firma A']);
-    // the sentence carries the key figures the widgets read – 9.000 € is the one open deal of sub-account A
+    // the sentence carries the key figures the widgets read – 9.000 $ is the one open deal of sub-account A
     expect(r.data.say).toMatch(/^Hier sind die offenen Deals/);
-    expect(r.data.say).toContain('Offener Pipeline-Wert: 9.000 €');
+    expect(r.data.say).toContain('Offener Pipeline-Wert: 9.000 $');
     expect(r.data.say).toContain('Offene Deals: 1');
   });
 
   it('answers in English when asked to, and every chip gives a view', async () => {
     const en = await ask({ text: 'Umsatz diesen Monat', lang: 'en' });
     expect(en.data.tiles[0]).toMatchObject({ title: 'Paid revenue', source: { label: 'Invoices · this month', url: '/app/invoices' } });
-    expect(en.data.say).toMatch(/^This is your revenue this month\. Paid revenue: €0/);
+    expect(en.data.say).toMatch(/^This is your revenue this month\. Paid revenue: $0/);
     for (const chip of ['Was ist überfällig?', 'Termine heute', 'Neue Kontakte diese Woche', 'Ungelesene Nachrichten']) {
       const r = await ask({ text: chip });
       expect(r.status, chip).toBe(200);
@@ -256,30 +256,30 @@ describe('with AI (faked model)', () => {
       say: 'Hier sind deine großen Deals.',
       action: '',
       tiles: [
-        { type: 'list', title: 'Deals über 5.000 €', config_json: '{"entity":"deals","min_value":5000,"zauber":true}' },
+        { type: 'list', title: 'Deals über 5.000 $', config_json: '{"entity":"deals","min_value":5000,"zauber":true}' },
         { type: 'kpi', title: '', config_json: '{"preset":"open_pipeline_value"}' },
         { type: 'hologramm', title: 'Magie', config_json: '' },
       ],
     });
-    const r = await ask({ text: 'Zeig mir die Deals über 5000 €', history: ['Termine heute'] });
+    const r = await ask({ text: 'Zeig mir die Deals über 5000 $', history: ['Termine heute'] });
     expect(r.data).toMatchObject({ source: 'ai', note: null });
     expect(r.data.tiles.map((x: any) => x.type)).toEqual(['list', 'kpi']);
     expect(tile(r, 'list').config).not.toHaveProperty('zauber');
     expect(tile(r, 'list').data.view.rows.map((x: any) => x.title)).toEqual(['Alpha-Deal Firma A']);
-    expect(r.data.say).toBe('Hier sind deine großen Deals. Offener Pipeline-Wert: 9.000 €.');
+    expect(r.data.say).toBe('Hier sind deine großen Deals. Offener Pipeline-Wert: 9.000 $.');
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({ purpose: 'focus', userId: me });
     expect(strictCompatible(calls[0].schema)).toBe(true);
     expect(calls[0].user).toContain('• list – Liste');
     expect(calls[0].user).not.toContain('• embed');
     expect(calls[0].user).toContain('Termine heute');
-    expect(calls[0].user).toContain('Zeig mir die Deals über 5000 €');
+    expect(calls[0].user).toContain('Zeig mir die Deals über 5000 $');
     expect(calls[0].system).toContain('NIEMALS Zahlen');
   });
 
   it('never repeats a number the model made up', async () => {
     aiOn = true;
-    answers.push({ say: 'Du hast 42 offene Deals im Wert von 1 Mio. €.', action: '', tiles: [{ type: 'kpi', title: '42 Deals', config_json: '{"preset":"open_deals"}' }] });
+    answers.push({ say: 'Du hast 42 offene Deals im Wert von 1 Mio. $.', action: '', tiles: [{ type: 'kpi', title: '42 Deals', config_json: '{"preset":"open_deals"}' }] });
     const r = await ask({ text: 'Offene Deals' });
     expect(r.data.source).toBe('ai');
     expect(r.data.say).not.toContain('42');
@@ -341,7 +341,7 @@ describe('rights and sub-accounts', () => {
   it('reads every tile in the sub-account asked for – never another one', async () => {
     const inB = await ask({ text: 'Offene Deals' }, B);
     expect(tile(inB, 'list', 'deals').data.view.rows.map((x: any) => x.title)).toEqual(['Beta-Deal Firma B']);
-    expect(inB.data.say).toContain('7.000 €');
+    expect(inB.data.say).toContain('7.000 $');
     expect(JSON.stringify(inB.data)).not.toContain('Alpha-Deal');
     const inA = await ask({ text: 'Offene Deals' }, A);
     expect(JSON.stringify(inA.data)).not.toContain('Beta-Deal');
@@ -401,7 +401,7 @@ describe('MCP tool ghl_focus_view', () => {
     const r = await mcp('ghl_focus_view', { location_id: A, question: 'Offene Deals' }, keyA);
     expect(r.isError, r.text).toBe(false);
     expect(r.data).toMatchObject({ source: 'rules', action: null, link: '/app/focus' });
-    expect(r.data.say).toContain('9.000 €');
+    expect(r.data.say).toContain('9.000 $');
     const deals = r.data.tiles.find((x: any) => x.type === 'list');
     expect(deals.source).toMatchObject({ url: '/app/opportunities' });
     expect(deals.data.rows.map((x: any) => x.title)).toEqual(['Alpha-Deal Firma A']);

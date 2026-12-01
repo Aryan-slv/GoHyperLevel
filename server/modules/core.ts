@@ -117,8 +117,8 @@ export function createLocation(db: any, name: string, timezone = 'Europe/Berlin'
   db.insert('pipelines', {
     id: id(),
     location_id: loc.id,
-    name: 'Vertrieb',
-    stages: ['Neuer Lead', 'Kontaktiert', 'Termin gebucht', 'Angebot', 'Gewonnen'].map((n) => ({ id: id(8), name: n })),
+    name: 'Sales',
+    stages: ['New Lead', 'Contacted', 'Appointment Booked', 'Quote', 'Won'].map((n) => ({ id: id(8), name: n })),
     created_at: now(),
   });
   return loc;

@@ -541,11 +541,11 @@ describe('DATEV export (EXTF 700, Buchungsstapel)', () => {
     await t3.close();
   });
 
-  it('encodes Windows-1252 (ä ö ü ß € – „“) and replaces what the code page lacks', () => {
-    const s = 'Müller & Söhne – Café „Größe“ 12 €';
+  it('encodes Windows-1252 (ä ö ü ß $ – „“) and replaces what the code page lacks', () => {
+    const s = 'Müller & Söhne – Café „Größe“ 12 $';
     const buf = encodeCp1252(s);
     expect(decodeCp1252(buf)).toBe(s);
-    expect([...encodeCp1252('äöüß€–')]).toEqual([0xe4, 0xf6, 0xfc, 0xdf, 0x80, 0x96]);
+    expect([...encodeCp1252('äöüß$–')]).toEqual([0xe4, 0xf6, 0xfc, 0xdf, 0x80, 0x96]);
     expect(decodeCp1252(encodeCp1252('Emoji 🙂 und 日本'))).toBe('Emoji ? und ??');
   });
 

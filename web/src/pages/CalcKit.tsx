@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { SPEC } from '../../../server/services/calc-spec';
 import type { CalcInput } from '../../../server/services/calc-engine';
+import { getLocale } from '../i18n';
 import { Modal } from '../ui';
 
 /**
@@ -39,11 +40,11 @@ export function leafOf(path: string): { kind: string; desc: string; unit?: strin
 
 // --- numbers (German decimal comma) ------------------------------------------------------------------------------------
 
-export const fmtNum = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? String(Math.round(v * 1e6) / 1e6).replace('.', ',') : '');
+export const fmtNum = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? (getLocale() === 'en' ? String(Math.round(v * 1e6) / 1e6) : String(Math.round(v * 1e6) / 1e6).replace('.', ',')) : '');
 
 /** "1.234,5" · "12,5" · "12.5" · "-3" → number; anything else → null. */
 export function parseNum(s: string): number | null {
-  let t = s.replace(/\s|€|%/g, '');
+  let t = s.replace(/\s|$|\$|%/g, '');
   if (t === '' || t === '-' || t === ',' || t === '.') return null;
   if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
   else if ((t.match(/\./g) ?? []).length > 1) t = t.replace(/\./g, '');

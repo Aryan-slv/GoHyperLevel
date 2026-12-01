@@ -1024,7 +1024,7 @@ def('slug', 'slug(text)', 'URL-Kürzel', ([s]) => slugify(toStr(s)));
 def('len', 'len(text|liste)', 'Länge', ([v]) => (Array.isArray(v) ? v.length : isPlain(v) ? Object.keys(v).length : [...toStr(v)].length));
 def('replace', 'replace(text, suche, ersatz)', 'Ersetzt alle Treffer (ohne regulären Ausdruck)', ([s, a, b], rt) => rt.checkStr(textOp('replace', s, a, b) as string));
 def('substr', 'substr(text, start, länge?)', 'Teilstück', ([s, a, b]) => textOp('substring', s, a, b));
-def('split', 'split(text, trenner)', 'Text in Liste teilen', ([s, sep], rt) => rt.checkArr(textOp('split', s, sep) as string[]));
+def('split', 'split(text, trenner)', 'Text in Liste Split', ([s, sep], rt) => rt.checkArr(textOp('split', s, sep) as string[]));
 def('join', 'join(liste, trenner)', 'Liste zu Text', ([l, sep], rt) => rt.checkStr((Array.isArray(l) ? l : []).map(toStr).join(sep === undefined ? ', ' : toStr(sep))));
 def('contains', 'contains(text|liste, wert)', 'Enthält?', ([h, n]) => (Array.isArray(h) ? h.some((x) => looseEq(x, n)) : toStr(h).includes(toStr(n))));
 def('starts_with', 'starts_with(text, anfang)', 'Beginnt mit?', ([s, a]) => toStr(s).startsWith(toStr(a)));
@@ -1073,7 +1073,7 @@ def('random_int', 'random_int(von, bis)', 'Zufällige ganze Zahl (inklusive)', (
   return hi < lo ? lo : lo + Math.floor(Math.random() * (hi - lo + 1));
 });
 def('format_number', 'format_number(zahl, stellen?, sprache?)', 'Zahl als Text, z. B. 1.234,50', ([v, d, loc]) => formatNumber(num(v), d === undefined ? undefined : num(d), loc ? toStr(loc) : 'de-DE', { min: 0 }));
-def('format_currency', 'format_currency(zahl, währung?)', 'Als Währung, z. B. 1.234,50 €', ([v, c]) => numberOp('currency', v, { currency: c ? toStr(c) : 'EUR' }));
+def('format_currency', 'format_currency(zahl, währung?)', 'Als Währung, z. B. 1.234,50 $', ([v, c]) => numberOp('currency', v, { currency: c ? toStr(c) : 'EUR' }));
 // types
 def('string', 'string(wert)', 'In Text umwandeln', ([v]) => toStr(v));
 def('bool', 'bool(wert)', 'In ja/nein umwandeln', ([v]) => truthy(typeof v === 'string' && /^(false|nein|no|0)$/i.test(v.trim()) ? false : v));

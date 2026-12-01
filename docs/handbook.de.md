@@ -2,7 +2,7 @@
 
 # Handbuch: Die Firma mit HyperLevel übernehmen
 
-Dieses Handbuch ist die gedruckte Fassung des Gesamt-Guides **„Firma übernehmen“** aus der **Akademie** (Menüpunkt *Akademie* in HyperLevel). Es führt eine Nachfolgerin oder einen Nachfolger in 14 Kapiteln durch alles, was man braucht, um die Firma zu führen – vom sicheren Zugang über die Tagesroutine bis zum Betrieb des Servers. Zusammen dauert das etwa 5 Stunden; jedes Kapitel lässt sich einzeln machen und später fortsetzen.
+Dieses Handbuch ist die gedruckte Fassung des Gesamt-Guides **„Firma übernehmen“** aus der **Akademie** (Menüpunkt _Akademie_ in HyperLevel). Es führt eine Nachfolgerin oder einen Nachfolger in 14 Kapiteln durch alles, was man braucht, um die Firma zu führen – vom sicheren Zugang über die Tagesroutine bis zum Betrieb des Servers. Zusammen dauert das etwa 5 Stunden; jedes Kapitel lässt sich einzeln machen und später fortsetzen.
 
 > Am besten machst du die Kapitel direkt in der App: Die Tour markiert dort jedes Feld und jeden Knopf, erklärt ihn und wartet, bis du ihn ausprobiert hast. Zum Üben legt die Akademie auf Wunsch eine **Übungs-Firma** mit erfundenen Kunden an – dort kann nichts kaputtgehen und nichts wird verschickt.
 
@@ -27,18 +27,18 @@ Dieses Handbuch ist die gedruckte Fassung des Gesamt-Guides **„Firma übernehm
 
 ## Kapitel 1: Zugang & Sicherheit
 
-Passwort, Zwei-Faktor-Login, Geräte, wer Zugang hat – und wo Zugangsdaten liegen (nie im Klartext). *(ca. 20 Minuten)*
+Passwort, Zwei-Faktor-Login, Geräte, wer Zugang hat – und wo Zugangsdaten liegen (nie im Klartext). _(ca. 20 Minuten)_
 
 1. **Willkommen zur Übernahme** – Dieser Guide führt dich in 14 Kapiteln durch alles, was du brauchst, um die Firma mit HyperLevel zu führen. Jedes Kapitel dauert 10–35 Minuten. Pausiere jederzeit mit ✕ – in der Akademie geht es genau hier weiter.
 2. **Grundregel für Zugangsdaten** – Passwörter, API-Schlüssel und Tokens gehören in einen **Passwort-Manager** (z. B. 1Password oder Bitwarden) – nie in Notizen, E-Mails, Chats oder den Projekt-Steckbrief. HyperLevel zeigt gespeicherte Geheimnisse nie wieder an, nur „hinterlegt“.
-3. **Dein Passwort** *(Einstellungen → Mein Konto)* – Hast du dein Passwort von jemand anderem bekommen? Dann ändere es jetzt – lang, einzigartig, aus dem Passwort-Manager.
-4. **Zwei-Faktor-Login einschalten** – Mit 2FA reicht ein gestohlenes Passwort nicht mehr. Beim Anmelden fragt HyperLevel zusätzlich einen 6-stelligen Code aus deiner Authenticator-App. – *So geht's:* Klicke auf **2FA einrichten**, scanne den QR-Code mit der App und gib den Code ein.
+3. **Dein Passwort** _(Einstellungen → Mein Konto)_ – Hast du dein Passwort von jemand anderem bekommen? Dann ändere es jetzt – lang, einzigartig, aus dem Passwort-Manager.
+4. **Zwei-Faktor-Login einschalten** – Mit 2FA reicht ein gestohlenes Passwort nicht mehr. Beim Anmelden fragt HyperLevel zusätzlich einen 6-stelligen Code aus deiner Authenticator-App. – _So geht's:_ Klicke auf **2FA einrichten**, scanne den QR-Code mit der App und gib den Code ein.
 5. **Backup-Codes sichern** – Nach dem Einschalten erscheinen Backup-Codes. Speichere sie im Passwort-Manager oder drucke sie aus – sie helfen, wenn das Handy verloren geht.
 6. **Angemeldete Geräte** – Bei einer Übergabe: alle anderen Geräte abmelden. Danach bist nur noch du angemeldet.
-7. **Wer hat Zugang?** *(Einstellungen → Team)* – Lösche Zugänge ehemaliger Mitarbeiter und prüfe, wer **Admin** ist. Jeder Admin sollte das grüne 2FA-Zeichen haben – sonst „2FA zurücksetzen“ und neu einrichten lassen.
-8. **Übergabe-Status** *(Akademie)* – Hier siehst du auf einen Blick, wer noch ohne 2FA ist, was eingerichtet ist und was fehlt. Wir kommen am Ende darauf zurück.
-9. **Schlüssel für Claude & Co.** *(Agentur → API & MCP)* – Agentur-Schlüssel erlauben Claude (MCP) und anderen Programmen den Zugriff. Unbekannte oder alte Schlüssel löschen; neue werden nur einmal angezeigt – sofort in den Passwort-Manager.
-10. **API-Schlüssel des Sub-Accounts** *(Einstellungen → API & Webhooks)* – Dasselbe je Sub-Account: Was du nicht kennst, löschen. „Zuletzt benutzt“ zeigt, was noch gebraucht wird.
+7. **Wer hat Zugang?** _(Einstellungen → Team)_ – Lösche Zugänge ehemaliger Mitarbeiter und prüfe, wer **Admin** ist. Jeder Admin sollte das grüne 2FA-Zeichen haben – sonst „2FA zurücksetzen“ und neu einrichten lassen.
+8. **Übergabe-Status** _(Akademie)_ – Hier siehst du auf einen Blick, wer noch ohne 2FA ist, was eingerichtet ist und was fehlt. Wir kommen am Ende darauf zurück.
+9. **Schlüssel für Claude & Co.** _(Agentur → API & MCP)_ – Agentur-Schlüssel erlauben Claude (MCP) und anderen Programmen den Zugriff. Unbekannte oder alte Schlüssel löschen; neue werden nur einmal angezeigt – sofort in den Passwort-Manager.
+10. **API-Schlüssel des Sub-Accounts** _(Einstellungen → API & Webhooks)_ – Dasselbe je Sub-Account: Was du nicht kennst, löschen. „Zuletzt benutzt“ zeigt, was noch gebraucht wird.
 11. **Konten außerhalb von HyperLevel** – Liste alle Konten auf, die zur Firma gehören: Domain-Anbieter, Server (z. B. Hostinger), Stripe, Twilio, Meta, Google, Anthropic, E-Mail-Postfach. Für jedes gilt: Zugang im Passwort-Manager, 2FA an, Rechnungs- und Kontakt-E-Mail aktuell.
 
 **Das hast du gelernt:**
@@ -54,17 +54,17 @@ Mehr dazu: [Funktionen: Sicherheit](../README.de.md#funktionen)
 
 ## Kapitel 2: Agentur-Überblick
 
-Projekte und Kunden, Projekt-Wechsler, Strg+K und die Claude-Sitzungen jedes Projekts. *(ca. 15 Minuten)*
+Projekte und Kunden, Projekt-Wechsler, Strg+K und die Claude-Sitzungen jedes Projekts. _(ca. 15 Minuten)_
 
-1. **Alle Projekte** *(Agentur → Projekte)* – Jede Karte ist ein Projekt oder Kunde (Sub-Account) – mit Status, Website-Erreichbarkeit, offenen Deals, Aufgaben und Post. Ein Klick wechselt hinein.
-2. **Dein Projekt** *(Projekt)* – Jedes Projekt hat einen Steckbrief: Was ist das, wie läuft es, wo liegt was.
+1. **Alle Projekte** _(Agentur → Projekte)_ – Jede Karte ist ein Projekt oder Kunde (Sub-Account) – mit Status, Website-Erreichbarkeit, offenen Deals, Aufgaben und Post. Ein Klick wechselt hinein.
+2. **Dein Projekt** _(Projekt)_ – Jedes Projekt hat einen Steckbrief: Was ist das, wie läuft es, wo liegt was.
 3. **Projekt-Wechsler** – Oben links wechselst du zwischen den Projekten – mit Suche. Zuletzt benutzte stehen oben.
-4. **Strg+K** – Die Befehlsleiste findet Projekte, Seiten, Dokumente und Claude-Sitzungen. – *So geht's:* Klicke auf **Springen** oder drücke Strg+K.
+4. **Strg+K** – Die Befehlsleiste findet Projekte, Seiten, Dokumente und Claude-Sitzungen. – _So geht's:_ Klicke auf **Springen** oder drücke Strg+K.
 5. **Probier es** – Tippe den Namen eines Projekts und drücke Enter. Esc schließt die Leiste.
 6. **Claude-Sitzungen** – Für viele Projekte gibt es eine Claude-Sitzung (claude.ai/code), in der am Projekt gearbeitet wird. Der Link steht hier und im Claude-Knopf – so übernimmst du auch die laufende Entwicklung.
 7. **Dokumente & Artefakte** – Berichte, Konzepte und Claude-Artefakte zum Projekt. Lies sie bei der Übernahme einmal durch.
-8. **Kunden** *(Agentur → Kunden)* – Alle Kunden mit Kontakten, Websites und Logins. Hier legst du auch neue Kunden an.
-9. **Über alle Projekte** *(Agentur → Projekte)* – Kontakte, Deals, Aufgaben und Dokumente gibt es auch projektübergreifend – praktisch für den Überblick am Morgen.
+8. **Kunden** _(Agentur → Kunden)_ – Alle Kunden mit Kontakten, Websites und Logins. Hier legst du auch neue Kunden an.
+9. **Über alle Projekte** _(Agentur → Projekte)_ – Kontakte, Deals, Aufgaben und Dokumente gibt es auch projektübergreifend – praktisch für den Überblick am Morgen.
 10. **Hilfe ist immer da** – Weißt du auf einer Seite nicht weiter, klick oben rechts auf das **?** – dort startet die passende Tour.
 
 **Das hast du gelernt:**
@@ -80,22 +80,22 @@ Mehr dazu: [Als Agentur](../README.de.md#als-agentur)
 
 ## Kapitel 3: Tagesroutine
 
-Die 15-Minuten-Runde jeden Morgen: Posteingang (inkl. WhatsApp und Anrufe), Aufgaben, Termine, Pipeline, Tickets – und dein eigenes Dashboard. *(ca. 20 Minuten)*
+Die 15-Minuten-Runde jeden Morgen: Posteingang (inkl. WhatsApp und Anrufe), Aufgaben, Termine, Pipeline, Tickets – und dein eigenes Dashboard. _(ca. 20 Minuten)_
 
 1. **Die Morgenrunde** – Jeden Morgen dieselbe Runde, ca. 15 Minuten: 1. Dashboard, 2. Posteingang, 3. verpasste Anrufe, 4. Aufgaben, 5. Termine, 6. Pipeline – und wenn ihr Kundenservice macht: 7. Tickets. Bei mehreren Projekten: zuerst die Agentur-Übersicht.
-2. **1. Dashboard** *(Dashboard)* – Ein Blick genügt: Neue Kontakte, Nachrichten, Termine, Umsatz. Ungewöhnliche Zahlen? Nachhaken.
-3. **2. Posteingang: nur Neues** *(Konversationen)* – E-Mail, SMS, WhatsApp, Messenger, Instagram, Chat und Anrufe landen alle hier. – *So geht's:* Klicke auf **Neu**.
+2. **1. Dashboard** _(Dashboard)_ – Ein Blick genügt: Neue Kontakte, Nachrichten, Termine, Umsatz. Ungewöhnliche Zahlen? Nachhaken.
+3. **2. Posteingang: nur Neues** _(Konversationen)_ – E-Mail, SMS, WhatsApp, Messenger, Instagram, Chat und Anrufe landen alle hier. – _So geht's:_ Klicke auf **Neu**.
 4. **Abarbeiten** – Von oben nach unten: öffnen, antworten oder als Aufgabe merken. Unter „Entwürfe“ warten Antworten des KI-Assistenten und importierte Mail-Entwürfe auf deine Freigabe.
 5. **Antworten** – Im Verlauf unten den Kanal wählen und schreiben. Bei WhatsApp gilt das 24-Stunden-Fenster – danach nur mit Vorlage.
-6. **3. Verpasste Anrufe** *(Anrufe)* – Wer angerufen hat und niemanden erreicht hat – mit Voicemail zum Anhören. – *So geht's:* Klicke auf **Verpasst**.
+6. **3. Verpasste Anrufe** _(Anrufe)_ – Wer angerufen hat und niemanden erreicht hat – mit Voicemail zum Anhören. – _So geht's:_ Klicke auf **Verpasst**.
 7. **Zurückrufen** – „Zurückrufen“ klingelt erst bei dir (Handy oder Browser) und verbindet dann.
-8. **4. Aufgaben** *(Aufgaben)* – Was ist heute fällig, was überfällig (rot)? Erledigtes abhaken, Neues mit Datum anlegen.
-9. **5. Termine** *(Kalender)* – Die anstehenden Termine. Nach einem Termin den Status setzen (erschienen / nicht erschienen) – das zählt fürs Dashboard und kann Workflows starten.
-10. **6. Pipeline** *(Opportunities)* – Deals weiterziehen, Werte aktualisieren, Gewonnenes und Verlorenes markieren. Eine gepflegte Pipeline ist deine Umsatzprognose.
-11. **7. Tickets** *(Tickets)* – Macht ihr Support: „SLA zuerst“ sortieren und auf „Nicht zugewiesen“ filtern – was gefährdet ist, kommt zuerst dran. Mehr im Kapitel „Service & Support“.
-12. **Dein Morgen-Dashboard** *(Berichte)* – Unter **Berichte** legst du dir mit einem Klick ein Dashboard aus einer Vorlage an (z. B. „Vertrieb“ oder „Aktivität“) – und lässt es dir mit „Per E-Mail“ jeden Morgen schicken.
-13. **Alle Projekte auf einmal** *(Agentur → Aufgaben)* – Mit mehreren Projekten: Agentur → Aufgaben zeigt alle offenen Aufgaben aller Projekte, überfällige zuerst.
-14. **Tipp: Push aufs Handy** *(Einstellungen → Mein Konto)* – Schalte Push-Benachrichtigungen ein, dann musst du nicht ständig nachsehen: neue Nachrichten, fällige Aufgaben, Zahlungen.
+8. **4. Aufgaben** _(Aufgaben)_ – Was ist heute fällig, was überfällig (rot)? Erledigtes abhaken, Neues mit Datum anlegen.
+9. **5. Termine** _(Kalender)_ – Die anstehenden Termine. Nach einem Termin den Status setzen (erschienen / nicht erschienen) – das zählt fürs Dashboard und kann Workflows starten.
+10. **6. Pipeline** _(Opportunities)_ – Deals weiterziehen, Werte aktualisieren, Gewonnenes und Verlorenes markieren. Eine gepflegte Pipeline ist deine Umsatzprognose.
+11. **7. Tickets** _(Tickets)_ – Macht ihr Support: „SLA zuerst“ sortieren und auf „Nicht zugewiesen“ filtern – was gefährdet ist, kommt zuerst dran. Mehr im Kapitel „Service & Support“.
+12. **Dein Morgen-Dashboard** _(Berichte)_ – Unter **Berichte** legst du dir mit einem Klick ein Dashboard aus einer Vorlage an (z. B. „Vertrieb“ oder „Aktivität“) – und lässt es dir mit „Per E-Mail“ jeden Morgen schicken.
+13. **Alle Projekte auf einmal** _(Agentur → Aufgaben)_ – Mit mehreren Projekten: Agentur → Aufgaben zeigt alle offenen Aufgaben aller Projekte, überfällige zuerst.
+14. **Tipp: Push aufs Handy** _(Einstellungen → Mein Konto)_ – Schalte Push-Benachrichtigungen ein, dann musst du nicht ständig nachsehen: neue Nachrichten, fällige Aufgaben, Zahlungen.
 
 **Das hast du gelernt:**
 
@@ -111,22 +111,22 @@ Mehr dazu: [Funktionen im Überblick](../README.de.md#funktionen)
 
 ## Kapitel 4: Kunden & Projekte
 
-Kontakt- und Firmen-Steckbriefe, eigene Objekte und Eigenschaften, Projekt-Steckbrief, Website-Überwachung, Dokumente und Claude-Artefakte. *(ca. 25 Minuten)*
+Kontakt- und Firmen-Steckbriefe, eigene Objekte und Eigenschaften, Projekt-Steckbrief, Website-Überwachung, Dokumente und Claude-Artefakte. _(ca. 25 Minuten)_
 
-1. **Einen Kunden finden** *(Kontakte)* – Name, E-Mail, Telefon oder Firma – die Suche findet alles. – *So geht's:* Such einen Kunden, z. B. „Anna“.
-2. **Öffnen** – Ein Klick auf die Zeile öffnet den Kontakt-Steckbrief mit allen Daten und dem Verlauf. – *So geht's:* Klicke auf einen Kontakt.
+1. **Einen Kunden finden** _(Kontakte)_ – Name, E-Mail, Telefon oder Firma – die Suche findet alles. – _So geht's:_ Such einen Kunden, z. B. „Anna“.
+2. **Öffnen** – Ein Klick auf die Zeile öffnet den Kontakt-Steckbrief mit allen Daten und dem Verlauf. – _So geht's:_ Klicke auf einen Kontakt.
 3. **Der Steckbrief** – Alle Daten, eigene Felder, Tags, „Nicht stören“ und Aktionen: anrufen, Bewertung anfragen, Rechnung schreiben.
 4. **Der Verlauf** – Alles, was mit dem Kunden passiert ist: Nachrichten, Termine, Formulare, Käufe, Notizen, Aufgaben. Lies bei wichtigen Kunden einmal alles durch.
 5. **Tags** – Tags steuern Newsletter, Workflows und Kurszugänge. Ändere sie bewusst – ein entfernter Tag kann z. B. einen Kurszugang entziehen.
-6. **Firmen** *(Firmen)* – Kontakte gehören zu Firmen – automatisch über das Feld „Firma“ oder die E-Mail-Domain. Die Firmenseite zeigt alle Kontakte, Deals, Tickets und Aufgaben einer Firma.
+6. **Firmen** _(Firmen)_ – Kontakte gehören zu Firmen – automatisch über das Feld „Firma“ oder die E-Mail-Domain. Die Firmenseite zeigt alle Kontakte, Deals, Tickets und Aufgaben einer Firma.
 7. **Doppelte Firmen** – Nach einer Übernahme gibt es Firmen oft doppelt („Muster GmbH“ und „Muster“). Such nach dem Namen und führ sie auf der Firmenseite mit „Zusammenführen“ zusammen.
-8. **Eigene Objekte** *(Objekte)* – Gibt es eigene Objekte wie Projekte, Verträge oder Fahrzeuge? Sie stehen hier und in der Seitenleiste – mit Datensätzen und Verknüpfungen zu Kontakten und Firmen.
-9. **Der Projekt-Steckbrief** *(Projekt)* – Was ist das Projekt, welche Ziele, welche Links, welche Server? Halte ihn aktuell – er ist das Gedächtnis der Firma.
+8. **Eigene Objekte** _(Objekte)_ – Gibt es eigene Objekte wie Projekte, Verträge oder Fahrzeuge? Sie stehen hier und in der Seitenleiste – mit Datensätzen und Verknüpfungen zu Kontakten und Firmen.
+9. **Der Projekt-Steckbrief** _(Projekt)_ – Was ist das Projekt, welche Ziele, welche Links, welche Server? Halte ihn aktuell – er ist das Gedächtnis der Firma.
 10. **Website-Überwachung** – Grün = die Website antwortet. Alle 10 Minuten wird geprüft; bei einem Ausfall gibt es eine Meldung.
 11. **Website eintragen** – Fehlt die Adresse, ist auch die Überwachung aus.
 12. **Dokumente & Artefakte** – Konzepte, Berichte und Claude-Artefakte. Claude legt Berichte über die MCP-Werkzeuge direkt hier ab.
-13. **Alle Dokumente** *(Agentur → Dokumente)* – Alle Dokumente aller Projekte an einem Ort – auch über Strg+K zu finden.
-14. **Eigenschaften** *(Eigenschaften)* – Fehlt dir eine Information (z. B. „Vertragsende“)? Unter Eigenschaften legst du eigene Felder für Kontakte, Firmen, Deals und eigene Objekte an – in Gruppen und mit Hilfetext.
+13. **Alle Dokumente** _(Agentur → Dokumente)_ – Alle Dokumente aller Projekte an einem Ort – auch über Strg+K zu finden.
+14. **Eigenschaften** _(Eigenschaften)_ – Fehlt dir eine Information (z. B. „Vertragsende“)? Unter Eigenschaften legst du eigene Felder für Kontakte, Firmen, Deals und eigene Objekte an – in Gruppen und mit Hilfetext.
 
 **Das hast du gelernt:**
 
@@ -142,19 +142,19 @@ Mehr dazu: [Funktionen: Kontakte & Projekte](../README.de.md#funktionen)
 
 ## Kapitel 5: Marketing
 
-Kampagnen mit dem E-Mail-Designer, Social Planner, Workflows, Attribution, Affiliates, Werbung, Lead-Scoring und Marketing-Berichte. *(ca. 30 Minuten)*
+Kampagnen mit dem E-Mail-Designer, Social Planner, Workflows, Attribution, Affiliates, Werbung, Lead-Scoring und Marketing-Berichte. _(ca. 30 Minuten)_
 
 1. **Was läuft gerade?** – Bei einer Übernahme zuerst schauen, was automatisch passiert: aktive Workflows, geplante Kampagnen, geplante Social-Posts. Erst verstehen, dann ändern.
-2. **Kampagnen** *(Kampagnen)* – Newsletter per E-Mail oder SMS. Geplante Kampagnen gehen von selbst raus – prüfe, ob sie noch passen.
+2. **Kampagnen** _(Kampagnen)_ – Newsletter per E-Mail oder SMS. Geplante Kampagnen gehen von selbst raus – prüfe, ob sie noch passen.
 3. **Vorlagen & Designer** – Vorlagen nutzt der Posteingang und jeder Workflow. Gestaltet werden sie mit dem E-Mail-Designer (eigene Tour).
-4. **Automationen** *(Automationen)* – Workflows laufen im Hintergrund – z. B. Willkommens-Mails, Erinnerungen, „Verpasster Anruf → SMS“. Status „aktiv“ heißt: läuft wirklich.
+4. **Automationen** _(Automationen)_ – Workflows laufen im Hintergrund – z. B. Willkommens-Mails, Erinnerungen, „Verpasster Anruf → SMS“. Status „aktiv“ heißt: läuft wirklich.
 5. **Die Liste prüfen** – Öffne jeden aktiven Workflow einmal: Auslöser, Schritte, Verlauf. Was niemand mehr braucht, pausieren statt löschen.
-6. **Social Planner** *(Social Planner)* – Geplante Posts für Instagram, Facebook, LinkedIn & Co. im Monatskalender.
-7. **Woher kommen die Kunden?** *(Attribution → Bericht)* – Attribution zeigt Leads, Deals und Umsatz je Quelle, Kampagne oder Funnel – ganz ohne Fremd-Tracking.
+6. **Social Planner** _(Social Planner)_ – Geplante Posts für Instagram, Facebook, LinkedIn & Co. im Monatskalender.
+7. **Woher kommen die Kunden?** _(Attribution → Bericht)_ – Attribution zeigt Leads, Deals und Umsatz je Quelle, Kampagne oder Funnel – ganz ohne Fremd-Tracking.
 8. **Werbung** – Sind Meta- oder Google-Ads verbunden: Kosten pro Lead und Umsatz pro Werbe-Euro je Kampagne. So siehst du, welche Anzeige sich lohnt.
-9. **Affiliates** *(Affiliates)* – Partner, die dich empfehlen, bekommen Provision. Einmal im Monat: Provisionen freigeben und auszahlen.
-10. **Lead-Scoring** *(Lead-Scoring)* – Punkte für passende Eigenschaften und Aktivität zeigen, wer kaufbereit ist. Ab einer Schwelle wie MQL oder SQL kann ein Workflow den Vertrieb informieren – prüfe, ob Regeln und Schwellen noch stimmen.
-11. **Marketing-Dashboard** *(Berichte → Vorlagen)* – Die Vorlage „Marketing“ zeigt neue Leads, Lead → Deal, Leads je Quelle und Kampagnen-Performance – mit einem Klick als eigenes Dashboard.
+9. **Affiliates** _(Affiliates)_ – Partner, die dich empfehlen, bekommen Provision. Einmal im Monat: Provisionen freigeben und auszahlen.
+10. **Lead-Scoring** _(Lead-Scoring)_ – Punkte für passende Eigenschaften und Aktivität zeigen, wer kaufbereit ist. Ab einer Schwelle wie MQL oder SQL kann ein Workflow den Vertrieb informieren – prüfe, ob Regeln und Schwellen noch stimmen.
+11. **Marketing-Dashboard** _(Berichte → Vorlagen)_ – Die Vorlage „Marketing“ zeigt neue Leads, Lead → Deal, Leads je Quelle und Kampagnen-Performance – mit einem Klick als eigenes Dashboard.
 12. **Tiefer einsteigen** – Für jeden Bereich gibt es eine Modul-Tour mit Übungen: Kampagnen, E-Mail-Designer, Workflows, „Webhook empfangen“, Social Planner, Attribution, Affiliates, Lead-Scoring und Berichte.
 
 **Das hast du gelernt:**
@@ -171,18 +171,18 @@ Mehr dazu: [Attribution, Affiliates & Werbung](growth.de.md)
 
 ## Kapitel 6: Websites & Funnels
 
-Seiten-Builder, Blog, A/B-Tests, Formulare, Kalender-Buchung und eigene Domains. *(ca. 30 Minuten)*
+Seiten-Builder, Blog, A/B-Tests, Formulare, Kalender-Buchung und eigene Domains. _(ca. 30 Minuten)_
 
-1. **Alle Seiten** *(Funnels & Websites)* – Funnels (Abfolgen wie Anmeldung → Danke) und ganze Websites. Jede Karte zeigt Aufrufe und Domain.
+1. **Alle Seiten** _(Funnels & Websites)_ – Funnels (Abfolgen wie Anmeldung → Danke) und ganze Websites. Jede Karte zeigt Aufrufe und Domain.
 2. **Die Liste** – Öffne jede Website einmal und klick auf „Live ↗“: Sieht alles richtig aus, stimmen Impressum und Datenschutz?
 3. **Bearbeiten** – Seiten bestehen aus Blöcken (Hero, Text, Bild, Formular, Kalender, FAQ, Preise …) mit Live-Vorschau. Die Tour „Funnels & Websites“ zeigt es Schritt für Schritt.
 4. **Blog** – Jede Website hat einen Blog (Reiter „Blog“ im Editor). Beiträge können geplant werden; Claude kann Entwürfe schreiben.
 5. **A/B-Tests** – Je Seite kannst du zwei Versionen gegeneinander testen (Reiter „A/B-Test“) und den Gewinner mit einem Klick live schalten.
-6. **Formulare** *(Formulare & Umfragen)* – Formulare und Umfragen legen Kontakte an und starten Workflows. Unter „Einsendungen“ siehst du alles, was reinkam.
+6. **Formulare** _(Formulare & Umfragen)_ – Formulare und Umfragen legen Kontakte an und starten Workflows. Unter „Einsendungen“ siehst du alles, was reinkam.
 7. **Formular-Liste** – Achte auf die Einsendungen: Kommt nichts mehr rein, ist vielleicht ein Formular kaputt oder von der Website verschwunden.
-8. **Online-Buchung** *(Kalender)* – Kalender haben eine öffentliche Buchungsseite. – *So geht's:* Klicke auf **Kalender**.
+8. **Online-Buchung** _(Kalender)_ – Kalender haben eine öffentliche Buchungsseite. – _So geht's:_ Klicke auf **Kalender**.
 9. **Buchungslink** – Diesen Link findest du auf Websites, in E-Mails und beim KI-Telefonagenten. Ändere ihn nicht leichtfertig.
-10. **Domains** *(Agentur → Domains)* – Eigene Domains: A-Record beim Domain-Anbieter auf den Server, HTTPS kommt von selbst. Wichtig: Domains rechtzeitig verlängern!
+10. **Domains** _(Agentur → Domains)_ – Eigene Domains: A-Record beim Domain-Anbieter auf den Server, HTTPS kommt von selbst. Wichtig: Domains rechtzeitig verlängern!
 
 **Das hast du gelernt:**
 
@@ -197,13 +197,13 @@ Mehr dazu: [Blog & Kurse](../README.de.md#blog--kurse)
 
 ## Kapitel 7: Kurse & Community
 
-Online-Kurse, Mitgliederbereich und Community-Gruppen – Zugang, Moderation, Mitglieder. *(ca. 15 Minuten)*
+Online-Kurse, Mitgliederbereich und Community-Gruppen – Zugang, Moderation, Mitglieder. _(ca. 15 Minuten)_
 
-1. **Kurse** *(Kurse)* – Kurse mit Modulen und Lektionen. Mitglieder lernen im Mitgliederbereich, ohne Passwort – sie bekommen einen Login-Link per E-Mail.
+1. **Kurse** _(Kurse)_ – Kurse mit Modulen und Lektionen. Mitglieder lernen im Mitgliederbereich, ohne Passwort – sie bekommen einen Login-Link per E-Mail.
 2. **Kursliste** – Status, Lektionen, Teilnehmer. Öffne einen Kurs, um Inhalt, Teilnehmer und Zugang zu sehen.
 3. **Mitgliederbereich** – Adresse und Aussehen des Mitgliederbereichs. Ohne funktionierenden E-Mail-Versand kommen keine Login-Links an!
 4. **Wie man Zugang bekommt** – Per Tag (z. B. kauf:kurs), beim Kauf eines Produkts, per Workflow oder von Hand. Wird der Tag entfernt, ist der Zugang weg.
-5. **Community** *(Community)* – Gruppen mit Kanälen, Beiträgen, Terminen und Rangliste im Mitgliederbereich.
+5. **Community** _(Community)_ – Gruppen mit Kanälen, Beiträgen, Terminen und Rangliste im Mitgliederbereich.
 6. **Moderation** – Schau regelmäßig nach Meldungen: Beiträge ausblenden, löschen oder Mitglieder sperren. Beiträge als Team schreibst du in der Gruppe.
 
 **Das hast du gelernt:**
@@ -218,17 +218,17 @@ Mehr dazu: [Community](../README.de.md#community)
 
 ## Kapitel 8: Umsatz
 
-Rechnungen & Angebote, Stripe, Produkte & Kauf-Links, Buchhaltung mit Norman, Verträge. *(ca. 30 Minuten)*
+Rechnungen & Angebote, Stripe, Produkte & Kauf-Links, Buchhaltung mit Norman, Verträge. _(ca. 30 Minuten)_
 
-1. **Rechnungen** *(Rechnungen & Angebote)* – Oben: wie viel offen ist und wie viel bezahlt. Einmal pro Woche: Überfälliges nachfassen.
+1. **Rechnungen** _(Rechnungen & Angebote)_ – Oben: wie viel offen ist und wie viel bezahlt. Einmal pro Woche: Überfälliges nachfassen.
 2. **Die Liste** – Status je Rechnung. Ein blaues **Norman**-Badge heißt: die Rechnung ist schon in der Buchhaltung.
 3. **Angebote & Abos** – Angebote kann der Kunde online annehmen. Abos sind Rechnungen, die sich automatisch wiederholen – prüfe, ob alle noch laufen sollen.
-4. **Rechnungsdaten** *(Einstellungen → Rechnungen)* – Nummernkreis, USt, Zahlungsziel – und ganz wichtig: Bankverbindung und Steuernummer. Ändert sich das Konto, hier anpassen.
-5. **Stripe** *(Einstellungen → Stripe)* – Mit Stripe zahlen Kunden per Karte, SEPA oder Apple/Google Pay. „Live“ heißt echtes Geld, „Testmodus“ nicht.
+4. **Rechnungsdaten** _(Einstellungen → Rechnungen)_ – Nummernkreis, USt, Zahlungsziel – und ganz wichtig: Bankverbindung und Steuernummer. Ändert sich das Konto, hier anpassen.
+5. **Stripe** _(Einstellungen → Stripe)_ – Mit Stripe zahlen Kunden per Karte, SEPA oder Apple/Google Pay. „Live“ heißt echtes Geld, „Testmodus“ nicht.
 6. **Webhook prüfen** – Steht hier „fehlt“, werden Zahlungen nicht automatisch verbucht. Die Anleitung steht direkt darunter.
-7. **Produkte & Kauf-Links** *(Produkte)* – Leistungen mit Preisen. Mit Stripe hat jedes Produkt einen Kauf-Link (/buy/…), optional mit Order-Bump, Upsell und Rabattcodes.
+7. **Produkte & Kauf-Links** _(Produkte)_ – Leistungen mit Preisen. Mit Stripe hat jedes Produkt einen Kauf-Link (/buy/…), optional mit Order-Bump, Upsell und Rabattcodes.
 8. **Buchhaltung mit Norman** – Bezahlte Rechnungen überträgt Claude über die MCP-Werkzeuge in Norman (Buchhaltung) – inklusive Beleg. Zuständig ist die Claude-Sitzung bzw. deine Steuerberatung; prüfe monatlich, ob alle Rechnungen das Norman-Badge haben.
-9. **Verträge** *(Verträge)* – Verträge aus Vorlagen, online unterschrieben, mit Prüfsumme und Protokoll. Unterschriebene Verträge kannst du jederzeit als PDF drucken.
+9. **Verträge** _(Verträge)_ – Verträge aus Vorlagen, online unterschrieben, mit Prüfsumme und Protokoll. Unterschriebene Verträge kannst du jederzeit als PDF drucken.
 
 **Das hast du gelernt:**
 
@@ -244,13 +244,13 @@ Mehr dazu: [Stripe & Zahlungen](stripe.de.md)
 
 ## Kapitel 9: Reputation
 
-Bewertungen sammeln, Google-Profil verbinden, auf Rezensionen antworten. *(ca. 10 Minuten)*
+Bewertungen sammeln, Google-Profil verbinden, auf Rezensionen antworten. _(ca. 10 Minuten)_
 
-1. **Bewertungen** *(Bewertungen)* – Durchschnitt und Verteilung. Ziel: regelmäßig neue Bewertungen – sie sind das stärkste Verkaufsargument.
+1. **Bewertungen** _(Bewertungen)_ – Durchschnitt und Verteilung. Ziel: regelmäßig neue Bewertungen – sie sind das stärkste Verkaufsargument.
 2. **Anfragen** – Nach jedem abgeschlossenen Auftrag eine Anfrage senden – am besten automatisch per Workflow nach dem Termin.
 3. **Google** – Neue Google-Rezensionen erscheinen hier. Beantworte jede – auch die schlechten, freundlich und sachlich.
 4. **Widget** – Das Bewertungs-Widget zeigt gute Bewertungen auf der Website. Ist es eingebaut? Sonst Code kopieren und in die Website einfügen.
-5. **Google-Profil verbinden** *(Einstellungen → Bewertungen)* – Mit verbundenem Unternehmensprofil antwortest du direkt aus HyperLevel und veröffentlichst Google-Beiträge.
+5. **Google-Profil verbinden** _(Einstellungen → Bewertungen)_ – Mit verbundenem Unternehmensprofil antwortest du direkt aus HyperLevel und veröffentlichst Google-Beiträge.
 
 **Das hast du gelernt:**
 
@@ -264,18 +264,18 @@ Mehr dazu: [Google-Bewertungen](self-hosting.de.md#google-bewertungen)
 
 ## Kapitel 10: Service & Support
 
-Tickets und SLAs, Zuweisung, Support-Postfach, Wissensdatenbank, Zufriedenheit (CSAT/NPS) und gefährdete Kunden im Health-Score. *(ca. 20 Minuten)*
+Tickets und SLAs, Zuweisung, Support-Postfach, Wissensdatenbank, Zufriedenheit (CSAT/NPS) und gefährdete Kunden im Health-Score. _(ca. 20 Minuten)_
 
 1. **Service im Überblick** – Macht die Firma Kundenservice, läuft er über Tickets: jede Anfrage mit Nummer, Zuständigkeit und Frist. Bei einer Übernahme zuerst klären: Wer bearbeitet Tickets – und welche Fristen wurden Kunden versprochen?
-2. **Offene Tickets** *(Tickets)* – Filtere auf „Nicht zugewiesen“ und „SLA: Überschritten“. Was dort steht, ist die dringendste Baustelle – verteile es zuerst.
+2. **Offene Tickets** _(Tickets)_ – Filtere auf „Nicht zugewiesen“ und „SLA: Überschritten“. Was dort steht, ist die dringendste Baustelle – verteile es zuerst.
 3. **Die Liste** – Ein Klick öffnet das Ticket mit Verlauf, Antworten, internen Notizen, SLA und Zufriedenheit. Die Tour „Tickets“ zeigt alles Schritt für Schritt.
-4. **Übersicht** *(Tickets → Übersicht)* – SLA-Quoten, Antwort- und Lösungszeiten, CSAT und NPS der letzten Wochen – so siehst du, wie gut der Service gerade läuft.
-5. **Auslastung** *(Tickets → Auslastung)* – Wer hat wie viele offene, dringende und überfällige Tickets? Ist jemand überlastet oder geht, verteilst du hier um.
-6. **SLAs & Zuweisung** *(Einstellungen → Service)* – Welche Fristen gelten je Priorität, und zählen nur Geschäftszeiten? Unter „Teams & Zuweisung“ steht, wer neue Tickets bekommt – prüfe, ob ehemalige Mitarbeiter noch in Teams sind.
+4. **Übersicht** _(Tickets → Übersicht)_ – SLA-Quoten, Antwort- und Lösungszeiten, CSAT und NPS der letzten Wochen – so siehst du, wie gut der Service gerade läuft.
+5. **Auslastung** _(Tickets → Auslastung)_ – Wer hat wie viele offene, dringende und überfällige Tickets? Ist jemand überlastet oder geht, verteilst du hier um.
+6. **SLAs & Zuweisung** _(Einstellungen → Service)_ – Welche Fristen gelten je Priorität, und zählen nur Geschäftszeiten? Unter „Teams & Zuweisung“ steht, wer neue Tickets bekommt – prüfe, ob ehemalige Mitarbeiter noch in Teams sind.
 7. **Support-Postfach** – Unter „E-Mail → Ticket“ steht, welche Mails zu Tickets werden. Die Weiterleitung beim Mail-Anbieter (z. B. support@…) gehört mit auf die Liste der Konten.
-8. **Wissensdatenbank** *(Wissensdatenbank)* – Hilfe-Artikel fürs öffentliche Hilfe-Center – sie helfen auch beim Antworten und dem KI-Assistenten. Veraltete Artikel (Preise, Abläufe) zuerst überarbeiten.
-9. **Zufriedenheit** *(Umfragen → Zufriedenheit (CSAT))* – Nach jedem gelösten Ticket bewertet der Kunde mit 1–5 Smileys. Lies die schlechten Bewertungen der letzten Wochen – und ruf bei Bedarf zurück.
-10. **Gefährdete Kunden** *(Kontakte)* – Der Health-Score fasst Tickets, Bewertungen, Aktivität, offene Rechnungen und Deals zu einer Ampel zusammen. Filtere auf „kritisch“ – diese Kunden rufst du nach der Übernahme zuerst an.
+8. **Wissensdatenbank** _(Wissensdatenbank)_ – Hilfe-Artikel fürs öffentliche Hilfe-Center – sie helfen auch beim Antworten und dem KI-Assistenten. Veraltete Artikel (Preise, Abläufe) zuerst überarbeiten.
+9. **Zufriedenheit** _(Umfragen → Zufriedenheit (CSAT))_ – Nach jedem gelösten Ticket bewertet der Kunde mit 1–5 Smileys. Lies die schlechten Bewertungen der letzten Wochen – und ruf bei Bedarf zurück.
+10. **Gefährdete Kunden** _(Kontakte)_ – Der Health-Score fasst Tickets, Bewertungen, Aktivität, offene Rechnungen und Deals zu einer Ampel zusammen. Filtere auf „kritisch“ – diese Kunden rufst du nach der Übernahme zuerst an.
 
 **Das hast du gelernt:**
 
@@ -290,14 +290,14 @@ Mehr dazu: [Service: Tickets, SLAs & mehr](helpdesk.de.md)
 
 ## Kapitel 11: KI
 
-KI-Assistent im Posteingang und Chat, KI-Telefonagent und die Claude-Werkzeuge (MCP). *(ca. 20 Minuten)*
+KI-Assistent im Posteingang und Chat, KI-Telefonagent und die Claude-Werkzeuge (MCP). _(ca. 20 Minuten)_
 
-1. **KI-Assistent** *(Einstellungen → KI-Assistent)* – Claude schlägt im Posteingang Antworten vor, fasst zusammen und kann im Website-Chat antworten. Oben: an/aus, Modell, Verbrauch.
+1. **KI-Assistent** _(Einstellungen → KI-Assistent)_ – Claude schlägt im Posteingang Antworten vor, fasst zusammen und kann im Website-Chat antworten. Oben: an/aus, Modell, Verbrauch.
 2. **Schlüssel & Kosten** – Der Anthropic-Schlüssel läuft über ein Anthropic-Konto der Firma – prüfe, wem es gehört und wohin die Rechnung geht.
 3. **Wissen pflegen** – Ändern sich Preise, Leistungen oder Öffnungszeiten, hier nachziehen – sonst erzählt der Assistent Altes.
-4. **Im Posteingang** *(Konversationen)* – Vorschläge erscheinen neben dem Verlauf. Gesendet wird nie automatisch.
-5. **KI-Telefonagent** *(Einstellungen → Telefonie)* – Nimmt Anrufe an, bucht Termine und nimmt Nachrichten auf. Nach jedem Anruf gibt es eine Zusammenfassung am Kontakt.
-6. **Claude-Werkzeuge (MCP)** *(Agentur → API & MCP)* – Über MCP arbeitet Claude direkt mit HyperLevel: Kontakte, Deals, Posteingang, Blog-Entwürfe, Berichte, Buchhaltung. Jede Änderung steht im Protokoll.
+4. **Im Posteingang** _(Konversationen)_ – Vorschläge erscheinen neben dem Verlauf. Gesendet wird nie automatisch.
+5. **KI-Telefonagent** _(Einstellungen → Telefonie)_ – Nimmt Anrufe an, bucht Termine und nimmt Nachrichten auf. Nach jedem Anruf gibt es eine Zusammenfassung am Kontakt.
+6. **Claude-Werkzeuge (MCP)** _(Agentur → API & MCP)_ – Über MCP arbeitet Claude direkt mit HyperLevel: Kontakte, Deals, Posteingang, Blog-Entwürfe, Berichte, Buchhaltung. Jede Änderung steht im Protokoll.
 7. **Claude-Sitzungen** – Entwicklung und größere Aufgaben laufen in Claude-Sitzungen je Projekt (Projekt → Claude-Sitzungen). Dort steht auch, woran zuletzt gearbeitet wurde.
 
 **Das hast du gelernt:**
@@ -313,26 +313,26 @@ Mehr dazu: [KI-Assistent](ai-assistant.de.md)
 
 ## Kapitel 12: Einstellungen & Integrationen
 
-Kanäle, Telefonie, Stripe, Integrations-Katalog, Zapier/Make/n8n, HubSpot-Import, OAuth, Todoist, Supabase, Android-App, SaaS, White-Label, Domains, Snapshots. *(ca. 45 Minuten, nur für die Agentur)*
+Kanäle, Telefonie, Stripe, Integrations-Katalog, Zapier/Make/n8n, HubSpot-Import, OAuth, Todoist, Supabase, Android-App, SaaS, White-Label, Domains, Snapshots. _(ca. 45 Minuten, nur für die Agentur)_
 
 1. **Ein Wort zu Geheimnissen** – In allen Einstellungen gilt: Gespeicherte Passwörter, Tokens und Schlüssel werden nie wieder angezeigt. Musst du einen ändern, trägst du einfach den neuen ein – den alten brauchst du nicht.
-2. **Firmendaten** *(Einstellungen → Firma)* – Name, Adresse, Telefon, E-Mail für Team-Benachrichtigungen – bei einer Übernahme meist das Erste, was sich ändert.
-3. **E-Mail-Versand** *(Einstellungen → E-Mail & SMS)* – „Nur speichern“ heißt: Es geht keine E-Mail raus. Prüfe, dass SMTP eingerichtet ist und schick dir eine Testnachricht.
-4. **Kanäle** *(Einstellungen → Kanäle)* – WhatsApp, Messenger und Instagram über die Meta-App. Die Tokens gehören zu einem System-Benutzer im Meta Business Manager der Firma.
-5. **Telefonie** *(Einstellungen → Telefonie)* – Twilio-Zugang und Nummer, Weiterleitung, Voicemail, Browser-Telefon und KI-Telefonagent.
-6. **Stripe** *(Einstellungen → Stripe)* – Das Stripe-Konto des Sub-Accounts. Zugang zum Stripe-Dashboard gehört in den Passwort-Manager.
-7. **Integrations-Katalog** *(Apps)* – Der Katalog zeigt je Sub-Account, welche Integrationen eingerichtet, unvollständig oder offen sind – mit direktem Weg zur Einstellung. Ideal als Checkliste bei der Übernahme.
-8. **Zapier, Make & n8n** *(Einstellungen → API & Webhooks)* – Welche Automatisierungs-Tools hängen am System? Jedes Abo zeigt Quelle und letzte Antwort. Unbekanntes pausieren – und klären, wem das Zapier-, Make- oder n8n-Konto gehört.
-9. **Umzug aus HubSpot** *(Einstellungen → Import)* – Kommt die Firma aus HubSpot (oder GoHighLevel)? Hier holst du die Daten herüber – mit Probelauf und mehrfach ausführbar. Danach den HubSpot-Token wieder trennen.
-10. **Google & Microsoft** *(Agentur → Integrationen)* – Die OAuth-Apps der Agentur für Kalender-Sync und Google-Profil. Sie gehören zu einem Google-Cloud- bzw. Microsoft-Konto der Firma.
+2. **Firmendaten** _(Einstellungen → Firma)_ – Name, Adresse, Telefon, E-Mail für Team-Benachrichtigungen – bei einer Übernahme meist das Erste, was sich ändert.
+3. **E-Mail-Versand** _(Einstellungen → E-Mail & SMS)_ – „Nur speichern“ heißt: Es geht keine E-Mail raus. Prüfe, dass SMTP eingerichtet ist und schick dir eine Testnachricht.
+4. **Kanäle** _(Einstellungen → Kanäle)_ – WhatsApp, Messenger und Instagram über die Meta-App. Die Tokens gehören zu einem System-Benutzer im Meta Business Manager der Firma.
+5. **Telefonie** _(Einstellungen → Telefonie)_ – Twilio-Zugang und Nummer, Weiterleitung, Voicemail, Browser-Telefon und KI-Telefonagent.
+6. **Stripe** _(Einstellungen → Stripe)_ – Das Stripe-Konto des Sub-Accounts. Zugang zum Stripe-Dashboard gehört in den Passwort-Manager.
+7. **Integrations-Katalog** _(Apps)_ – Der Katalog zeigt je Sub-Account, welche Integrationen eingerichtet, unvollständig oder offen sind – mit direktem Weg zur Einstellung. Ideal als Checkliste bei der Übernahme.
+8. **Zapier, Make & n8n** _(Einstellungen → API & Webhooks)_ – Welche Automatisierungs-Tools hängen am System? Jedes Abo zeigt Quelle und letzte Antwort. Unbekanntes pausieren – und klären, wem das Zapier-, Make- oder n8n-Konto gehört.
+9. **Umzug aus HubSpot** _(Einstellungen → Import)_ – Kommt die Firma aus HubSpot (oder GoHighLevel)? Hier holst du die Daten herüber – mit Probelauf und mehrfach ausführbar. Danach den HubSpot-Token wieder trennen.
+10. **Google & Microsoft** _(Agentur → Integrationen)_ – Die OAuth-Apps der Agentur für Kalender-Sync und Google-Profil. Sie gehören zu einem Google-Cloud- bzw. Microsoft-Konto der Firma.
 11. **Postfächer** – IMAP-Abgleich der Postfächer mit Regeln, welche Mail in welches Projekt kommt.
 12. **Todoist** – Abgleich der Aufgaben mit Todoist – läuft mit dem Todoist-Konto, dessen Token hier hinterlegt ist. Bei einem Wechsel: neuen Token eintragen.
 13. **Supabase-Spiegel** – Spiegelt Daten in eine Supabase-Datenbank für andere Projekte. Nicht genutzt? Einfach aus lassen.
-14. **App fürs Handy** *(Einstellungen → Mein Konto)* – Die Android-App bringt Posteingang, Aufgaben, Zahlen und Widgets aufs Handy (QR-Code unter „Zur App“, gekoppelte Handys unter „Geräte (App)“ – fremde abmelden). Auf iPhone und iPad läuft HyperLevel als Web-App vom Home-Bildschirm, mit Mitteilungen und Zahl auf dem Symbol.
-15. **SaaS-Modus** *(Agentur → SaaS)* – Verkauft HyperLevel als Abo an Kunden – mit eigenem Agentur-Stripe. Prüfe die laufenden Kunden-Abos.
-16. **White-Label** *(Agentur → White-Label)* – Name, Logo, Farbe, Login-Texte und **Support-E-Mail** – die solltest du bei der Übernahme auf dich ändern.
-17. **Domains** *(Agentur → Domains)* – Alle Domains mit Status. Die Domains selbst liegen beim Domain-Anbieter – Ablaufdaten im Kalender eintragen!
-18. **Snapshots** *(Agentur → Snapshots)* – Startpakete für neue Kunden. Exportiere deine wichtigsten Snapshots einmal als Datei – das ist zugleich eine Sicherung deiner Vorlagen.
+14. **App fürs Handy** _(Einstellungen → Mein Konto)_ – Die Android-App bringt Posteingang, Aufgaben, Zahlen und Widgets aufs Handy (QR-Code unter „Zur App“, gekoppelte Handys unter „Geräte (App)“ – fremde abmelden). Auf iPhone und iPad läuft HyperLevel als Web-App vom Home-Bildschirm, mit Mitteilungen und Zahl auf dem Symbol.
+15. **SaaS-Modus** _(Agentur → SaaS)_ – Verkauft HyperLevel als Abo an Kunden – mit eigenem Agentur-Stripe. Prüfe die laufenden Kunden-Abos.
+16. **White-Label** _(Agentur → White-Label)_ – Name, Logo, Farbe, Login-Texte und **Support-E-Mail** – die solltest du bei der Übernahme auf dich ändern.
+17. **Domains** _(Agentur → Domains)_ – Alle Domains mit Status. Die Domains selbst liegen beim Domain-Anbieter – Ablaufdaten im Kalender eintragen!
+18. **Snapshots** _(Agentur → Snapshots)_ – Startpakete für neue Kunden. Exportiere deine wichtigsten Snapshots einmal als Datei – das ist zugleich eine Sicherung deiner Vorlagen.
 
 **Das hast du gelernt:**
 
@@ -347,16 +347,16 @@ Mehr dazu: [Betrieb & Integrationen](self-hosting.md)
 
 ## Kapitel 13: Betrieb
 
-Backups, Protokoll, die wöchentliche Server-Ressourcen-Routine und was zu tun ist, wenn eine Website down ist. *(ca. 20 Minuten, nur für die Agentur)*
+Backups, Protokoll, die wöchentliche Server-Ressourcen-Routine und was zu tun ist, wenn eine Website down ist. _(ca. 20 Minuten, nur für die Agentur)_
 
-1. **Backups** *(Einstellungen → Sub-Accounts)* – Täglich automatisch, die letzten 14 bleiben auf dem Server. Lade jetzt eins herunter und leg es an einen zweiten Ort – monatlich wiederholen. – *So geht's:* Klicke auf **Jetzt herunterladen**.
+1. **Backups** _(Einstellungen → Sub-Accounts)_ – Täglich automatisch, die letzten 14 bleiben auf dem Server. Lade jetzt eins herunter und leg es an einen zweiten Ort – monatlich wiederholen. – _So geht's:_ Klicke auf **Jetzt herunterladen**.
 2. **Was im Backup ist** – Die komplette Datenbank (alle Sub-Accounts, Kontakte, Rechnungen …). Bilder und Uploads liegen zusätzlich im Datenordner des Servers – die sichert der Server-Anbieter mit.
-3. **Das Protokoll** *(Agentur → Protokoll)* – Jede Änderung mit Zeit, Person und Weg (Oberfläche, API, MCP). Wenn etwas „von allein“ anders ist, findest du hier die Ursache.
+3. **Das Protokoll** _(Agentur → Protokoll)_ – Jede Änderung mit Zeit, Person und Weg (Oberfläche, API, MCP). Wenn etwas „von allein“ anders ist, findest du hier die Ursache.
 4. **Wöchentliche Server-Routine** – Einmal pro Woche (10 Minuten): 1) Letztes Backup von heute? 2) Alle Websites grün? 3) Im Server-Panel (z. B. Hostinger → VPS) CPU, Arbeitsspeicher und Speicherplatz ansehen – über 80 % Speicher heißt: alte Backups/Logs aufräumen oder Paket vergrößern. 4) Gibt es Warnungen beim Domain- oder Server-Anbieter?
-5. **Website down – Schritt 1** *(Agentur → Projekte)* – Ein roter Punkt heißt: Die Website antwortet nicht. Öffne sie selbst im Browser (auch am Handy ohne WLAN) – vielleicht war es nur kurz.
+5. **Website down – Schritt 1** _(Agentur → Projekte)_ – Ein roter Punkt heißt: Die Website antwortet nicht. Öffne sie selbst im Browser (auch am Handy ohne WLAN) – vielleicht war es nur kurz.
 6. **Website down – Schritt 2** – Dauert es an: Beim Domain-Anbieter prüfen, ob die Domain bezahlt ist und der A-Record auf den Server zeigt. Dann im Server-Panel prüfen, ob der Server läuft – notfalls neu starten.
 7. **Website down – Schritt 3** – Hilft das nicht: Öffne die Claude-Sitzung des Projekts (Strg+K → „Claude: …“) und beschreib, was du siehst. Kunden kurz informieren – ehrlich und mit einer Zeitangabe.
-8. **Meldungen aufs Handy** *(Einstellungen → Mein Konto)* – Mit Push erfährst du sofort, wenn eine Website ausfällt – und wenn sie wieder läuft.
+8. **Meldungen aufs Handy** _(Einstellungen → Mein Konto)_ – Mit Push erfährst du sofort, wenn eine Website ausfällt – und wenn sie wieder läuft.
 9. **Updates** – Neue Versionen von HyperLevel spielt ein Entwickler bzw. Claude ein (siehe Claude-Sitzung). Vorher immer ein Backup anlegen; Datenbank-Änderungen laufen beim Start automatisch.
 
 **Das hast du gelernt:**
@@ -372,9 +372,9 @@ Mehr dazu: [Backup](../README.de.md#backup)
 
 ## Kapitel 14: Abschluss-Checkliste
 
-Alles abhaken: Zugänge, Versand, Zahlungen, Backups, Websites, Automationen – dann ist die Firma übernommen. *(ca. 15 Minuten, nur für die Agentur)*
+Alles abhaken: Zugänge, Versand, Zahlungen, Backups, Websites, Automationen – dann ist die Firma übernommen. _(ca. 15 Minuten, nur für die Agentur)_
 
-1. **Der Übergabe-Status** *(Akademie)* – Geh die offenen Punkte von oben nach unten durch. Jeder Punkt hat einen Link dorthin, wo er erledigt wird.
+1. **Der Übergabe-Status** _(Akademie)_ – Geh die offenen Punkte von oben nach unten durch. Jeder Punkt hat einen Link dorthin, wo er erledigt wird.
 2. **☐ Zugänge** – Alle Passwörter im Passwort-Manager, 2FA bei allen Admins, alte Zugänge, Schlüssel und fremde Handys (Geräte der App) entfernt, Konten bei Domain-, Server-, Zahlungs- und KI-Anbietern auf dich umgestellt.
 3. **☐ Versand** – E-Mail-Versand eingerichtet und mit einer Testnachricht geprüft; SMS/WhatsApp, falls genutzt, ebenfalls.
 4. **☐ Geld** – Bankverbindung und Steuernummer auf Rechnungen stimmen, Stripe-Webhook eingerichtet, Abos geprüft, Buchhaltung (Norman) auf dem Stand.
@@ -382,8 +382,8 @@ Alles abhaken: Zugänge, Versand, Zahlungen, Backups, Websites, Automationen –
 6. **☐ Automatik** – Du kennst alle aktiven Workflows, geplanten Kampagnen/Posts, Berichte per E-Mail und die Abos von Zapier, Make oder n8n. Was nicht mehr passen soll, ist pausiert.
 7. **☐ Service** – Offene Tickets sind verteilt, SLA-Ziele und Teams stimmen, das Support-Postfach leitet an HyperLevel weiter und die Hilfe-Artikel sind aktuell.
 8. **☐ Kunden & Team** – Support-E-Mail und Absender auf dich geändert, Team informiert, wichtigste Kunden persönlich kontaktiert.
-9. **Das Handbuch** *(Akademie → Handbuch)* – Druck dir das Handbuch aus oder speichere es als PDF – für den Ordner im Büro.
-10. **Geschafft!** *(Akademie)* – Du hast die Firma übernommen. 🎉 Die Modul-Touren bleiben zum Nachschlagen – und das **?** oben rechts hilft auf jeder Seite.
+9. **Das Handbuch** _(Akademie → Handbuch)_ – Druck dir das Handbuch aus oder speichere es als PDF – für den Ordner im Büro.
+10. **Geschafft!** _(Akademie)_ – Du hast die Firma übernommen. 🎉 Die Modul-Touren bleiben zum Nachschlagen – und das **?** oben rechts hilft auf jeder Seite.
 
 **Das hast du gelernt:**
 
@@ -433,10 +433,10 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 - **Aufgaben** (7 Schritte, ca. 3 Min.) – To-dos anlegen, mit Fälligkeit versehen, abhaken – auch am Kontakt.
 - **Power-Dialer: Anruflisten abarbeiten** (7 Schritte, ca. 6 Min.) – Aus Smart Lists oder Tags eine Anrufliste machen, Kontakt für Kontakt anrufen, das Ergebnis festhalten, Rückrufe vereinbaren – und dabei Einwilligung, „Nicht stören“ und Anrufzeiten automatisch einhalten.
 - **Team-Posteingang: zuweisen, zurückstellen, notieren** (13 Schritte, ca. 7 Min.) – Wer macht was: Ansichten, Zuständige, Status, Zurückstellen, interne Notizen, Antwortfristen und die Regeln für neue Konversationen.
-- **Team-Kalender: Round Robin, Fragen, Zahlung, Video** (13 Schritte, ca. 8 Min.) – Buchungen im Team verteilen, Fragen stellen, bei der Buchung bezahlen lassen, Video-Links erzeugen und Routing-Formulare nutzen.
+- **Team-Kalender: Round Robin, Fragen, Zahlung, Video** (13 Schritte, ca. 8 Min.) – Buchungen im Team verSplit, Fragen stellen, bei der Buchung bezahlen lassen, Video-Links erzeugen und Routing-Formulare nutzen.
 - **Projektplanung: Projekte, Board & Gantt** (15 Schritte, ca. 8 Min.) – Projekte mit Aufgaben, Unteraufgaben und Abhängigkeiten planen – als Liste, Board, Kalender oder Gantt-Diagramm.
 - **Zeiterfassung: Timer, Wochenzettel, Abrechnung** (14 Schritte, ca. 6 Min.) – Zeit per Timer oder nachträglich erfassen, Wochen freigeben, Berichte auswerten und Rechnungen daraus machen.
-- **Berichte & Dashboards** (11 Schritte, ca. 7 Min.) – Dashboard aus Vorlage, Zeitraum und Filter, teilen, per E-Mail verschicken – und eigene Berichte bauen.
+- **Berichte & Dashboards** (11 Schritte, ca. 7 Min.) – Dashboard aus Vorlage, Zeitraum und Filter, Split, per E-Mail verschicken – und eigene Berichte bauen.
 - **Firmen** (12 Schritte, ca. 6 Min.) – Firmenliste mit Ansichten, automatische Zuordnung per E-Mail-Domain, die Firmenseite mit Verknüpfungen – und Dubletten zusammenführen.
 - **Eigene Objekte & Verknüpfungen** (14 Schritte, ca. 7 Min.) – Eigene Datensatz-Typen wie Fahrzeuge oder Verträge: Objekt-Builder, Datensätze und Verknüpfungen mit Labels.
 - **Eigenschaften & Gruppen** (12 Schritte, ca. 5 Min.) – Eigene Felder für Kontakte, Firmen, Deals und eigene Objekte – in Gruppen, mit Typ und Hilfetext – und die Labels für Verknüpfungen.
@@ -522,7 +522,7 @@ Neben dem Gesamt-Guide gibt es für jeden Bereich eine kurze Tour (5–15 Schrit
 
 ### Einstellungen & Kanäle
 
-- **Telefonmenü, Zeitpläne und Warteschlangen** (9 Schritte, ca. 7 Min.) – Anrufer mit einer Ansage begrüßen, per Taste verteilen, Öffnungszeiten und Feiertage beachten, in Gruppen und Warteschlangen klingeln lassen – und den Ablauf vorab testen.
+- **Telefonmenü, Zeitpläne und Warteschlangen** (9 Schritte, ca. 7 Min.) – Anrufer mit einer Ansage begrüßen, per Taste verSplit, Öffnungszeiten und Feiertage beachten, in Gruppen und Warteschlangen klingeln lassen – und den Ablauf vorab testen.
 - **Nummern kaufen, zuordnen und Anrufe nach Quelle** (5 Schritte, ca. 6 Min.) – Rufnummern bei Twilio kaufen und freigeben, jeder Nummer ein Ziel geben, Tracking-Nummern je Kampagne und Pool-Nummern für die Website – mit Auswertung der Anrufe nach Quelle.
 - **Postfach verbinden: Gmail & Outlook** (12 Schritte, ca. 5 Min.) – Gmail oder Outlook direkt verbinden: Mails im Posteingang, aus HyperLevel im selben Thread antworten, archivieren, Labels, Entwürfe und geplantes Senden.
 - **Raum-Modus und XR: mit Blick, Pinch und Brille arbeiten** (9 Schritte, ca. 5 Min.) – Große Ziele für Vision Pro, Quest und Android XR, vier Seiten nebeneinander auf dem Riesen-Bildschirm der Brille – und Boards als schwebende Panels im Raum.

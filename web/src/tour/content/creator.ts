@@ -18,7 +18,7 @@ export const CREATOR_TOURS: Tour[] = [
     learned: ['Einen Ratenplan mit Betrag, Abstand und Anzahlung anlegen', 'Wissen, dass Stripe nach der letzten Rate von selbst aufhört', 'Käufe verfolgen und den Zugang pausieren oder den Plan beenden', 'Was bei einer fehlgeschlagenen Rate passiert'],
     docs: { label: 'Ratenzahlung', file: 'payment-plans' },
     steps: [
-      { title: 'Ratenzahlung', route: 'payment-plans', target: 'nav-payment-plans', text: 'Hier bietest du **Einmal-Produkte in Raten** an: „3 × 99 €“ statt „297 € auf einmal“. Stripe zieht die Raten ein und hört nach der letzten von selbst auf – du musst nichts kündigen.' },
+      { title: 'Ratenzahlung', route: 'payment-plans', target: 'nav-payment-plans', text: 'Hier bietest du **Einmal-Produkte in Raten** an: „3 × 99 $“ statt „297 $ auf einmal“. Stripe zieht die Raten ein und hört nach der letzten von selbst auf – du musst nichts kündigen.' },
       { title: 'Stripe verbinden', target: 'plans-stripe', optional: true, missing: 'Stripe ist bei dir schon verbunden – gut. Ohne Stripe-Schlüssel und Webhook (Einstellungen → Stripe) laufen keine Raten.', text: 'Ratenzahlung läuft über Stripe-Abos. Ist Stripe noch nicht verbunden, steht hier ein Hinweis mit dem Weg zu den Einstellungen.' },
       { title: 'Die Zahlen', target: 'plans-stats', text: 'Laufende, ausgefallene und abgeschlossene Käufe auf einen Blick – dazu, wie viel Geld noch aussteht.' },
       { title: 'Pläne anlegen', target: 'tab-plans', kind: 'click', do: 'Klicke auf **Pläne**.', text: 'Zu jedem Einmal-Produkt gibst du an, in welchen Raten es gekauft werden kann.' },

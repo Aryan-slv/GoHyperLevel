@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, dt } from '../api';
+import { useT } from '../i18n';
 import { Icon } from '../icons';
 import { SignupLink } from '../referrals';
 import { Badge, Check, Empty, Field, Input, MergeHint, Select, Spinner, Textarea, act, confirmAsk, navigate, toast, toastError, useLoad } from '../ui';
@@ -54,6 +55,7 @@ async function connect(integration: string) {
 // --- agency -----------------------------------------------------------------------------------------------
 
 export function NangoAgencySetup() {
+  const t = useT('panels');
   const s = useLoad(() => api.get<Json>('/api/agency/nango'), []);
   const [f, setF] = useState<Json | null>(null);
   const [test, setTest] = useState<Json | null>(null);
@@ -68,30 +70,31 @@ export function NangoAgencySetup() {
   return (
     <div className="card" style={{ flex: '1 1 340px' }} data-tour="nango-agency">
       <h2>
-        Nango (eigene OAuth-Apps) <SignupLink id="nango" />
+        {t('Nango (eigene OAuth-Apps)')} <SignupLink id="nango" />
       </h2>
       <p className="muted small">
-        Hunderte APIs über <a href="https://nango.dev" target="_blank" rel="noopener">Nango</a> – Cloud oder selbst gehostet. Du legst je Anbieter einmal eine eigene OAuth-App im Nango-Dashboard an; danach klicken Sub-Accounts nur noch „Verbinden“. Nango steht unter der Elastic License 2.0 (quelloffen, nicht OSI); die kostenlose selbst gehostete Version kann Anmeldung + Proxy – genau das, was HyperLevel nutzt.
+        {t('Hunderte APIs über')} <a href="https://nango.dev" target="_blank" rel="noopener">Nango</a>{' '}
+        {t('– Cloud oder selbst gehostet. Du legst je Anbieter einmal eine eigene OAuth-App im Nango-Dashboard an; danach klicken Sub-Accounts nur noch „Verbinden“. Nango steht unter der Elastic License 2.0 (quelloffen, nicht OSI); die kostenlose selbst gehostete Version kann Anmeldung + Proxy – genau das, was HyperLevel nutzt.')}
       </p>
-      <Field label="Nango-Adresse" hint="Nango Cloud: https://api.nango.dev · selbst gehostet: die Server-Adresse (z. B. https://nango.example.com oder http://nango-server:3003 im selben Docker-Netz).">
-        <Select value={cloud ? 'cloud' : 'self'} onChange={(x) => set({ base_url: x === 'cloud' ? 'https://api.nango.dev' : '' })} options={[['cloud', 'Nango Cloud'], ['self', 'Selbst gehostet']]} />
+      <Field label={t('Nango-Adresse')} hint={t('Nango Cloud: https://api.nango.dev · selbst gehostet: die Server-Adresse (z. B. https://nango.example.com oder http://nango-server:3003 im selben Docker-Netz).')}>
+        <Select value={cloud ? 'cloud' : 'self'} onChange={(x) => set({ base_url: x === 'cloud' ? 'https://api.nango.dev' : '' })} options={[['cloud', 'Nango Cloud'], ['self', t('Selbst gehostet')]]} />
         {!cloud && <Input value={f.base_url} onChange={(x) => set({ base_url: x })} placeholder="https://nango.example.com" />}
       </Field>
-      <Field label="Secret-Key" hint="Nango → Environment Settings → Secret Key (je Umgebung, z. B. prod). Wird verschlüsselt gespeichert und nie wieder angezeigt.">
-        <Input type="password" value={f.secret_key} onChange={(x) => set({ secret_key: x })} autoComplete="off" placeholder={v.configured ? `•••••••• ${v.key_hint}${v.source === 'env' ? ' (aus der Umgebung)' : ''}` : ''} />
+      <Field label={t('Secret-Key')} hint={t('Nango → Environment Settings → Secret Key (je Umgebung, z. B. prod). Wird verschlüsselt gespeichert und nie wieder angezeigt.')}>
+        <Input type="password" value={f.secret_key} onChange={(x) => set({ secret_key: x })} autoComplete="off" placeholder={v.configured ? `•••••••• ${v.key_hint}${v.source === 'env' ? ` (${t('aus der Umgebung')})` : ''}` : ''} />
       </Field>
       <button type="button" className="btn small ghost" onClick={() => setMore(!more)}>
-        {more ? '▾' : '▸'} Webhooks, Connect-UI, internes Netz
+        {more ? '▾' : '▸'} {t('Webhooks, Connect-UI, internes Netz')}
       </button>
       {more && (
         <>
-          <Field label="Webhook-Signaturschlüssel (optional)" hint={<>Nango Cloud/Enterprise: Environment Settings → Webhooks → Signing key. Webhook-URL in Nango: <code>{v.webhook_url}</code>. Ohne Webhooks (kostenlose selbst gehostete Version) gleicht HyperLevel beim Zurückkommen ab.</>}>
-            <Input type="password" value={f.webhook_key} onChange={(x) => set({ webhook_key: x })} autoComplete="off" placeholder={v.webhook_key_set ? '•••••••• gespeichert' : ''} />
+          <Field label={t('Webhook-Signaturschlüssel (optional)')} hint={<>{t('Nango Cloud/Enterprise: Environment Settings → Webhooks → Signing key. Webhook-URL in Nango:')} <code>{v.webhook_url}</code>. {t('Ohne Webhooks (kostenlose selbst gehostete Version) gleicht HyperLevel beim Zurückkommen ab.')}</>}>
+            <Input type="password" value={f.webhook_key} onChange={(x) => set({ webhook_key: x })} autoComplete="off" placeholder={v.webhook_key_set ? t('•••••••• gespeichert') : ''} />
           </Field>
-          <Field label="Connect-UI-Adresse (optional)" hint="Nur nötig, wenn deine Nango-Version keinen connect_link liefert (selbst gehostet: NANGO_PUBLIC_CONNECT_URL, z. B. https://connect.nango.example.com).">
+          <Field label={t('Connect-UI-Adresse (optional)')} hint={t('Nur nötig, wenn deine Nango-Version keinen connect_link liefert (selbst gehostet: NANGO_PUBLIC_CONNECT_URL, z. B. https://connect.nango.example.com).')}>
             <Input value={f.connect_url} onChange={(x) => set({ connect_url: x })} placeholder="https://connect.nango.dev" />
           </Field>
-          <Check checked={f.allow_private} onChange={(x) => set({ allow_private: x })} label="Internes Netz erlauben (Nango läuft im selben Docker-Netz oder LAN)" />
+          <Check checked={f.allow_private} onChange={(x) => set({ allow_private: x })} label={t('Internes Netz erlauben (Nango läuft im selben Docker-Netz oder LAN)')} />
         </>
       )}
       <div className="row" style={{ gap: 6, marginTop: 8 }}>
@@ -102,29 +105,29 @@ export function NangoAgencySetup() {
             const body: Json = { base_url: f.base_url, connect_url: f.connect_url, allow_private: f.allow_private };
             if (f.secret_key) body.secret_key = f.secret_key;
             if (f.webhook_key) body.webhook_key = f.webhook_key;
-            if (await act(() => api.put('/api/agency/nango', body), 'Gespeichert')) (set({ secret_key: '', webhook_key: '' }), s.reload());
+            if (await act(() => api.put('/api/agency/nango', body), t('Gespeichert'))) (set({ secret_key: '', webhook_key: '' }), s.reload());
           }}
         >
-          Speichern
+          {t('Speichern')}
         </button>
         {v.configured && (
           <button className="btn secondary" onClick={async () => setTest((await act(() => api.post('/api/agency/nango/test'))) ?? null)}>
-            Verbindung testen
+            {t('Verbindung testen')}
           </button>
         )}
         {v.configured && v.source !== 'env' && (
-          <button className="btn ghost" onClick={async () => confirmAsk('Nango-Zugang der Agentur entfernen? Verbundene Apps der Sub-Accounts funktionieren dann nicht mehr.') && (await act(() => api.del('/api/agency/nango'), 'Entfernt')) && (setF(null), s.reload())}>
-            Entfernen
+          <button className="btn ghost" onClick={async () => confirmAsk(t('Nango-Zugang der Agentur entfernen? Verbundene Apps der Sub-Accounts funktionieren dann nicht mehr.')) && (await act(() => api.del('/api/agency/nango'), t('Entfernt'))) && (setF(null), s.reload())}>
+            {t('Entfernen')}
           </button>
         )}
       </div>
       {test && (
         <p className="small">
-          <Badge tone="green">verbunden</Badge> {test.integrations} Integration{test.integrations === 1 ? '' : 'en'} in Nango{test.names?.length ? `: ${test.names.join(', ')}` : ' – leg im Nango-Dashboard die erste an'}
+          <Badge tone="green">{t('verbunden')}</Badge> {test.integrations === 1 ? t('1 Integration in Nango') : t('{n} Integrationen in Nango', { n: test.integrations })}{test.names?.length ? `: ${test.names.join(', ')}` : ` – ${t('leg im Nango-Dashboard die erste an')}`}
         </p>
       )}
       <p className="muted small">
-        {v.connections} Verbindungen in {v.locations} Sub-Accounts. Wer was einrichtet (Agentur einmal je Anbieter, Nutzer nur „Verbinden“): <code>docs/nango.md</code>
+        {t('{conns} Verbindungen in {locs} Sub-Accounts. Wer was einrichtet (Agentur einmal je Anbieter, Nutzer nur „Verbinden“):', { conns: v.connections, locs: v.locations })} <code>docs/nango.md</code>
       </p>
     </div>
   );
@@ -134,6 +137,7 @@ export function NangoAgencySetup() {
 
 /** Pending connections: after returning from Nango (or when the tab becomes visible again) HyperLevel asks Nango once. */
 function usePendingSync(pending: Json[] | undefined, onDone: () => void) {
+  const t = useT('panels');
   useEffect(() => {
     if (!pending?.length) return;
     let stop = false;
@@ -143,12 +147,12 @@ function usePendingSync(pending: Json[] | undefined, onDone: () => void) {
           const r = await api.get<Json>(`/api/nango/attempts/${p.id}`);
           if (stop) return;
           if (r.status === 'done') {
-            toast(`${p.integration} verbunden`);
+            toast(t('{name} verbunden', { name: p.integration }));
             onDone();
             return;
           }
           if (r.status === 'failed') {
-            toastError(`${p.integration}: Verbinden fehlgeschlagen`);
+            toastError(t('{name}: Verbinden fehlgeschlagen', { name: p.integration }));
             onDone();
             return;
           }
@@ -171,6 +175,7 @@ function usePendingSync(pending: Json[] | undefined, onDone: () => void) {
 }
 
 export function NangoApps() {
+  const t = useT('panels');
   const st = useLoad(() => api.get<Json>('/api/nango'), []);
   const list = useLoad(() => (st.data?.configured ? api.get<Integration[]>('/api/nango/integrations') : Promise.resolve([] as Integration[])), [st.data?.configured]);
   const [q, setQ] = useState('');
@@ -185,17 +190,18 @@ export function NangoApps() {
       <div className="card" data-tour="apps-nango-status">
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 style={{ margin: 0 }}>Nango</h2>
-          {v.configured ? <Badge tone="green">eingerichtet</Badge> : <Badge>nicht eingerichtet</Badge>}
+          {v.configured ? <Badge tone="green">{t('eingerichtet')}</Badge> : <Badge>{t('nicht eingerichtet')}</Badge>}
         </div>
         <p className="muted small">
-          Apps mit Anmeldung über Nango – mit den eigenen OAuth-Apps der Agentur. Dieser Sub-Account ist bei Nango der Nutzer <code>{v.end_user_id}</code>; seine Verbindungen sind von anderen Sub-Accounts getrennt. „Verbinden“ führt direkt zur Anmeldung der App (kein Popup) – danach mit „Zurück“ oder durch Schließen des Tabs wieder hierher, die Verbindung erscheint automatisch.
+          {t('Apps mit Anmeldung über Nango – mit den eigenen OAuth-Apps der Agentur. Dieser Sub-Account ist bei Nango der Nutzer')} <code>{v.end_user_id}</code>;{' '}
+          {t('seine Verbindungen sind von anderen Sub-Accounts getrennt. „Verbinden“ führt direkt zur Anmeldung der App (kein Popup) – danach mit „Zurück“ oder durch Schließen des Tabs wieder hierher, die Verbindung erscheint automatisch.')}
         </p>
-        {!v.configured && <p className="small">{v.is_admin ? 'Trag Nango einmal unter Agentur → Integrationen → Einrichtung ein.' : 'Die Agentur hat Nango noch nicht eingerichtet.'}</p>}
+        {!v.configured && <p className="small">{v.is_admin ? t('Trag Nango einmal unter Agentur → Integrationen → Einrichtung ein.') : t('Die Agentur hat Nango noch nicht eingerichtet.')}</p>}
         {v.pending?.length > 0 && (
           <p className="small">
-            <Badge tone="blue">wartet</Badge> Anmeldung läuft: {v.pending.map((p: Json) => p.integration).join(', ')} –{' '}
+            <Badge tone="blue">{t('wartet')}</Badge> {t('Anmeldung läuft: {list}', { list: v.pending.map((p: Json) => p.integration).join(', ') })} –{' '}
             <button className="btn small ghost" onClick={async () => (await act(() => api.get('/api/nango/connections?refresh=1'))) && reload()}>
-              Status prüfen
+              {t('Status prüfen')}
             </button>
           </p>
         )}
@@ -204,9 +210,9 @@ export function NangoApps() {
       {v.configured && (
         <div className="card" data-tour="apps-nango-integrations">
           <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 style={{ margin: 0 }}>Integrationen in Nango</h2>
+            <h2 style={{ margin: 0 }}>{t('Integrationen in Nango')}</h2>
             <div style={{ width: 240 }}>
-              <Input value={q} onChange={setQ} placeholder="Suchen …" />
+              <Input value={q} onChange={setQ} placeholder={t('Suchen …')} />
             </div>
           </div>
           {list.error ? (
@@ -220,7 +226,7 @@ export function NangoApps() {
               ))}
             </div>
           ) : (
-            <p className="muted">{list.data.length ? 'Nichts gefunden.' : 'In Nango ist noch keine Integration angelegt – das macht die Agentur einmal im Nango-Dashboard (eigene OAuth-App je Anbieter).'}</p>
+            <p className="muted">{list.data.length ? t('Nichts gefunden.') : t('In Nango ist noch keine Integration angelegt – das macht die Agentur einmal im Nango-Dashboard (eigene OAuth-App je Anbieter).')}</p>
           )}
         </div>
       )}
@@ -231,6 +237,7 @@ export function NangoApps() {
 }
 
 function NangoCard({ i }: { i: Integration }) {
+  const t = useT('panels');
   const st = i.connection ? STATUS[i.connection] : null;
   return (
     <div className="card cx-tk">
@@ -246,12 +253,12 @@ function NangoCard({ i }: { i: Integration }) {
       <div className="cx-tk-foot">
         <code className="small">{i.key}</code>
         {!i.supported ? (
-          <span className="muted small" title="HyperLevel unterstützt Integrations-IDs mit Buchstaben, Ziffern und . _ - ~ @">ID nicht unterstützt</span>
+          <span className="muted small" title={t('HyperLevel unterstützt Integrations-IDs mit Buchstaben, Ziffern und . _ - ~ @')}>{t('ID nicht unterstützt')}</span>
         ) : st && i.connection === 'active' ? (
-          <Badge tone={st[1]}>{st[0]}</Badge>
+          <Badge tone={st[1]}>{t(st[0])}</Badge>
         ) : (
           <button className="btn small" onClick={() => void connect(i.key)}>
-            {i.connection ? 'Neu verbinden' : 'Verbinden'}
+            {i.connection ? t('Neu verbinden') : t('Verbinden')}
           </button>
         )}
       </div>
@@ -260,21 +267,22 @@ function NangoCard({ i }: { i: Integration }) {
 }
 
 function NangoConnections({ conns, onChange }: { conns: Json[]; onChange: () => void }) {
+  const t = useT('panels');
   const [busy, setBusy] = useState(false);
   return (
     <div className="card" data-tour="apps-nango-connected">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2 style={{ margin: 0 }}>Verbunden über Nango</h2>
+        <h2 style={{ margin: 0 }}>{t('Verbunden über Nango')}</h2>
         <button
           className="btn small secondary"
           disabled={busy}
           onClick={async () => {
             setBusy(true);
-            if (await act(() => api.get('/api/nango/connections?refresh=1'), 'Status aktualisiert')) onChange();
+            if (await act(() => api.get('/api/nango/connections?refresh=1'), t('Status aktualisiert'))) onChange();
             setBusy(false);
           }}
         >
-          <Icon name="refresh" size={13} /> Aktualisieren
+          <Icon name="refresh" size={13} /> {t('Aktualisieren')}
         </button>
       </div>
       {conns.length ? (
@@ -287,25 +295,25 @@ function NangoConnections({ conns, onChange }: { conns: Json[]; onChange: () => 
                 <div className="cx-conn-main">
                   <strong>{c.integration}</strong>
                   <span className="muted small">
-                    {c.provider} · seit {dt(c.created_at)}
+                    {c.provider} · {t('seit {date}', { date: dt(c.created_at) })}
                     {c.status_reason ? ` · ${clip(c.status_reason, 80)}` : ''}
                   </span>
                 </div>
-                <Badge tone={s[1]}>{s[0]}</Badge>
+                <Badge tone={s[1]}>{t(s[0])}</Badge>
                 {c.status !== 'active' && (
                   <button className="btn small" onClick={() => void connect(c.integration)}>
-                    Neu verbinden
+                    {t('Neu verbinden')}
                   </button>
                 )}
-                <button className="btn small ghost" onClick={async () => confirmAsk(`${c.integration} trennen? Die Verbindung wird auch in Nango gelöscht; Workflows damit schlagen dann fehl.`) && (await act(() => api.del(`/api/nango/connections/${c.id}`), 'Getrennt')) && onChange()}>
-                  Trennen
+                <button className="btn small ghost" onClick={async () => confirmAsk(t('{name} trennen? Die Verbindung wird auch in Nango gelöscht; Workflows damit schlagen dann fehl.', { name: c.integration })) && (await act(() => api.del(`/api/nango/connections/${c.id}`), t('Getrennt'))) && onChange()}>
+                  {t('Trennen')}
                 </button>
               </div>
             );
           })}
         </div>
       ) : (
-        <p className="muted">Noch nichts verbunden – unten eine Integration wählen und „Verbinden“.</p>
+        <p className="muted">{t('Noch nichts verbunden – unten eine Integration wählen und „Verbinden“.')}</p>
       )}
     </div>
   );
@@ -313,15 +321,16 @@ function NangoConnections({ conns, onChange }: { conns: Json[]; onChange: () => 
 
 /** Allow-list for AI and MCP callers: per connected integration all calls, only reads (GET), optionally a path pattern. */
 function NangoAllow({ allow, conns, onChange }: { allow: AllowEntry[]; conns: Json[]; onChange: () => void }) {
+  const t = useT('panels');
   const keys = [...new Set(conns.filter((c) => c.status === 'active').map((c) => String(c.integration)))];
   const [list, setList] = useState<AllowEntry[]>(allow);
   const entry = (k: string) => list.find((a) => a.integration === k);
   const put = (k: string, e: AllowEntry | null) => setList([...list.filter((a) => a.integration !== k), ...(e ? [e] : [])]);
   return (
     <div className="card" data-tour="apps-nango-allow">
-      <h2>Freigaben für KI & MCP</h2>
+      <h2>{t('Freigaben für KI & MCP')}</h2>
       <p className="muted small">
-        Der KI-Agent und MCP-Clients (Claude, Codex … über <code>ghl_nango_request</code>) dürfen nur, was hier steht. Workflows brauchen keine Freigabe. „Nur lesen“ erlaubt ausschließlich GET-Aufrufe – der Agent führt sie dann ohne Rückfrage aus.
+        {t('Der KI-Agent und MCP-Clients (Claude, Codex … über')} <code>ghl_nango_request</code>{t(') dürfen nur, was hier steht. Workflows brauchen keine Freigabe. „Nur lesen“ erlaubt ausschließlich GET-Aufrufe – der Agent führt sie dann ohne Rückfrage aus.')}
       </p>
       {keys.length ? (
         <table className="t">
@@ -333,28 +342,29 @@ function NangoAllow({ allow, conns, onChange }: { allow: AllowEntry[]; conns: Js
                   <td style={{ width: 200 }}>
                     <Check checked={!!e} onChange={(on) => put(k, on ? { integration: k, methods: ['GET'], path: '' } : null)} label={<strong>{k}</strong>} />
                   </td>
-                  <td style={{ width: 200 }}>{e && <Select value={e.methods.includes('*') ? '*' : 'GET'} onChange={(m) => put(k, { ...e, methods: [m] })} options={[['GET', 'Nur lesen (GET)'], ['*', 'Alles (auch schreiben)']]} />}</td>
-                  <td>{e && <Input value={e.path} onChange={(p) => put(k, { ...e, path: p })} placeholder="alle Pfade – oder z. B. /repos/*" />}</td>
+                  <td style={{ width: 200 }}>{e && <Select value={e.methods.includes('*') ? '*' : 'GET'} onChange={(m) => put(k, { ...e, methods: [m] })} options={[['GET', t('Nur lesen (GET)')], ['*', t('Alles (auch schreiben)')]]} />}</td>
+                  <td>{e && <Input value={e.path} onChange={(p) => put(k, { ...e, path: p })} placeholder={t('alle Pfade – oder z. B. /repos/*')} />}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       ) : (
-        <p className="muted">Erst eine Integration verbinden.</p>
+        <p className="muted">{t('Erst eine Integration verbinden.')}</p>
       )}
-      <button className="btn small" onClick={async () => (await act(() => api.put('/api/nango/allow', { allow: list }), 'Gespeichert')) && onChange()}>
-        Freigaben speichern
+      <button className="btn small" onClick={async () => (await act(() => api.put('/api/nango/allow', { allow: list }), t('Gespeichert'))) && onChange()}>
+        {t('Freigaben speichern')}
       </button>
     </div>
   );
 }
 
 function NangoCalls() {
+  const t = useT('panels');
   const calls = useLoad(() => api.get<Json[]>('/api/nango/calls'), []);
   return (
     <div className="card" data-tour="apps-nango-calls">
-      <h2>Letzte Aufrufe</h2>
+      <h2>{t('Letzte Aufrufe')}</h2>
       {!calls.data ? (
         <Spinner />
       ) : calls.data.length ? (
@@ -368,7 +378,7 @@ function NangoCalls() {
                     {c.integration} {c.method} {clip(c.path, 60)}
                   </code>
                 </td>
-                <td>{c.ok ? <Badge tone="green">{c.status}</Badge> : <Badge tone="red">{c.status || 'Fehler'}</Badge>}</td>
+                <td>{c.ok ? <Badge tone="green">{c.status}</Badge> : <Badge tone="red">{c.status || t('Fehler')}</Badge>}</td>
                 <td className="muted small">
                   {c.source} · {c.ms} ms{c.error ? ` · ${clip(c.error, 80)}` : ''}
                 </td>
@@ -377,7 +387,7 @@ function NangoCalls() {
           </tbody>
         </table>
       ) : (
-        <p className="muted small">Noch keine Aufrufe.</p>
+        <p className="muted small">{t('Noch keine Aufrufe.')}</p>
       )}
     </div>
   );
@@ -385,6 +395,7 @@ function NangoCalls() {
 
 /** Catalogue tab: integrations configured in Nango, labelled „via Nango“. */
 export function NangoSuggestions({ q }: { q: string }) {
+  const t = useT('panels');
   const st = useLoad(() => api.get<Json>('/api/nango').catch(() => null), []);
   const list = useLoad(() => (st.data?.configured ? api.get<Integration[]>('/api/nango/integrations').catch(() => [] as Integration[]) : Promise.resolve([] as Integration[])), [st.data?.configured]);
   if (!st.data?.configured || !list.data?.length) return null;
@@ -394,7 +405,7 @@ export function NangoSuggestions({ q }: { q: string }) {
   return (
     <div className="cx-suggest" data-tour="apps-nango-suggest">
       <h3 className="integ-h">
-        <Icon name="link" size={14} /> {term.length >= 2 ? `„${q.trim()}“ via Nango` : 'Weitere Apps via Nango (eigene OAuth-Apps der Agentur)'}
+        <Icon name="link" size={14} /> {term.length >= 2 ? t('„{q}“ via Nango', { q: q.trim() }) : t('Weitere Apps via Nango (eigene OAuth-Apps der Agentur)')}
       </h3>
       <div className="cx-grid">
         {items.map((i) => (
@@ -403,7 +414,7 @@ export function NangoSuggestions({ q }: { q: string }) {
       </div>
       <p className="small">
         <a href="/app/apps/nango" onClick={(e) => (e.preventDefault(), navigate('apps/nango'))}>
-          Alle Nango-Integrationen →
+          {t('Alle Nango-Integrationen →')}
         </a>
       </p>
     </div>
@@ -427,15 +438,16 @@ const CONTACT_TARGETS: [string, string][] = [
 
 /** Step „API-Aufruf über Nango“: integration, method, path, query/body with merge fields, result mapping. */
 export function NangoRequestStep({ step, set, customFields }: { step: Json; set: (p: Json) => void; customFields: Json[] }) {
+  const t = useT('panels');
   const conns = useLoad(() => api.get<Json[]>('/api/nango/connections').catch(() => [] as Json[]), []);
   const map: { from: string; to: string }[] = step.map ?? [];
-  const targets: [string, string][] = [...CONTACT_TARGETS, ...customFields.map((f) => [`custom.${f.key}`, `Feld: ${f.label}`] as [string, string])];
+  const targets: [string, string][] = [...CONTACT_TARGETS.map(([k, l]): [string, string] => [k, t(l)]), ...customFields.map((f) => [`custom.${f.key}`, t('Feld: {label}', { label: f.label })] as [string, string])];
   if (!conns.data) return <Spinner />;
   const keys = [...new Set(conns.data.map((c) => String(c.integration)))];
   if (!keys.length && !step.integration)
     return (
       <p className="muted">
-        Noch nichts über Nango verbunden.{' '}
+        {t('Noch nichts über Nango verbunden.')}{' '}
         <a href="/app/apps/nango" onClick={(e) => (e.preventDefault(), navigate('apps/nango'))}>
           Apps → Nango
         </a>
@@ -446,49 +458,49 @@ export function NangoRequestStep({ step, set, customFields }: { step: Json; set:
     <div data-tour="nango-step">
       <div className="row">
         <div className="grow">
-          <Field label="Integration">
-            <Select value={step.integration} onChange={(v) => set({ integration: v })} placeholder="wählen…" options={keys} />
+          <Field label={t('Integration')}>
+            <Select value={step.integration} onChange={(v) => set({ integration: v })} placeholder={t('wählen…')} options={keys} />
           </Field>
         </div>
         <div style={{ width: 130 }}>
-          <Field label="Methode">
+          <Field label={t('Methode')}>
             <Select value={method} onChange={(v) => set({ method: v })} options={['GET', 'POST', 'PUT', 'PATCH', 'DELETE']} />
           </Field>
         </div>
       </div>
-      <Field label="Pfad der API" hint="Beginnt mit /, z. B. /user, /crm/v3/objects/contacts oder /repos/{{event.repo}}/issues – Nango ergänzt die Basis-Adresse und die Anmeldung.">
+      <Field label={t('Pfad der API')} hint={t('Beginnt mit /, z. B. /user, /crm/v3/objects/contacts oder /repos/{{event.repo}}/issues – Nango ergänzt die Basis-Adresse und die Anmeldung.')}>
         <Input value={step.path} onChange={(v) => set({ path: v })} placeholder="/user" />
       </Field>
-      <Field label="Query (optional)" hint="a=1&b={{contact.email}} oder JSON-Objekt">
+      <Field label={t('Query (optional)')} hint={t('a=1&b={{contact.email}} oder JSON-Objekt')}>
         <Input value={typeof step.query === 'string' ? step.query : step.query ? JSON.stringify(step.query) : ''} onChange={(v) => set({ query: v })} placeholder="per_page=10" />
       </Field>
       {method !== 'GET' && method !== 'DELETE' && (
-        <Field label="Body (JSON)" hint="Platzhalter in Texten: {{contact.first_name}} …">
-          <Textarea value={step.body} onChange={(v) => set({ body: v })} rows={5} placeholder={'{\n  "title": "Neuer Lead: {{contact.name}}"\n}'} />
+        <Field label={t('Body (JSON)')} hint={t('Platzhalter in Texten: {{contact.first_name}} …')}>
+          <Textarea value={step.body} onChange={(v) => set({ body: v })} rows={5} placeholder={t('{\n  "title": "Neuer Lead: {{contact.name}}"\n}')} />
         </Field>
       )}
       <MergeHint />
-      <h4 className="integ-h">Ergebnis übernehmen (optional)</h4>
+      <h4 className="integ-h">{t('Ergebnis übernehmen (optional)')}</h4>
       <p className="muted small">
-        Pfad in der Antwort → Kontaktfeld, z. B. <code>id</code> oder <code>items.0.name</code>. Spätere Schritte lesen die Antwort als <code>{'{{event.nango_result.data.<pfad>}}'}</code>.
+        {t('Pfad in der Antwort → Kontaktfeld, z. B.')} <code>id</code> {t('oder')} <code>items.0.name</code>. {t('Spätere Schritte lesen die Antwort als')} <code>{'{{event.nango_result.data.<pfad>}}'}</code>.
       </p>
       {map.map((m, i) => (
         <div key={i} className="row" style={{ marginBottom: 6 }}>
           <div className="grow">
-            <Input value={m.from} onChange={(v) => set({ map: map.map((x, j) => (j === i ? { ...x, from: v } : x)) })} placeholder="z. B. id" />
+            <Input value={m.from} onChange={(v) => set({ map: map.map((x, j) => (j === i ? { ...x, from: v } : x)) })} placeholder={t('z. B. id')} />
           </div>
           <div className="grow">
-            <Select value={m.to} onChange={(v) => set({ map: map.map((x, j) => (j === i ? { ...x, to: v } : x)) })} placeholder="Kontaktfeld" options={targets} />
+            <Select value={m.to} onChange={(v) => set({ map: map.map((x, j) => (j === i ? { ...x, to: v } : x)) })} placeholder={t('Kontaktfeld')} options={targets} />
           </div>
-          <button className="icon-btn" aria-label="Entfernen" onClick={() => set({ map: map.filter((_, j) => j !== i) })}>
+          <button className="icon-btn" aria-label={t('Entfernen')} onClick={() => set({ map: map.filter((_, j) => j !== i) })}>
             ✕
           </button>
         </div>
       ))}
       <button type="button" className="btn small secondary" onClick={() => set({ map: [...map, { from: '', to: '' }] })}>
-        + Zuordnung
+        {t('+ Zuordnung')}
       </button>
-      <Check checked={step.fail_on_error !== false} onChange={(v) => set({ fail_on_error: v })} label="HTTP-Fehler der API (4xx/5xx) als Fehler werten" />
+      <Check checked={step.fail_on_error !== false} onChange={(v) => set({ fail_on_error: v })} label={t('HTTP-Fehler der API (4xx/5xx) als Fehler werten')} />
     </div>
   );
 }

@@ -65,7 +65,7 @@ export default {
   'Für alles Weitere: Workflow mit Auslöser „Termin gebucht“.': 'For anything else: a workflow with the trigger “Appointment booked”.',
   // iCal sync
   'Oder per iCal: belegte Zeiten aus deinem Kalender übernehmen': 'Or via iCal: take busy times from your calendar',
-  'Google Kalender → Einstellungen → dein Kalender → „Privatadresse im iCal-Format“ kopieren. Outlook: Kalender veröffentlichen → ICS-Link. Apple: Kalender teilen → öffentlicher Link. Termine dort blockieren dann die Buchungsseite (Abgleich alle 10 Minuten).':
+  'Google Kalender → Einstellungen → dein Kalender → „Privatadresse im iCal-Format“ kopieren. Outlook: Kalender veröffentlichen → ICS-Link. Apple: Kalender Split → öffentlicher Link. Termine dort blockieren dann die Buchungsseite (Abgleich alle 10 Minuten).':
     'Google Calendar → Settings → your calendar → copy the “Secret address in iCal format”. Outlook: publish the calendar → ICS link. Apple: share the calendar → public link. Appointments there then block the booking page (synced every 10 minutes).',
   'iCal-Adressen (eine pro Zeile)': 'iCal addresses (one per line)',
   'Speichern & jetzt abgleichen': 'Save & sync now',

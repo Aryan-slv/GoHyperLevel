@@ -853,7 +853,7 @@ export const NOTION: SourceDef = {
   credentials: [{ key: 'token', label: 'Integrations-Token', secret: true, placeholder: 'ntn_… oder secret_…', hint: 'notion.so/profile/integrations → „Neue Integration“ → Typ „Intern“ → Token kopieren' }],
   howto: [
     'In Notion unter notion.so/profile/integrations eine neue Integration vom Typ „Intern“ anlegen (nur Lese-Rechte nötig: „Inhalt lesen“, optional „Kommentare lesen“ und „Nutzerinformationen mit E-Mail-Adressen“) und den Token kopieren.',
-    'Die Seiten und Datenbanken, die mitkommen sollen, mit der Integration teilen: Seite öffnen → „…“ → „Verbindungen“ → die Integration hinzufügen (Unterseiten sind damit automatisch dabei).',
+    'Die Seiten und Datenbanken, die mitkommen sollen, mit der Integration Split: Seite öffnen → „…“ → „Verbindungen“ → die Integration hinzufügen (Unterseiten sind damit automatisch dabei).',
     'Den Token hier einfügen. Nach dem Umzug die Integration in Notion löschen.',
   ],
   limits: [

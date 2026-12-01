@@ -69,7 +69,7 @@ enum class TaskFilter(val key: String, val label: String) {
 enum class KpiMetric(val key: String, val label: String, val short: String, val icon: Int, val money: Boolean = false, val higherIsBetter: Boolean = true, val tiny: String = short) {
     LEADS_TODAY("leads_today", "Neue Leads heute", "Leads heute", R.drawable.ic_person_add, tiny = "Leads"),
     LEADS_7D("leads_7d", "Leads (7 Tage)", "Leads 7 T.", R.drawable.ic_person_add, tiny = "Leads 7T"),
-    OPEN_DEALS("open_deals", "Offene Deals (€)", "Offene Deals", R.drawable.ic_view_kanban, money = true, tiny = "Deals"),
+    OPEN_DEALS("open_deals", "Offene Deals ($)", "Offene Deals", R.drawable.ic_view_kanban, money = true, tiny = "Deals"),
     WON_MONTH("won_month", "Gewonnen im Monat", "Gewonnen", R.drawable.ic_emoji_events, money = true, tiny = "Gewonnen"),
     REVENUE_TODAY("revenue_today", "Umsatz heute", "Umsatz heute", R.drawable.ic_euro, money = true, tiny = "Heute"),
     REVENUE_MONTH("revenue_month", "Umsatz Monat", "Umsatz Monat", R.drawable.ic_euro, money = true, tiny = "Monat"),

@@ -10,7 +10,7 @@ function text(t: string, usage: Record<string, number> = { input_tokens: 1000, o
   return { status: 200, json: { id: 'msg_1', type: 'message', role: 'assistant', model, content: [{ type: 'thinking', thinking: '', signature: 'sig' }, { type: 'text', text: t }], stop_reason: 'end_turn', usage } };
 }
 const botJson = (o: Record<string, unknown> = {}) =>
-  text(JSON.stringify({ reply: 'Eine Website kostet ab 990 €.', confidence: 0.9, handoff: false, handoff_reason: '', lead: { first_name: '', last_name: '', email: '', phone: '' }, buying_intent: false, intent_summary: '', ...o }));
+  text(JSON.stringify({ reply: 'Eine Website kostet ab 990 $.', confidence: 0.9, handoff: false, handoff_reason: '', lead: { first_name: '', last_name: '', email: '', phone: '' }, buying_intent: false, intent_summary: '', ...o }));
 const fake = (async (url: string, init: any = {}) => {
   const body = init.body ? JSON.parse(init.body) : null;
   calls.push({ url: String(url), headers: init.headers ?? {}, body });
@@ -60,7 +60,7 @@ describe('KI-Assistent settings', () => {
       enabled: true,
       persona: 'Locker und per du.',
       facts: 'Webdesign-Agentur in Leipzig.',
-      knowledge: [{ q: 'Was kostet eine Website?', a: 'Ab 990 €.' }],
+      knowledge: [{ q: 'Was kostet eine Website?', a: 'Ab 990 $.' }],
     });
     expect(saved.status).toBe(200);
     expect(saved.data).toMatchObject({ key_set: true, key_hint: '…0123', key_source: 'account' });
@@ -247,7 +247,7 @@ describe('live-chat bot', () => {
     expect(calls[0].body.output_config.format.schema.required).toContain('buying_intent');
     expect(calls[0].body.messages[0].content).toContain('Was kostet eine Website?');
     const log = await chatLog(v.visitor);
-    expect(log.at(-1)).toMatchObject({ direction: 'out', body: '🤖 Eine Website kostet ab 990 €.' });
+    expect(log.at(-1)).toMatchObject({ direction: 'out', body: '🤖 Eine Website kostet ab 990 $.' });
     const { conv, data } = await threadOf('clara@test.de');
     expect(data.messages.at(-1)).toMatchObject({ source: 'KI-Assistent', channel: 'chat', status: 'sent', user_id: null });
     expect((await t.api.get(`/api/ai/conversations/${conv.id}`)).data).toMatchObject({ bot_status: 'active', bot_replies: 1 });

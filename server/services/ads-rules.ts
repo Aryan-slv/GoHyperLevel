@@ -37,7 +37,7 @@ export const leadsOf = (n: Numbers) => (n.crm_leads > 0 ? n.crm_leads : n.platfo
 
 /**
  * The metric's value for the window, or null when it cannot be told yet (no clicks, too few impressions).
- * Cost per lead with no lead yet is the spend so far: "paused when CPL > 30 €" also catches 30 € without a lead.
+ * Cost per lead with no lead yet is the spend so far: "paused when CPL > 30 $" also catches 30 $ without a lead.
  */
 export function metricValue(metric: RuleMetric, n: Numbers): number | null {
   switch (metric) {

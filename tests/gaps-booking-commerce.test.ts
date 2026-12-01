@@ -90,7 +90,7 @@ describe('loyalty points', () => {
       ],
       rewards: [
         { id: 'r10', name: '10 % Rabatt', points: 100, kind: 'coupon', product_id: productId, coupon_kind: 'percent', value: 10 },
-        { id: 'g5', name: '5-€-Gutschein', points: 150, kind: 'gift_card', value: 500 },
+        { id: 'g5', name: '5-$-Gutschein', points: 150, kind: 'gift_card', value: 500 },
       ],
     });
     expect(s.status, JSON.stringify(s.data)).toBe(200);
@@ -99,7 +99,7 @@ describe('loyalty points', () => {
 
   it('earns points per euro once per paid invoice and fires tier and points triggers', async () => {
     events.length = 0;
-    await paid('inv1', 7550); // 75,50 € × 2 = 151 points
+    await paid('inv1', 7550); // 75,50 $ × 2 = 151 points
     await paid('inv1', 7550); // same invoice again: nothing
     const c = (await t.api.get(`/api/loyalty/contacts/${buyer}`)).data;
     expect(c).toMatchObject({ balance: 151, lifetime: 151, tier: 'Silber', next_tier: { name: 'Gold', missing: 149 } });

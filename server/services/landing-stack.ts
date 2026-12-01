@@ -96,7 +96,7 @@ export function parseStack(raw: unknown): Stack | undefined {
 
 const fmt = (locale: string, currency: string, n: number) => new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n);
 
-/** "1.234 $ + 56 €" – the sums per currency, dollars first. */
+/** "1.234 $ + 56 $" – the sums per currency, dollars first. */
 export function sumsText(s: Stack, locale: string): string {
   return Object.entries(s.sums)
     .sort((a, b) => (a[0] === 'USD' ? -1 : b[0] === 'USD' ? 1 : a[0].localeCompare(b[0])))

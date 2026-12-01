@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { Icon, OBJECT_ICONS } from '../icons';
 import { api, d, dt } from '../api';
@@ -86,15 +87,16 @@ interface NewProp {
 const blankProp = (): NewProp => ({ label: '', type: 'text', options: '', required: false, unique: false });
 
 function PropRowEditor({ p, onChange, onRemove }: { p: NewProp; onChange: (p: NewProp) => void; onRemove?: () => void }) {
+  const t = useT('panels');
   return (
     <div className="prop-row-edit">
-      <Input value={p.label} onChange={(v) => onChange({ ...p, label: v })} placeholder="Bezeichnung, z. B. Kennzeichen" />
+      <Input value={p.label} onChange={(v) => onChange({ ...p, label: v })} placeholder={t('Bezeichnung, z. B. Kennzeichen')} />
       <Select value={p.type} onChange={(v) => onChange({ ...p, type: v })} options={Object.entries(TYPE_LABELS)} />
-      {(p.type === 'select' || p.type === 'multiselect') && <Input value={p.options} onChange={(v) => onChange({ ...p, options: v })} placeholder="Optionen, mit Komma" />}
-      <Check checked={p.required} onChange={(v) => onChange({ ...p, required: v })} label="Pflicht" />
-      {!['checkbox', 'multiselect', 'textarea', 'file'].includes(p.type) && <Check checked={p.unique} onChange={(v) => onChange({ ...p, unique: v })} label="Eindeutig" />}
+      {(p.type === 'select' || p.type === 'multiselect') && <Input value={p.options} onChange={(v) => onChange({ ...p, options: v })} placeholder={t('Optionen, mit Komma')} />}
+      <Check checked={p.required} onChange={(v) => onChange({ ...p, required: v })} label={t('Pflicht')} />
+      {!['checkbox', 'multiselect', 'textarea', 'file'].includes(p.type) && <Check checked={p.unique} onChange={(v) => onChange({ ...p, unique: v })} label={t('Eindeutig')} />}
       {onRemove && (
-        <button type="button" className="icon-btn" onClick={onRemove} aria-label="Eigenschaft entfernen">
+        <button type="button" className="icon-btn" onClick={onRemove} aria-label={t('Eigenschaft entfernen')}>
           ✕
         </button>
       )}
@@ -105,6 +107,7 @@ function PropRowEditor({ p, onChange, onRemove }: { p: NewProp; onChange: (p: Ne
 const toApi = (p: NewProp) => ({ label: p.label, type: p.type, options: p.options.split(',').map((o) => o.trim()).filter(Boolean), required: p.required, unique: p.unique });
 
 export function ObjectBuilder({ type, onClose, onSaved }: { type?: any; onClose: () => void; onSaved: (t: any) => void }) {
+  const t = useT('panels');
   const [f, setF] = useState<any>(type ? { singular: type.singular, plural: type.plural, icon: type.icon, description: type.description, primary_property: type.primary_property } : { singular: '', plural: '', icon: 'layers', description: '', primary_label: 'Name', primary_unique: false });
   const [props, setProps] = useState<NewProp[]>(type ? [] : [blankProp()]);
   const [extra, setExtra] = useState<NewProp>(blankProp());
@@ -119,11 +122,11 @@ export function ObjectBuilder({ type, onClose, onSaved }: { type?: any; onClose:
       onSaved(r);
       return;
     }
-    const r = await act(() => api.patch(`/api/object-types/${type.id}`, f), 'Gespeichert');
+    const r = await act(() => api.patch(`/api/object-types/${type.id}`, f), t('Gespeichert'));
     if (r) (refreshAssocTypes(), onSaved(r));
   };
   const addExtra = async () => {
-    const r = await act(() => api.post('/api/properties', { object: type.key, ...toApi(extra) }), 'Eigenschaft angelegt');
+    const r = await act(() => api.post('/api/properties', { object: type.key, ...toApi(extra) }), t('Eigenschaft angelegt'));
     if (r) {
       setExtra(blankProp());
       setCur({ ...cur, properties: [...cur.properties, r] });
@@ -133,7 +136,7 @@ export function ObjectBuilder({ type, onClose, onSaved }: { type?: any; onClose:
   const eligible = (cur?.properties ?? []).filter((p: any) => ['text', 'email', 'phone', 'url', 'number', 'date'].includes(p.type));
   return (
     <Modal
-      title={type ? `${type.plural} bearbeiten` : 'Neues Objekt'}
+      title={type ? `${type.plural} bearbeiten` : t('Neues Objekt')}
       onClose={onClose}
       wide
       footer={
@@ -143,14 +146,14 @@ export function ObjectBuilder({ type, onClose, onSaved }: { type?: any; onClose:
               className="btn danger"
               onClick={async () => {
                 if (!confirmAsk(`Objekt „${type.plural}“ mit allen ${type.records} Datensätzen löschen?`)) return;
-                if (await act(() => api.del(`/api/object-types/${type.id}?force=1`), 'Gelöscht')) (refreshAssocTypes(), onSaved(null));
+                if (await act(() => api.del(`/api/object-types/${type.id}?force=1`), t('Gelöscht'))) (refreshAssocTypes(), onSaved(null));
               }}
             >
-              Löschen
+              {t('Löschen')}
             </button>
           )}
           <button className="btn" disabled={!f.singular?.trim()} onClick={save}>
-            {type ? 'Speichern' : 'Objekt anlegen'}
+            {type ? t('Speichern') : t('Objekt anlegen')}
           </button>
         </>
       }
@@ -158,33 +161,33 @@ export function ObjectBuilder({ type, onClose, onSaved }: { type?: any; onClose:
       <div className="builder-grid" data-tour="obj-builder">
         <div>
           <div className="grid2">
-            <Field label="Name (Einzahl) *" tour="obj-singular">
-              <Input value={f.singular} onChange={(v) => setF({ ...f, singular: v })} placeholder="Fahrzeug" autoFocus />
+            <Field label={t('Name (Einzahl) *')} tour="obj-singular">
+              <Input value={f.singular} onChange={(v) => setF({ ...f, singular: v })} placeholder={t('Fahrzeug')} autoFocus />
             </Field>
-            <Field label="Name (Mehrzahl)">
-              <Input value={f.plural} onChange={(v) => setF({ ...f, plural: v })} placeholder="Fahrzeuge" />
+            <Field label={t('Name (Mehrzahl)')}>
+              <Input value={f.plural} onChange={(v) => setF({ ...f, plural: v })} placeholder={t('Fahrzeuge')} />
             </Field>
           </div>
-          <Field label="Beschreibung">
-            <Textarea value={f.description} onChange={(v) => setF({ ...f, description: v })} rows={2} placeholder="Wofür ist das Objekt da?" />
+          <Field label={t('Beschreibung')}>
+            <Textarea value={f.description} onChange={(v) => setF({ ...f, description: v })} rows={2} placeholder={t('Wofür ist das Objekt da?')} />
           </Field>
           {!type ? (
             <div className="grid2">
-              <Field label="Anzeige-Eigenschaft" hint="Name eines Datensatzes in Listen und Verknüpfungen">
+              <Field label={t('Anzeige-Eigenschaft')} hint={t('Name eines Datensatzes in Listen und Verknüpfungen')}>
                 <Input value={f.primary_label} onChange={(v) => setF({ ...f, primary_label: v })} placeholder="Name" />
               </Field>
               <Field label=" ">
-                <Check checked={f.primary_unique} onChange={(v) => setF({ ...f, primary_unique: v })} label="Eindeutig (z. B. Kennzeichen)" />
+                <Check checked={f.primary_unique} onChange={(v) => setF({ ...f, primary_unique: v })} label={t('Eindeutig (z. B. Kennzeichen)')} />
               </Field>
             </div>
           ) : (
-            <Field label="Anzeige-Eigenschaft" hint="Text, E-Mail, Telefon, URL, Zahl oder Datum">
+            <Field label={t('Anzeige-Eigenschaft')} hint={t('Text, E-Mail, Telefon, URL, Zahl oder Datum')}>
               <Select value={f.primary_property} onChange={(v) => setF({ ...f, primary_property: v })} options={eligible.map((p: any) => [p.key, p.label] as [string, string])} />
             </Field>
           )}
         </div>
         <div>
-          <Field label="Symbol" tour="obj-icon">
+          <Field label={t('Symbol')} tour="obj-icon">
             <div className="icon-grid">
               {OBJECT_ICONS.map((n) => (
                 <button type="button" key={n} className={f.icon === n ? 'on' : ''} onClick={() => setF({ ...f, icon: n })} aria-label={`Symbol ${n}`} aria-pressed={f.icon === n}>
@@ -196,7 +199,7 @@ export function ObjectBuilder({ type, onClose, onSaved }: { type?: any; onClose:
         </div>
       </div>
       <hr />
-      <h3 style={{ marginBottom: 8 }} data-tour="obj-props">Eigenschaften</h3>
+      <h3 style={{ marginBottom: 8 }} data-tour="obj-props">{t('Eigenschaften')}</h3>
       {type ? (
         <>
           <div className="table-scroll">
@@ -205,12 +208,12 @@ export function ObjectBuilder({ type, onClose, onSaved }: { type?: any; onClose:
               {(cur?.properties ?? []).map((p: any) => (
                 <tr key={p.key}>
                   <td>
-                    <strong>{p.label}</strong> {p.key === cur.primary_property && <Badge tone="blue">Anzeige</Badge>}
+                    <strong>{p.label}</strong> {p.key === cur.primary_property && <Badge tone="blue">{t('Anzeige')}</Badge>}
                   </td>
                   <td className="mono muted">{p.key}</td>
                   <td>{TYPE_LABELS[p.type] ?? p.type}</td>
                   <td>
-                    {p.required && <Badge tone="yellow">Pflicht</Badge>} {p.unique && <Badge tone="purple">eindeutig</Badge>}
+                    {p.required && <Badge tone="yellow">{t('Pflicht')}</Badge>} {p.unique && <Badge tone="purple">eindeutig</Badge>}
                   </td>
                 </tr>
               ))}
@@ -220,23 +223,23 @@ export function ObjectBuilder({ type, onClose, onSaved }: { type?: any; onClose:
           <div className="prop-add">
             <PropRowEditor p={extra} onChange={setExtra} />
             <button className="btn small secondary" disabled={!extra.label.trim()} onClick={addExtra}>
-              + Eigenschaft
+              {t('+ Eigenschaft')}
             </button>
           </div>
           <p className="muted small">
-            Gruppen, Beschreibungen und Änderungen: <Link to={`properties/${type.key}`}>Eigenschaften verwalten →</Link>
+            {t('Gruppen, Beschreibungen und Änderungen:')}{' '}<Link to={`properties/${type.key}`}>{t('Eigenschaften verwalten →')}</Link>
           </p>
         </>
       ) : (
         <>
           <p className="muted small" style={{ marginTop: 0 }}>
-            Die Anzeige-Eigenschaft ({f.primary_label || 'Name'}) gibt es immer. Weitere jetzt oder später unter Eigenschaften.
+            {t('Die Anzeige-Eigenschaft (')}{f.primary_label || 'Name'}{t(') gibt es immer. Weitere jetzt oder später unter Eigenschaften.')}
           </p>
           {props.map((p, i) => (
             <PropRowEditor key={i} p={p} onChange={(x) => setProps(props.map((y, j) => (j === i ? x : y)))} onRemove={() => setProps(props.filter((_, j) => j !== i))} />
           ))}
           <button className="btn small secondary" onClick={() => setProps([...props, blankProp()])}>
-            + Weitere Eigenschaft
+            {t('+ Weitere Eigenschaft')}
           </button>
         </>
       )}
@@ -247,33 +250,34 @@ export function ObjectBuilder({ type, onClose, onSaved }: { type?: any; onClose:
 // --- overview -----------------------------------------------------------------------------------
 
 export function ObjectsHome() {
+  const t = useT('panels');
   const { types, reload } = useObjectTypes();
   const [modal, setModal] = useState<any>(null);
   return (
     <>
-      <PageHead title="Objekte" sub="Eigene Datensatz-Typen neben Kontakten, Firmen und Deals – z. B. Fahrzeuge, Verträge, Immobilien">
+      <PageHead title={t('Objekte')} sub={t('Eigene Datensatz-Typen neben Kontakten, Firmen und Deals – z. B. Fahrzeuge, Verträge, Immobilien')}>
         <Link to="properties" className="btn secondary">
-          <Icon name="properties" /> Eigenschaften
+          <Icon name="properties" />{' '}{t('Eigenschaften')}
         </Link>
         <button className="btn" onClick={() => setModal({})}>
-          + Objekt
+          {t('+ Objekt')}
         </button>
       </PageHead>
       <SortableGrid id="obj-cards" className="obj-cards" data-tour="obj-cards" pinned={['add']}>
         <div className="card obj-card builtin" role="button" {...pressable(() => navigate('contacts'))}>
           <Icon name="contacts" size={22} />
-          <h3>Kontakte</h3>
-          <span className="muted small">Standard-Objekt</span>
+          <h3>{t('Kontakte')}</h3>
+          <span className="muted small">{t('Standard-Objekt')}</span>
         </div>
         <div className="card obj-card builtin" role="button" {...pressable(() => navigate('companies'))}>
           <Icon name="company" size={22} />
-          <h3>Firmen</h3>
-          <span className="muted small">Standard-Objekt</span>
+          <h3>{t('Firmen')}</h3>
+          <span className="muted small">{t('Standard-Objekt')}</span>
         </div>
         <div className="card obj-card builtin" role="button" {...pressable(() => navigate('opportunities'))}>
           <Icon name="deal" size={22} />
           <h3>Deals</h3>
-          <span className="muted small">Standard-Objekt</span>
+          <span className="muted small">{t('Standard-Objekt')}</span>
         </div>
         {types.map((t) => (
           <div key={t.key} className="card obj-card" data-tour="obj-custom" {...pressable(() => navigate(`objects/${t.key}`))}>
@@ -292,8 +296,8 @@ export function ObjectsHome() {
         ))}
         <button key="add" className="card obj-card add" data-tour="obj-add" onClick={() => setModal({})}>
           <Icon name="objects" size={22} />
-          <h3>Neues Objekt</h3>
-          <span className="muted small">Name, Symbol und Eigenschaften festlegen</span>
+          <h3>{t('Neues Objekt')}</h3>
+          <span className="muted small">{t('Name, Symbol und Eigenschaften festlegen')}</span>
         </button>
       </SortableGrid>
       {modal && (
@@ -314,6 +318,7 @@ export function ObjectsHome() {
 // --- records ------------------------------------------------------------------------------------
 
 function NewRecord({ type, onClose, onSaved }: { type: any; onClose: () => void; onSaved: (r: any) => void }) {
+  const t = useT('panels');
   const users = useUsers();
   const fields = typeFields(type);
   const [v, setV] = useState<Record<string, any>>({});
@@ -338,10 +343,10 @@ function NewRecord({ type, onClose, onSaved }: { type: any; onClose: () => void;
           className="btn"
           onClick={async () => {
             const r = await act(() => api.post(`/api/objects/${type.key}/records`, { properties: v }));
-            if (r) (toast(r.created ? `${type.singular} angelegt` : 'Gab es schon – aktualisiert'), onSaved(r));
+            if (r) (toast(r.created ? `${type.singular} angelegt` : t('Gab es schon – aktualisiert')), onSaved(r));
           }}
         >
-          Speichern
+          {t('Speichern')}
         </button>
       }
     >
@@ -475,6 +480,7 @@ export function RecordsList({ objectKey }: { objectKey: string }) {
 }
 
 export function RecordPage({ objectKey, id }: { objectKey: string; id: string }) {
+  const t = useT('panels');
   const r = useLoad(() => api.get<any>(`/api/objects/${objectKey}/records/${id}`), [objectKey, id]);
   const users = useUsers();
   const [edit, setEdit] = useState<Record<string, any> | null>(null);
@@ -486,7 +492,7 @@ export function RecordPage({ objectKey, id }: { objectKey: string; id: string })
   const values = { ...rec.properties, owner_id: rec.owner_id };
   const save = async (v: Record<string, any>) => {
     const { owner_id, ...properties } = v;
-    const out = await act(() => api.patch(`/api/objects/${objectKey}/records/${id}`, { properties, owner_id: owner_id || null }), 'Gespeichert');
+    const out = await act(() => api.patch(`/api/objects/${objectKey}/records/${id}`, { properties, owner_id: owner_id || null }), t('Gespeichert'));
     if (out) r.reload();
     return out;
   };
@@ -496,20 +502,20 @@ export function RecordPage({ objectKey, id }: { objectKey: string; id: string })
         title={rec.display || `${type.singular} ohne Namen`}
         sub={
           <>
-            <Icon name={objIcon(type.icon)} size={14} /> {type.singular} · angelegt {dt(rec.created_at)} · geändert {dt(rec.updated_at)}
+            <Icon name={objIcon(type.icon)} size={14} /> {type.singular}{' '}{t('· angelegt')}{' '}{dt(rec.created_at)}{' '}{t('· geändert')}{' '}{dt(rec.updated_at)}
           </>
         }
       >
         <Link to={`objects/${objectKey}`} className="btn secondary">
           ← {type.plural}
         </Link>
-        <button className="btn danger" onClick={async () => confirmAsk(`${type.singular} löschen? Verknüpfungen und Notizen werden mit gelöscht.`) && (await act(() => api.del(`/api/objects/${objectKey}/records/${id}`), 'Gelöscht')) && navigate(`objects/${objectKey}`)}>
-          Löschen
+        <button className="btn danger" onClick={async () => confirmAsk(`${type.singular} löschen? Verknüpfungen und Notizen werden mit gelöscht.`) && (await act(() => api.del(`/api/objects/${objectKey}/records/${id}`), t('Gelöscht'))) && navigate(`objects/${objectKey}`)}>
+          {t('Löschen')}
         </button>
       </PageHead>
       <div className="row rec-layout">
         <div className="rec-left">
-          <PropertyCard id={`record-${objectKey}`} title="Eigenschaften" fields={fields} groups={type.groups ?? []} values={values} edit={edit} setEdit={setEdit} users={users} onSave={save} />
+          <PropertyCard id={`record-${objectKey}`} title={t('Eigenschaften')} fields={fields} groups={type.groups ?? []} values={values} edit={edit} setEdit={setEdit} users={users} onSave={save} />
         </div>
         <div className="rec-main">
           <div className="card" style={{ padding: 0 }}>
@@ -568,6 +574,7 @@ function LabelSelect({ object, value, onChange, label = 'Label der Verknüpfung 
 
 /** Trigger filters for company.* and record.* triggers. */
 export function ObjectTriggerFilter({ type, config, set }: { type: string; config: any; set: (p: any) => void }) {
+  const t = useT('panels');
   const { types, fieldsOf } = useObjectChoices();
   const isRecord = type.startsWith('record.');
   const object = isRecord ? config.object ?? '' : 'company';
@@ -575,28 +582,29 @@ export function ObjectTriggerFilter({ type, config, set }: { type: string; confi
   return (
     <>
       {isRecord && (
-        <Field label="Objekt">
-          <Select value={config.object} onChange={(v) => set({ object: v, property: '' })} placeholder="jedes eigene Objekt" options={types.map((t) => [t.key, t.plural] as [string, string])} />
+        <Field label={t('Objekt')}>
+          <Select value={config.object} onChange={(v) => set({ object: v, property: '' })} placeholder={t('jedes eigene Objekt')} options={types.map((t) => [t.key, t.plural] as [string, string])} />
         </Field>
       )}
       {(type.endsWith('.property_changed') || type.endsWith('.updated')) && object && (
-        <Field label="Eigenschaft">
+        <Field label={t('Eigenschaft')}>
           <Select value={config.property} onChange={(v) => set({ property: v })} placeholder="jede" options={fields.map((f) => [f.key, f.label] as [string, string])} />
         </Field>
       )}
       {type.endsWith('.property_changed') && config.property && (
-        <Field label="Neuer Wert (leer = jeder)">
-          <Input value={config.value} onChange={(v) => set({ value: v })} placeholder={config.property === 'lifecycle_stage' ? 'z. B. customer' : ''} />
+        <Field label={t('Neuer Wert (leer = jeder)')}>
+          <Input value={config.value} onChange={(v) => set({ value: v })} placeholder={config.property === 'lifecycle_stage' ? t('z. B. customer') : ''} />
         </Field>
       )}
-      <LabelSelect object={object} value={config.label} onChange={(v) => set({ label: v })} label="Nur Kontakte mit diesem Label" />
-      {!isRecord && <Check checked={config.enroll === 'primary'} onChange={(v) => set({ enroll: v ? 'primary' : '' })} label="Nur Kontakte, deren primäre Firma es ist" />}
-      <p className="muted small">Der Workflow startet für die mit dem Datensatz verknüpften Kontakte. Platzhalter: {isRecord ? '{{event.record.display}}, {{event.record.properties.<schlüssel>}}' : '{{event.company.name}}, {{event.company.domain}}, {{event.company.custom.<schlüssel>}}'}.</p>
+      <LabelSelect object={object} value={config.label} onChange={(v) => set({ label: v })} label={t('Nur Kontakte mit diesem Label')} />
+      {!isRecord && <Check checked={config.enroll === 'primary'} onChange={(v) => set({ enroll: v ? 'primary' : '' })} label={t('Nur Kontakte, deren primäre Firma es ist')} />}
+      <p className="muted small">{t('Der Workflow startet für die mit dem Datensatz verknüpften Kontakte. Platzhalter:')}{' '}{isRecord ? '{{event.record.display}}, {{event.record.properties.<schlüssel>}}' : '{{event.company.name}}, {{event.company.domain}}, {{event.company.custom.<schlüssel>}}'}.</p>
     </>
   );
 }
 
 function ValueMap({ fields, value, onChange }: { fields: FieldDef[]; value: Record<string, string>; onChange: (v: Record<string, string>) => void }) {
+  const t = useT('panels');
   const entries = Object.entries(value ?? {});
   const free = fields.filter((f) => !(f.key in (value ?? {})));
   return (
@@ -608,15 +616,15 @@ function ValueMap({ fields, value, onChange }: { fields: FieldDef[]; value: Reco
             onChange={(nk) => onChange(Object.fromEntries(entries.map(([a, b]) => (a === k ? [nk, b] : [a, b]))))}
             options={[fields.find((f) => f.key === k) ?? { key: k, label: k }, ...free].map((f) => [f.key, f.label] as [string, string])}
           />
-          <Input value={v} onChange={(nv) => onChange({ ...value, [k]: nv })} placeholder="Wert oder {{contact.…}}" />
-          <button type="button" className="icon-btn" onClick={() => onChange(Object.fromEntries(entries.filter(([a]) => a !== k)))} aria-label="Entfernen">
+          <Input value={v} onChange={(nv) => onChange({ ...value, [k]: nv })} placeholder={t('Wert oder {{contact.…}}')} />
+          <button type="button" className="icon-btn" onClick={() => onChange(Object.fromEntries(entries.filter(([a]) => a !== k)))} aria-label={t('Entfernen')}>
             ✕
           </button>
         </div>
       ))}
       {free.length > 0 && (
         <button type="button" className="btn small secondary" onClick={() => onChange({ ...value, [free[0].key]: '' })}>
-          + Eigenschaft
+          {t('+ Eigenschaft')}
         </button>
       )}
     </div>
@@ -625,16 +633,17 @@ function ValueMap({ fields, value, onChange }: { fields: FieldDef[]; value: Reco
 
 /** Settings of the steps create_record, update_record and associate_records. */
 export function ObjectStep({ step, set }: { step: any; set: (p: any) => void }) {
+  const t = useT('panels');
   const { objects, fieldsOf } = useObjectChoices();
   const object = step.object ?? '';
   const fields = object ? fieldsOf(object).filter((f) => f.type !== 'file') : [];
   return (
     <>
-      <Field label="Objekt">
-        <Select value={object} onChange={(v) => set({ object: v, properties: {}, property: '' })} placeholder="wählen…" options={objects} />
+      <Field label={t('Objekt')}>
+        <Select value={object} onChange={(v) => set({ object: v, properties: {}, property: '' })} placeholder={t('wählen…')} options={objects} />
       </Field>
       {object && step.type === 'update_record' && (
-        <Field label="Welcher Datensatz">
+        <Field label={t('Welcher Datensatz')}>
           <Select
             value={step.target ?? 'trigger'}
             onChange={(v) => set({ target: v })}
@@ -642,35 +651,35 @@ export function ObjectStep({ step, set }: { step: any; set: (p: any) => void }) 
           />
         </Field>
       )}
-      {object && step.type === 'update_record' && step.target === 'associated' && <LabelSelect object={object} value={step.label} onChange={(v) => set({ label: v })} label="Nur mit Label (optional)" />}
+      {object && step.type === 'update_record' && step.target === 'associated' && <LabelSelect object={object} value={step.label} onChange={(v) => set({ label: v })} label={t('Nur mit Label (optional)')} />}
       {object && step.type !== 'associate_records' && (
-        <Field label={step.type === 'create_record' ? 'Werte' : 'Neue Werte'} hint={object === 'company' ? 'Gleiche Domain = vorhandene Firma wird aktualisiert' : 'Eindeutige Eigenschaften verhindern Dubletten'}>
+        <Field label={step.type === 'create_record' ? t('Werte') : t('Neue Werte')} hint={object === 'company' ? t('Gleiche Domain = vorhandene Firma wird aktualisiert') : t('Eindeutige Eigenschaften verhindern Dubletten')}>
           <ValueMap fields={fields} value={step.properties ?? {}} onChange={(v) => set({ properties: v })} />
         </Field>
       )}
       {object && step.type === 'associate_records' && (
         <>
-          <Field label="Datensatz finden">
+          <Field label={t('Datensatz finden')}>
             <Select value={step.target ?? 'match'} onChange={(v) => set({ target: v })} options={[['match', 'Über eine Eigenschaft'], ['trigger', 'Der Datensatz aus dem Auslöser']]} />
           </Field>
           {(step.target ?? 'match') === 'match' && (
             <div className="grid2">
-              <Field label="Eigenschaft">
+              <Field label={t('Eigenschaft')}>
                 <Select value={step.property ?? (object === 'company' ? 'domain' : '')} onChange={(v) => set({ property: v })} options={fields.map((f) => [f.key, f.label] as [string, string])} />
               </Field>
-              <Field label="ist gleich" hint={object === 'company' && (step.property ?? 'domain') === 'domain' ? 'E-Mail-Adressen werden zur Domain' : undefined}>
+              <Field label={t('ist gleich')} hint={object === 'company' && (step.property ?? 'domain') === 'domain' ? t('E-Mail-Adressen werden zur Domain') : undefined}>
                 <Input value={step.value} onChange={(v) => set({ value: v })} placeholder="{{contact.email}}" />
               </Field>
             </div>
           )}
-          {(step.target ?? 'match') === 'match' && <Check checked={!!step.create_if_missing} onChange={(v) => set({ create_if_missing: v })} label="Anlegen, wenn keiner passt" />}
+          {(step.target ?? 'match') === 'match' && <Check checked={!!step.create_if_missing} onChange={(v) => set({ create_if_missing: v })} label={t('Anlegen, wenn keiner passt')} />}
         </>
       )}
       {object && step.type !== 'update_record' && (
         <>
-          {step.type === 'create_record' && <Check checked={step.associate !== false} onChange={(v) => set({ associate: v })} label="Mit dem Kontakt verknüpfen" />}
+          {step.type === 'create_record' && <Check checked={step.associate !== false} onChange={(v) => set({ associate: v })} label={t('Mit dem Kontakt verknüpfen')} />}
           <LabelSelect object={object} value={step.label} onChange={(v) => set({ label: v })} />
-          {object === 'company' && <Check checked={!!step.primary} onChange={(v) => set({ primary: v })} label="Als primäre Firma des Kontakts" />}
+          {object === 'company' && <Check checked={!!step.primary} onChange={(v) => set({ primary: v })} label={t('Als primäre Firma des Kontakts')} />}
         </>
       )}
     </>

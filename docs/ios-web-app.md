@@ -5,15 +5,15 @@ without browser bars, an icon with your agency's name and logo, push notificatio
 the phone, the iPad (portrait, landscape, Split View, Stage Manager) and foldables such as the iPhone Duo. No App Store, no review,
 no build step: an update is a deploy.
 
-| Part | What it is | Where |
-| --- | --- | --- |
-| **Install** | Home-screen meta, touch icons in every size, launch images for every current iPhone/iPad/foldable screen in light and dark, a manifest with `display: standalone`; all in your agency's colour, name and logo | `web/index.html` (head lines are written at build time), `/manifest.webmanifest`, `/pwa/icon/*`, `/pwa/splash/*` |
-| **Install guide** | A friendly sheet "Zum Home-Bildschirm hinzufügen" with the Share icon drawn out, shown a few seconds after signing in on iOS (never in the installed app), remembered per person | `web/src/ios/InstallSheet.tsx`, also *Einstellungen → Mein Konto → iPhone & iPad* |
-| **Push** | Web Push from the installed app (iOS/iPadOS 16.4+), an explicit **Mitteilungen aktivieren** button, a tap on a notification opens the right page | `web/src/pages/PushSettings.tsx`, `web/public/sw.js`, `server/modules/push.ts` |
-| **Badge** | The number of unread messages on the app icon (Badging API) – set by the app and by every push message | `web/src/ios/badge.ts`, `server/modules/pwa-ios.ts` (`GET /api/app-badge`) |
-| **Phone layout** | Under 600 px: a bottom bar (Start, Nachrichten, Kontakte, Aufgaben, Mehr), one pane at a time, keyboard-aware | `web/src/ios/TabBar.tsx`, `web/src/ios/ios.css` |
-| **iPad / unfolded layout** | From 600 px: the sidebar as a rail; from 720 px: list + record side by side (inbox, contacts, tasks; contacts only while a contact is open – otherwise the full table), deals open as a drawer | `web/src/ios/MasterDetail.tsx`, `web/src/ios/ios.css` |
-| **Keyboard, pen, pointer** | ⌘K, ⌘N, ⌘/ (hold ⌘ for the overview), Esc; Apple Pencil writes into every field (Scribble); hover states with a pointer, no sticky hover after a tap | `web/src/ios/IosLayer.tsx`, `web/src/ios/shortcuts.ts` |
+| Part                       | What it is                                                                                                                                                                                                    | Where                                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Install**                | Home-screen meta, touch icons in every size, launch images for every current iPhone/iPad/foldable screen in light and dark, a manifest with `display: standalone`; all in your agency's colour, name and logo | `web/index.html` (head lines are written at build time), `/manifest.webmanifest`, `/pwa/icon/*`, `/pwa/splash/*` |
+| **Install guide**          | A friendly sheet "Zum Home-Bildschirm hinzufügen" with the Share icon drawn out, shown a few seconds after signing in on iOS (never in the installed app), remembered per person                              | `web/src/ios/InstallSheet.tsx`, also _Einstellungen → Mein Konto → iPhone & iPad_                                |
+| **Push**                   | Web Push from the installed app (iOS/iPadOS 16.4+), an explicit **Mitteilungen aktivieren** button, a tap on a notification opens the right page                                                              | `web/src/pages/PushSettings.tsx`, `web/public/sw.js`, `server/modules/push.ts`                                   |
+| **Badge**                  | The number of unread messages on the app icon (Badging API) – set by the app and by every push message                                                                                                        | `web/src/ios/badge.ts`, `server/modules/pwa-ios.ts` (`GET /api/app-badge`)                                       |
+| **Phone layout**           | Under 600 px: a bottom bar (Start, Nachrichten, Kontakte, Aufgaben, Mehr), one pane at a time, keyboard-aware                                                                                                 | `web/src/ios/TabBar.tsx`, `web/src/ios/ios.css`                                                                  |
+| **iPad / unfolded layout** | From 600 px: the sidebar as a rail; from 720 px: list + record side by side (inbox, contacts, tasks; contacts only while a contact is open – otherwise the full table), deals open as a drawer                | `web/src/ios/MasterDetail.tsx`, `web/src/ios/ios.css`                                                            |
+| **Keyboard, pen, pointer** | ⌘K, ⌘N, ⌘/ (hold ⌘ for the overview), Esc; Apple Pencil writes into every field (Scribble); hover states with a pointer, no sticky hover after a tap                                                          | `web/src/ios/IosLayer.tsx`, `web/src/ios/shortcuts.ts`                                                           |
 
 Everything is built from the existing parts (service worker, Web Push, manifest, white-label branding); it needs no new service, no
 setting by the self-hoster and no npm package. Web Push and installing need **HTTPS** (a real certificate, or `localhost`).
@@ -43,14 +43,14 @@ Be clear about this when you promise something to customers.
 3. From now on open HyperLevel from that icon. You have to **sign in once more** inside the app: Safari and the Home-Screen app do not
    share cookies. The session then lasts as long as your login does (the cookie has a lifetime, so it survives closing the app).
 
-The sheet appears by itself a few seconds after signing in on an iPhone or iPad in a browser. *Verstanden* hides it
-for two weeks, the second time for two months, the third time (or *Nicht mehr zeigen*) for good – remembered per person on that
+The sheet appears by itself a few seconds after signing in on an iPhone or iPad in a browser. _Verstanden_ hides it
+for two weeks, the second time for two months, the third time (or _Nicht mehr zeigen_) for good – remembered per person on that
 device. It never shows inside the installed app, inside the Android app or on other systems. The same guide is always in
-*Einstellungen → Mein Konto → iPhone & iPad*.
+_Einstellungen → Mein Konto → iPhone & iPad_.
 
 ### White label
 
-The agency's **name, colour and logo** (*Agentur → Branding*, or a client's own branding on their own domain) are used for
+The agency's **name, colour and logo** (_Agentur → Branding_, or a client's own branding on their own domain) are used for
 
 - the manifest (`name`, `short_name`, `theme_color`) and the `apple-mobile-web-app-title`,
 - the **touch icons** (120, 152, 167, 180 and 1024 px – opaque and full-bleed, iOS rounds the corners itself) and the Android icons
@@ -69,17 +69,17 @@ milliseconds; the biggest iPad image about 150 ms), kept in memory and cached by
 
 What Apple requires, and how HyperLevel meets it:
 
-| Requirement | In HyperLevel |
-| --- | --- |
-| iOS/iPadOS **16.4 or newer** | The settings page says so when the version is older (`push-flow.ts`). |
-| The app must be **on the Home Screen** (a Safari tab has no `PushManager`) | `display: standalone` in the manifest; the settings page explains "Erst zum Home-Bildschirm hinzufügen" with a button for the guide. |
-| The permission may only be asked **from a tap** | *Einstellungen → Mein Konto → Benachrichtigungen → **Mitteilungen aktivieren***: the click handler's first `await` is `Notification.requestPermission()`. |
-| **Every** push must show a notification (silent pushes get the subscription removed) | The service worker always shows one – a generic one when the payload is unreadable. |
-| A valid **VAPID** contact | The admin's e-mail address, or `PGHL_PUSH_CONTACT` (a `mailto:` or `https:` address). Apple's endpoint `web.push.apple.com` is accepted. |
+| Requirement                                                                          | In HyperLevel                                                                                                                                               |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iOS/iPadOS **16.4 or newer**                                                         | The settings page says so when the version is older (`push-flow.ts`).                                                                                       |
+| The app must be **on the Home Screen** (a Safari tab has no `PushManager`)           | `display: standalone` in the manifest; the settings page explains "Erst zum Home-Bildschirm hinzufügen" with a button for the guide.                        |
+| The permission may only be asked **from a tap**                                      | \*Einstellungen → Mein Konto → Benachrichtigungen → **Mitteilungen aktivieren\***: the click handler's first `await` is `Notification.requestPermission()`. |
+| **Every** push must show a notification (silent pushes get the subscription removed) | The service worker always shows one – a generic one when the payload is unreadable.                                                                         |
+| A valid **VAPID** contact                                                            | The admin's e-mail address, or `PGHL_PUSH_CONTACT` (a `mailto:` or `https:` address). Apple's endpoint `web.push.apple.com` is accepted.                    |
 
-The settings page walks through the steps: *Erst installieren* → *Mitteilungen aktivieren* → *an* (with the choice of what to be notified
-about and a test button); *blockiert* explains where the switch is (iOS **Einstellungen → Mitteilungen → HyperLevel**); *Gerät neu
-verbinden* appears when iOS has permission but this device is not registered any more (it replaced the subscription, or someone
+The settings page walks through the steps: _Erst installieren_ → _Mitteilungen aktivieren_ → _an_ (with the choice of what to be notified
+about and a test button); _blockiert_ explains where the switch is (iOS **Einstellungen → Mitteilungen → HyperLevel**); _Gerät neu
+verbinden_ appears when iOS has permission but this device is not registered any more (it replaced the subscription, or someone
 else signed in). The service worker also re-subscribes by itself when the push service replaces a subscription (`pushsubscriptionchange`).
 
 **Deep links from notifications.** A tap on a notification opens or focuses the installed app and shows the page it is about
@@ -100,11 +100,11 @@ It disappears at 0. iOS only allows a badge after notifications were allowed. Br
 The layout depends on the **width of the window, never on the user agent**, so the same code serves a phone, an iPad in Split View, a
 Stage Manager window and a foldable that opens.
 
-| Width | Class | What you get | Devices |
-| --- | --- | --- | --- |
-| under 600 px | compact | bottom bar, menu as a drawer behind **Mehr**, list **or** record (with *‹ Liste* / *‹ Aufgaben*) | iPhone (320–440 px), iPhone Duo folded (466), iPad Slide Over and 1/3 Split View (320–507) |
-| 600 – 1023 px | medium | the sidebar as an icon rail, always; from **720 px** list and record side by side | iPad portrait (744–834), 1/2 and 2/3 Split View, iPhone Duo unfolded (626 upright, 890 held wide), iPhone landscape |
-| 1024 px and more | expanded | the full sidebar (or the rail you chose), three columns in the inbox | iPad landscape, Stage Manager windows, desktop |
+| Width            | Class    | What you get                                                                                     | Devices                                                                                                             |
+| ---------------- | -------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| under 600 px     | compact  | bottom bar, menu as a drawer behind **Mehr**, list **or** record (with _‹ Liste_ / _‹ Aufgaben_) | iPhone (320–440 px), iPhone Duo folded (466), iPad Slide Over and 1/3 Split View (320–507)                          |
+| 600 – 1023 px    | medium   | the sidebar as an icon rail, always; from **720 px** list and record side by side                | iPad portrait (744–834), 1/2 and 2/3 Split View, iPhone Duo unfolded (626 upright, 890 held wide), iPhone landscape |
+| 1024 px and more | expanded | the full sidebar (or the rail you chose), three columns in the inbox                             | iPad landscape, Stage Manager windows, desktop                                                                      |
 
 Where two panes fit, the choice is a CSS container query on the box itself (`MasterDetail.tsx`): **inbox** (views | list | conversation,
 collapsing step by step), **contacts** (list | contact), **tasks** (list | task with title, description, due date and done).
@@ -116,15 +116,15 @@ steps aside, composers stay above the keys and a focused field is scrolled into 
 
 **Native feel.**
 
-| Topic | What is done |
-| --- | --- |
+| Topic                                 | What is done                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Notch, Dynamic Island, home indicator | `viewport-fit=cover` and `env(safe-area-inset-*)` on the shell, top bar, bottom bar, drawer, dialogs, toasts and floating buttons. The status bar style is `default`: it stays readable in light and dark (`black-translucent` always draws white text, which vanishes on a light header, and cannot follow the theme). |
-| `100vh` | Every `vh` size has a `dvh` twin right after it (guarded by a test) – the address bar and home indicator move. |
-| Zoom | Fields are 16 px on touch screens (iOS zooms into smaller ones); **pinch zoom is not blocked** (accessibility). `touch-action: manipulation` removes the double-tap delay. |
-| Bounce | The page behind never bounces (`overscroll-behavior`); scroll areas bounce on their own. |
-| Pull to refresh | In the installed app, pulling a page down at the top loads it again (not on pages with their own gestures: canvas, boards, wiki, editors; not while the keyboard is up). |
-| Touch | Targets of at least 44 px; no grey tap flash but a pressed state; no sticky `:hover` after a tap; action buttons that faded in on hover stay visible. |
-| Dropped files | A file dropped outside an upload area no longer replaces the app with that file. |
+| `100vh`                               | Every `vh` size has a `dvh` twin right after it (guarded by a test) – the address bar and home indicator move.                                                                                                                                                                                                          |
+| Zoom                                  | Fields are 16 px on touch screens (iOS zooms into smaller ones); **pinch zoom is not blocked** (accessibility). `touch-action: manipulation` removes the double-tap delay.                                                                                                                                              |
+| Bounce                                | The page behind never bounces (`overscroll-behavior`); scroll areas bounce on their own.                                                                                                                                                                                                                                |
+| Pull to refresh                       | In the installed app, pulling a page down at the top loads it again (not on pages with their own gestures: canvas, boards, wiki, editors; not while the keyboard is up).                                                                                                                                                |
+| Touch                                 | Targets of at least 44 px; no grey tap flash but a pressed state; no sticky `:hover` after a tap; action buttons that faded in on hover stay visible.                                                                                                                                                                   |
+| Dropped files                         | A file dropped outside an upload area no longer replaces the app with that file.                                                                                                                                                                                                                                        |
 
 ## iPad
 
@@ -137,19 +137,19 @@ steps aside, composers stay above the keys and a focused field is scrolled into 
   drag and drop of pipeline and ticket cards and of files into upload areas (canvas, wiki, video studio, media library).
 - **Apple Pencil:** standard fields, so **Scribble** turns handwriting into text in every field; the canvas draws with
   Pointer Events and **pen pressure** (`pointerType: 'pen'`).
-- **Share sheet:** invoices (*Teilen* next to *Ansehen / PDF*) and exports (reports as CSV, the profit calculator) go through the system's
-  share sheet in the installed app – Mail, Messages, AirDrop, *In Dateien sichern*.
+- **Share sheet:** invoices (_Split_ next to _Ansehen / PDF_) and exports (reports as CSV, the profit calculator) go through the system's
+  share sheet in the installed app – Mail, Messages, AirDrop, _In Dateien sichern_.
 
 ## iPhone Duo and other foldables
 
 The iPhone Duo is a foldable iPhone (2026). The CSS viewports below come from **third parties** (webmobilefirst.com, screensize.io)
 who say Apple had not published browser values yet – treat them as estimates; **nothing in the layout depends on them**:
 
-| State | Viewport (CSS px, 3×) | Class | Layout |
-| --- | --- | --- | --- |
-| folded (5.4") | 466 × 678 | compact | phone: bottom bar, one pane |
-| unfolded (7.6"), held wide | 890 × 626 | medium | rail, list + conversation side by side |
-| unfolded, held upright | 626 × 890 | medium | rail, one pane at a time (under 720 px) |
+| State                      | Viewport (CSS px, 3×) | Class   | Layout                                  |
+| -------------------------- | --------------------- | ------- | --------------------------------------- |
+| folded (5.4")              | 466 × 678             | compact | phone: bottom bar, one pane             |
+| unfolded (7.6"), held wide | 890 × 626             | medium  | rail, list + conversation side by side  |
+| unfolded, held upright     | 626 × 890             | medium  | rail, one pane at a time (under 720 px) |
 
 **Fold and unfold keep your place.** The width class is switched on `<html>` in the same frame as the resize; the pages are not
 remounted: route, scroll position, open dialog, open menu drawer, typed text, selection and focus stay. Two details make that
@@ -168,15 +168,15 @@ Launch images and icons exist for both screens (`iphone-duo-folded`, `iphone-duo
 - **Service worker** (`web/public/sw.js`): the app shell is served from the cache only when every file it names is cached (a half-cached shell
   would start a blank page); hashed files are cached only when they are what their name says; `/api` answers are the offline
   fallback, **limited to 80 entries per device** and cleared on logout; a page of its own ("Du bist offline", dark mode, safe areas,
-  *Erneut versuchen*) appears when there is nothing cached yet.
+  _Erneut versuchen_) appears when there is nothing cached yet.
 - **Storage on iOS:** Safari deletes a site's script-written storage after 7 days without a visit; **apps added to the Home Screen are exempt from
   that cap** (WebKit's Intelligent Tracking Prevention), but iOS may still evict storage when the disk is full. The app asks for persistent
   storage (`navigator.storage.persist()`, iOS 17+), keeps the caches small and never depends on them: a missing cache is a slower first
   start, not data loss (everything lives on your server).
 - **Boot guard** (`web/public/boot-guard.js`): if the app does not start within 10 seconds it replaces the blank page with a plain page
-  (what went wrong, *Neu laden*, *Offline-Daten löschen*), inside the safe areas, and reports it for users who allowed error reports.
-- **Camera and files:** upload fields list their file types (`accept="image/png,image/jpeg,…"`), so iOS offers *Fotomediathek*, *Foto
-  aufnehmen* and *Dateien*; a `capture` attribute is deliberately not set – it would force the camera and hide the library.
+  (what went wrong, _Neu laden_, _Offline-Daten löschen_), inside the safe areas, and reports it for users who allowed error reports.
+- **Camera and files:** upload fields list their file types (`accept="image/png,image/jpeg,…"`), so iOS offers _Fotomediathek_, _Foto
+  aufnehmen_ and _Dateien_; a `capture` attribute is deliberately not set – it would force the camera and hide the library.
 - **Share target:** the Web Share Target API (receiving shares from other apps) is **not available in Safari**, so the manifest has no
   `share_target`. Sharing out of HyperLevel works (above).
 
@@ -187,53 +187,53 @@ Launch images and icons exist for both screens (`iphone-duo-folded`, `iphone-duo
   web apps and no link capturing. A link to `/app/…` shows the page in Safari; sign in there, or open the app from the Home Screen
   and navigate. (The Android app does open such links.)
 - **Inside the app**, links to pages outside the scope `/app` – a public invoice (`/i/…`), a booking page, an OAuth consent screen of
-  another provider – open in a small in-app browser with a *Fertig* button. That is how iOS treats out-of-scope links; connecting
-  Google or Microsoft from the installed app may end in that window – tap *Fertig* and reopen the page.
+  another provider – open in a small in-app browser with a _Fertig_ button. That is how iOS treats out-of-scope links; connecting
+  Google or Microsoft from the installed app may end in that window – tap _Fertig_ and reopen the page.
 
 ## Limits compared with a native app
 
-| | Web app on iPhone/iPad | Native app |
-| --- | --- | --- |
-| Install | Safari → Zum Home-Bildschirm (guided) | App Store |
-| Push | iOS 16.4+, installed app, one tap to allow; no rich media, no actions on the lock screen beyond two buttons | everything APNs offers, critical alerts |
-| Widgets, Siri/Shortcuts, Live Activities, Share extension, Spotlight | **no** | yes |
-| Background work | none while the app is closed (pushes wake the service worker briefly) | background fetch, location, VoIP calls |
-| Links from other apps | open in Safari | Universal Links open the app |
-| Offline | the shell and the last answers | whatever the app stores |
-| Phone calls | browser phone while the app is open; no CallKit | CallKit |
-| Haptics | not available | yes (deliberately skipped) |
-| Biometrics | Passkeys (Face ID/Touch ID) for sign-in work | yes |
-| Updates | immediate on the next start | through the store |
+|                                                                      | Web app on iPhone/iPad                                                                                      | Native app                              |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Install                                                              | Safari → Zum Home-Bildschirm (guided)                                                                       | App Store                               |
+| Push                                                                 | iOS 16.4+, installed app, one tap to allow; no rich media, no actions on the lock screen beyond two buttons | everything APNs offers, critical alerts |
+| Widgets, Siri/Shortcuts, Live Activities, Share extension, Spotlight | **no**                                                                                                      | yes                                     |
+| Background work                                                      | none while the app is closed (pushes wake the service worker briefly)                                       | background fetch, location, VoIP calls  |
+| Links from other apps                                                | open in Safari                                                                                              | Universal Links open the app            |
+| Offline                                                              | the shell and the last answers                                                                              | whatever the app stores                 |
+| Phone calls                                                          | browser phone while the app is open; no CallKit                                                             | CallKit                                 |
+| Haptics                                                              | not available                                                                                               | yes (deliberately skipped)              |
+| Biometrics                                                           | Passkeys (Face ID/Touch ID) for sign-in work                                                                | yes                                     |
+| Updates                                                              | immediate on the next start                                                                                 | through the store                       |
 
 ## Troubleshooting
 
-| Symptom | Cause and fix |
-| --- | --- |
-| No "Zum Home-Bildschirm" in the Share sheet | In-app browser (Instagram, Gmail …): open the page in Safari. Private browsing tabs on old iOS versions cannot add either. |
-| After installing, the app asks for the login again | Safari and the Home-Screen app keep separate cookies – sign in once inside the app. |
-| "Mitteilungen aktivieren" is not there | You are still in Safari: open HyperLevel from the Home-Screen icon. iOS must be 16.4 or newer. |
-| The iOS dialog never appeared / "blockiert" | The permission was denied once. iOS **Einstellungen → Mitteilungen → HyperLevel** (or the app's name) → allow. |
-| Test notification arrives but real ones do not | Focus modes and *Mitteilungen → Zustellung* hide them; also check the choice of what to be notified about (*Mein Konto*). |
-| "Gerät neu verbinden" | iOS replaced the subscription. Tap the button; it needs permission only once. |
-| No number on the icon | Notifications must be allowed; 0 unread shows nothing. Check *Mein Konto → iPhone & iPad*. |
-| The name or icon is the old one | iOS reads it when the app is added: remove the app and add it again. |
-| Blank screen after an update | The boot guard shows a page after 10 s; *Neu laden*, then *Offline-Daten löschen* if it persists. Also: close the app completely and reopen it. |
-| Keyboard covers a field | Report it with the iOS version – the layout follows `visualViewport`; third-party keyboards sometimes report their height late. |
-| Layout looks like a phone on an iPad | The window is narrower than 600 px (Slide Over, narrow Split View) – that is the phone layout by design. |
+| Symptom                                            | Cause and fix                                                                                                                                   |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| No "Zum Home-Bildschirm" in the Share sheet        | In-app browser (Instagram, Gmail …): open the page in Safari. Private browsing tabs on old iOS versions cannot add either.                      |
+| After installing, the app asks for the login again | Safari and the Home-Screen app keep separate cookies – sign in once inside the app.                                                             |
+| "Mitteilungen aktivieren" is not there             | You are still in Safari: open HyperLevel from the Home-Screen icon. iOS must be 16.4 or newer.                                                  |
+| The iOS dialog never appeared / "blockiert"        | The permission was denied once. iOS **Einstellungen → Mitteilungen → HyperLevel** (or the app's name) → allow.                                  |
+| Test notification arrives but real ones do not     | Focus modes and _Mitteilungen → Zustellung_ hide them; also check the choice of what to be notified about (_Mein Konto_).                       |
+| "Gerät neu verbinden"                              | iOS replaced the subscription. Tap the button; it needs permission only once.                                                                   |
+| No number on the icon                              | Notifications must be allowed; 0 unread shows nothing. Check _Mein Konto → iPhone & iPad_.                                                      |
+| The name or icon is the old one                    | iOS reads it when the app is added: remove the app and add it again.                                                                            |
+| Blank screen after an update                       | The boot guard shows a page after 10 s; _Neu laden_, then _Offline-Daten löschen_ if it persists. Also: close the app completely and reopen it. |
+| Keyboard covers a field                            | Report it with the iOS version – the layout follows `visualViewport`; third-party keyboards sometimes report their height late.                 |
+| Layout looks like a phone on an iPad               | The window is narrower than 600 px (Slide Over, narrow Split View) – that is the phone layout by design.                                        |
 
 ## For developers
 
-| Piece | File |
-| --- | --- |
-| Device table (CSS size × pixel ratio, one line per screen), head lines, launch image media queries | `server/services/pwa-devices.ts` (no imports; the build uses it) |
-| Manifest, white-label brand, icon and launch-image drawing | `server/services/pwa-ios.ts` |
-| Routes `/pwa/icon/:kind.png`, `/pwa/splash/:w×h-:scheme.png`, `GET /api/app-badge`, `app.services.pushBadge` | `server/modules/pwa-ios.ts` |
-| Head lines into `index.html` at build time (`<!--ios-head-->`) | `scripts/vite-ios-head.ts` |
-| Detection, width classes, keyboard, hinge | `web/src/ios/platform.ts`, `viewport.ts` |
-| Install hint, push steps, badge, share, shortcuts, tabs | `install.ts`, `push-flow.ts`, `badge.ts`, `share.ts`, `shortcuts.ts`, `tabs.ts` |
-| Bottom bar, install sheet, settings card, shortcut sheet, pull-to-refresh, list + record | `TabBar.tsx`, `InstallSheet.tsx`, `IosAppCard.tsx`, `IosLayer.tsx`, `MasterDetail.tsx` |
-| Styles | `web/src/ios/ios.css` (shell, loaded with the entry), `ios-sheet.css` (lazy) |
-| Tests | `tests/ios-pwa.test.ts`, `tests/ios-logic.test.ts`, `tests/service-worker-ios.test.ts`; browser run: `npm run ios:shots` |
+| Piece                                                                                                        | File                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| Device table (CSS size × pixel ratio, one line per screen), head lines, launch image media queries           | `server/services/pwa-devices.ts` (no imports; the build uses it)                                                         |
+| Manifest, white-label brand, icon and launch-image drawing                                                   | `server/services/pwa-ios.ts`                                                                                             |
+| Routes `/pwa/icon/:kind.png`, `/pwa/splash/:w×h-:scheme.png`, `GET /api/app-badge`, `app.services.pushBadge` | `server/modules/pwa-ios.ts`                                                                                              |
+| Head lines into `index.html` at build time (`<!--ios-head-->`)                                               | `scripts/vite-ios-head.ts`                                                                                               |
+| Detection, width classes, keyboard, hinge                                                                    | `web/src/ios/platform.ts`, `viewport.ts`                                                                                 |
+| Install hint, push steps, badge, share, shortcuts, tabs                                                      | `install.ts`, `push-flow.ts`, `badge.ts`, `share.ts`, `shortcuts.ts`, `tabs.ts`                                          |
+| Bottom bar, install sheet, settings card, shortcut sheet, pull-to-refresh, list + record                     | `TabBar.tsx`, `InstallSheet.tsx`, `IosAppCard.tsx`, `IosLayer.tsx`, `MasterDetail.tsx`                                   |
+| Styles                                                                                                       | `web/src/ios/ios.css` (shell, loaded with the entry), `ios-sheet.css` (lazy)                                             |
+| Tests                                                                                                        | `tests/ios-pwa.test.ts`, `tests/ios-logic.test.ts`, `tests/service-worker-ios.test.ts`; browser run: `npm run ios:shots` |
 
 A new device is one line in `IOS_DEVICES` – the head lines, the allowed picture sizes and the tests follow. A new list + record page is
 `<MasterDetail open={!!id} list={…} detail={…} />`; rows in the list may carry `.md-sub` for a second line in the narrow list.

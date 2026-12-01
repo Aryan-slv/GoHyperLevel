@@ -29,7 +29,7 @@ export const ADS_TOURS: Tour[] = [
       { title: 'Freigaben', route: 'ads', target: 'ads-approvals', optional: true, missing: 'Gerade ist nichts freizugeben. Fragt ein API-Schlüssel, MCP-Client oder der KI-Agent ein Aktivieren oder eine Budgeländerung an, erscheint es hier.', text: 'Automatisierungen geben nie selbst Geld aus: Sie fragen an, und du entscheidest hier – mit Protokolleintrag, wer es angefragt und wer es freigegeben hat.' },
       { title: 'Zielgruppen aus Smart Lists', route: 'ads/audiences', target: 'ads-audience-new', optional: true, text: 'Mach aus einer Smart List eine Kundenliste bei Meta oder Google. Übertragen werden nur SHA-256-Hashes, Abgemeldete bleiben draußen. Bei Meta entstehen daraus Lookalikes.' },
       { title: 'Leads aus Lead-Anzeigen', route: 'ads/leads', target: 'ads-leads-enable', optional: true, text: 'Schalte den Lead-Import ein: Jede Antwort wird ein Kontakt mit Tags und Notiz und startet Automationen („Neuer Lead aus Anzeige“). Ein Abruf alle 10 Minuten fängt verpasste Webhooks auf.' },
-      { title: 'Regeln', route: 'ads/rules', target: 'ads-rule-new', optional: true, text: 'Beispiel: „Pausieren, wenn die Kosten pro Lead über 25 € liegen.“ Regeln prüfen alle 30 Minuten und können nur pausieren oder melden – nie aktivieren oder Budget erhöhen.' },
+      { title: 'Regeln', route: 'ads/rules', target: 'ads-rule-new', optional: true, text: 'Beispiel: „Pausieren, wenn die Kosten pro Lead über 25 $ liegen.“ Regeln prüfen alle 30 Minuten und können nur pausieren oder melden – nie aktivieren oder Budget erhöhen.' },
     ],
   },
 ];

@@ -371,7 +371,7 @@ export function agentTools(app: App, opts: { webFetch: boolean }): AgentTool[] {
         ]);
         return {
           contacts: (base?.contacts ?? []).slice(0, n).map((c: any) => ({ id: c.id, name: fullName(c), email: c.email, phone: c.phone, link: `contacts/${c.id}` })),
-          opportunities: (base?.opportunities ?? []).slice(0, n).map((o: any) => ({ id: o.id, name: o.name, value: o.value, link: `opportunities?pipeline=${o.pipeline_id}` })),
+          opportunities: (base?.opportunities ?? []).slice(0, n).map((o: any) => ({ id: o.id, name: o.name, value: o.value, link: `opportunities?pipeline=${o.pipeline_id}&deal=${o.id}` })),
           companies: listOf(companies).slice(0, n).map((c: any) => ({ id: c.id, name: c.name, domain: c.domain, link: `companies/${c.id}` })),
           tickets: listOf(tickets).slice(0, n).map((t: any) => ({ id: t.id, number: t.number, subject: t.subject, status: t.status, link: `tickets/${t.number ?? t.id}` })),
           conversations: listOf(convs).slice(0, n).map((c: any) => ({ id: c.id, contact: fullName(c), last_message: String(c.last_message ?? '').slice(0, 140), link: `conversations/${c.id}` })),

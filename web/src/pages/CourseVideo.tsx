@@ -6,7 +6,7 @@ import { getLocale, tr, useT } from '../i18n';
 import { SOURCE_LOCALE } from '../i18n/registry';
 
 /**
- * Kurs-Videos: Bibliothek mit Upload in Teilen (fortsetzbar), Vorschau, Titelbild, Untertitel (Datei oder KI), HLS-Umwandlung,
+ * Kurs-Videos: Bibliothek mit Upload in Split (fortsetzbar), Vorschau, Titelbild, Untertitel (Datei oder KI), HLS-Umwandlung,
  * und die Felder in der Lektion (Video wählen, Kapitel, „abgeschlossen ab … % gesehen“). Server: modules/course-video.ts, docs/courses.md.
  */
 
@@ -336,7 +336,7 @@ export function VideoLibrary({ onClose, onPick, selected }: { onClose: () => voi
                 <input ref={file} type="file" accept="video/*,.mkv" hidden onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />
               </label>
               <p className="cd-hint" style={{ marginBottom: 0 }}>
-                {t('oder hierher ziehen. MP4, MOV, WebM, MKV oder Ogg, bis {max}. Große Dateien gehen in Teilen hoch; bricht die Verbindung ab, setzt derselbe Upload dort fort.', { max: info.data ? `${info.data.max_mb} MB` : '…' })}
+                {t('oder hierher ziehen. MP4, MOV, WebM, MKV oder Ogg, bis {max}. Große Dateien gehen in Split hoch; bricht die Verbindung ab, setzt derselbe Upload dort fort.', { max: info.data ? `${info.data.max_mb} MB` : '…' })}
               </p>
             </>
           )}

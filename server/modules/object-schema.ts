@@ -1,6 +1,6 @@
 import type { App, Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
-import { HttpError, bad, notFound, str, type Ctx } from '../core/http.js';
+import { HttpError, bad, notFound, str, text, type Ctx } from '../core/http.js';
 import { id, now } from '../core/util.js';
 import {
   BUILTIN_OBJECTS,
@@ -14,6 +14,12 @@ import {
   type ObjectInfo,
   type PropertyDef,
 } from '../services/objects.js';
+import {
+  exportPropertiesPayload,
+  formatPropertiesCsv,
+  importPropertyBundles,
+  parsePropertyImportInput,
+} from '../services/property-io.js';
 import { hiddenUser } from '../core/permissions.js';
 
 /**
@@ -105,11 +111,19 @@ export const objectSchemaModule: Module = {
       END;
       `,
     ],
+    [
+      '002-contact-req-uniq',
+      `
+      ALTER TABLE custom_fields ADD COLUMN is_required INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE custom_fields ADD COLUMN is_unique INTEGER NOT NULL DEFAULT 0;
+      `,
+    ],
   ],
   register(app) {
     const { db, router } = app;
     const providers: ((loc: string) => ObjectInfo[])[] = [];
     const stores: { match: (o: string) => boolean; store: PropertyStore }[] = [
+      { match: (o) => o === 'contact', store: { table: 'contacts', column: 'custom', where: (loc) => [`location_id = ?`, [loc]] } },
       { match: (o) => o === 'opportunity', store: { table: 'record_props', column: 'props', idColumn: 'record_id', where: (loc) => [`location_id = ? AND object_key = 'opportunity'`, [loc]] } },
     ];
 
@@ -129,8 +143,8 @@ export const objectSchemaModule: Module = {
         options: f.options ?? [],
         group_key: f.group_key ?? '',
         description: f.description ?? '',
-        required: false,
-        unique: false,
+        required: !!f.is_required,
+        unique: !!f.is_unique,
         position: f.position ?? 0,
       }));
     const defs = (loc: string, obj: string): PropertyDef[] =>
@@ -153,7 +167,7 @@ export const objectSchemaModule: Module = {
       const list = defs(loc, obj);
       let out: Record<string, unknown>;
       try {
-        out = validateProps(list, (input ?? {}) as Record<string, unknown>, { ...opts, tz: app.location(loc)?.timezone || 'Europe/Berlin' });
+        out = validateProps(list, (input ?? {}) as Record<string, unknown>, { ...opts, tz: app.location(loc)?.timezone || 'Europe/Berlin', allowUnknown: obj === 'contact' });
       } catch (e) {
         if (e instanceof ValueError) throw bad(e.message);
         throw e;
@@ -229,8 +243,8 @@ export const objectSchemaModule: Module = {
         options: f.options,
         group_key: f.group_key ?? '',
         description: f.description ?? '',
-        required: false,
-        unique: false,
+        required: !!f.is_required,
+        unique: !!f.is_unique,
         position: f.position,
         created_at: f.created_at,
       })),
@@ -246,10 +260,39 @@ export const objectSchemaModule: Module = {
         objects: objs,
         types: PROPERTY_TYPES,
         contact_types: CONTACT_FIELD_TYPES,
-        standard: Object.fromEntries(Object.entries(STANDARD_PROPS).filter(([k]) => !only || k === only)),
+        // Every record has an ID, given automatically; imports update records by it.
+        standard: Object.fromEntries(objs.map((o) => [o.key, [{ key: 'id', label: 'ID', type: 'text' }, ...(STANDARD_PROPS[o.key] ?? [])]])),
         groups,
         properties: props.map((p) => ({ ...p, standard: false })),
       };
+    });
+
+    router.get('/api/properties/export', 'location', (ctx) => {
+      const only = ctx.query.get('object') || undefined;
+      const format = (ctx.query.get('format') || 'json').toLowerCase();
+      if (!['json', 'csv'].includes(format)) throw bad('Format muss json oder csv sein');
+      const payload = exportPropertiesPayload(db, ctx.locationId, objects(ctx.locationId), only);
+      const scope = only && only !== 'all' ? only.replace(/[^a-z0-9_-]/gi, '') || 'object' : 'all';
+      if (format === 'csv') {
+        const out = text(formatPropertiesCsv(payload), 'text/csv; charset=utf-8');
+        out.headers['content-disposition'] = `attachment; filename="properties-${scope}.csv"`;
+        return out;
+      }
+      const out = text(JSON.stringify(payload, null, 2), 'application/json; charset=utf-8');
+      out.headers['content-disposition'] = `attachment; filename="properties-${scope}.json"`;
+      return out;
+    });
+
+    router.post('/api/properties/import', 'location', (ctx) => {
+      const bundles = parsePropertyImportInput({
+        object: ctx.body?.object,
+        format: ctx.body?.format,
+        data: ctx.body?.data,
+        content: ctx.body?.content,
+        fileBase64: ctx.body?.fileBase64,
+      });
+      const mode = ctx.body?.mode === 'upsert' ? 'upsert' : 'skip';
+      return importPropertyBundles(db, ctx.locationId, objects(ctx.locationId), bundles, { mode });
     });
 
     const groupExists = (loc: string, obj: string, key: string) => !key || !!db.get('SELECT id FROM property_groups WHERE location_id = ? AND object_key = ? AND key = ?', loc, obj, key);
@@ -271,9 +314,22 @@ export const objectSchemaModule: Module = {
       if (o.key !== 'contact' && RESERVED.includes(def.key)) throw bad(`„${def.key}“ ist reserviert – bitte einen anderen internen Namen`);
       if (o.key === 'contact') {
         if (db.get('SELECT id FROM custom_fields WHERE location_id = ? AND key = ?', loc, def.key)) throw bad('Interner Name existiert schon');
-        const row = { id: id(), location_id: loc, key: def.key, label: def.label, type: def.type, options: def.options, position: def.position, group_key: def.group_key, description: def.description, created_at: now() };
+        const row = {
+          id: id(),
+          location_id: loc,
+          key: def.key,
+          label: def.label,
+          type: def.type,
+          options: def.options,
+          position: def.position,
+          group_key: def.group_key,
+          description: def.description,
+          is_required: def.required ? 1 : 0,
+          is_unique: def.unique ? 1 : 0,
+          created_at: now(),
+        };
         db.insert('custom_fields', row);
-        return { ...row, object_key: 'contact', required: false, unique: false };
+        return { ...row, object_key: 'contact', required: !!def.required, unique: !!def.unique, is_required: undefined, is_unique: undefined };
       }
       if (db.get('SELECT id FROM object_properties WHERE location_id = ? AND object_key = ? AND key = ?', loc, o.key, def.key)) throw bad('Interner Name existiert schon');
       const row = {
@@ -302,7 +358,7 @@ export const objectSchemaModule: Module = {
       const p = db.get('SELECT * FROM object_properties WHERE id = ? AND location_id = ?', pid, loc);
       if (p) return { kind: 'object' as const, row: propOut(p) };
       const f = parseJson(db.get('SELECT * FROM custom_fields WHERE id = ? AND location_id = ?', pid, loc), OUT_JSON);
-      if (f) return { kind: 'contact' as const, row: { ...f, object_key: 'contact', required: false, unique: false } };
+      if (f) return { kind: 'contact' as const, row: { ...f, object_key: 'contact', required: !!f.is_required, unique: !!f.is_unique, is_required: undefined, is_unique: undefined } };
       throw notFound('Eigenschaft nicht gefunden');
     };
 
@@ -312,20 +368,21 @@ export const objectSchemaModule: Module = {
       // The internal name and the type of a contact field stay; a type change elsewhere must fit the stored values.
       const def = asBad(() => cleanPropertyDef({ ...ctx.body, key: cur.key }, { existing: { ...cur, key: cur.key }, types: found.kind === 'contact' ? CONTACT_FIELD_TYPES : undefined }));
       if (!groupExists(ctx.locationId, cur.object_key, def.group_key)) throw bad('Gruppe nicht gefunden');
-      if (found.kind === 'contact') {
-        db.update('custom_fields', cur.id, { label: def.label, type: def.type, options: def.options, position: def.position, group_key: def.group_key, description: def.description }, ctx.locationId);
-        return { ...parseJson(db.get('SELECT * FROM custom_fields WHERE id = ?', cur.id), OUT_JSON), object_key: 'contact', required: false, unique: false };
-      }
       if (def.unique && !cur.unique) {
         const store = storeFor(cur.object_key);
         if (store) {
           const [w, p] = store.where(ctx.locationId, cur.object_key);
           const dup = db.get(
-            `SELECT json_extract(${store.column}, '$.${cur.key}') AS v, COUNT(*) AS n FROM ${store.table} WHERE ${w} AND json_extract(${store.column}, '$.${cur.key}') IS NOT NULL GROUP BY v HAVING n > 1 LIMIT 1`,
+            `SELECT json_extract(${store.column}, '$.${cur.key}') AS v, COUNT(*) AS n FROM ${store.table} WHERE ${w} AND json_extract(${store.column}, '$.${cur.key}') IS NOT NULL AND json_extract(${store.column}, '$.${cur.key}') != '' GROUP BY v HAVING n > 1 LIMIT 1`,
             ...(p as any[]),
           );
           if (dup) throw bad(`Nicht eindeutig: „${String(dup.v).slice(0, 80)}“ kommt ${dup.n}× vor`);
         }
+      }
+      if (found.kind === 'contact') {
+        db.update('custom_fields', cur.id, { label: def.label, type: def.type, options: def.options, position: def.position, group_key: def.group_key, description: def.description, is_required: def.required ? 1 : 0, is_unique: def.unique ? 1 : 0 }, ctx.locationId);
+        const f = parseJson(db.get('SELECT * FROM custom_fields WHERE id = ?', cur.id), OUT_JSON);
+        return { ...f, object_key: 'contact', required: !!f?.is_required, unique: !!f?.is_unique, is_required: undefined, is_unique: undefined };
       }
       db.update('object_properties', cur.id, { label: def.label, type: def.type, options: def.options, group_key: def.group_key, description: def.description, is_required: def.required ? 1 : 0, is_unique: def.unique ? 1 : 0, position: def.position, updated_at: now() }, ctx.locationId);
       return propOut(db.get('SELECT * FROM object_properties WHERE id = ?', cur.id));
@@ -350,7 +407,60 @@ export const objectSchemaModule: Module = {
       return { ok: true };
     });
 
+    /** Many fields and folders at once (Properties → select). Same effect as deleting them one by one. */
+    router.post('/api/properties/bulk-delete', 'location', (ctx) => {
+      const list = (v: unknown) => (Array.isArray(v) ? [...new Set(v.map(String))].slice(0, 5000) : []);
+      const ids = list(ctx.body?.ids);
+      const groupIds = list(ctx.body?.group_ids);
+      if (!ids.length && !groupIds.length) throw bad('ids: die gewählten Felder angeben');
+      const loc = ctx.locationId;
+      let fields = 0;
+      let groups = 0;
+      db.tx(() => {
+        const values = new Map<string, string[]>(); // object key → keys of the deleted properties
+        for (const pid of ids) {
+          // Contact fields: the values stay on the contacts.
+          if (db.run('DELETE FROM custom_fields WHERE id = ? AND location_id = ?', pid, loc).changes) {
+            fields++;
+            continue;
+          }
+          const p = db.get<{ object_key: string; key: string }>('SELECT object_key, key FROM object_properties WHERE id = ? AND location_id = ?', pid, loc);
+          if (!p) continue;
+          values.set(p.object_key, [...(values.get(p.object_key) ?? []), p.key]);
+          db.run('DELETE FROM object_properties WHERE id = ?', pid);
+          fields++;
+        }
+        // One pass over the records per 100 properties, not one per property.
+        for (const [objectKey, keys] of values) {
+          const store = storeFor(objectKey);
+          if (!store) continue;
+          const [w, params] = store.where(loc, objectKey);
+          for (let i = 0; i < keys.length; i += 100) {
+            const part = keys.slice(i, i + 100);
+            db.run(
+              `UPDATE ${store.table} SET ${store.column} = json_remove(${store.column}, ${part.map((k) => `'$.${k}'`).join(', ')}) WHERE ${w} AND EXISTS (SELECT 1 FROM json_each(${store.table}.${store.column}) j WHERE j.key IN (${part.map(() => '?').join(',')}))`,
+              ...(params as any[]),
+              ...part,
+            );
+          }
+        }
+        for (const gid of groupIds) {
+          if (removeGroup(loc, gid)) groups++;
+        }
+      });
+      return { fields, groups };
+    });
+
     // --- property groups --------------------------------------------------------------------
+    /** Removes one folder; its properties stay, without a folder. */
+    const removeGroup = (loc: string, gid: string) => {
+      const g = db.get('SELECT * FROM property_groups WHERE id = ? AND location_id = ?', gid, loc);
+      if (!g) return false;
+      if (g.object_key === 'contact') db.run(`UPDATE custom_fields SET group_key = '' WHERE location_id = ? AND group_key = ?`, g.location_id, g.key);
+      else db.run(`UPDATE object_properties SET group_key = '' WHERE location_id = ? AND object_key = ? AND group_key = ?`, g.location_id, g.object_key, g.key);
+      db.run('DELETE FROM property_groups WHERE id = ?', g.id);
+      return true;
+    };
     router.post('/api/property-groups', 'location', (ctx) => {
       const o = needObject(ctx.locationId, ctx.body.object);
       const label = str(ctx.body.label, 'Name', { required: true, max: 80 });
@@ -370,13 +480,7 @@ export const objectSchemaModule: Module = {
       return db.get('SELECT * FROM property_groups WHERE id = ?', ctx.params.id);
     });
     router.delete('/api/property-groups/:id', 'location', (ctx) => {
-      const g = db.get('SELECT * FROM property_groups WHERE id = ? AND location_id = ?', ctx.params.id, ctx.locationId);
-      if (!g) throw notFound();
-      db.tx(() => {
-        if (g.object_key === 'contact') db.run(`UPDATE custom_fields SET group_key = '' WHERE location_id = ? AND group_key = ?`, g.location_id, g.key);
-        else db.run(`UPDATE object_properties SET group_key = '' WHERE location_id = ? AND object_key = ? AND group_key = ?`, g.location_id, g.object_key, g.key);
-        db.run('DELETE FROM property_groups WHERE id = ?', g.id);
-      });
+      if (!db.tx(() => removeGroup(ctx.locationId, ctx.params.id))) throw notFound();
       return { ok: true };
     });
 

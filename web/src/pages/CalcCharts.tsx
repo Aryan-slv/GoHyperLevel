@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Month, Projection, Step, Tornado } from '../../../server/services/calc-engine';
-import { money } from '../../../server/services/calc-engine';
+import { getLocale } from '../i18n';
 
 /**
  * Hand-made SVG charts of the Gewinnrechner (no chart library): waterfall, tornado and the projection lines.
@@ -29,15 +29,21 @@ const fit = (s: string, px: number, bold = false) => {
   const n = Math.max(6, Math.floor((px - 10) / (bold ? 8.2 : 7.1)));
   return s.length > n ? `${s.slice(0, n - 1)}…` : s;
 };
-/** "−1.234 €" with a real minus sign. */
-const eur = (v: number) => money(v).replace(/^-/, '−');
+/** "$−1,234" or "−1.234 $" with a real minus sign. */
+const eur = (v: number) => {
+  const en = getLocale() === 'en';
+  const sign = v < 0 ? '−' : '';
+  const num = new Intl.NumberFormat(en ? 'en-US' : 'de-DE', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }).format(Math.abs(v));
+  return en ? `${sign}$${num}` : `${sign}${num} $`;
+};
 
-/** Short axis label: 1.200 · 12 Tsd. · 1,2 Mio. */
+/** Short axis label: 1.200 · 12 Tsd. · 1,2 Mio. (or 1,200 · 12K · 1.2M in English). */
 export function axisLabel(v: number): string {
+  const en = getLocale() === 'en';
   const a = Math.abs(v);
-  const f = (x: number, d: number) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: d }).format(x).replace(/^-/, '−');
-  if (a >= 1e6) return `${f(v / 1e6, 1)} Mio.`;
-  if (a >= 1e4) return `${f(v / 1e3, 0)} Tsd.`;
+  const f = (x: number, d: number) => new Intl.NumberFormat(en ? 'en-US' : 'de-DE', { maximumFractionDigits: d }).format(x).replace(/^-/, '−');
+  if (a >= 1e6) return en ? `${f(v / 1e6, 1)}M` : `${f(v / 1e6, 1)} Mio.`;
+  if (a >= 1e4) return en ? `${f(v / 1e3, 0)}K` : `${f(v / 1e3, 0)} Tsd.`;
   return f(v, a < 10 && !Number.isInteger(v) ? 1 : 0);
 }
 

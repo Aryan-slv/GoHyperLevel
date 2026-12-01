@@ -59,7 +59,7 @@ describe('AI steps', () => {
     stub(() => ({ budget: 2500, termin: '2026-12-01', firma: null, dringend: true }));
     const { vars, contact, log } = await runWorkflow(
       t,
-      [{ type: 'ai_extract', input: 'Wir haben 2.500 € und brauchen es zum 1. Dezember.', rows: [{ name: 'budget', description: 'Budget', type: 'number', to: 'custom.budget' }, { name: 'termin', type: 'date', to: 'var.termin' }, { name: 'firma', to: 'company' }, { name: 'dringend', type: 'boolean', to: 'var.dringend' }] }],
+      [{ type: 'ai_extract', input: 'Wir haben 2.500 $ und brauchen es zum 1. Dezember.', rows: [{ name: 'budget', description: 'Budget', type: 'number', to: 'custom.budget' }, { name: 'termin', type: 'date', to: 'var.termin' }, { name: 'firma', to: 'company' }, { name: 'dringend', type: 'boolean', to: 'var.dringend' }] }],
       { contact: { company: 'Alt GmbH' } },
     );
     expect(contactOf(t, contact.id).custom.budget).toBe('2500');

@@ -2,6 +2,7 @@ import type { Module } from '../core/app.js';
 import type { Row } from '../core/db.js';
 import { HttpError, bad, clampLimit, notFound, str, type Ctx } from '../core/http.js';
 import { contactName, getContact } from '../services/contacts.js';
+import { activityText } from '../i18n/activities-en.js';
 import { REASON_LABEL, findGroups, ignoreKey, pairReasons, type DupRow } from '../services/contact-dedupe.js';
 import { MERGE_FIELDS, TABLE_LABEL, compareFields, countsFor, frozenInvoices, linkTables, mergeContacts, mergeParts, skipKidsOf } from '../services/contact-merge.js';
 import { denyUnless, hiddenFieldsIn, maskRow, permits, resolve, scopeClause } from '../services/record-access.js';
@@ -109,7 +110,7 @@ export const contactDuplicatesModule: Module = {
         scanned: Math.min(rows.length, SCAN_MAX),
         capped,
         total: groups.length,
-        reasons: REASON_LABEL,
+        reasons: ctx.req.headers['x-pghl-lang'] === 'en' ? Object.fromEntries(Object.entries(REASON_LABEL).map(([k, v]) => [k, activityText(v)])) : REASON_LABEL,
         groups: groups.slice(0, limit).map((g) => ({ key: g.key, confidence: g.confidence, reasons: g.reasons, keep: g.keep, contacts: g.ids.map((id) => brief(ctx.locationId, id, access)).filter(Boolean) })),
       };
     });
@@ -123,19 +124,24 @@ export const contactDuplicatesModule: Module = {
       const scope = scopeClause(access, 'contacts', 'c');
       const digits = String(c.phone ?? '').replace(/\D/g, '');
       const tail = digits.length >= 7 ? digits.slice(-7) : '';
-      const clauses = [`(c.email != '' AND lower(c.email) = lower(?))`, `(c.company != '' AND lower(c.company) = lower(?))`, `(c.last_name != '' AND lower(c.last_name) = lower(?))`];
-      const params: string[] = [c.email, c.company, c.last_name];
-      if (tail) {
-        clauses.push(`REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(c.phone, ' ', ''), '-', ''), '/', ''), '(', ''), ')', '') LIKE ?`);
-        params.push(`%${tail}`);
-      }
-      const pool = db.all<DupRow>(`SELECT ${COLS} FROM contacts c WHERE c.location_id = ? AND c.id != ? AND (${clauses.join(' OR ')})${scope ? ` AND ${scope.sql}` : ''} LIMIT 200`, ctx.locationId, c.id, ...params, ...(scope?.params ?? []));
+      const rules: [string, string][] = [
+        ['lower(c.email) = lower(?)', c.email],
+        ['lower(c.company) = lower(?)', c.company],
+        ['lower(c.last_name) = lower(?)', c.last_name],
+        // Same expression as the index ix_contacts_phone_tail.
+        ["substr(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(c.phone, ' ', ''), '-', ''), '/', ''), '(', ''), ')', ''), -7) = ?", tail],
+      ];
+      const used = rules.filter(([, v]) => v);
+      const branch = (cond: string) => `SELECT id FROM (SELECT c.id FROM contacts c WHERE c.location_id = ? AND ${cond}${scope ? ` AND ${scope.sql}` : ''} LIMIT 200)`;
+      const pool = used.length
+        ? db.all<DupRow>(`SELECT ${COLS} FROM contacts c WHERE c.id IN (${used.map(([cond]) => branch(cond)).join(' UNION ')}) AND c.id != ? LIMIT 200`, ...used.flatMap(([, v]) => [ctx.locationId, v, ...(scope?.params ?? [])]), c.id)
+        : [];
       const me = db.get<DupRow>(`SELECT ${COLS} FROM contacts c WHERE c.id = ?`, c.id)!;
       const skip = ignored(ctx.locationId);
       return pool
         .map((o) => ({ o, reasons: skip.has(ignoreKey(o.id, c.id)) ? [] : pairReasons(me, o) }))
         .filter((x) => x.reasons.length)
-        .map((x) => ({ ...brief(ctx.locationId, x.o.id, access), reasons: x.reasons, reason_labels: x.reasons.map((r) => REASON_LABEL[r]) }));
+        .map((x) => ({ ...brief(ctx.locationId, x.o.id, access), reasons: x.reasons, reason_labels: x.reasons.map((r) => (ctx.req.headers['x-pghl-lang'] === 'en' ? activityText(REASON_LABEL[r]) : REASON_LABEL[r])) }));
     });
 
     // --- merge preview ---------------------------------------------------------------------------------------------------------
@@ -167,7 +173,7 @@ export const contactDuplicatesModule: Module = {
         reasons: pairReasons(
           db.get<DupRow>(`SELECT ${COLS} FROM contacts c WHERE c.id = ?`, keep.id)!,
           db.get<DupRow>(`SELECT ${COLS} FROM contacts c WHERE c.id = ?`, from.id)!,
-        ).map((r) => ({ key: r, label: REASON_LABEL[r] })),
+        ).map((r) => ({ key: r, label: ctx.req.headers['x-pghl-lang'] === 'en' ? activityText(REASON_LABEL[r]) : REASON_LABEL[r] })),
         moves: Object.entries(f.labelled).map(([label, n]) => ({ label, from: n, keep: k.labelled[label] ?? 0 })),
         other_links: f.other,
         dropped: f.dropped,
