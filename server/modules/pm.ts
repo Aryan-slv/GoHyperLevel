@@ -202,13 +202,29 @@ export const pmModule: Module = {
     });
 
     // --- projects -----------------------------------------------------------------------------------
+    const isEn = (ctx: Ctx) => String(ctx.req.headers['x-pghl-lang'] ?? '') === 'en';
+    const STATUS_EN: Record<string, string> = { Offen: 'Open', 'In Arbeit': 'In Progress', 'In Prüfung': 'In Review', Erledigt: 'Done' };
+    const trProject = (p: any, en: boolean) =>
+      !en || !p
+        ? p
+        : {
+            ...p,
+            name: p.is_default && p.name === 'Allgemein' ? 'General' : p.name,
+            description: p.description === 'Aufgaben ohne eigenes Projekt' ? 'Tasks without a project' : p.description,
+          };
+    const trStatuses = (list: any[], en: boolean) => (!en ? list : list.map((s) => ({ ...s, name: STATUS_EN[s.name] ?? s.name })));
+
     router.get('/api/pm/projects', 'location', (ctx) =>
-      cached(app, ctx, 8_000, () => listProjects(app, ctx.locationId, { status: ctx.query.get('status') ?? undefined, contact_id: ctx.query.get('contact_id') ?? undefined, company_id: ctx.query.get('company_id') ?? undefined, q: ctx.query.get('q') ?? undefined })),
+      cached(app, ctx, 8_000, () => {
+        const list = listProjects(app, ctx.locationId, { status: ctx.query.get('status') ?? undefined, contact_id: ctx.query.get('contact_id') ?? undefined, company_id: ctx.query.get('company_id') ?? undefined, q: ctx.query.get('q') ?? undefined });
+        return list.map((p) => trProject(p, isEn(ctx)));
+      }),
     );
     router.post('/api/pm/projects', 'location', (ctx) => createProject(app, ctx.locationId, ctx.body ?? {}, who(ctx)));
     router.get('/api/pm/projects/:id', 'location', (ctx) => {
-      const p = getProjectOut(app, ctx.locationId, ctx.params.id);
-      return { ...p, statuses: statusesOf(app, p.id), sections: sectionsOf(app, p.id), fields: fieldsFor(app, ctx.locationId, p.id) };
+      const en = isEn(ctx);
+      const p = trProject(getProjectOut(app, ctx.locationId, ctx.params.id), en);
+      return { ...p, statuses: trStatuses(statusesOf(app, p.id), en), sections: sectionsOf(app, p.id), fields: fieldsFor(app, ctx.locationId, p.id) };
     });
     router.patch('/api/pm/projects/:id', 'location', (ctx) => updateProject(app, ctx.locationId, ctx.params.id, ctx.body ?? {}));
     router.delete('/api/pm/projects/:id', 'location', (ctx) => deleteProject(app, ctx.locationId, ctx.params.id, ctx.query.get('tasks') === 'delete' ? 'delete' : 'move', who(ctx)));
@@ -227,7 +243,7 @@ export const pmModule: Module = {
     router.delete('/api/pm/templates/:id', 'location', (ctx) => deleteTemplate(app, ctx.locationId, ctx.params.id));
 
     // --- statuses, sections, fields -------------------------------------------------------------------
-    router.get('/api/pm/projects/:id/statuses', 'location', (ctx) => statusesOf(app, getProject(app, ctx.locationId, ctx.params.id).id));
+    router.get('/api/pm/projects/:id/statuses', 'location', (ctx) => trStatuses(statusesOf(app, getProject(app, ctx.locationId, ctx.params.id).id), isEn(ctx)));
     router.post('/api/pm/projects/:id/statuses', 'location', (ctx) => addStatus(app, ctx.locationId, ctx.params.id, ctx.body ?? {}));
     router.put('/api/pm/projects/:id/statuses/order', 'location', (ctx) => reorderStatuses(app, ctx.locationId, ctx.params.id, ctx.body?.ids));
     router.patch('/api/pm/statuses/:id', 'location', (ctx) => updateStatus(app, ctx.locationId, ctx.params.id, ctx.body ?? {}));
