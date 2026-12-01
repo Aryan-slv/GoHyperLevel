@@ -220,4 +220,7 @@ export default {
   'Alle {n} passenden Kontakte auswählen': 'Select all {n} matching contacts',
   'Auswahl aufheben': 'Clear selection',
   'Zeile {row}: {error}': 'Row {row}: {error}',
+  'Leere Felder ausblenden': 'Hide empty fields',
+  Ja: 'Yes',
+  Nein: 'No',
 } satisfies Catalog;

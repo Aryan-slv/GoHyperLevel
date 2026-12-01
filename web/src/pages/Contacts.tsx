@@ -538,6 +538,7 @@ export function ContactDetail({ id }: { id: string }) {
   const [wf, setWf] = useState('');
   const [edit, setEdit] = useState<any>(null);
   const [erase, setErase] = useState(false);
+  const [hideEmpty, setHideEmpty] = useState(false);
   const meta = useMetaComposer(c, msgs.data);
   // Notes from GoHighLevel, so the tab shows their number right away.
   useEffect(() => {
@@ -607,54 +608,79 @@ export function ContactDetail({ id }: { id: string }) {
               {FIELDS.filter(([k]) => isMain(k)).map(([k, l]) => fieldInput(k, l))}
               {/* Einfach-Modus: address, birthday, source and custom fields behind "Weitere Felder" – open when one holds a value
                   (the source does not count: forms and imports set it, and the page head shows it anyway) */}
-              <MoreFields id="contact-edit" values={[...FIELDS.filter(([k]) => !isMain(k) && k !== 'source').map(([k]) => edit[k]), ...Object.values(edit.custom ?? {})]} count={FIELDS.filter(([k]) => !isMain(k)).length + (fields.data ?? []).length}>
+              <MoreFields id="contact-edit" values={[...FIELDS.filter(([k]) => !isMain(k) && k !== 'source').map(([k]) => edit[k])]} count={FIELDS.filter(([k]) => !isMain(k)).length}>
                 {FIELDS.filter(([k]) => !isMain(k)).map(([k, l]) => fieldInput(k, l))}
-                {(fields.data ?? []).length > 0 && <hr />}
-                <FieldFolders
-                  object="contact"
-                  fields={fields.data ?? []}
-                  render={(list) => (
-                    <>
-                {list.map((f) => (
-                  <Field key={f.id} label={f.required || f.is_required ? `${f.label} *` : f.label} hint={f.description || undefined}>
-                    {f.type === 'select' ? (
-                      <Select value={edit.custom[f.key]} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} placeholder="–" options={f.options} />
-                    ) : f.type === 'textarea' ? (
-                      <Textarea value={edit.custom[f.key]} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} />
-                    ) : (
-                      <Input value={edit.custom[f.key]} type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} />
-                    )}
-                  </Field>
-                ))}
-                    </>
-                  )}
-                />
               </MoreFields>
+              {(fields.data ?? []).length > 0 && <hr />}
+              <FieldFolders
+                object="contact"
+                fields={fields.data ?? []}
+                render={(list) => (
+                  <>
+                    {list.map((f) =>
+                      f.type === 'checkbox' ? (
+                        <div key={f.id} className="field">
+                          <Check checked={!!edit.custom[f.key]} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} label={f.required || f.is_required ? `${f.label} *` : f.label} />
+                          {f.description && <div className="muted small">{f.description}</div>}
+                        </div>
+                      ) : (
+                        <Field key={f.id} label={f.required || f.is_required ? `${f.label} *` : f.label} hint={f.description || undefined}>
+                          {f.type === 'select' ? (
+                            <Select value={edit.custom[f.key]} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} placeholder="–" options={f.options} />
+                          ) : f.type === 'textarea' ? (
+                            <Textarea value={edit.custom[f.key]} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} />
+                          ) : (
+                            <Input value={edit.custom[f.key]} type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'url' ? 'url' : 'text'} onChange={(v) => setEdit({ ...edit, custom: { ...edit.custom, [f.key]: v } })} />
+                          )}
+                        </Field>
+                      ),
+                    )}
+                  </>
+                )}
+              />
             </>
           ) : (
             <>
+              <Check checked={hideEmpty} onChange={setHideEmpty} label={t('Leere Felder ausblenden')} />
               {FIELDS.map(([k, l]) =>
-                c[k] ? (
+                c[k] || !hideEmpty ? (
                   <div key={k} style={{ marginBottom: 8 }}>
                     <div className="muted small">{t(l)}</div>
-                    <div>{k === 'email' ? <a href={`mailto:${c[k]}`}>{c[k]}</a> : k === 'phone' ? <a href={`tel:${c[k]}`}>{c[k]}</a> : c[k]}</div>
+                    <div>
+                      {!c[k] ? (
+                        <span className="muted">–</span>
+                      ) : k === 'email' ? (
+                        <a href={`mailto:${c[k]}`}>{c[k]}</a>
+                      ) : k === 'phone' ? (
+                        <a href={`tel:${c[k]}`}>{c[k]}</a>
+                      ) : (
+                        c[k]
+                      )}
+                    </div>
                   </div>
                 ) : null,
               )}
-              {(fields.data ?? []).some((f) => c.custom?.[f.key] !== undefined && c.custom?.[f.key] !== '') && <hr />}
+              {(fields.data ?? []).length > 0 && <hr />}
               <FieldFolders
                 object="contact"
-                fields={(fields.data ?? []).filter((f) => c.custom?.[f.key] !== undefined && c.custom?.[f.key] !== '')}
+                fields={hideEmpty ? (fields.data ?? []).filter((f) => c.custom?.[f.key] !== undefined && c.custom?.[f.key] !== '' && c.custom?.[f.key] !== null) : (fields.data ?? [])}
                 render={(list) => (
                   <>
-              {list.map((f) =>
-                c.custom?.[f.key] !== undefined && c.custom?.[f.key] !== '' ? (
-                  <div key={f.id} style={{ marginBottom: 8 }}>
-                    <div className="muted small">{f.label}</div>
-                    <div>{String(c.custom[f.key])}</div>
-                  </div>
-                ) : null,
-              )}
+                    {list.map((f) => {
+                      const val = c.custom?.[f.key];
+                      const has = val !== undefined && val !== '' && val !== null;
+                      if (hideEmpty && !has) return null;
+                      return (
+                        <div key={f.id} style={{ marginBottom: 8 }}>
+                          <div className="muted small">
+                            {f.label}
+                            {(f.required || f.is_required) && ' *'}
+                          </div>
+                          <div>{has ? (f.type === 'checkbox' ? (val ? t('Ja') : t('Nein')) : String(val)) : <span className="muted">–</span>}</div>
+                          {f.description && <div className="muted small">{f.description}</div>}
+                        </div>
+                      );
+                    })}
                   </>
                 )}
               />
