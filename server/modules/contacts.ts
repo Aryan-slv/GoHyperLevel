@@ -1,10 +1,11 @@
 import { Readable } from 'node:stream';
 import type { Module } from '../core/app.js';
 import { gzipStream } from '../core/compress.js';
-import { parseCsv, guessContactField, toCsv } from '../core/csv.js';
+import { toCsv } from '../core/csv.js';
 import { parseJson, parseRows } from '../core/db.js';
-import { bad, html, notFound, num, str, clampLimit, type Ctx, type RawResult } from '../core/http.js';
+import { HttpError, bad, html, notFound, num, str, clampLimit, type Ctx, type RawResult } from '../core/http.js';
 import { messagePage, publicPage } from '../core/page.js';
+import { importContacts, summary } from '../services/record-import.js';
 import { escapeHtml } from '../core/template.js';
 import { id, now, slugify } from '../core/util.js';
 import {
@@ -133,7 +134,7 @@ export const contactsModule: Module = {
     router.get('/api/contacts/export.csv', 'location', (ctx) => {
       const filter = listFilter(ctx);
       const fields = db.all('SELECT key, label FROM custom_fields WHERE location_id = ? ORDER BY position', ctx.locationId);
-      const header = [...CONTACT_FIELDS, 'tags', 'dnd', 'created_at', ...fields.map((f) => f.key)];
+      const header = ['id', ...CONTACT_FIELDS, 'tags', 'dnd', 'created_at', ...fields.map((f) => f.key)];
       const PAGE = 1000;
       const MAX = 100_000;
       async function* chunks() {
@@ -141,7 +142,7 @@ export const contactsModule: Module = {
         for (let offset = 0; offset < MAX; offset += PAGE) {
           const { contacts } = findContacts(app, ctx.locationId, { ...filter, limit: PAGE, offset, noTotal: true });
           if (!contacts.length) return;
-          yield '\r\n' + toCsv(contacts.map((c) => [...CONTACT_FIELDS.map((k) => c[k] ?? ''), c.tags.join(', '), c.dnd ? 'ja' : '', c.created_at, ...fields.map((f) => c.custom?.[f.key] ?? '')]));
+          yield '\r\n' + toCsv(contacts.map((c) => [c.id, ...CONTACT_FIELDS.map((k) => c[k] ?? ''), c.tags.join(', '), c.dnd ? 'ja' : '', c.created_at, ...fields.map((f) => c.custom?.[f.key] ?? '')]));
           if (contacts.length < PAGE) return;
           await new Promise<void>((r) => setImmediate(r));
         }
@@ -151,61 +152,32 @@ export const contactsModule: Module = {
     });
 
     router.post('/api/contacts/import', 'location', (ctx) => {
-      const rows = parseCsv(String(ctx.body.csv ?? ''));
-      if (rows.length < 2) throw bad('CSV braucht eine Kopfzeile und mindestens eine Zeile');
-      const header = rows[0];
-      const customKeys = new Set(db.all('SELECT key FROM custom_fields WHERE location_id = ?', ctx.locationId).map((r) => r.key));
-      const mapping: Record<number, string> = {};
-      header.forEach((h, i) => {
-        const m = ctx.body.mapping?.[h] ?? guessContactField(h) ?? (customKeys.has(slugify(h).replace(/-/g, '_')) ? `custom.${slugify(h).replace(/-/g, '_')}` : undefined);
-        if (m) mapping[i] = m;
-      });
-      const extraTags = String(ctx.body.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean);
-      let created = 0;
-      let updated = 0;
-      let skipped = 0;
-      const errors: { row: number; error: string }[] = [];
-      const touched: string[] = [];
-      db.tx(() => {
-        rows.slice(1).forEach((row, idx) => {
-          const input: Record<string, any> = { custom: {} };
-          for (const [i, field] of Object.entries(mapping)) {
-            const v = row[Number(i)]?.trim();
-            if (!v) continue;
-            if (field === 'tags') input.tags = v.split(/[,;|]/).map((t) => t.trim()).filter(Boolean);
-            else if (field.startsWith('custom.')) input.custom[field.slice(7)] = v;
-            else input[field] = v;
-          }
-          if (!input.email && !input.phone && !input.first_name && !input.name) {
-            skipped++;
-            return;
-          }
-          try {
-            const ex = existingForInput(ctx.locationId, input);
-            input.custom = validateContactCustom(ctx.locationId, input.custom, ex ? { partial: true, current: ex.custom, recordId: ex.id } : { partial: false });
-            const r = upsertContact(app, ctx.locationId, input, { source: 'CSV-Import', tags: extraTags, quiet: !ctx.body.triggerWorkflows });
-            r.created ? created++ : updated++;
-            touched.push(r.contact.id);
-          } catch (e) {
-            if (errors.length < 50) errors.push({ row: idx + 2, error: (e as Error).message });
-            skipped++;
-          }
-        });
-      });
+      // `preview: true`: where the columns would go, what is missing and what would happen – nothing is written.
+      const preview = !!ctx.body.preview;
+      const r = importContacts(app, ctx.locationId, ctx.body, preview);
+      if (preview) return summary(r, ctx);
       // Consent of the imported contacts (modules/consent.ts): `consent` = legacy (default: no proof, "Altbestand"), confirmed (proven elsewhere, `consent_note` says how) or doi.
-      const consent = app.services.consent?.importBatch?.(ctx.locationId, touched, { mode: ctx.body.consent, note: str(ctx.body.consent_note, 'Nachweis', { max: 1000 }), label: str(ctx.body.source_label, 'Quelle', { max: 120 }) || 'CSV-Import', actor: ctx.user?.id });
-      return { created, updated, skipped, errors, mapped: Object.values(mapping), ...(consent ? { consent } : {}) };
+      const consent = app.services.consent?.importBatch?.(ctx.locationId, r.touched, { mode: ctx.body.consent, note: str(ctx.body.consent_note, 'Nachweis', { max: 1000 }), label: str(ctx.body.source_label ?? ctx.body.name, 'Quelle', { max: 120 }) || 'CSV-Import', actor: ctx.user?.id });
+      return { ...summary(r, ctx), ...(consent ? { consent } : {}) };
     });
+
+    // Deleting a contact would take its opportunities with it (foreign key cascade): refused while it has any.
+    const dealCount = (cid: string) => db.get<{ n: number }>('SELECT COUNT(*) AS n FROM opportunities WHERE contact_id = ?', cid)!.n;
 
     router.post('/api/contacts/bulk', 'location', (ctx) => {
       const ids: string[] = Array.isArray(ctx.body.ids) ? ctx.body.ids.map(String) : [];
       const tag = str(ctx.body.tag, 'Tag');
       let n = 0;
+      let kept = 0;
       for (const cid of ids) {
         if (!getContact(app, ctx.locationId, cid)) continue;
         if (ctx.body.action === 'add_tag' && tag) addTags(app, ctx.locationId, cid, [tag]);
         else if (ctx.body.action === 'remove_tag' && tag) removeTags(app, ctx.locationId, cid, [tag]);
         else if (ctx.body.action === 'delete') {
+          if (dealCount(cid)) {
+            kept++;
+            continue;
+          }
           const files = contactFiles(app, ctx.locationId, cid);
           if (db.run('DELETE FROM contacts WHERE id = ? AND location_id = ?', cid, ctx.locationId).changes) {
             removeContactFiles(files);
@@ -217,7 +189,7 @@ export const contactsModule: Module = {
         else throw bad('Unbekannte Aktion');
         n++;
       }
-      return { count: n };
+      return { count: n, kept };
     });
 
     router.get('/api/contacts/:id', 'location', (ctx) => {
@@ -263,6 +235,8 @@ export const contactsModule: Module = {
     });
 
     router.delete('/api/contacts/:id', 'location', (ctx) => {
+      const deals = getContact(app, ctx.locationId, ctx.params.id) ? dealCount(ctx.params.id) : 0;
+      if (deals) throw new HttpError(409, `Kontakt hat noch Opportunities (${deals}) – bitte zuerst diese löschen`);
       // The rows that know the person's files (uploads, recordings, certificates) go with the contact: read them first.
       const files = contactFiles(app, ctx.locationId, ctx.params.id);
       if (!db.run('DELETE FROM contacts WHERE id = ? AND location_id = ?', ctx.params.id, ctx.locationId).changes) throw notFound();

@@ -260,7 +260,8 @@ export const objectSchemaModule: Module = {
         objects: objs,
         types: PROPERTY_TYPES,
         contact_types: CONTACT_FIELD_TYPES,
-        standard: Object.fromEntries(Object.entries(STANDARD_PROPS).filter(([k]) => !only || k === only)),
+        // Every record has an ID, given automatically; imports update records by it.
+        standard: Object.fromEntries(objs.map((o) => [o.key, [{ key: 'id', label: 'ID', type: 'text' }, ...(STANDARD_PROPS[o.key] ?? [])]])),
         groups,
         properties: props.map((p) => ({ ...p, standard: false })),
       };

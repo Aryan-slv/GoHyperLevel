@@ -94,7 +94,7 @@ const REFUSED: { method?: string; re: RegExp; what: string }[] = [
   { method: 'POST', re: /^\/api\/api-keys$/, what: 'API-Schlüssel anlegen' },
   { re: /^\/api\/(webhooks|hooks)(\/|$)/, what: 'Webhooks und REST-Hooks' },
   { re: /^\/api\/sheets\/export(\/|$)/, what: 'der Export nach Google Sheets' },
-  { method: 'POST', re: /^\/api\/(contacts|companies)\/import$/, what: 'der Import (er würde fremde Kontakte und Firmen überschreiben)' },
+  { method: 'POST', re: /^\/api\/(contacts|companies|opportunities)\/import$/, what: 'der Import (er würde fremde Kontakte und Firmen überschreiben)' },
   { method: 'POST', re: /^\/api\/mcp-oauth(\/|$)/, what: 'KI-Apps verbinden' },
   { method: 'POST', re: /^\/api\/oauth\/consent(\/|$)/, what: 'KI-Apps verbinden' },
 ];

@@ -208,6 +208,9 @@ table.t tr.click:focus-visible { outline: 2px solid var(--brand-ring, var(--bran
 .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, .5); display: grid; place-items: center; z-index: 50; padding: 16px; }
 .modal { background: var(--panel); border-radius: 14px; width: 100%; max-width: 560px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
 .modal.wide { max-width: 920px; }
+/* CSV import: a mapping table needs the room (nearly the whole screen) */
+.modal.wide.import-modal { max-width: min(1280px, 96vw); height: calc(100dvh - 32px); }
+.import-modal .modal-body { flex: 1; }
 .modal:focus { outline: none; }
 .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
 .modal-body { padding: 18px; overflow-y: auto; }

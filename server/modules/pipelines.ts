@@ -1,12 +1,14 @@
 import type { Module } from '../core/app.js';
 import { cached } from '../core/cache.js';
 import { parseRows } from '../core/db.js';
-import { HttpError, bad, clampLimit, notFound, num, str } from '../core/http.js';
+import { HttpError, bad, clampLimit, notFound, num, str, type Ctx } from '../core/http.js';
 import { id, now } from '../core/util.js';
-import { upsertContact } from '../services/contacts.js';
-import { assertContactUpsertAllowed, defaultOwner, maskContactFields, maskRow, resolve, scopeClause } from '../services/record-access.js';
+import { contactName, upsertContact } from '../services/contacts.js';
+import type { AssociationsService } from './associations.js';
+import { assertContactUpsertAllowed, defaultOwner, denyUnless, maskContactFields, maskRow, permits, resolve, scopeClause } from '../services/record-access.js';
 import { cleanLostReasons, createOpportunity, getPipeline, lostReasonsOf, updateOpportunity } from '../services/opportunities.js';
 import { DEAL_FROM, dealListSql, deniedDealFields } from '../services/deal-query.js';
+import { importOpportunities, summary } from '../services/record-import.js';
 
 const asHttp = <T>(fn: () => T): T => {
   try {
@@ -65,6 +67,13 @@ export const pipelinesModule: Module = {
     ],
     // The order of the pipelines (dragged in the board's "Pipelines sortieren", modules/pipeline-board.ts); NULL = by creation.
     ['003-position', `ALTER TABLE pipelines ADD COLUMN position INTEGER;`],
+    // Pipelines still exactly as every new sub-account got them in German: English names, the same stage IDs. A pipeline anyone
+    // renamed, extended or reordered stays as it is.
+    [
+      '004-english-default-stages',
+      `UPDATE pipelines SET name = CASE name WHEN 'Vertrieb' THEN 'Sales' ELSE name END, stages = replace(replace(replace(replace(replace(stages, '"name":"Neuer Lead"', '"name":"New Lead"'), '"name":"Kontaktiert"', '"name":"Contacted"'), '"name":"Termin gebucht"', '"name":"Appointment Booked"'), '"name":"Angebot"', '"name":"Quote"'), '"name":"Gewonnen"', '"name":"Won"')
+       WHERE (SELECT group_concat(json_extract(value, '$.name'), '|') FROM json_each(pipelines.stages)) = 'Neuer Lead|Kontaktiert|Termin gebucht|Angebot|Gewonnen';`,
+    ],
   ],
   register(app) {
     const { db, router } = app;
@@ -132,10 +141,17 @@ export const pipelinesModule: Module = {
         where.push('o.status = ?');
         params.push(status);
       }
+      // A contact's deals: those it is the primary contact of, and those it is linked to as a further contact.
       const cid = ctx.query.get('contact_id');
       if (cid) {
-        where.push('o.contact_id = ?');
-        params.push(cid);
+        where.push(`o.id IN (SELECT id FROM opportunities WHERE contact_id = ? UNION SELECT b_id FROM associations WHERE a_type = 'contact' AND a_id = ? AND b_type = 'opportunity')`);
+        params.push(cid, cid);
+      }
+      // One deal by its ID – ours or the one it had in the system it was imported from (GoHighLevel).
+      const one = ctx.query.get('deal_id');
+      if (one) {
+        where.push('(o.id = ? OR o.external_id = ?)');
+        params.push(one, one);
       }
       const q = ctx.query.get('q');
       if (q) {
@@ -209,6 +225,9 @@ export const pipelinesModule: Module = {
         return access ? maskRow(access, 'deals', deal) : deal;
       }),
     );
+    // CSV import / update of opportunities (services/record-import.ts); `preview: true` writes nothing.
+    router.post('/api/opportunities/import', 'location', (ctx) => summary(importOpportunities(app, ctx.locationId, ctx.body, !!ctx.body.preview), ctx));
+
     router.patch('/api/opportunities/:id', 'location', (ctx) => {
       // A deal with positions (modules/deal-lines.ts) gets its amount from them: changing it by hand would be overwritten at the next edit.
       if (ctx.body?.value !== undefined && app.services.dealValueLocked?.(ctx.locationId, ctx.params.id)) {
@@ -219,6 +238,53 @@ export const pipelinesModule: Module = {
       const access = resolve(app, ctx);
       return access ? maskRow(access, 'deals', deal) : deal;
     });
+    // --- contacts of a deal: one primary (opportunities.contact_id) plus any number of further ones (associations) ---------
+    const links = () => app.services.associations as AssociationsService;
+    const dealOf = (ctx: Ctx) => {
+      const d = db.get<{ id: string; contact_id: string }>('SELECT id, contact_id FROM opportunities WHERE id = ? AND location_id = ?', ctx.params.id, ctx.locationId);
+      if (!d) throw notFound('Opportunity nicht gefunden');
+      return d;
+    };
+    const dealRef = (id: string) => ({ type: 'opportunity', id });
+    const contactRef = (id: string) => ({ type: 'contact', id });
+    const contactsOf = (ctx: Ctx) => {
+      const d = dealOf(ctx);
+      const access = resolve(app, ctx);
+      const ids = [d.contact_id, ...links().ids(ctx.locationId, dealRef(d.id), 'contact').filter((x) => x !== d.contact_id)];
+      return ids
+        .filter((cid) => cid === d.contact_id || permits(app, access, 'contacts', cid))
+        .map((cid) => {
+          const row = db.get('SELECT id, first_name, last_name, email, phone, external_id FROM contacts WHERE id = ? AND location_id = ?', cid, ctx.locationId)!;
+          const c = access ? maskRow(access, 'contacts', row) : row;
+          return { contact_id: cid, primary: cid === d.contact_id, name: contactName(c as any), email: (c as any).email ?? '', phone: (c as any).phone ?? '', external_id: row.external_id ?? '' };
+        });
+    };
+    // `?find=<id>`: the contact with that ID (ours or the imported one), to connect it by pasting an ID.
+    router.get('/api/opportunities/:id/contacts', 'location', (ctx) => {
+      const find = (ctx.query.get('find') ?? '').trim().slice(0, 64);
+      if (!find) return contactsOf(ctx);
+      dealOf(ctx);
+      const access = resolve(app, ctx);
+      return db
+        .all('SELECT id, first_name, last_name, email, phone, external_id FROM contacts WHERE location_id = ? AND (id = ? OR external_id = ?) LIMIT 5', ctx.locationId, find, find)
+        .filter((row) => permits(app, access, 'contacts', row.id))
+        .map((row) => (access ? maskRow(access, 'contacts', row) : row));
+    });
+    router.post('/api/opportunities/:id/contacts', 'location', (ctx) => {
+      const d = dealOf(ctx);
+      const contactId = str(ctx.body.contact_id, 'Kontakt', { required: true, max: 64 });
+      denyUnless(permits(app, resolve(app, ctx), 'contacts', contactId));
+      if (contactId !== d.contact_id) links().link(ctx.locationId, contactRef(contactId), dealRef(d.id));
+      return contactsOf(ctx);
+    });
+    router.delete('/api/opportunities/:id/contacts/:contactId', 'location', (ctx) => {
+      const d = dealOf(ctx);
+      if (ctx.params.contactId === d.contact_id) throw bad('Der Hauptkontakt kann nicht entfernt werden – zuerst einen anderen zum Hauptkontakt machen');
+      denyUnless(permits(app, resolve(app, ctx), 'contacts', ctx.params.contactId));
+      links().unlink(ctx.locationId, contactRef(ctx.params.contactId), dealRef(d.id));
+      return contactsOf(ctx);
+    });
+
     router.delete('/api/opportunities/:id', 'location', (ctx) => {
       db.run('DELETE FROM opportunities WHERE id = ? AND location_id = ?', ctx.params.id, ctx.locationId);
       return { ok: true };

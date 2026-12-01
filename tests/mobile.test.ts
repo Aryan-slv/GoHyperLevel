@@ -192,9 +192,9 @@ describe('read endpoints', () => {
     expect(appts[0]).toMatchObject({ id: expect.any(String), title: expect.any(String), start: expect.any(String), end: expect.any(String), status: 'confirmed', contact_id: contactId, contact_name: 'Anna Alt', phone: '+491701112233', meeting_url: 'https://meet.example.com/abc', address: null, calendar_name: 'Beratung', location_id: loc1, location_name: 'Testfirma' });
     const d = (await get('/api/mobile/deals')).data;
     const p = d.pipelines.find((x: any) => x.location_id === loc1);
-    expect(p).toMatchObject({ name: 'Vertrieb', location_name: 'Testfirma' });
-    expect(p.stages[0]).toEqual({ id: stageIds[0], name: 'Neuer Lead', count: 1, value_cents: 150000 });
-    expect(d.top).toEqual([expect.objectContaining({ id: oppId, name: 'Website Alt', value_cents: 150000, stage_id: stageIds[0], stage_name: 'Neuer Lead', pipeline_id: p.id, contact_name: 'Anna Alt', location_id: loc1, location_name: 'Testfirma', updated_at: expect.any(String) })]);
+    expect(p).toMatchObject({ name: 'Sales', location_name: 'Testfirma' });
+    expect(p.stages[0]).toEqual({ id: stageIds[0], name: 'New Lead', count: 1, value_cents: 150000 });
+    expect(d.top).toEqual([expect.objectContaining({ id: oppId, name: 'Website Alt', value_cents: 150000, stage_id: stageIds[0], stage_name: 'New Lead', pipeline_id: p.id, contact_name: 'Anna Alt', location_id: loc1, location_name: 'Testfirma', updated_at: expect.any(String) })]);
     const calls = (await get('/api/mobile/calls?missed=1')).data;
     expect(calls).toEqual([expect.objectContaining({ id: 'call1', direction: 'in', status: 'voicemail', from: '+491701112233', to: '+4930123', contact_id: contactId, contact_name: 'Anna Alt', at: expect.any(String), duration_s: 0, has_voicemail: true, summary: 'Bitte zurückrufen' })]);
   });
@@ -249,7 +249,7 @@ describe('read endpoints', () => {
 
     it('moves deals and sets their status', async () => {
       const moved = await post(`/api/mobile/deals/${oppId}/stage`, { stage_id: stageIds[2] });
-      expect(moved.data).toMatchObject({ id: oppId, stage_id: stageIds[2], stage_name: 'Termin gebucht', status: 'open' });
+      expect(moved.data).toMatchObject({ id: oppId, stage_id: stageIds[2], stage_name: 'Appointment Booked', status: 'open' });
       expect((await post(`/api/mobile/deals/${oppId}/stage`, { stage_id: 'falsch' })).status).toBe(400);
       expect((await post(`/api/mobile/deals/${oppId}/status`, { status: 'gewonnen' })).status).toBe(400);
       expect((await post(`/api/mobile/deals/${oppId}/status`, { status: 'won' })).data).toMatchObject({ status: 'won' });

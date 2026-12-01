@@ -3,7 +3,7 @@ import { BATCH, BatchProgress, useBatches } from '../bulk';
 import { useSession } from '../session';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, channelIcon } from '../icons';
-import { api, d, dt, euro, msgStatus, name } from '../api';
+import { api, d, dt, msgStatus, name } from '../api';
 import { ElsewhereHint } from './AgencyLists';
 import { AiComposerAddon } from './AiAssistant';
 import { MessageMedia, useMetaComposer, type ExtraChannel } from './MetaInbox';
@@ -16,6 +16,8 @@ import { messageText } from './EmailBuilder';
 import { useIntent } from '../onboarding/plan';
 import { MailEngagement } from './MailEngagement';
 import { PluginPanels } from '../werkstatt/PluginFrame';
+import { ContactDeals } from './DealContacts';
+import { RecordImport } from './RecordImport';
 import { AssociationsPanel, CompanyFilter, FieldFolders, companyQs, pickCompany, type CompanyFilterValue } from './ObjectKit';
 import { ContactLeadScore, LeadScoreFilter, ScoreBadge, pickScore, scoreQs, useLeadScores, type ScoreFilterValue } from './LeadScoring';
 import { ContactService, HealthBadge, HealthFilter, useHealthScores } from './HealthScore';
@@ -26,7 +28,6 @@ import { NotesPanel } from './NotesPlus';
 import { Later, PageSuspense, lazyPages, preload, whenIdle } from '../lazy';
 import { IMPORT_CONSENT_DEFAULT, ImportConsentFields, type ImportConsent } from './ConsentKit';
 import { useT } from '../i18n';
-import { readCsvFile } from '../csv-file';
 import { MoreFields, useSimple, useSimpleColumns } from '../areas/fields';
 import { CONTACT_COLUMNS, CONTACT_ESSENTIAL, CONTACT_MAIN_FIELDS } from '../areas/easy-core';
 import '../areas/easy-core.css';
@@ -54,7 +55,6 @@ const FIELDS: [string, string][] = [
   ['source', 'Quelle'],
 ];
 
-const OPP_STATUS: Record<string, string> = { open: 'offen', won: 'gewonnen', lost: 'verloren', abandoned: 'aufgegeben' };
 const APPT_STATUS: Record<string, string> = { confirmed: 'bestätigt', cancelled: 'abgesagt', showed: 'erschienen', noshow: 'nicht erschienen', blocked: 'blockiert' };
 
 export { useTags };
@@ -91,67 +91,23 @@ function NewContact({ onClose, onSaved }: { onClose: () => void; onSaved: (c: an
 
 function ImportCsv({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const t = useT('contacts');
-  const [csv, setCsv] = useState('');
-  const [tags, setTags] = useState('');
   const [wf, setWf] = useState(false);
   const [cons, setCons] = useState<ImportConsent>(IMPORT_CONSENT_DEFAULT);
-  const [res, setRes] = useState<any>();
   return (
-    <Modal
+    <RecordImport
+      object="contacts"
       title={t('Kontakte importieren (CSV)')}
+      hint={t('Kopfzeile mit z. B. Vorname, Nachname, E-Mail, Telefon, Firma, Tags. GHL-Exporte werden erkannt. Doppelte E-Mails/Telefonnummern werden zusammengeführt.')}
+      body={{ triggerWorkflows: wf, ...cons }}
       onClose={onClose}
-      footer={
-        res ? (
-          <button className="btn" onClick={() => (onDone(), onClose())}>
-            {t('Fertig')}
-          </button>
-        ) : (
-          <button className="btn" disabled={!csv || (cons.consent === 'confirmed' && !cons.consent_note.trim())} onClick={async () => setRes(await act(() => api.post('/api/contacts/import', { csv, tags, triggerWorkflows: wf, ...cons })))}>
-            {t('Importieren')}
-          </button>
-        )
-      }
-    >
-      {res ? (
-        <p>
-          {t('{created} neu, {updated} aktualisiert, {skipped} übersprungen.', { created: res.created, updated: res.updated, skipped: res.skipped })}
-          {res.consent && (
-            <>
-              <br />
-              <span className="muted">
-                {t('Einwilligung:')} {res.consent.mode === 'doi' ? t('Bestätigungs-Mails werden verschickt') : res.consent.mode === 'confirmed' ? t('als nachgewiesen vermerkt') : t('Altbestand ohne Nachweis vermerkt')} ({t.plural(res.consent.contacts, { one: '{n} Kontakt', other: '{n} Kontakte' })}).
-              </span>
-            </>
-          )}
-          <br />
-          <span className="muted">{t('Erkannte Spalten: {list}', { list: res.mapped.join(', ') })}</span>
-          {res.errors?.length > 0 && (
-            <div className="card" style={{ padding: 10, marginTop: 10 }}>
-              {res.errors.map((e: any) => (
-                <div key={e.row} className="small">
-                  {t('Zeile {row}: {error}', { row: e.row, error: e.error })}
-                </div>
-              ))}
-            </div>
-          )}
-        </p>
-      ) : (
+      onDone={onDone}
+      options={
         <>
-          <p className="muted">{t('Kopfzeile mit z. B. Vorname, Nachname, E-Mail, Telefon, Firma, Tags. GHL-Exporte werden erkannt. Doppelte E-Mails/Telefonnummern werden zusammengeführt.')}</p>
-          <Field label={t('Datei')}>
-            <input type="file" accept=".csv,text/csv" onChange={async (e) => { const f = e.target.files?.[0]; setCsv(f ? await readCsvFile(f) : ''); }} />
-          </Field>
-          <Field label={t('…oder einfügen')}>
-            <Textarea value={csv} onChange={setCsv} rows={6} placeholder={t('Vorname,Nachname,E-Mail')} />
-          </Field>
-          <Field label={t('Allen diese Tags geben (Komma-getrennt)')}>
-            <Input value={tags} onChange={setTags} placeholder="import-2026" />
-          </Field>
           <Check checked={wf} onChange={setWf} label={t('Workflows auslösen (z. B. Willkommens-Mail)')} />
           <ImportConsentFields value={cons} onChange={setCons} />
         </>
-      )}
-    </Modal>
+      }
+    />
   );
 }
 
@@ -169,6 +125,8 @@ function BulkBar({ ids, onDone, workflows }: { ids: string[]; onDone: () => void
     const r = await batches.run(ids, (part) => api.post('/api/contacts/bulk', { ids: part, action, tag, ...extra }));
     if (r) {
       toast(t.plural(count(r, 'count'), { one: '{n} Kontakt aktualisiert', other: '{n} Kontakte aktualisiert' }));
+      const kept = count(r, 'kept');
+      if (kept) window.alert(t('Nicht gelöscht, weil noch Opportunities vorhanden sind: {n}', { n: kept }));
       onDone();
     }
   };
@@ -527,7 +485,6 @@ export function ContactDetail({ id }: { id: string }) {
   const { data: c, reload, setData } = useLoad(() => api.get(`/api/contacts/${id}`), [id]);
   const fields = useLoad(() => cached<any[]>('/api/custom-fields'), []);
   const msgs = useLoad(() => api.get<any[]>(`/api/contacts/${id}/messages`), [id]);
-  const opps = useLoad(() => api.get<any[]>(`/api/opportunities?contact_id=${id}&status=all`), [id]);
   const appts = useLoad(() => api.get<any[]>(`/api/appointments?contact_id=${id}&from=2000-01-01&to=2100-01-01`), [id]);
   const workflows = useLoad(() => cached<any[]>('/api/workflows'), []);
   const pipelines = useLoad(() => cached<any[]>('/api/pipelines'), []);
@@ -805,28 +762,7 @@ export function ContactDetail({ id }: { id: string }) {
 
         <div style={{ flex: '1 1 260px', maxWidth: 340 }}>
           <PluginPanels on="contact" entityId={id} />
-          <div className="card">
-            <div className="row" style={{ justifyContent: 'space-between' }}>
-              <h2>{t('Opportunities')}</h2>
-              {pipelines.data?.[0] && (
-                <button className="btn small secondary" aria-label={t('Opportunity anlegen')} onClick={() => act(() => api.post('/api/opportunities', { pipeline_id: pipelines.data![0].id, contact_id: id }), t('Angelegt')).then(() => opps.reload())}>
-                  +
-                </button>
-              )}
-            </div>
-            {(opps.data ?? []).map((o) => {
-              const p = pipelines.data?.find((x) => x.id === o.pipeline_id);
-              return (
-                <div key={o.id} style={{ marginBottom: 10 }}>
-                  <Link to={`/app/opportunities?pipeline=${o.pipeline_id}`}>{o.name}</Link> <Badge tone={o.status === 'won' ? 'green' : o.status === 'lost' ? 'red' : 'blue'}>{OPP_STATUS[o.status] ? t(OPP_STATUS[o.status]) : o.status}</Badge>
-                  <div className="muted small">
-                    {p?.name} · {p?.stages.find((s: any) => s.id === o.stage_id)?.name} · {euro(o.value)}
-                  </div>
-                </div>
-              );
-            })}
-            {!opps.data?.length && <p className="muted">{t('Keine.')}</p>}
-          </div>
+          <ContactDeals contactId={id} externalId={c.external_id} pipelines={pipelines.data ?? []} />
           {/* no appointments: no card saying so */}
           {(appts.data ?? []).length > 0 && (
             <div className="card">

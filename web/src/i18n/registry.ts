@@ -119,7 +119,7 @@ export const NAMESPACES = {
   // tag colours and categories (settings card, the shared chip component)
   tags: { complete: true, files: ['pages/TagMeta.tsx', 'tag-chip.tsx', 'color-pick.tsx'] },
   // the shared list-view building block: smart-list tabs, column picker, filter rows, table with selection, bulk bar, pager
-  lists: { complete: true, files: ['pages/ListKit.tsx'] },
+  lists: { complete: true, files: ['pages/ListKit.tsx', 'pages/RecordImport.tsx'] },
   // mark as spam and block sender (conversation header)
   spam: { complete: true, files: ['pages/InboxSpam.tsx'] },
   // call scripts: the panel in the browser phone and power dialer, the editor under Anrufe → Leitfäden

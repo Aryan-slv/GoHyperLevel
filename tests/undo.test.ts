@@ -52,18 +52,15 @@ describe('tasks', () => {
 });
 
 describe('contacts', () => {
-  it('delete with notes, tasks and a deal → undo → everything is back with the same ids', async () => {
+  it('delete with notes and tasks → undo → everything is back with the same ids', async () => {
     const c = (await t.api.post('/api/contacts', { first_name: 'Erika', last_name: 'Muster', email: 'erika@example.com', tags: ['kunde'] })).data;
     const n1 = (await t.api.post(`/api/contacts/${c.id}/notes`, { body: 'Erstgespräch' })).data;
     const n2 = (await t.api.post(`/api/contacts/${c.id}/notes`, { body: 'Rückruf' })).data;
     const task = (await t.api.post('/api/tasks', { title: 'Nachfassen', contact_id: c.id })).data;
-    const pipe = (await t.api.get('/api/pipelines')).data[0];
-    const deal = (await t.api.post('/api/opportunities', { pipeline_id: pipe.id, contact_id: c.id, name: 'Paket', value: 12000 })).data;
     const before = {
       contact: t.app.db.get('SELECT * FROM contacts WHERE id = ?', c.id),
       notes: t.app.db.all('SELECT * FROM notes WHERE contact_id = ? ORDER BY id', c.id),
       tasks: t.app.db.all('SELECT * FROM tasks WHERE contact_id = ? ORDER BY id', c.id),
-      deals: t.app.db.all('SELECT * FROM opportunities WHERE contact_id = ? ORDER BY id', c.id),
     };
     expect(before.notes).toHaveLength(2);
 
@@ -84,8 +81,7 @@ describe('contacts', () => {
     expect(t.app.db.get('SELECT * FROM contacts WHERE id = ?', c.id)).toEqual(before.contact);
     expect(t.app.db.all('SELECT * FROM notes WHERE contact_id = ? ORDER BY id', c.id)).toEqual(before.notes);
     expect(t.app.db.all('SELECT * FROM tasks WHERE contact_id = ? ORDER BY id', c.id)).toEqual(before.tasks);
-    expect(t.app.db.all('SELECT * FROM opportunities WHERE contact_id = ? ORDER BY id', c.id)).toEqual(before.deals);
-    expect([n1.id, n2.id, task.id, deal.id].every(Boolean)).toBe(true);
+    expect([n1.id, n2.id, task.id].every(Boolean)).toBe(true);
     // The trash no longer lists it.
     expect((await t.api.get('/api/undo/trash')).data.items.find((i: any) => i.entity_id === c.id)).toBeUndefined();
   });

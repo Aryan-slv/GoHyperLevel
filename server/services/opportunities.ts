@@ -6,7 +6,7 @@ import { getContact, logActivity } from './contacts.js';
 export const OPP_STATUSES = ['open', 'won', 'lost', 'abandoned'] as const;
 
 /** Reasons offered when a deal is lost, until a pipeline brings its own list (pipelines.lost_reasons). */
-export const DEFAULT_LOST_REASONS = ['Preis zu hoch', 'Kein Budget', 'Mitbewerber gewählt', 'Kein Bedarf mehr', 'Keine Rückmeldung', 'Zeitpunkt passt nicht', 'Sonstiges'];
+export const DEFAULT_LOST_REASONS = ['Price too high', 'No budget', 'Chose a competitor', 'No longer needed', 'No response', 'Bad timing', 'Other'];
 /** Reason of a deal that a workflow, which has no person to ask, marks as lost. */
 export const AUTO_LOST_REASON = 'Per Automation';
 export const DEAL_CURRENCIES = ['EUR', 'USD', 'CHF', 'GBP'];
@@ -145,8 +145,18 @@ export function updateOpportunity(app: App, locationId: string, oppId: string, p
     }
   } else if (cur.lost_reason) next.lost_reason = '';
   if (next.stage_id && next.stage_id !== cur.stage_id) next.stage_changed_at = now();
+  // Another primary contact. The old and the new one both stay linked to the deal (modules/associations.ts), so nobody drops
+  // off it – and undoing this change leaves both links in place.
+  const primary = patch.contact_id !== undefined && patch.contact_id !== cur.contact_id ? getContact(app, locationId, String(patch.contact_id)) : undefined;
+  if (patch.contact_id !== undefined && patch.contact_id !== cur.contact_id) {
+    if (!primary) throw new Error('Kontakt nicht gefunden');
+    const links = app.services.associations as { link(loc: string, a: { type: string; id: string }, b: { type: string; id: string }): unknown };
+    for (const cid of [cur.contact_id, primary.id]) links.link(locationId, { type: 'contact', id: cid }, { type: 'opportunity', id: cur.id });
+    next.contact_id = primary.id;
+  }
   app.db.update('opportunities', cur.id, next);
   const opp = getOpportunity(app, locationId, cur.id)!;
+  if (primary) logActivity(app, locationId, primary.id, 'opportunity.primary_changed', `„${opp.name}“: Hauptkontakt`);
   if (next.stage_id && next.stage_id !== cur.stage_id) {
     const p = getPipeline(app, locationId, opp.pipeline_id)!;
     const stage = p.stages.find((s: any) => s.id === opp.stage_id);
