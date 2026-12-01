@@ -2,6 +2,7 @@ import type { Module } from '../core/app.js';
 import type { Row } from '../core/db.js';
 import { HttpError, bad, clampLimit, notFound, str, type Ctx } from '../core/http.js';
 import { contactName, getContact } from '../services/contacts.js';
+import { activityText } from '../i18n/activities-en.js';
 import { REASON_LABEL, findGroups, ignoreKey, pairReasons, type DupRow } from '../services/contact-dedupe.js';
 import { MERGE_FIELDS, TABLE_LABEL, compareFields, countsFor, frozenInvoices, linkTables, mergeContacts, mergeParts, skipKidsOf } from '../services/contact-merge.js';
 import { denyUnless, hiddenFieldsIn, maskRow, permits, resolve, scopeClause } from '../services/record-access.js';
@@ -109,7 +110,7 @@ export const contactDuplicatesModule: Module = {
         scanned: Math.min(rows.length, SCAN_MAX),
         capped,
         total: groups.length,
-        reasons: REASON_LABEL,
+        reasons: ctx.req.headers['x-pghl-lang'] === 'en' ? Object.fromEntries(Object.entries(REASON_LABEL).map(([k, v]) => [k, activityText(v)])) : REASON_LABEL,
         groups: groups.slice(0, limit).map((g) => ({ key: g.key, confidence: g.confidence, reasons: g.reasons, keep: g.keep, contacts: g.ids.map((id) => brief(ctx.locationId, id, access)).filter(Boolean) })),
       };
     });
@@ -140,7 +141,7 @@ export const contactDuplicatesModule: Module = {
       return pool
         .map((o) => ({ o, reasons: skip.has(ignoreKey(o.id, c.id)) ? [] : pairReasons(me, o) }))
         .filter((x) => x.reasons.length)
-        .map((x) => ({ ...brief(ctx.locationId, x.o.id, access), reasons: x.reasons, reason_labels: x.reasons.map((r) => REASON_LABEL[r]) }));
+        .map((x) => ({ ...brief(ctx.locationId, x.o.id, access), reasons: x.reasons, reason_labels: x.reasons.map((r) => (ctx.req.headers['x-pghl-lang'] === 'en' ? activityText(REASON_LABEL[r]) : REASON_LABEL[r])) }));
     });
 
     // --- merge preview ---------------------------------------------------------------------------------------------------------
@@ -172,7 +173,7 @@ export const contactDuplicatesModule: Module = {
         reasons: pairReasons(
           db.get<DupRow>(`SELECT ${COLS} FROM contacts c WHERE c.id = ?`, keep.id)!,
           db.get<DupRow>(`SELECT ${COLS} FROM contacts c WHERE c.id = ?`, from.id)!,
-        ).map((r) => ({ key: r, label: REASON_LABEL[r] })),
+        ).map((r) => ({ key: r, label: ctx.req.headers['x-pghl-lang'] === 'en' ? activityText(REASON_LABEL[r]) : REASON_LABEL[r] })),
         moves: Object.entries(f.labelled).map(([label, n]) => ({ label, from: n, keep: k.labelled[label] ?? 0 })),
         other_links: f.other,
         dropped: f.dropped,

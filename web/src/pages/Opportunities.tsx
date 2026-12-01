@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ElsewhereHint } from './AgencyLists';
 import { api, name } from '../api';
 import { CanvasPin } from '../canvas/pin';
-import { act, confirmAsk, Copy, Field, Input, Modal, PageHead, Select, Spinner, Tabs, Textarea, toastError, useLoad } from '../ui';
+import { act, confirmAsk, Copy, Field, Input, Modal, PageHead, Select, Spinner, Tabs, Textarea, toastError, useLoad, useRoute } from '../ui';
 import { lazyPages } from '../lazy';
 import { AssociationsPanel, DealProperties } from './ObjectKit';
 import { PluginPanels } from '../werkstatt/PluginFrame';
@@ -113,7 +113,33 @@ function PipelineEditor({ pipeline, onClose, onSaved }: { pipeline?: any; onClos
   );
 }
 
-function OppModal({ opp, pipeline, onClose, onSaved }: { opp?: any; pipeline: any; onClose: () => void; onSaved: () => void }) {
+/** One opportunity by id in its side panel, from anywhere (the assistant opens it beside the chat). */
+export function OppPeek({ id, onClose }: { id: string; onClose: () => void }) {
+  const t = useT('deals');
+  const [found, setFound] = useState<{ opp: any; pipeline: any } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setFound(null);
+    void Promise.all([api.get<any[]>(`/api/opportunities?deal_id=${encodeURIComponent(id)}&status=all`), api.get<any[]>('/api/pipelines')])
+      .then(([deals, pipelines]) => {
+        if (!alive) return;
+        const opp = deals?.[0];
+        const pipeline = pipelines.find((p) => p.id === opp?.pipeline_id);
+        if (opp && pipeline) return setFound({ opp, pipeline });
+        toastError(new Error(t('Opportunity nicht gefunden')));
+        onClose();
+      })
+      .catch((e) => alive && (toastError(e), onClose()));
+    return () => {
+      alive = false;
+    };
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!found) return null;
+  const saved = () => (onClose(), window.dispatchEvent(new Event('pghl:deals-changed')));
+  return <OppModal key={found.opp.id} opp={found.opp} pipeline={found.pipeline} className="drawer beside-agent" onClose={onClose} onSaved={saved} />;
+}
+
+function OppModal({ opp, pipeline, className = 'drawer', onClose, onSaved }: { opp?: any; pipeline: any; className?: string; onClose: () => void; onSaved: () => void }) {
   const t = useT('deals');
   // A deal with positions gets its amount from them: the field is locked and the old amount is never sent back.
   const [locked, setLocked] = useState(false);
@@ -147,7 +173,7 @@ function OppModal({ opp, pipeline, onClose, onSaved }: { opp?: any; pipeline: an
     <Modal
       title={opp ? opp.name : t('Neue Opportunity')}
       onClose={onClose}
-      className="drawer"
+      className={className}
 
       footer={
         <>
@@ -299,15 +325,17 @@ export function Opportunities() {
       localStorage.setItem(VIEW_KEY, v);
     } catch {}
   };
-  // A link from a contact page names the deal to open (?deal=<id>).
+  // A link names the deal to open: ?deal=<id> (contact page) or opportunities/<id> (assistant, shared links).
+  const routeId = useRoute()[1];
   useEffect(() => {
     const url = new URL(location.href);
-    const wanted = url.searchParams.get('deal');
+    const wanted = url.searchParams.get('deal') ?? routeId;
     if (!wanted) return;
     url.searchParams.delete('deal');
+    url.pathname = url.pathname.replace(/(\/opportunities)\/[^/]+$/, '$1');
     history.replaceState(history.state, '', url);
     void act(() => api.get<any[]>(`/api/opportunities?deal_id=${encodeURIComponent(wanted)}&status=all`)).then((found) => found?.[0] && (setPid(found[0].pipeline_id), setModal({ kind: 'opp', opp: found[0] })));
-  }, []);
+  }, [routeId]);
   // Without an explicit choice, open the pipeline that actually has deals in it.
   const pipeline = pipelines.data?.find((p) => p.id === pid) ?? [...(pipelines.data ?? [])].sort((a, b) => (b.open_count ?? 0) - (a.open_count ?? 0))[0];
   // Stages with more than the first 50 cards loaded ("Mehr laden").
@@ -315,6 +343,12 @@ export function Opportunities() {
   const moreQs = Object.entries(more).map(([k, v]) => `${k}:${v}`).join(',');
   const empty = { opportunities: [] as any[], totals: [] as StageTotal[] };
   const opps = useLoad(() => (pipeline && mode === 'board' ? api.get<typeof empty>(`/api/opportunities?board=1&per_stage=50&pipeline_id=${pipeline.id}&status=${status}&q=${encodeURIComponent(q)}&more=${encodeURIComponent(moreQs)}`) : Promise.resolve(empty)), [pipeline?.id, status, q, mode, moreQs]);
+  // Saved in the side panel the assistant opened: show it on the board and list.
+  useEffect(() => {
+    const on = () => (void opps.reload(), setVersion((v) => v + 1));
+    window.addEventListener('pghl:deals-changed', on);
+    return () => window.removeEventListener('pghl:deals-changed', on);
+  });
   if (!pipelines.data) return <Spinner />;
   if (!pipeline) return <p>{t('Keine Pipeline.')}</p>;
   const list = opps.data?.opportunities ?? [];

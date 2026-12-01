@@ -2,6 +2,7 @@ import type { Catalog } from '../registry';
 
 /** English – opportunities: pipeline board, deal drawer, pipeline editor (pages/Opportunities.tsx). */
 export default {
+  'Opportunity nicht gefunden': 'Opportunity not found',
   gewonnen: 'won',
   verloren: 'lost',
   aufgegeben: 'abandoned',
