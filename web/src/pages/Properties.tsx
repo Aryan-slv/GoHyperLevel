@@ -273,17 +273,78 @@ export function Properties({ object: initial }: { object?: string }) {
   const meta = useLoad(() => api.get<any>('/api/properties'), []);
   const [object, setObject] = useState(initial || 'contact');
   const [q, setQ] = useState('');
+  const [groupFilter, setGroupFilter] = useState('');
+  const [view, setView] = useState<'list' | 'grid'>(() => (localStorage.getItem('pghl.props.view') === 'grid' ? 'grid' : 'list'));
+  const [openMap, setOpenMap] = useState<Record<string, boolean>>({});
   const [modal, setModal] = useState<any>(null);
   const [showStd, setShowStd] = useState(false);
   if (!meta.data) return <Spinner />;
   const objects: any[] = meta.data.objects;
   const obj = objects.find((o) => o.key === object) ?? objects[0];
-  const props = meta.data.properties.filter((p: any) => p.object_key === obj.key && (!q || `${p.label} ${p.key}`.toLowerCase().includes(q.toLowerCase())));
   const groups = meta.data.groups.filter((g: any) => g.object_key === obj.key);
-  const standard: any[] = meta.data.standard[obj.key] ?? [];
+  const allObjProps = meta.data.properties.filter((p: any) => p.object_key === obj.key);
+  const query = q.trim().toLowerCase();
+  const matchesQ = (p: { label: string; key: string; description?: string }) => !query || `${p.label} ${p.key} ${p.description ?? ''}`.toLowerCase().includes(query);
+  const groupKeys = new Set(groups.map((g: any) => g.key));
+  const isLoose = (p: any) => !p.group_key || !groupKeys.has(p.group_key);
+
+  const countByGroup = new Map<string, number>();
+  let looseTotal = 0;
+  for (const p of allObjProps) {
+    if (isLoose(p)) looseTotal++;
+    else countByGroup.set(p.group_key, (countByGroup.get(p.group_key) ?? 0) + 1);
+  }
+
+  const allStandard: any[] = meta.data.standard[obj.key] ?? [];
+  const standard = allStandard.filter(matchesQ);
   const reload = () => (meta.reload(), refreshAssocTypes());
-  const sections: [any | null, any[]][] = [[null, props.filter((p: any) => !p.group_key || !groups.some((g: any) => g.key === p.group_key))], ...groups.map((g: any) => [g, props.filter((p: any) => p.group_key === g.key)] as [any, any[]])];
   const contact = obj.key === 'contact';
+  const defaultOpen = allObjProps.length <= 25;
+
+  const setViewMode = (next: 'list' | 'grid') => {
+    setView(next);
+    try {
+      localStorage.setItem('pghl.props.view', next);
+    } catch {
+      /* private mode */
+    }
+  };
+
+  const folderId = (gKey: string) => `${obj.key}:${gKey}`;
+  const isFolderOpen = (gKey: string) => {
+    if (query || groupFilter) return true;
+    const saved = openMap[folderId(gKey)];
+    return saved !== undefined ? saved : defaultOpen;
+  };
+  const toggleFolder = (gKey: string) => setOpenMap((prev) => ({ ...prev, [folderId(gKey)]: !isFolderOpen(gKey) }));
+
+  type Section = { key: string; group: any | null; list: any[]; total: number };
+  const allSections: Section[] = [
+    ...(looseTotal > 0 ? [{ key: '__none__', group: null, list: allObjProps.filter((p: any) => isLoose(p) && matchesQ(p)), total: looseTotal }] : []),
+    ...groups.map((g: any) => ({
+      key: g.key,
+      group: g,
+      list: allObjProps.filter((p: any) => p.group_key === g.key && matchesQ(p)),
+      total: countByGroup.get(g.key) ?? 0,
+    })),
+  ];
+
+  const sections = allSections.filter((s) => {
+    if (groupFilter && s.key !== groupFilter) return false;
+    if (query && s.list.length === 0) return false;
+    return true;
+  });
+
+  const anyOpen = sections.some((s) => isFolderOpen(s.key));
+  const toggleAllFolders = () => {
+    const next = !anyOpen;
+    const patch: Record<string, boolean> = {};
+    for (const s of sections) patch[folderId(s.key)] = next;
+    setOpenMap((prev) => ({ ...prev, ...patch }));
+  };
+
+  const showStdFolder = !groupFilter && (!query || standard.length > 0);
+
   return (
     <>
       <PageHead title={t('Eigenschaften')} sub={t('Eigene Felder für Kontakte, Firmen, Deals und eigene Objekte – mit Gruppen und Verknüpfungs-Labels')}>
@@ -297,13 +358,39 @@ export function Properties({ object: initial }: { object?: string }) {
           <Icon name="objects" />{' '}{t('Objekte')}
         </Link>
       </PageHead>
-      <Tabs tabs={objects.map((o) => [o.key, o.plural] as [string, string])} value={obj.key} onChange={(k) => (setObject(k), navigate(`properties/${k}`))} />
+      <Tabs tabs={objects.map((o) => [o.key, o.plural] as [string, string])} value={obj.key} onChange={(k) => (setObject(k), setGroupFilter(''), navigate(`properties/${k}`))} />
       <div className="row props-layout">
-        <div className="grow" style={{ flex: '3 1 520px' }}>
-          <div className="row list-tools" data-tour="props-tools">
-            <div className="grow">
+        <div className="grow" style={{ flex: '3 1 520px', minWidth: 0 }}>
+          <div className="row list-tools props-tools" data-tour="props-tools">
+            <div className="grow" style={{ minWidth: 180 }}>
               <Input value={q} onChange={setQ} placeholder={t('Eigenschaft suchen…')} />
             </div>
+            {(groups.length > 0 || looseTotal > 0) && (
+              <div className="props-group-filter">
+                <Select
+                  value={groupFilter}
+                  onChange={setGroupFilter}
+                  options={[
+                    ['', t('Alle Gruppen')],
+                    ...groups.map((g: any) => [g.key, `${g.label} (${countByGroup.get(g.key) ?? 0})`] as [string, string]),
+                    ...(looseTotal > 0 ? [['__none__', `${t('Ohne Gruppe')} (${looseTotal})`] as [string, string]] : []),
+                  ]}
+                />
+              </div>
+            )}
+            <div className="seg" role="group" aria-label={t('Darstellung')}>
+              <button type="button" className={view === 'list' ? 'on' : ''} onClick={() => setViewMode('list')}>
+                <Icon name="list" size={14} /> {t('Liste')}
+              </button>
+              <button type="button" className={view === 'grid' ? 'on' : ''} onClick={() => setViewMode('grid')}>
+                <Icon name="grid" size={14} /> {t('Raster')}
+              </button>
+            </div>
+            {sections.length > 0 && !query && !groupFilter && (
+              <button type="button" className="btn secondary" onClick={toggleAllFolders}>
+                {anyOpen ? t('Alle zuklappen') : t('Alle aufklappen')}
+              </button>
+            )}
             <button className="btn secondary" data-tour="props-new-group" onClick={() => setModal({ kind: 'group' })}>
               {t('+ Gruppe')}
             </button>
@@ -311,51 +398,94 @@ export function Properties({ object: initial }: { object?: string }) {
               {t('+ Eigenschaft')}
             </button>
           </div>
-          <div className="table-wrap" data-tour="props-table">
-            <table className="t props-table">
-              <thead>
-                <tr>
-                  <th>{t('Bezeichnung')}</th>
-                  <th>{t('Interner Name')}</th>
-                  <th>{t('Typ')}</th>
-                  <th></th>
-                  <th style={{ width: 80 }}></th>
-                </tr>
-              </thead>
-              <tbody>
-                {sections.map(([g, list]) =>
-                  g || list.length ? (
-                    <PropSection key={g?.id ?? '_'} group={g} list={list} contact={contact} onEdit={(p) => setModal({ kind: 'prop', prop: p })} onEditGroup={(gr) => setModal({ kind: 'group', group: gr })} reload={reload} />
-                  ) : null,
+
+          <div className={`props-folders${view === 'grid' ? ' grid' : ''}`} data-tour="props-table">
+            {sections.map((s) => (
+              <PropFolder
+                key={s.group?.id ?? s.key}
+                group={s.group}
+                list={s.list}
+                total={s.total}
+                filtered={!!query}
+                open={isFolderOpen(s.key)}
+                onToggle={() => toggleFolder(s.key)}
+                view={view}
+                contact={contact}
+                onEdit={(p) => setModal({ kind: 'prop', prop: p })}
+                onEditGroup={(gr) => setModal({ kind: 'group', group: gr })}
+                reload={reload}
+              />
+            ))}
+
+            {!allObjProps.length && !groups.length && (
+              <div className="card" style={{ gridColumn: '1 / -1' }}>
+                <Empty>{t('Noch keine eigenen Eigenschaften für')}{' '}{obj.plural}.</Empty>
+              </div>
+            )}
+
+            {(query || groupFilter) && !sections.length && allObjProps.length > 0 && !showStdFolder && (
+              <div className="card" style={{ gridColumn: '1 / -1' }}>
+                <Empty>{t('Keine passenden Eigenschaften gefunden.')}</Empty>
+              </div>
+            )}
+
+            {showStdFolder && (
+              <div className={`props-folder std${showStd || query ? ' open' : ''}`}>
+                <div className="props-folder-head">
+                  <button type="button" className="props-folder-toggle" aria-expanded={showStd || !!query} onClick={() => setShowStd(!showStd)}>
+                    <Icon name={showStd || query ? 'chevronDown' : 'chevronRight'} size={16} />
+                    <span className="props-folder-icon">
+                      <Icon name={showStd || query ? 'folderOpen' : 'folder'} size={16} />
+                    </span>
+                    <span className="props-folder-title">{t('Standard-Eigenschaften')}</span>
+                    <span className="props-folder-count">{standard.length}</span>
+                  </button>
+                </div>
+                {(showStd || !!query) && (
+                  <div className="props-folder-body">
+                    {view === 'list' ? (
+                      <div className="table-wrap">
+                        <table className="t props-table">
+                          <thead>
+                            <tr>
+                              <th>{t('Bezeichnung')}</th>
+                              <th>{t('Interner Name')}</th>
+                              <th>{t('Typ')}</th>
+                              <th></th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {standard.map((s) => (
+                              <tr key={s.key} className="std-row">
+                                <td>{s.label}</td>
+                                <td className="mono muted">{s.key}</td>
+                                <td>{TYPE_LABELS[s.type] ?? s.type}</td>
+                                <td>
+                                  <Badge>Standard</Badge>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <div className="props-field-grid">
+                        {standard.map((s) => (
+                          <div key={s.key} className="props-field-card std">
+                            <div className="props-field-label">{s.label}</div>
+                            <div className="mono muted props-field-key">{s.key}</div>
+                            <div className="props-field-meta">
+                              <Badge>{TYPE_LABELS[s.type] ?? s.type}</Badge>
+                              <Badge>Standard</Badge>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 )}
-                {!props.length && !groups.length && (
-                  <tr>
-                    <td colSpan={5}>
-                      <Empty>{t('Noch keine eigenen Eigenschaften für')}{' '}{obj.plural}.</Empty>
-                    </td>
-                  </tr>
-                )}
-                <tr className="group-row">
-                  <td colSpan={5}>
-                    <button className="th-sort" onClick={() => setShowStd(!showStd)} aria-expanded={showStd}>
-                      {showStd ? '▾' : '▸'}{' '}{t('Standard-Eigenschaften (')}{standard.length})
-                    </button>
-                  </td>
-                </tr>
-                {showStd &&
-                  standard.map((s) => (
-                    <tr key={s.key} className="std-row">
-                      <td>{s.label}</td>
-                      <td className="mono muted">{s.key}</td>
-                      <td>{TYPE_LABELS[s.type] ?? s.type}</td>
-                      <td>
-                        <Badge>Standard</Badge>
-                      </td>
-                      <td></td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
+              </div>
+            )}
           </div>
         </div>
         <div style={{ flex: '1 1 300px', minWidth: 0 }}>
@@ -366,7 +496,7 @@ export function Properties({ object: initial }: { object?: string }) {
             <p className="muted small" style={{ marginTop: 0 }}>
               {obj.builtin ? t('Standard-Objekt') : `Eigenes Objekt · interner Name ${obj.key}`}
               <br />
-              {props.length}{' '}{t('eigene Eigenschaften ·')}{' '}{groups.length}{' '}{t('Gruppen')}
+              {allObjProps.length}{' '}{t('eigene Eigenschaften ·')}{' '}{groups.length}{' '}{t('Gruppen')}
             </p>
             {obj.key === 'contact' && <p className="small">{t('Werte stehen auf der Kontaktseite und in Platzhaltern')}{' '}{'{{contact.custom.…}}'}.</p>}
             {obj.key === 'opportunity' && <p className="small">{t('Werte bearbeitest du im Deal-Dialog der Pipeline.')}</p>}
@@ -384,53 +514,141 @@ export function Properties({ object: initial }: { object?: string }) {
   );
 }
 
-function PropSection({ group, list, contact, onEdit, onEditGroup, reload }: { group: any | null; list: any[]; contact: boolean; onEdit: (p: any) => void; onEditGroup: (g: any) => void; reload: () => void }) {
+function PropFolder({
+  group,
+  list,
+  total,
+  filtered,
+  open,
+  onToggle,
+  view,
+  contact,
+  onEdit,
+  onEditGroup,
+  reload,
+}: {
+  group: any | null;
+  list: any[];
+  total: number;
+  filtered: boolean;
+  open: boolean;
+  onToggle: () => void;
+  view: 'list' | 'grid';
+  contact: boolean;
+  onEdit: (p: any) => void;
+  onEditGroup: (g: any) => void;
+  reload: () => void;
+}) {
   const t = useT('panels');
+  const title = group ? group.label : t('Ohne Gruppe');
+  const countLabel = filtered && list.length !== total ? `${list.length} / ${total}` : String(list.length);
   return (
-    <>
-      {group && (
-        <tr className="group-row">
-          <td colSpan={4}>
-            <strong>{group.label}</strong> <span className="muted small">({list.length})</span>
-          </td>
-          <td className="actions-cell">
+    <div className={`props-folder${open ? ' open' : ''}`}>
+      <div className="props-folder-head">
+        <button type="button" className="props-folder-toggle" aria-expanded={open} onClick={onToggle}>
+          <Icon name={open ? 'chevronDown' : 'chevronRight'} size={16} />
+          <span className="props-folder-icon">
+            <Icon name={open ? 'folderOpen' : 'folder'} size={16} />
+          </span>
+          <span className="props-folder-title">{title}</span>
+          <span className="props-folder-count">{countLabel}</span>
+        </button>
+        {group && (
+          <div className="props-folder-actions" onClick={(e) => e.stopPropagation()}>
             <button className="icon-btn" aria-label={t('Gruppe {name} umbenennen', { name: group.label })} onClick={() => onEditGroup(group)}>
               <Icon name="edit" size={14} />
             </button>
             <button className="icon-btn" aria-label={t('Gruppe {name} löschen', { name: group.label })} onClick={() => confirmAsk(t('Gruppe „{name}“ löschen? Die Eigenschaften bleiben (ohne Gruppe).', { name: group.label })) && act(() => api.del(`/api/property-groups/${group.id}`)).then(reload)}>
               ✕
             </button>
-          </td>
-        </tr>
+          </div>
+        )}
+      </div>
+      {open && (
+        <div className="props-folder-body">
+          {!list.length ? (
+            <div style={{ padding: 14 }}>
+              <Empty>{t('Keine Eigenschaften in dieser Gruppe.')}</Empty>
+            </div>
+          ) : view === 'list' ? (
+            <div className="table-wrap">
+              <table className="t props-table">
+                <thead>
+                  <tr>
+                    <th>{t('Bezeichnung')}</th>
+                    <th>{t('Interner Name')}</th>
+                    <th>{t('Typ')}</th>
+                    <th></th>
+                    <th style={{ width: 80 }}></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.map((p) => (
+                    <tr key={p.id} className="click" {...pressable(() => onEdit(p))}>
+                      <td>
+                        <strong>{p.label}</strong>
+                        {p.description && <div className="muted small">{p.description}</div>}
+                      </td>
+                      <td className="mono muted">{p.key}</td>
+                      <td>
+                        {TYPE_LABELS[p.type] ?? p.type}
+                        {p.options?.length ? <span className="muted small"> · {p.options.length}{' '}{t('Optionen')}</span> : null}
+                      </td>
+                      <td>
+                        {p.required && <Badge tone="yellow">{t('Pflicht')}</Badge>} {p.unique && <Badge tone="purple">{t('eindeutig')}</Badge>}
+                      </td>
+                      <td className="actions-cell" onClick={(e) => e.stopPropagation()}>
+                        <button className="icon-btn" aria-label={t('{name} bearbeiten', { name: p.label })} onClick={() => onEdit(p)}>
+                          <Icon name="edit" size={14} />
+                        </button>
+                        <button
+                          className="icon-btn"
+                          aria-label={t('{name} löschen', { name: p.label })}
+                          onClick={() => confirmAsk(contact ? t('„{name}“ löschen? Die Werte bleiben am Kontakt gespeichert.', { name: p.label }) : t('„{name}“ löschen? Die gespeicherten Werte werden entfernt.', { name: p.label })) && act(() => api.del(`/api/properties/${p.id}`)).then(reload)}
+                        >
+                          ✕
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="props-field-grid">
+              {list.map((p) => (
+                <div key={p.id} className="props-field-card" {...pressable(() => onEdit(p))}>
+                  <div className="props-field-top">
+                    <div className="props-field-label">{p.label}</div>
+                    <div className="props-folder-actions" onClick={(e) => e.stopPropagation()}>
+                      <button className="icon-btn" aria-label={t('{name} bearbeiten', { name: p.label })} onClick={() => onEdit(p)}>
+                        <Icon name="edit" size={14} />
+                      </button>
+                      <button
+                        className="icon-btn"
+                        aria-label={t('{name} löschen', { name: p.label })}
+                        onClick={() => confirmAsk(contact ? t('„{name}“ löschen? Die Werte bleiben am Kontakt gespeichert.', { name: p.label }) : t('„{name}“ löschen? Die gespeicherten Werte werden entfernt.', { name: p.label })) && act(() => api.del(`/api/properties/${p.id}`)).then(reload)}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                  <div className="mono muted props-field-key">{p.key}</div>
+                  {p.description && <div className="muted small">{p.description}</div>}
+                  <div className="props-field-meta">
+                    <Badge>
+                      {TYPE_LABELS[p.type] ?? p.type}
+                      {p.options?.length ? ` · ${p.options.length}` : ''}
+                    </Badge>
+                    {p.required && <Badge tone="yellow">{t('Pflicht')}</Badge>}
+                    {p.unique && <Badge tone="purple">{t('eindeutig')}</Badge>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       )}
-      {list.map((p) => (
-        <tr key={p.id} className="click" {...pressable(() => onEdit(p))}>
-          <td>
-            <strong>{p.label}</strong>
-            {p.description && <div className="muted small">{p.description}</div>}
-          </td>
-          <td className="mono muted">{p.key}</td>
-          <td>
-            {TYPE_LABELS[p.type] ?? p.type}
-            {p.options?.length ? <span className="muted small"> · {p.options.length}{' '}{t('Optionen')}</span> : null}
-          </td>
-          <td>
-            {p.required && <Badge tone="yellow">{t('Pflicht')}</Badge>} {p.unique && <Badge tone="purple">{t('eindeutig')}</Badge>}
-          </td>
-          <td className="actions-cell" onClick={(e) => e.stopPropagation()}>
-            <button className="icon-btn" aria-label={t('{name} bearbeiten', { name: p.label })} onClick={() => onEdit(p)}>
-              <Icon name="edit" size={14} />
-            </button>
-            <button
-              className="icon-btn"
-              aria-label={t('{name} löschen', { name: p.label })}
-              onClick={() => confirmAsk(contact ? t('„{name}“ löschen? Die Werte bleiben am Kontakt gespeichert.', { name: p.label }) : t('„{name}“ löschen? Die gespeicherten Werte werden entfernt.', { name: p.label })) && act(() => api.del(`/api/properties/${p.id}`)).then(reload)}
-            >
-              ✕
-            </button>
-          </td>
-        </tr>
-      ))}
-    </>
+    </div>
   );
 }
