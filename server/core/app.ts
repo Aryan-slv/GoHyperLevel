@@ -273,6 +273,8 @@ function send(res: ServerResponse, status: number, body: unknown, headers: Recor
   if (body && typeof body === 'object' && typeof (body as { error?: unknown }).error === 'string' && String((res.req as IncomingMessage | undefined)?.headers['x-pghl-lang'] ?? '') === 'en') {
     body = { ...(body as object), error: errorText((body as { error: string }).error) };
   }
+  // Cloudflare replaces a 502/504 answer with its own page, so the reason would be lost ("Fehler 502"): behind it, say 424.
+  if ((status === 502 || status === 504) && (res.req as IncomingMessage | undefined)?.headers['cf-ray']) status = 424;
   const json = JSON.stringify(body ?? null);
   void sendBody(res, status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers }, json);
 }

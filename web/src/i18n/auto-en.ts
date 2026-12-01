@@ -5,7 +5,7 @@
  */
 import { getLocale } from './index';
 
-const ATTRS = ['placeholder', 'title', 'aria-label'];
+const ATTRS = ['placeholder', 'title', 'aria-label', 'label'];
 /** Never touched: what people type or wrote themselves. */
 const SKIP = 'textarea, [contenteditable="true"], script, style, pre, code, .note-body, .bubble';
 
@@ -16,7 +16,7 @@ export function makeTranslator(dict: Record<string, string>) {
     if (!de.includes('{0}')) exact.set(de, en);
     else patterns.push([new RegExp(`^${de.split(/\{\d\}/).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*?)')}$`), en]);
   }
-  return (raw: string): string | undefined => {
+  const translate = (raw: string): string | undefined => {
     const text = raw.replace(/\s+/g, ' ').trim();
     if (!text) return;
     let out = exact.get(text);
@@ -24,13 +24,18 @@ export function makeTranslator(dict: Record<string, string>) {
       for (const [re, en] of patterns) {
         const m = re.exec(text);
         if (m) {
-          out = en.replace(/\{(\d)\}/g, (_, i) => m[Number(i) + 1] ?? '');
+          // A part that has a translation of its own ("Default model: {0}" with a German capability) gets it too.
+          out = en.replace(/\{(\d)\}/g, (_, i) => {
+            const part = m[Number(i) + 1] ?? '';
+            return translate(part) ?? part;
+          });
           break;
         }
       }
     // Keep the spaces around it: neighbouring pieces of a sentence rely on them.
     return out === undefined ? undefined : `${/^\s/.test(raw) ? ' ' : ''}${out}${/\s$/.test(raw) ? ' ' : ''}`;
   };
+  return translate;
 }
 
 export async function startAutoEnglish() {
