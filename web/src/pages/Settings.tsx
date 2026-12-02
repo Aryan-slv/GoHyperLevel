@@ -616,6 +616,11 @@ function GhlImport() {
   const [manualLoc, setManualLoc] = useState('');
   const [savedCompanyId, setSavedCompanyId] = useState('');
   const [job, setJob] = useState<any>();
+  const [limitContacts, setLimitContacts] = useState('');
+  const [limitOpps, setLimitOpps] = useState('');
+  const [limitNotes, setLimitNotes] = useState('');
+  const [preview, setPreview] = useState<any>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const loadConfig = async () => {
     const cfg = await api.get<any>('/api/import/ghl/config').catch(() => null);
@@ -649,15 +654,50 @@ function GhlImport() {
   const canStart = !!locId && canAuth && job?.status !== 'running';
   const pct = job?.progress?.total ? Math.min(100, Math.round(((job.progress.done ?? 0) / job.progress.total) * 100)) : null;
 
+  const buildLimits = () => {
+    const out: Record<string, number> = {};
+    if (limitContacts.trim()) out.contacts = Number(limitContacts.trim());
+    if (limitOpps.trim()) out.opportunities = Number(limitOpps.trim());
+    if (limitNotes.trim()) out.notes = Number(limitNotes.trim());
+    return Object.keys(out).length ? out : undefined;
+  };
+
   const startImport = async (resume: boolean) => {
     const started = await act(() =>
       api
-        .post('/api/import/ghl', { token: token || undefined, ghl_location_id: locId, company_id: companyId || undefined, resume, parts: apiParts })
+        .post('/api/import/ghl', {
+          token: token || undefined,
+          ghl_location_id: locId,
+          company_id: companyId || undefined,
+          resume,
+          parts: apiParts,
+          limits: buildLimits(),
+        })
         .then((r) => api.get(`/api/import/jobs/${r.id}`)),
     );
     if (started) {
       setJob(started);
       await loadConfig();
+    }
+  };
+
+  const pauseImport = async () => {
+    const res = await act(() => api.post('/api/import/ghl/pause', {}));
+    if (res) setJob((cur: any) => (cur ? { ...cur, pauseRequested: true } : cur));
+  };
+
+  const openPreview = async () => {
+    const res = await act(() =>
+      api.post('/api/import/ghl/preview', {
+        token: token || undefined,
+        ghl_location_id: locId,
+        company_id: companyId || undefined,
+        parts: apiParts,
+      }),
+    );
+    if (res) {
+      setPreview(res);
+      setPreviewOpen(true);
     }
   };
 
@@ -696,6 +736,28 @@ function GhlImport() {
           ))}
         </div>
       </Field>
+      <Field label={t('Limits per run (optional)')} hint={t('Leave blank to import all records. Resume imports the next batch.')}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
+          {parts.includes('contacts') && (
+            <div>
+              <div className="small muted" style={{ marginBottom: 4 }}>{t('Contacts limit')}</div>
+              <Input type="number" value={limitContacts} onChange={setLimitContacts} placeholder={t('All')} />
+            </div>
+          )}
+          {parts.includes('opportunities') && (
+            <div>
+              <div className="small muted" style={{ marginBottom: 4 }}>{t('Opportunities limit')}</div>
+              <Input type="number" value={limitOpps} onChange={setLimitOpps} placeholder={t('All')} />
+            </div>
+          )}
+          {parts.includes('notes') && (
+            <div>
+              <div className="small muted" style={{ marginBottom: 4 }}>{t('Notes limit (contacts)')}</div>
+              <Input type="number" value={limitNotes} onChange={setLimitNotes} placeholder={t('All')} />
+            </div>
+          )}
+        </div>
+      </Field>
       {!canStart && job?.status !== 'running' && <p className="muted small">{t('Zum Starten Token und Location-ID eintragen.')}</p>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
         <button
@@ -711,12 +773,20 @@ function GhlImport() {
         >
           {t('Verbindung prüfen')}
         </button>
+        <button className="btn secondary" disabled={!locId || !canAuth} onClick={openPreview}>
+          {t('Preview import')}
+        </button>
         <button className="btn secondary" disabled={!token && !locId} onClick={saveCreds}>
           {t('Token & Location speichern')}
         </button>
         {canStart && (
           <button className="btn" onClick={() => startImport(true)}>
             {job?.status === 'paused' || job?.status === 'failed' ? t('Import fortsetzen') : t('Import starten')}
+          </button>
+        )}
+        {job?.status === 'running' && (
+          <button className="btn secondary" disabled={!!job.pauseRequested} onClick={pauseImport}>
+            {job.pauseRequested ? t('Pausing…') : t('Pause import')}
           </button>
         )}
         {canStart && (job?.status === 'paused' || job?.status === 'failed' || job?.status === 'done') && (
@@ -750,9 +820,15 @@ function GhlImport() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
             <strong>
               {job.status === 'running'
-                ? `${t('Läuft…')} (${job.progress.part}${job.progress.total ? `: ${job.progress.done.toLocaleString()} / ${job.progress.total.toLocaleString()}` : job.progress.done ? `: ${job.progress.done.toLocaleString()}` : ''})`
+                ? `${job.pauseRequested ? t('Pausing…') : t('Läuft…')} (${job.progress.part}${job.progress.total ? `: ${job.progress.done.toLocaleString()} / ${job.progress.total.toLocaleString()}` : job.progress.done ? `: ${job.progress.done.toLocaleString()}` : ''})`
                 : job.status === 'paused'
-                  ? t('Pausiert ({part}{count}) – bereit zum Fortsetzen', { part: job.progress.part || t('gespeichert'), count: job.progress.done ? `: ${job.progress.done.toLocaleString()}` : '' })
+                  ? job.progress?.stopped === 'limit'
+                    ? t('Stopped at limit ({part}: {done}{total}). Resume imports the next batch.', {
+                        part: job.progress.part || t('gespeichert'),
+                        done: Number(job.progress.done ?? 0).toLocaleString(),
+                        total: job.progress.total ? ` / ${Number(job.progress.total).toLocaleString()}` : '',
+                      })
+                    : t('Pausiert ({part}{count}) – bereit zum Fortsetzen', { part: job.progress.part || t('gespeichert'), count: job.progress.done ? `: ${job.progress.done.toLocaleString()}` : '' })
                   : job.status === 'done'
                     ? t('Fertig ✅')
                     : t('Fehler: {error}', { error: job.error })}
@@ -780,6 +856,144 @@ function GhlImport() {
             </button>
           )}
         </div>
+      )}
+      {previewOpen && preview && (
+        <Modal
+          wide
+          title={t('GoHighLevel import preview')}
+          onClose={() => setPreviewOpen(false)}
+          footer={
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <button className="btn secondary" onClick={() => setPreviewOpen(false)}>
+                {t('Cancel')}
+              </button>
+              <button
+                className="btn"
+                disabled={!canStart}
+                onClick={async () => {
+                  setPreviewOpen(false);
+                  await startImport(true);
+                }}
+              >
+                {job?.status === 'paused' || job?.status === 'failed' ? t('Import fortsetzen') : t('Import starten')}
+              </button>
+            </div>
+          }
+        >
+          <p className="muted small" style={{ marginTop: 0 }}>
+            {t('Estimated duration: ~{seconds}s. Nothing has been written to the database yet.', { seconds: preview.estimatedSeconds })}
+          </p>
+          {preview.warnings?.length > 0 && (
+            <div className="card" style={{ background: 'var(--bg)', marginBottom: 12, borderColor: 'var(--amber, #d97706)' }}>
+              {preview.warnings.map((w: string, i: number) => (
+                <div key={i} className="small">
+                  ⚠️ {w}
+                </div>
+              ))}
+            </div>
+          )}
+          <h4>{t('Records to import')}</h4>
+          <table className="t" style={{ marginBottom: 14 }}>
+            <thead>
+              <tr>
+                <th>{t('Part')}</th>
+                <th>{t('In GHL')}</th>
+                <th>{t('Already here')}</th>
+                <th>{t('To import')}</th>
+                <th>{t('Notes')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(preview.counts ?? []).map((c: any) => (
+                <tr key={c.part}>
+                  <td><strong>{c.part}</strong></td>
+                  <td>{c.ghlTotal !== null ? Number(c.ghlTotal).toLocaleString() : '—'}</td>
+                  <td>{Number(c.existing ?? 0).toLocaleString()}</td>
+                  <td>{c.toImport !== null ? Number(c.toImport).toLocaleString() : '—'}</td>
+                  <td className="small muted">{c.error ? <span style={{ color: 'var(--red)' }}>{c.error}</span> : c.note ?? ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <h4>{t('Limits for this run')}</h4>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginBottom: 14 }}>
+            {parts.includes('contacts') && (
+              <div>
+                <div className="small muted" style={{ marginBottom: 4 }}>{t('Contacts limit')}</div>
+                <Input type="number" value={limitContacts} onChange={setLimitContacts} placeholder={t('All')} />
+              </div>
+            )}
+            {parts.includes('opportunities') && (
+              <div>
+                <div className="small muted" style={{ marginBottom: 4 }}>{t('Opportunities limit')}</div>
+                <Input type="number" value={limitOpps} onChange={setLimitOpps} placeholder={t('All')} />
+              </div>
+            )}
+            {parts.includes('notes') && (
+              <div>
+                <div className="small muted" style={{ marginBottom: 4 }}>{t('Notes limit (contacts)')}</div>
+                <Input type="number" value={limitNotes} onChange={setLimitNotes} placeholder={t('All')} />
+              </div>
+            )}
+          </div>
+          <h4>{t('Custom fields template ({count})', { count: (preview.fields ?? []).length })}</h4>
+          <div style={{ maxHeight: 240, overflow: 'auto', marginBottom: 14 }}>
+            <table className="t">
+              <thead>
+                <tr>
+                  <th>{t('Object')}</th>
+                  <th>{t('Folder')}</th>
+                  <th>{t('GHL field')}</th>
+                  <th>{t('GHL type')}</th>
+                  <th>{t('Mapped type')}</th>
+                  <th>{t('Target key')}</th>
+                  <th>{t('Status')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(preview.fields ?? []).map((f: any) => (
+                  <tr key={`${f.object}:${f.id}`}>
+                    <td>{f.object}</td>
+                    <td className="small muted">{f.folderName || '—'}</td>
+                    <td>{f.name}</td>
+                    <td className="small mono">{f.ghlType}</td>
+                    <td className="small mono">{f.type}</td>
+                    <td className="small mono">{f.key}</td>
+                    <td>
+                      <Badge tone={f.status === 'new' ? 'green' : f.status === 'updated' ? 'blue' : 'gray'}>{f.status}</Badge>
+                    </td>
+                  </tr>
+                ))}
+                {(preview.fields ?? []).length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="muted small">{t('No custom fields returned')}</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <h4>{t('Standard field mappings')}</h4>
+          <div style={{ maxHeight: 180, overflow: 'auto' }}>
+            <table className="t">
+              <thead>
+                <tr>
+                  <th>{t('Object')}</th>
+                  <th>{t('GHL field')}</th>
+                  <th>{t('Target field')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(preview.standardFields ?? []).map((sf: any) => (
+                  <tr key={`${sf.targetObject}:${sf.ghlField}`}>
+                    <td>{sf.targetObject}</td>
+                    <td className="mono small">{sf.ghlField}</td>
+                    <td className="mono small">{sf.targetField}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Modal>
       )}
     </div>
   );

@@ -9,8 +9,10 @@ import {
   importContactNotes,
   importFromGhl,
   locationTokenFromAgency,
+  previewGhl,
   probeGhl,
   type ImportCursor,
+  type ImportLimits,
   type ImportPart,
   type ImportProgress,
 } from '../services/ghl-import.js';
@@ -19,11 +21,28 @@ interface Job {
   id: string;
   locationId: string;
   status: 'running' | 'paused' | 'done' | 'failed';
+  pauseRequested?: boolean;
   progress: ImportProgress;
   cursor?: ImportCursor;
   error?: string;
   startedAt: string;
   updatedAt?: string;
+}
+
+const MAX_LIMIT = 1_000_000;
+function parseLimits(raw: unknown): ImportLimits | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const out: ImportLimits = {};
+  for (const key of ['contacts', 'opportunities', 'notes'] as const) {
+    const v = (raw as Record<string, unknown>)[key];
+    if (v === undefined || v === null || v === '') continue;
+    const n = typeof v === 'number' ? v : Number(String(v).trim());
+    if (!Number.isInteger(n) || n < 1 || n > MAX_LIMIT) {
+      throw bad(`Invalid ${key} limit: expected an integer between 1 and ${MAX_LIMIT}`);
+    }
+    out[key] = n;
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 interface StateRow {
@@ -183,12 +202,32 @@ export const ghlImportModule: Module = {
       return { ok: true };
     });
 
+    const ghlClient = (tokenStr: string, pauseMs?: number) => {
+      const customFetch = (app.services as Record<string, any>).ghlFetch as typeof fetch | undefined;
+      return new GhlClient(tokenStr, customFetch ?? fetch, pauseMs ?? (customFetch ? 0 : 120));
+    };
+
     router.post('/api/import/ghl/probe', 'location', async (ctx) => {
-      if (ctx.viaApiKey) throw HttpError.prototype ? new HttpError(403, 'UI only') : bad('UI only');
+      if (ctx.viaApiKey) throw new HttpError(403, 'UI only');
       const tokenStr = resolveToken(ctx.locationId, ctx.body?.token);
       const manualLoc = str(ctx.body?.ghl_location_id, 'GHL-Location') || getState(ctx.locationId)?.ghl_location_id || '';
       saveConfig(ctx.locationId, { token: typeof ctx.body?.token === 'string' && ctx.body.token.trim() ? ctx.body.token.trim() : undefined, ghlLocationId: manualLoc || undefined });
-      return probeGhl(new GhlClient(tokenStr), manualLoc || undefined);
+      return probeGhl(ghlClient(tokenStr), manualLoc || undefined);
+    });
+
+    router.post('/api/import/ghl/preview', 'location', async (ctx) => {
+      if (ctx.viaApiKey) throw new HttpError(403, 'UI only');
+      const savedRow = getState(ctx.locationId);
+      let tokenStr = resolveToken(ctx.locationId, ctx.body?.token);
+      const ghlLoc = str(ctx.body?.ghl_location_id, 'GHL-Location') || savedRow?.ghl_location_id || '';
+      if (!ghlLoc) throw bad('GHL Location ID is required');
+      const companyId = str(ctx.body?.company_id, 'Company ID') || savedRow?.company_id || '';
+      const parts = (Array.isArray(ctx.body?.parts) && ctx.body.parts.length ? ctx.body.parts : DEFAULT_PARTS).filter((p: string) => (IMPORT_PARTS as readonly string[]).includes(p)) as ImportPart[];
+      if (companyId) {
+        const minted = await locationTokenFromAgency(ghlClient(tokenStr), companyId, ghlLoc);
+        if (minted) tokenStr = minted;
+      }
+      return previewGhl(app, ctx.locationId, ghlClient(tokenStr), ghlLoc, parts);
     });
 
     router.post('/api/import/ghl', 'location', async (ctx) => {
@@ -199,6 +238,7 @@ export const ghlImportModule: Module = {
       const ghlLoc = str(ctx.body?.ghl_location_id, 'GHL-Location') || savedRow?.ghl_location_id || '';
       if (!ghlLoc) throw bad('GHL Location ID is required');
       const companyId = str(ctx.body?.company_id, 'Company ID') || savedRow?.company_id || '';
+      const limits = parseLimits(ctx.body?.limits);
       saveConfig(ctx.locationId, { token: typeof ctx.body?.token === 'string' && ctx.body.token.trim() ? ctx.body.token.trim() : undefined, ghlLocationId: ghlLoc, companyId });
 
       const parts = (Array.isArray(ctx.body?.parts) && ctx.body.parts.length ? ctx.body.parts : DEFAULT_PARTS).filter((p: string) => (IMPORT_PARTS as readonly string[]).includes(p)) as ImportPart[];
@@ -207,7 +247,7 @@ export const ghlImportModule: Module = {
       const savedProgress = resume ? parseJson<ImportProgress>(savedRow?.progress, { part: 'start', done: 0, log: [], counts: {} }) : { part: 'start', done: 0, log: [], counts: {} };
 
       if (companyId) {
-        const minted = await locationTokenFromAgency(new GhlClient(tokenStr), companyId, ghlLoc);
+        const minted = await locationTokenFromAgency(ghlClient(tokenStr), companyId, ghlLoc);
         if (minted) tokenStr = minted;
       }
       const startedAt = new Date().toISOString();
@@ -222,26 +262,40 @@ export const ghlImportModule: Module = {
       jobs.set(job.id, job);
       saveRunState(ctx.locationId, 'running', job.progress, savedCursor, null, startedAt);
 
-      importFromGhl(app, ctx.locationId, new GhlClient(tokenStr), ghlLoc, parts, job.progress, {
+      importFromGhl(app, ctx.locationId, ghlClient(tokenStr), ghlLoc, parts, job.progress, {
         cursor: savedCursor,
+        limits,
+        shouldPause: () => !!job.pauseRequested,
         onSave: (cursor, progress) => {
           job.cursor = cursor;
           job.updatedAt = now();
           saveRunState(ctx.locationId, 'running', progress, cursor);
         },
       })
-        .then(() => {
-          job.status = 'done';
+        .then((result) => {
+          const paused = result.stopped === 'paused' || result.stopped === 'limit' || !!job.pauseRequested;
+          job.pauseRequested = false;
+          job.status = paused ? 'paused' : 'done';
           job.updatedAt = now();
-          saveRunState(ctx.locationId, 'done', job.progress, job.cursor ?? {}, null);
+          saveRunState(ctx.locationId, job.status, job.progress, job.cursor ?? {}, null);
         })
         .catch((e) => {
+          job.pauseRequested = false;
           job.status = 'failed';
           job.error = (e as Error).message;
           job.updatedAt = now();
           saveRunState(ctx.locationId, 'failed', job.progress, job.cursor ?? {}, job.error);
         });
       return { id: job.id };
+    });
+
+    router.post('/api/import/ghl/pause', 'location', (ctx) => {
+      if (ctx.viaApiKey) throw new HttpError(403, 'UI only');
+      const job = [...jobs.values()].find((j) => j.locationId === ctx.locationId && j.status === 'running');
+      if (!job) throw new HttpError(409, 'No import is currently running');
+      job.pauseRequested = true;
+      job.updatedAt = now();
+      return { ok: true, id: job.id, status: job.status, pauseRequested: true };
     });
 
     // Notes of one contact, fetched when it is opened (at most every 10 minutes per contact).
@@ -255,7 +309,7 @@ export const ghlImportModule: Module = {
       fetched.set(c.id, Date.now());
       if (fetched.size > 5000) fetched.delete(fetched.keys().next().value!);
       try {
-        return { added: await importContactNotes(app, ctx.locationId, new GhlClient(token, fetch, 0), c.id, c.external_id) };
+        return { added: await importContactNotes(app, ctx.locationId, ghlClient(token, 0), c.id, c.external_id) };
       } catch (e) {
         return { added: 0, error: (e as Error).message };
       }
