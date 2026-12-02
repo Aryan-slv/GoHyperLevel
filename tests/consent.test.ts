@@ -71,7 +71,7 @@ describe('ledger by hand', () => {
     const detail = (await t.api.get(`/api/contacts/${c.id}`)).data;
     const types = detail.activities.map((a: any) => a.type);
     expect(types).toEqual(expect.arrayContaining(['consent.granted', 'consent.revoked']));
-    expect(detail.activities.some((a: any) => a.type === 'consent.granted' && a.summary.includes('E-Mail · Newsletter'))).toBe(true);
+    expect(detail.activities.some((a: any) => a.type === 'consent.granted' && a.summary.includes('Email · Newsletter'))).toBe(true);
 
     const reset = await t.api.post(`/api/contacts/${c.id}/consent`, { action: 'reset' });
     expect(reset.data.channels.email).toMatchObject({ status: 'unknown', legacy: true });
@@ -86,7 +86,7 @@ describe('ledger by hand', () => {
     const v = await consent(c.id);
     expect(v.contact.dnd).toBe(true);
     for (const ch of ['email', 'sms', 'whatsapp', 'phone']) expect(v.channels[ch].status).toBe('revoked');
-    expect(v.channels.email.reason).toContain('Nicht stören');
+    expect(v.channels.email.reason).toContain('Do Not Disturb');
     expect(v.events.some((e: any) => e.action === 'revoked' && e.source_kind === 'manual')).toBe(true);
     await t.api.patch(`/api/contacts/${c.id}`, { dnd: false });
     await flush();
@@ -310,10 +310,10 @@ describe('send gate: campaigns and workflows', () => {
     const by = Object.fromEntries(rec.map((r: any) => [r.email, r]));
     expect(by['gate-ok@example.com'].status).toBe('sent');
     expect(by['gate-alt@example.com'].status).toBe('sent');
-    expect(by['gate-weg@example.com']).toMatchObject({ status: 'skipped', error: 'Einwilligung widerrufen' });
+    expect(by['gate-weg@example.com']).toMatchObject({ status: 'skipped', error: 'Consent revoked' });
     expect(by['gate-offen@example.com']).toMatchObject({ status: 'skipped' });
-    expect(by['gate-offen@example.com'].error).toContain('Double-Opt-in');
-    expect(by['gate-abgelaufen@example.com'].error).toContain('abgelaufen');
+    expect(by['gate-offen@example.com'].error).toContain('double opt-in');
+    expect(by['gate-abgelaufen@example.com'].error).toContain('expired');
     expect(by['gate-dnd@example.com']).toBeUndefined();
     // The mails are marked: advertising, on which basis.
     const m = (c: string) => t.app.db.get<any>(`SELECT purpose, consent_basis, status FROM messages WHERE contact_id = ? AND source LIKE 'Kampagne%'`, ids[c])!;
@@ -328,7 +328,7 @@ describe('send gate: campaigns and workflows', () => {
     await t.api.post(`/api/campaigns/${camp.id}/send`, {});
     const rec = (await t.api.get(`/api/campaigns/${camp.id}/recipients`)).data;
     expect(rec.find((r: any) => r.email === 'gate-alt@example.com')).toMatchObject({ status: 'skipped' });
-    expect(rec.find((r: any) => r.email === 'gate-alt@example.com').error).toContain('nachgewiesene Einwilligung');
+    expect(rec.find((r: any) => r.email === 'gate-alt@example.com').error).toContain('proven consent');
     expect(rec.find((r: any) => r.email === 'gate-ok@example.com').status).toBe('sent');
   });
 
@@ -349,11 +349,11 @@ describe('send gate: campaigns and workflows', () => {
     const subjects = (c: string) => t.app.db.all<any>(`SELECT subject, status, purpose, consent_basis, error FROM messages WHERE contact_id = ? AND source = 'Workflow' ORDER BY created_at`, ids[c]);
     expect(subjects('ok')).toMatchObject([{ subject: 'Werbung', status: 'logged', purpose: 'marketing', consent_basis: 'confirmed' }, { subject: 'Service', purpose: 'transactional', consent_basis: 'exempt' }]);
     const weg = subjects('weg');
-    expect(weg[0]).toMatchObject({ subject: 'Werbung', status: 'failed', consent_basis: 'blocked', error: 'Einwilligung widerrufen' });
+    expect(weg[0]).toMatchObject({ subject: 'Werbung', status: 'failed', consent_basis: 'blocked', error: 'Consent revoked' });
     // The service mail still reaches somebody who revoked advertising (no DND, only the ledger).
     expect(weg.find((m: any) => m.subject === 'Service')).toMatchObject({ purpose: 'transactional', consent_basis: 'exempt' });
     expect(weg.find((m: any) => m.subject === 'Service')!.status).not.toBe('failed');
-    expect(subjects('offen')[0].error).toContain('Double-Opt-in');
+    expect(subjects('offen')[0].error).toContain('double opt-in');
     await t.api.put('/api/consent/settings', { policy: 'legacy' });
   });
 
@@ -375,7 +375,7 @@ describe('send gate: campaigns and workflows', () => {
     expect(m).toMatchObject({ purpose: 'marketing', consent_basis: 'confirmed' });
     for (const who of ['weg', 'dnd']) {
       const { r, ticket } = await csat(who);
-      expect(r, who).toMatchObject({ status: 'skipped', reason: who === 'dnd' ? 'Kontakt hat „Nicht stören“ aktiv' : 'Einwilligung widerrufen' });
+      expect(r, who).toMatchObject({ status: 'skipped', reason: who === 'dnd' ? 'Kontakt hat „Nicht stören“ aktiv' : 'Consent revoked' });
       expect(t.app.db.get<any>(`SELECT COUNT(*) AS n FROM messages WHERE contact_id = ? AND source = 'Zufriedenheit (CSAT)'`, ids[who])!.n).toBe(0);
       // Not counted as asked: a later consent lets it go out by hand.
       expect(t.app.db.get<any>('SELECT csat_sent_at FROM tickets WHERE id = ?', ticket)!.csat_sent_at).toBeNull();
@@ -389,7 +389,7 @@ describe('send gate: campaigns and workflows', () => {
     for (const who of ['weg', 'dnd']) {
       const r = await t.api.post('/api/reviews/request', { contact_id: ids[who] });
       expect(r.status, who).toBe(400);
-      expect(r.data.error).toMatch(who === 'dnd' ? /Nicht stören/ : /widerrufen/);
+      expect(r.data.error).toMatch(who === 'dnd' ? /Nicht stören/ : /revoked/i);
       expect(t.app.db.get<any>('SELECT COUNT(*) AS n FROM review_requests WHERE contact_id = ?', ids[who])!.n).toBe(0);
     }
     const wf = (await t.api.post('/api/workflows', { name: 'Bewertung', trigger: { type: 'contact.tag_added', config: { tag: 'gate-review' } }, steps: [{ type: 'review_request', channel: 'email' }] })).data;
@@ -398,7 +398,7 @@ describe('send gate: campaigns and workflows', () => {
     await flush();
     const run = await until(() => t.app.db.get<any>(`SELECT status, log FROM workflow_runs WHERE workflow_id = ? AND contact_id = ? AND status != 'active'`, wf.id, ids.weg));
     // The step reports why nothing went out, like an e-mail step.
-    expect(run.log).toContain('Einwilligung widerrufen');
+    expect(run.log).toContain('Consent revoked');
     // (the one asked by hand above and the one of the workflow – both stopped)
     expect(t.app.db.all<any>(`SELECT status, consent_basis FROM messages WHERE contact_id = ? AND source = 'Bewertungsanfrage'`, ids.weg)).toEqual([{ status: 'failed', consent_basis: 'blocked' }, { status: 'failed', consent_basis: 'blocked' }]);
     expect(t.app.db.get<any>('SELECT COUNT(*) AS n FROM review_requests WHERE contact_id = ?', ids.weg)!.n).toBe(0);
@@ -415,7 +415,7 @@ describe('unsubscribe and the preference centre', () => {
     const r = await t.api.raw(`/u/${c.id}/${unsubscribeToken(t.app, c.id)}`, { method: 'POST', headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded' }, body: 'confirm=1' });
     expect(r.status).toBe(200);
     const html = await r.text();
-    expect(html).toContain('Abgemeldet');
+    expect(html).toContain('Unsubscribed');
     expect(html).toContain(`/consent/p/${c.id}/${prefToken(t.app.config.secret, c.id)}`);
     await flush();
     const v = await consent(c.id);
@@ -460,7 +460,7 @@ describe('unsubscribe and the preference centre', () => {
     const page = await t.api.raw(path);
     expect(page.status).toBe(200);
     const html = await page.text();
-    expect(html).toContain('Deine Einstellungen');
+    expect(html).toContain('Your preferences');
     expect(html).toContain('p__email__newsletter');
     expect(html).toContain('p__sms__marketing');
     expect(html).not.toContain('abmeld@example.com');
@@ -475,7 +475,7 @@ describe('unsubscribe and the preference centre', () => {
     expect(v.channels.sms.status).toBe('revoked');
     const ev = v.events.find((e: any) => e.source_kind === 'preferences' && e.action === 'granted');
     expect(ev).toMatchObject({ purpose: 'newsletter', actor: 'contact' });
-    expect(ev.text).toContain('Newsletter');
+    expect(ev.text).toContain('newsletter');
     // And out again, then "alles abbestellen".
     await t.api.raw(path, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'do=save' });
     expect((await consent(c.id)).channels.email.purposes.newsletter.status).toBe('revoked');
@@ -485,7 +485,7 @@ describe('unsubscribe and the preference centre', () => {
     const end = await consent(c.id);
     expect(end.contact.dnd).toBe(true);
     expect(end.channels.email.status).toBe('revoked');
-    expect(await (await t.api.raw(`${path}?none=1`)).text()).toContain('keine Werbung mehr');
+    expect(await (await t.api.raw(`${path}?none=1`)).text()).toContain('no longer receive marketing');
   });
 });
 
@@ -500,12 +500,12 @@ describe('proof export', () => {
     expect(csv.headers.get('content-disposition')).toContain('attachment');
     const text = await csv.text();
     const lines = text.replace(/^﻿/, '').split('\r\n');
-    expect(lines[0]).toBe('Zeitpunkt,Kanal,Zweck,Ereignis,Quelle,Einwilligungstext,Textversion,Text-Fingerabdruck,IP-Netz,Browser-Fingerabdruck,Nachweis-Link,Notiz,Bestätigungs-ID');
+    expect(lines[0]).toBe('Timestamp,Channel,Purpose,Event,Source,Consent text,Text version,Text digest,IP network,Browser digest,Proof link,Note,Confirmation ID');
     expect(lines).toHaveLength(3);
-    expect(lines[1]).toContain('Einwilligung erteilt');
+    expect(lines[1]).toContain('Consent granted');
     expect(lines[1]).toContain('Ich möchte den Newsletter erhalten.');
     expect(lines[1]).toContain('https://example.com/newsletter');
-    expect(lines[2]).toContain('Widerrufen');
+    expect(lines[2]).toContain('Revoked');
 
     const pdf = await t.api.raw(`/api/contacts/${c.id}/consent/export.pdf`, { headers });
     expect(pdf.headers.get('content-type')).toBe('application/pdf');

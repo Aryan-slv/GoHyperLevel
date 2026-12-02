@@ -11,6 +11,7 @@ import { useT } from '../i18n';
 import { ColorPick } from '../color-pick';
 import { DealBoard, PipelineOrder, type StageTotal } from './DealBoard';
 import { DealList } from './DealList';
+import { BulkBar } from './ListKit';
 import { DealContacts } from './DealContacts';
 import { RecordImport } from './RecordImport';
 import { NotesPanel } from './NotesPlus';
@@ -42,6 +43,23 @@ function PipelineEditor({ pipeline, onClose, onSaved }: { pipeline?: any; onClos
     const r = await act(() => (pipeline ? api.patch(`/api/pipelines/${pipeline.id}`, body) : api.post('/api/pipelines', body)), t('Pipeline gespeichert'));
     if (r) onSaved();
   };
+  const toggleSel = (id: string) => setSel((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const assignOwner = async () => {
+    if (!sel.length || !bulkOwner || assigning) return;
+    setAssigning(true);
+    try {
+      const r = await act(() => api.post<{ count: number; skipped: number }>('/api/opportunities/bulk', { ids: sel, action: 'owner', assigned_to: bulkOwner === '-' ? null : bulkOwner }), t('Zuständigkeit geändert'));
+      if (r) {
+        setSel([]);
+        setBulkOwner('');
+        await opps.reload();
+        setVersion((v) => v + 1);
+      }
+    } finally {
+      setAssigning(false);
+    }
+  };
+
   return (
     <Modal
       title={pipeline ? t('Pipeline bearbeiten') : t('Neue Pipeline')}
@@ -130,16 +148,33 @@ export function OppPeek({ id, onClose }: { id: string; onClose: () => void }) {
         onClose();
       })
       .catch((e) => alive && (toastError(e), onClose()));
-    return () => {
+    const toggleSel = (id: string) => setSel((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const assignOwner = async () => {
+    if (!sel.length || !bulkOwner || assigning) return;
+    setAssigning(true);
+    try {
+      const r = await act(() => api.post<{ count: number; skipped: number }>('/api/opportunities/bulk', { ids: sel, action: 'owner', assigned_to: bulkOwner === '-' ? null : bulkOwner }), t('Zuständigkeit geändert'));
+      if (r) {
+        setSel([]);
+        setBulkOwner('');
+        await opps.reload();
+        setVersion((v) => v + 1);
+      }
+    } finally {
+      setAssigning(false);
+    }
+  };
+
+  return () => {
       alive = false;
     };
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!found) return null;
   const saved = () => (onClose(), window.dispatchEvent(new Event('pghl:deals-changed')));
-  return <OppModal key={found.opp.id} opp={found.opp} pipeline={found.pipeline} className="drawer beside-agent" onClose={onClose} onSaved={saved} />;
+  return <OppModal key={found.opp.id} opp={found.opp} pipeline={found.pipeline} className="wide" onClose={onClose} onSaved={saved} />;
 }
 
-function OppModal({ opp, pipeline, className = 'drawer', onClose, onSaved }: { opp?: any; pipeline: any; className?: string; onClose: () => void; onSaved: () => void }) {
+function OppModal({ opp, pipeline, className = 'wide', onClose, onSaved }: { opp?: any; pipeline: any; className?: string; onClose: () => void; onSaved: () => void }) {
   const t = useT('deals');
   // A deal with positions gets its amount from them: the field is locked and the old amount is never sent back.
   const [locked, setLocked] = useState(false);
@@ -157,7 +192,24 @@ function OppModal({ opp, pipeline, className = 'drawer', onClose, onSaved }: { o
   useEffect(() => {
     if (opp || contactQ.length < 2) return setFound([]);
     const timer = setTimeout(() => api.get(`/api/contacts?q=${encodeURIComponent(contactQ)}&limit=6`).then((r) => setFound(r.contacts)), 200);
-    return () => clearTimeout(timer);
+    const toggleSel = (id: string) => setSel((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const assignOwner = async () => {
+    if (!sel.length || !bulkOwner || assigning) return;
+    setAssigning(true);
+    try {
+      const r = await act(() => api.post<{ count: number; skipped: number }>('/api/opportunities/bulk', { ids: sel, action: 'owner', assigned_to: bulkOwner === '-' ? null : bulkOwner }), t('Zuständigkeit geändert'));
+      if (r) {
+        setSel([]);
+        setBulkOwner('');
+        await opps.reload();
+        setVersion((v) => v + 1);
+      }
+    } finally {
+      setAssigning(false);
+    }
+  };
+
+  return () => clearTimeout(timer);
   }, [contactQ, opp]);
   const save = async () => {
     // Moving a deal to lost needs a reason (the server insists, too); an already lost deal keeps its reason.
@@ -169,6 +221,23 @@ function OppModal({ opp, pipeline, className = 'drawer', onClose, onSaved }: { o
     const r = await act(() => (opp ? api.patch(`/api/opportunities/${opp.id}`, body) : api.post('/api/opportunities', body)), t('Gespeichert'));
     if (r) onSaved();
   };
+  const toggleSel = (id: string) => setSel((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const assignOwner = async () => {
+    if (!sel.length || !bulkOwner || assigning) return;
+    setAssigning(true);
+    try {
+      const r = await act(() => api.post<{ count: number; skipped: number }>('/api/opportunities/bulk', { ids: sel, action: 'owner', assigned_to: bulkOwner === '-' ? null : bulkOwner }), t('Zuständigkeit geändert'));
+      if (r) {
+        setSel([]);
+        setBulkOwner('');
+        await opps.reload();
+        setVersion((v) => v + 1);
+      }
+    } finally {
+      setAssigning(false);
+    }
+  };
+
   return (
     <Modal
       title={opp ? opp.name : t('Neue Opportunity')}
@@ -319,6 +388,10 @@ export function Opportunities() {
   const [modal, setModal] = useState<any>(null);
   const [mode, setModeState] = useState<'board' | 'list'>(new URLSearchParams(location.search).get('view') === 'list' ? 'list' : lastView());
   const [version, setVersion] = useState(0);
+  const [sel, setSel] = useState<string[]>([]);
+  const [bulkOwner, setBulkOwner] = useState('');
+  const [assigning, setAssigning] = useState(false);
+  const users = useLoad(() => api.get<{ id: string; name: string }[]>('/api/location-users').catch(() => []), []);
   const setMode = (v: 'board' | 'list') => {
     setModeState(v);
     try {
@@ -343,11 +416,31 @@ export function Opportunities() {
   const moreQs = Object.entries(more).map(([k, v]) => `${k}:${v}`).join(',');
   const empty = { opportunities: [] as any[], totals: [] as StageTotal[] };
   const opps = useLoad(() => (pipeline && mode === 'board' ? api.get<typeof empty>(`/api/opportunities?board=1&per_stage=50&pipeline_id=${pipeline.id}&status=${status}&q=${encodeURIComponent(q)}&more=${encodeURIComponent(moreQs)}`) : Promise.resolve(empty)), [pipeline?.id, status, q, mode, moreQs]);
+  useEffect(() => {
+    setSel([]);
+  }, [pipeline?.id, status, mode]);
   // Saved in the side panel the assistant opened: show it on the board and list.
   useEffect(() => {
     const on = () => (void opps.reload(), setVersion((v) => v + 1));
     window.addEventListener('pghl:deals-changed', on);
-    return () => window.removeEventListener('pghl:deals-changed', on);
+    const toggleSel = (id: string) => setSel((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const assignOwner = async () => {
+    if (!sel.length || !bulkOwner || assigning) return;
+    setAssigning(true);
+    try {
+      const r = await act(() => api.post<{ count: number; skipped: number }>('/api/opportunities/bulk', { ids: sel, action: 'owner', assigned_to: bulkOwner === '-' ? null : bulkOwner }), t('Zuständigkeit geändert'));
+      if (r) {
+        setSel([]);
+        setBulkOwner('');
+        await opps.reload();
+        setVersion((v) => v + 1);
+      }
+    } finally {
+      setAssigning(false);
+    }
+  };
+
+  return () => window.removeEventListener('pghl:deals-changed', on);
   });
   if (!pipelines.data) return <Spinner />;
   if (!pipeline) return <p>{t('Keine Pipeline.')}</p>;
@@ -360,6 +453,23 @@ export function Opportunities() {
     opps.setData({ totals, opportunities: list.map((x) => (x.id === oppId ? { ...x, stage_id: stageId } : x)) });
     await act(() => api.patch(`/api/opportunities/${oppId}`, { stage_id: stageId }));
     await opps.reload(); // stage counts and sums come from the server
+  };
+
+  const toggleSel = (id: string) => setSel((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const assignOwner = async () => {
+    if (!sel.length || !bulkOwner || assigning) return;
+    setAssigning(true);
+    try {
+      const r = await act(() => api.post<{ count: number; skipped: number }>('/api/opportunities/bulk', { ids: sel, action: 'owner', assigned_to: bulkOwner === '-' ? null : bulkOwner }), t('Zuständigkeit geändert'));
+      if (r) {
+        setSel([]);
+        setBulkOwner('');
+        await opps.reload();
+        setVersion((v) => v + 1);
+      }
+    } finally {
+      setAssigning(false);
+    }
   };
 
   return (
@@ -407,8 +517,18 @@ export function Opportunities() {
         </div>
       )}
       <DealForecastPanel pipelineId={mode === 'board' ? pipeline.id : ''} />
+      {mode === 'board' && (
+        <BulkBar count={sel.length} onClear={() => setSel([])}>
+          <div style={{ width: 190 }}>
+            <Select value={bulkOwner} onChange={setBulkOwner} placeholder={t('Zuständig zuweisen…')} aria={t('Zuständige Person der gewählten Deals')} options={[['-', t('Niemand')], ...(users.data ?? []).map((u) => [u.id, u.name] as [string, string])]} />
+          </div>
+          <button type="button" className="btn small" disabled={!bulkOwner || assigning} onClick={assignOwner}>
+            {t('Zuweisen')}
+          </button>
+        </BulkBar>
+      )}
       {pipelines.data.every((p) => !p.open_count) && <ElsewhereHint kind="opportunities" />}
-      {mode === 'board' ? <DealBoard pipeline={pipeline} list={list} totals={totals} onMore={(stage, shown) => setMore({ ...more, [stage]: shown + 50 })} onOpen={(o) => setModal({ kind: 'opp', opp: o })} onMove={drop} /> : <DealList pipelines={pipelines.data} version={version} onOpen={(o) => setModal({ kind: 'opp', opp: o })} />}
+      {mode === 'board' ? <DealBoard pipeline={pipeline} list={list} totals={totals} selected={sel} onToggle={toggleSel} onMore={(stage, shown) => setMore({ ...more, [stage]: shown + 50 })} onOpen={(o) => setModal({ kind: 'opp', opp: o })} onMove={drop} /> : <DealList pipelines={pipelines.data} version={version} onOpen={(o) => setModal({ kind: 'opp', opp: o })} />}
       {modal?.kind === 'pipeline' && <PipelineEditor pipeline={modal.pipeline} onClose={() => setModal(null)} onSaved={() => (setModal(null), pipelines.reload(), opps.reload())} />}
       {modal?.kind === 'import' && (
         <RecordImport

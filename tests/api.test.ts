@@ -224,9 +224,9 @@ describe('conversations', () => {
     expect((await t.api.get(link)).data).toContain('Ja, abmelden');
     expect((await t.api.get(`/api/contacts/${c.id}`)).data.dnd).toBe(0);
     const r = await t.api.raw(link, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'confirm=1' });
-    expect(await r.text()).toContain('Abgemeldet');
+    expect(await r.text()).toContain('Unsubscribed');
     expect((await t.api.get(`/api/contacts/${c.id}`)).data.dnd).toBe(1);
-    expect((await t.api.get(link)).data).toContain('Abgemeldet');
+    expect((await t.api.get(link)).data).toContain('Unsubscribed');
     expect((await t.api.get(`/u/${c.id}/falsch`)).data).toContain('ungültig');
   });
 });

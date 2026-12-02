@@ -104,7 +104,7 @@ export function PaletteDialog({ nav, close }: { nav: [string, IconName, string, 
       const who = [c.first_name, c.last_name].filter(Boolean).join(' ') || c.name || c.email || c.phone || '–';
       out.push({ key: `k${c.id}`, label: who, hint: c.email || t('Kontakt'), extra: `${c.email ?? ''} ${c.phone ?? ''} ${c.company ?? ''}`, icon: 'contact', rank: 4, run: () => navigate(`contacts/${c.id}`) });
     }
-    for (const o of found?.opportunities ?? []) out.push({ key: `o${o.id}`, label: o.name, hint: t('Deal'), icon: 'deal', rank: 4, run: () => navigate(`opportunities?pipeline=${o.pipeline_id}`) });
+    for (const o of found?.opportunities ?? []) out.push({ key: `o${o.id}`, label: o.name, hint: t('Deal'), icon: 'deal', rank: 4, run: () => navigate(`opportunities?pipeline=${o.pipeline_id}&deal=${o.id}`) });
     // Rückgängig: my history of changes and the trash (undo/Undo.tsx, pages/Trash.tsx).
     out.push({ key: 'verlauf', label: t('Verlauf – meine letzten Änderungen'), hint: t('Rückgängig machen'), icon: 'history', rank: 5, run: () => window.dispatchEvent(new Event('pghl:verlauf')) });
     out.push({ key: 'papierkorb', label: t('Papierkorb'), hint: t('Gelöschtes wiederherstellen'), icon: 'trash', rank: 5, run: () => navigate('trash') });

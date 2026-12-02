@@ -268,7 +268,7 @@ function Search() {
             </a>
           ))}
           {deals.map((o: any) => (
-            <a key={o.id} href={`${BASE}/opportunities`} onClick={(e) => (e.preventDefault(), setQ(''), navigate(`opportunities?pipeline=${o.pipeline_id}`))}>
+            <a key={o.id} href={`${BASE}/opportunities?pipeline=${o.pipeline_id}&deal=${o.id}`} onClick={(e) => (e.preventDefault(), setQ(''), navigate(`opportunities?pipeline=${o.pipeline_id}&deal=${o.id}`))}>
               <Icon name="deal" /> {o.name}
             </a>
           ))}
@@ -298,7 +298,7 @@ function Page({ route, session }: { route: string[]; session: Session }) {
     case 'contacts':
       // iPad / unfolded foldable: list and contact side by side (web/src/ios/MasterDetail.tsx).
       // Nothing open: the full table with every chosen column; side by side only while a contact is open (pages/smart-lists.css).
-      return <MasterDetail open={!!id} className={id ? undefined : 'md-full-list'} list={<Contacts />} detail={id ? <ContactDetail id={id} /> : null} empty={t('Wähle links einen Kontakt.')} />;
+      return <MasterDetail open={!!id} className={id ? 'md-ghl-detail' : 'md-full-list'} list={<Contacts />} detail={id ? <ContactDetail id={id} /> : null} empty={t('Wähle links einen Kontakt.')} />;
     case 'companies':
       return id ? <CompanyDetail id={id} /> : <Companies />;
     case 'objects':

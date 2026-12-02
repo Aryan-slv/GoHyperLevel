@@ -619,6 +619,7 @@ function GhlImport() {
   const [limitContacts, setLimitContacts] = useState('');
   const [limitOpps, setLimitOpps] = useState('');
   const [limitNotes, setLimitNotes] = useState('');
+  const [mode, setMode] = useState<'new_only' | 'new_and_changed' | 'refresh_all'>('new_only');
   const [preview, setPreview] = useState<any>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
 
@@ -672,6 +673,7 @@ function GhlImport() {
           resume,
           parts: apiParts,
           limits: buildLimits(),
+          mode,
         })
         .then((r) => api.get(`/api/import/jobs/${r.id}`)),
     );
@@ -735,6 +737,17 @@ function GhlImport() {
             <Check key={k} label={label} checked={parts.includes(k)} onChange={(on) => setParts(on ? [...parts, k] : parts.filter((x) => x !== k))} />
           ))}
         </div>
+      </Field>
+      <Field label={t('Import mode')} hint={mode === 'new_only' ? t('Skips records already here; limit counts only newly created records.') : mode === 'new_and_changed' ? t('Skips unchanged records (matching GHL update date). Overwrites local edits on changed records.') : t('Re-imports and overwrites every record with GHL values.')}>
+        <Select
+          value={mode}
+          onChange={(v) => setMode(v as 'new_only' | 'new_and_changed' | 'refresh_all')}
+          options={[
+            ['new_only', t('New only (recommended)')],
+            ['new_and_changed', t('New + changed')],
+            ['refresh_all', t('Refresh all')],
+          ]}
+        />
       </Field>
       <Field label={t('Limits per run (optional)')} hint={t('Leave blank to import all records. Resume imports the next batch.')}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
@@ -842,11 +855,21 @@ function GhlImport() {
           )}
           {job.progress?.counts && Object.keys(job.progress.counts).length > 0 && (
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 8 }} className="small muted">
-              {Object.entries(job.progress.counts).map(([k, v]) => (
-                <span key={k}>
-                  <strong>{k}:</strong> {Number(v).toLocaleString()}
+              {job.progress.mode && (
+                <span>
+                  <strong>{t('Mode')}:</strong>{' '}
+                  {job.progress.mode === 'new_only' ? t('New only') : job.progress.mode === 'new_and_changed' ? t('New + changed') : t('Refresh all')}
                 </span>
-              ))}
+              )}
+              {Object.entries(job.progress.counts).map(([k, v]) => {
+                const st = job.progress.partStats?.[k];
+                return (
+                  <span key={k}>
+                    <strong>{k}:</strong> {Number(v).toLocaleString()}
+                    {st ? ` (${st.created} ${t('new')}, ${st.updated} ${t('updated')}, ${st.unchanged} ${t('skipped')})` : ''}
+                  </span>
+                );
+              })}
             </div>
           )}
           <pre className="mono" style={{ whiteSpace: 'pre-wrap', maxHeight: 240, overflow: 'auto' }}>{(job.progress.log ?? []).join('\n')}</pre>

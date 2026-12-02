@@ -177,7 +177,7 @@ describe('mails and public pages', () => {
     expect((await t.api.get(`/api/contacts/${c.id}`)).data.dnd).toBe(0);
     const done = await t.api.raw(link, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'confirm=1' });
     expect(done.status).toBe(200);
-    expect(await done.text()).toContain('Abgemeldet');
+    expect(await done.text()).toContain('Unsubscribed');
     expect((await t.api.get(`/api/contacts/${c.id}`)).data.dnd).toBe(1);
     // RFC 8058 one-click from the mail client stays one POST without a page
     const c2 = (await t.api.post('/api/contacts', { email: 'oneclick@kunde.example' })).data;

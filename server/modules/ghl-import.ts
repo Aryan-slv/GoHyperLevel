@@ -5,6 +5,7 @@ import { id, now } from '../core/util.js';
 import {
   GhlClient,
   DEFAULT_PARTS,
+  IMPORT_MODES,
   IMPORT_PARTS,
   importContactNotes,
   importFromGhl,
@@ -13,6 +14,7 @@ import {
   probeGhl,
   type ImportCursor,
   type ImportLimits,
+  type ImportMode,
   type ImportPart,
   type ImportProgress,
 } from '../services/ghl-import.js';
@@ -87,6 +89,19 @@ export const ghlImportModule: Module = {
         error TEXT,
         started_at TEXT,
         updated_at TEXT NOT NULL
+      );
+      `,
+    ],
+    [
+      '002-ghl-import-seen',
+      `
+      CREATE TABLE IF NOT EXISTS ghl_import_seen (
+        location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL,
+        external_id TEXT NOT NULL,
+        ghl_updated_at TEXT NOT NULL DEFAULT '',
+        notes_fetched_at TEXT,
+        PRIMARY KEY (location_id, kind, external_id)
       );
       `,
     ],
@@ -239,6 +254,9 @@ export const ghlImportModule: Module = {
       if (!ghlLoc) throw bad('GHL Location ID is required');
       const companyId = str(ctx.body?.company_id, 'Company ID') || savedRow?.company_id || '';
       const limits = parseLimits(ctx.body?.limits);
+      const rawMode = ctx.body?.mode;
+      const mode: ImportMode = rawMode === undefined || rawMode === '' ? 'new_only' : (rawMode as ImportMode);
+      if (!IMPORT_MODES.includes(mode)) throw bad(`Invalid mode: expected one of ${IMPORT_MODES.join(', ')}`);
       saveConfig(ctx.locationId, { token: typeof ctx.body?.token === 'string' && ctx.body.token.trim() ? ctx.body.token.trim() : undefined, ghlLocationId: ghlLoc, companyId });
 
       const parts = (Array.isArray(ctx.body?.parts) && ctx.body.parts.length ? ctx.body.parts : DEFAULT_PARTS).filter((p: string) => (IMPORT_PARTS as readonly string[]).includes(p)) as ImportPart[];
@@ -265,6 +283,7 @@ export const ghlImportModule: Module = {
       importFromGhl(app, ctx.locationId, ghlClient(tokenStr), ghlLoc, parts, job.progress, {
         cursor: savedCursor,
         limits,
+        mode,
         shouldPause: () => !!job.pauseRequested,
         onSave: (cursor, progress) => {
           job.cursor = cursor;

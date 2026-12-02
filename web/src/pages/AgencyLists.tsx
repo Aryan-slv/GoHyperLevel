@@ -131,7 +131,7 @@ export function AllDeals() {
               </div>
               <div className="deal-list">
                 {list.slice(0, 12).map((o) => (
-                  <div key={o.id} className="deal-row" {...pressable(() => open(locId, `opportunities?pipeline=${o.pipeline_id}`))}>
+                  <div key={o.id} className="deal-row" {...pressable(() => open(locId, `opportunities?pipeline=${o.pipeline_id}&deal=${o.id}`))}>
                     <span className="grow">
                       {o.name}
                       <small className="muted"> {o.email || name(o)}</small>

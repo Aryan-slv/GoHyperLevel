@@ -370,7 +370,13 @@ export async function previewGhl(app: App, locationId: string, client: GhlClient
     try {
       const j = await client.req('/contacts/', { query: { locationId: ghlLocationId, limit: 1 } });
       contactsGhlTotal = typeof j.meta?.total === 'number' ? j.meta.total : (j.contacts ?? []).length;
-      counts.push({ part: 'contacts', ghlTotal: contactsGhlTotal, existing: localContacts, toImport: Math.max(0, contactsGhlTotal! - localContacts) });
+      counts.push({
+        part: 'contacts',
+        ghlTotal: contactsGhlTotal,
+        existing: localContacts,
+        toImport: Math.max(0, contactsGhlTotal! - localContacts),
+        note: 'Estimate (total minus already here; changed records require scanning)',
+      });
       estimatedRequests += Math.max(1, Math.ceil((contactsGhlTotal ?? 0) / 100));
     } catch (e) {
       const msg = (e as Error).message;
@@ -403,7 +409,13 @@ export async function previewGhl(app: App, locationId: string, client: GhlClient
     try {
       const j = await client.req('/opportunities/search', { query: { location_id: ghlLocationId, limit: 1 } });
       const total = typeof j.meta?.total === 'number' ? j.meta.total : (j.opportunities ?? []).length;
-      counts.push({ part: 'opportunities', ghlTotal: total, existing: localOpps, toImport: Math.max(0, total - localOpps) });
+      counts.push({
+        part: 'opportunities',
+        ghlTotal: total,
+        existing: localOpps,
+        toImport: Math.max(0, total - localOpps),
+        note: 'Estimate (total minus already here; changed records require scanning)',
+      });
       estimatedRequests += Math.max(1, Math.ceil(total / 100));
     } catch (e) {
       const msg = (e as Error).message;
@@ -465,11 +477,22 @@ export async function previewGhl(app: App, locationId: string, client: GhlClient
   };
 }
 
+export const IMPORT_MODES = ['new_only', 'new_and_changed', 'refresh_all'] as const;
+export type ImportMode = (typeof IMPORT_MODES)[number];
+
+export interface PartStats {
+  created: number;
+  updated: number;
+  unchanged: number;
+}
+
 export interface ImportProgress {
   part: string;
   done: number;
   total?: number;
   stopped?: 'paused' | 'limit';
+  mode?: ImportMode;
+  partStats?: Record<string, PartStats>;
   log: string[];
   counts: Record<string, number>;
 }
@@ -484,6 +507,7 @@ export interface ImportCursor {
 export interface ImportOptions {
   cursor?: ImportCursor;
   limits?: ImportLimits;
+  mode?: ImportMode;
   shouldPause?: () => boolean;
   onSave?: (cursor: ImportCursor, progress: ImportProgress) => void;
 }
@@ -498,7 +522,10 @@ export async function importFromGhl(
   opts: ImportOptions = {},
 ) {
   const db = app.db;
+  const mode: ImportMode = opts.mode ?? 'new_only';
   progress.stopped = undefined;
+  progress.mode = mode;
+  progress.partStats ??= {};
   // Lists that are read again on every run (fields, tags, pipelines, calendars) show this run's number, not a sum over all runs.
   for (const k of ['custom_fields', 'opportunity_fields', 'tags', 'pipelines', 'calendars']) delete progress.counts[k];
   const cursor: ImportCursor = {
@@ -517,6 +544,52 @@ export async function importFromGhl(
     if (progress.log.length > 200) progress.log.splice(0, progress.log.length - 200);
   };
   const count = (k: string, n = 1) => (progress.counts[k] = (progress.counts[k] ?? 0) + n);
+  const bumpStat = (part: string, kind: keyof PartStats, n = 1) => {
+    const s = (progress.partStats![part] ??= { created: 0, updated: 0, unchanged: 0 });
+    s[kind] += n;
+  };
+  const formatStats = (part: string) => {
+    const s = progress.partStats?.[part] ?? { created: 0, updated: 0, unchanged: 0 };
+    return `${s.created} new, ${s.updated} updated, ${s.unchanged} unchanged`;
+  };
+  const seenMap = new Map<string, { ghl_updated_at: string; notes_fetched_at: string | null }>();
+  try {
+    for (const r of db.all<{ kind: string; external_id: string; ghl_updated_at: string; notes_fetched_at: string | null }>(
+      'SELECT kind, external_id, ghl_updated_at, notes_fetched_at FROM ghl_import_seen WHERE location_id = ?',
+      locationId,
+    )) {
+      seenMap.set(`${r.kind}:${r.external_id}`, { ghl_updated_at: r.ghl_updated_at, notes_fetched_at: r.notes_fetched_at });
+    }
+  } catch {
+    /* ghl_import_seen may not exist if called without module migration */
+  }
+  const markSeen = (kind: string, externalId: string, ghlUpdatedAt: string) => {
+    const prev = seenMap.get(`${kind}:${externalId}`);
+    seenMap.set(`${kind}:${externalId}`, { ghl_updated_at: ghlUpdatedAt, notes_fetched_at: prev?.notes_fetched_at ?? null });
+    try {
+      db.run(
+        `INSERT INTO ghl_import_seen (location_id, kind, external_id, ghl_updated_at) VALUES (?, ?, ?, ?)
+         ON CONFLICT(location_id, kind, external_id) DO UPDATE SET ghl_updated_at = excluded.ghl_updated_at`,
+        locationId, kind, externalId, ghlUpdatedAt,
+      );
+    } catch {
+      /* ignore if table absent */
+    }
+  };
+  const markNotesFetched = (externalId: string) => {
+    const ts = now();
+    const prev = seenMap.get(`contact:${externalId}`);
+    seenMap.set(`contact:${externalId}`, { ghl_updated_at: prev?.ghl_updated_at ?? '', notes_fetched_at: ts });
+    try {
+      db.run(
+        `INSERT INTO ghl_import_seen (location_id, kind, external_id, ghl_updated_at, notes_fetched_at) VALUES (?, 'contact', ?, '', ?)
+         ON CONFLICT(location_id, kind, external_id) DO UPDATE SET notes_fetched_at = excluded.notes_fetched_at`,
+        locationId, externalId, ts,
+      );
+    } catch {
+      /* ignore if table absent */
+    }
+  };
   const pauseNow = (label: string): ImportProgress | null => {
     if (!opts.shouldPause?.()) return null;
     progress.stopped = 'paused';
@@ -634,16 +707,58 @@ export async function importFromGhl(
     }
   }
 
-  const contactIdByGhl = new Map<string, string>();
-  for (const r of db.all('SELECT id, external_id FROM contacts WHERE location_id = ? AND external_id IS NOT NULL', locationId)) contactIdByGhl.set(r.external_id, r.id);
+  const normEmail = (e: unknown) => String(e ?? '').trim().toLowerCase();
+  const normPhone = (p: unknown) => {
+    const d = String(p ?? '').replace(/\D/g, '');
+    return d.length >= 7 ? d : '';
+  };
+  const normName = (first: unknown, last: unknown) => `${String(first ?? '').trim()} ${String(last ?? '').trim()}`.trim().toLowerCase();
 
-  const importContact = (c: any) => {
+  const contactIdByGhl = new Map<string, string>();
+  const emailToId = new Map<string, string>();
+  const phoneToId = new Map<string, string>();
+  const localNames = new Set<string>();
+  for (const r of db.all<{ id: string; external_id: string | null; email: string | null; phone: string | null; first_name: string | null; last_name: string | null }>(
+    'SELECT id, external_id, email, phone, first_name, last_name FROM contacts WHERE location_id = ?',
+    locationId,
+  )) {
+    if (r.external_id) contactIdByGhl.set(r.external_id, r.id);
+    else {
+      const em = normEmail(r.email);
+      if (em && !emailToId.has(em)) emailToId.set(em, r.id);
+      const ph = normPhone(r.phone);
+      if (ph && !phoneToId.has(ph)) phoneToId.set(ph, r.id);
+    }
+    const nm = normName(r.first_name, r.last_name);
+    if (nm) localNames.add(nm);
+  }
+
+  /** Links a GHL contact to an existing local contact by external_id, or by email/phone if unlinked. */
+  const resolveContactId = (c: any): string | undefined => {
+    const byGhl = contactIdByGhl.get(c.id);
+    if (byGhl) return byGhl;
+    const em = normEmail(c.email);
+    const ph = normPhone(c.phone);
+    const matched = (em ? emailToId.get(em) : undefined) ?? (ph ? phoneToId.get(ph) : undefined);
+    if (matched) {
+      db.run('UPDATE contacts SET external_id = ? WHERE id = ?', c.id, matched);
+      contactIdByGhl.set(c.id, matched);
+      if (em) emailToId.delete(em);
+      if (ph) phoneToId.delete(ph);
+      return matched;
+    }
+    const nm = normName(c.firstName, c.lastName);
+    if (nm && localNames.has(nm)) say(`Possibly the same person: "${String(c.firstName ?? '').trim()} ${String(c.lastName ?? '').trim()}".trim() (GHL ${c.id})`);
+    return undefined;
+  };
+
+  const importContact = (c: any, knownId?: string) => {
     const custom: Record<string, any> = {};
     for (const cf of c.customFields ?? c.customField ?? []) {
       const key = fieldKeyById.get(cf.id);
       if (key && cf.value !== undefined && cf.value !== null && cf.value !== '') custom[key] = Array.isArray(cf.value) ? cf.value.join(', ') : cf.value;
     }
-    const existing = contactIdByGhl.get(c.id);
+    const existing = knownId ?? resolveContactId(c);
     const { contact } = upsertContact(
       app,
       locationId,
@@ -670,8 +785,10 @@ export async function importFromGhl(
     );
     db.run('UPDATE contacts SET external_id = ? WHERE id = ?', c.id, contact.id);
     contactIdByGhl.set(c.id, contact.id);
+    const nm = normName(c.firstName, c.lastName);
+    if (nm) localNames.add(nm);
     count('contacts');
-    return contact.id;
+    return { id: contact.id, wasExisting: !!existing };
   };
 
   if (want('contacts') && !completed.has('contacts')) {
@@ -680,7 +797,7 @@ export async function importFromGhl(
     progress.done = cursor.contacts?.done ?? 0;
     progress.total = cursor.contacts?.total;
     const limit = opts.limits?.contacts;
-    let importedThisRun = 0;
+    let writtenThisRun = 0;
     let hitLimit = false;
     try {
       let startAfterId: string | undefined = cursor.contacts?.startAfterId;
@@ -688,36 +805,67 @@ export async function importFromGhl(
       if (startAfterId) say(`Resuming contacts from ${progress.done}…`);
       for (let page = 0; page < 100_000; page++) {
         if (pauseNow('contacts')) return progress;
-        const remaining = limit !== undefined ? Math.max(0, limit - importedThisRun) : 100;
+        const remaining = limit !== undefined ? Math.max(0, limit - writtenThisRun) : 100;
         if (remaining === 0) {
           hitLimit = true;
           break;
         }
-        const pageSize = Math.min(100, remaining);
+        const pageSize = mode === 'refresh_all' ? Math.min(100, remaining) : 100;
         const j = await client.req('/contacts/', { query: { locationId: ghlLocationId, limit: pageSize, startAfterId, startAfter } });
-        const list = j.contacts ?? [];
+        const list: any[] = j.contacts ?? [];
         progress.total = j.meta?.total ?? progress.total;
-        db.tx(() => list.forEach(importContact));
-        importedThisRun += list.length;
-        progress.done += list.length;
-        const nextId = j.meta?.startAfterId;
-        const nextAfter = j.meta?.startAfter;
+        let processedOnPage = 0;
+        let lastIdOnPage: string | undefined;
+        let lastAfterOnPage: string | number | undefined;
+        db.tx(() => {
+          for (let i = 0; i < list.length; i++) {
+            const c = list[i];
+            const ghlUpdatedAt = String(c.dateUpdated ?? c.updatedAt ?? c.dateAdded ?? '');
+            const existingId = resolveContactId(c);
+            const seen = seenMap.get(`contact:${c.id}`);
+            let skip = false;
+            if (mode === 'new_only' && existingId) {
+              skip = true;
+              if (!seen) markSeen('contact', c.id, ghlUpdatedAt);
+            } else if (mode === 'new_and_changed' && existingId && seen && seen.ghl_updated_at === ghlUpdatedAt && ghlUpdatedAt !== '') {
+              skip = true;
+            }
+            if (skip) {
+              bumpStat('contacts', 'unchanged');
+            } else {
+              const res = importContact(c, existingId);
+              markSeen('contact', c.id, ghlUpdatedAt);
+              bumpStat('contacts', res.wasExisting ? 'updated' : 'created');
+              writtenThisRun++;
+            }
+            processedOnPage = i + 1;
+            lastIdOnPage = c.id;
+            lastAfterOnPage = c.dateAdded ? Date.parse(c.dateAdded) || undefined : undefined;
+            if (limit !== undefined && writtenThisRun >= limit) {
+              if (i < list.length - 1 || (list.length === pageSize && j.meta?.startAfterId && (progress.total === undefined || progress.done + processedOnPage < progress.total))) {
+                hitLimit = true;
+              }
+              break;
+            }
+          }
+        });
+        progress.done += processedOnPage;
+        const stoppedMidPage = processedOnPage < list.length;
+        const nextId = stoppedMidPage ? lastIdOnPage : j.meta?.startAfterId;
+        const nextAfter = stoppedMidPage ? lastAfterOnPage : j.meta?.startAfter;
         cursor.contacts = { startAfterId: nextId, startAfter: nextAfter, done: progress.done, total: progress.total };
         save();
+        if (hitLimit) break;
         const exhausted = !list.length || !nextId || list.length < pageSize || (progress.total !== undefined && progress.done >= progress.total);
         if (exhausted) break;
-        if (limit !== undefined && importedThisRun >= limit) {
-          hitLimit = true;
-          break;
-        }
         if (pauseNow('contacts')) return progress;
         startAfterId = nextId;
         startAfter = nextAfter;
       }
-      if (hitLimit) limitNow('contacts', importedThisRun, progress.total);
+      if (hitLimit) limitNow('contacts', writtenThisRun, progress.total);
       else completed.add('contacts'); // a part that hit its limit stays open; the next parts still run
       save();
-      say(`Contacts: ${progress.counts.contacts ?? 0}`);
+      say(`Contacts: ${formatStats('contacts')}`);
     } catch (e) {
       say(`Contacts interrupted: ${(e as Error).message}`);
       save();
@@ -752,7 +900,11 @@ export async function importFromGhl(
     progress.done = cursor.opportunities?.done ?? 0;
     progress.total = cursor.opportunities?.total;
     const limit = opts.limits?.opportunities;
-    let importedThisRun = 0;
+    const oppIdByGhl = new Map<string, string>();
+    for (const r of db.all<{ id: string; external_id: string }>('SELECT id, external_id FROM opportunities WHERE location_id = ? AND external_id IS NOT NULL', locationId)) {
+      oppIdByGhl.set(r.external_id, r.id);
+    }
+    let writtenThisRun = 0;
     let extraContacts = 0;
     let hitLimit = false;
     try {
@@ -761,57 +913,86 @@ export async function importFromGhl(
       if (startAfterId) say(`Resuming opportunities from ${progress.done}…`);
       for (let page = 0; page < 100_000; page++) {
         if (pauseNow('opportunities')) return progress;
-        const remaining = limit !== undefined ? Math.max(0, limit - importedThisRun) : 100;
+        const remaining = limit !== undefined ? Math.max(0, limit - writtenThisRun) : 100;
         if (remaining === 0) {
           hitLimit = true;
           break;
         }
-        const pageSize = Math.min(100, remaining);
+        const pageSize = mode === 'refresh_all' ? Math.min(100, remaining) : 100;
         const j = await client.req('/opportunities/search', { query: { location_id: ghlLocationId, limit: pageSize, startAfterId, startAfter } });
-        const list = j.opportunities ?? [];
+        const list: any[] = j.opportunities ?? [];
         progress.total = j.meta?.total ?? progress.total;
+        let processedOnPage = 0;
+        let lastIdOnPage: string | undefined;
+        let lastAfterOnPage: string | number | undefined;
         db.tx(() => {
-          for (const o of list) {
+          for (let i = 0; i < list.length; i++) {
+            const o = list[i];
+            processedOnPage = i + 1;
+            lastIdOnPage = o.id;
+            lastAfterOnPage = o.createdAt ? Date.parse(o.createdAt) || undefined : undefined;
             const p = pipelineByGhl.get(o.pipelineId);
             if (!p) continue;
             const ghlContactId = o.contactId ?? o.contact?.id;
             let contactId = contactIdByGhl.get(ghlContactId);
             if (!contactId && o.contact) {
-              contactId = importContact({ id: ghlContactId, firstName: o.contact.name, email: o.contact.email, phone: o.contact.phone, tags: o.contact.tags });
-              extraContacts++;
+              const res = importContact({ id: ghlContactId, firstName: o.contact.name, email: o.contact.email, phone: o.contact.phone, tags: o.contact.tags });
+              contactId = res.id;
+              if (!res.wasExisting) extraContacts++;
             }
             if (!contactId) continue;
-            const status = ['open', 'won', 'lost', 'abandoned'].includes(o.status) ? o.status : 'open';
-            const row = { pipeline_id: p.id, stage_id: p.stages.get(o.pipelineStageId) ?? [...p.stages.values()][0], contact_id: contactId, name: o.name || 'Opportunity', value: Math.round(Number(o.monetaryValue) || 0), status, currency: getDefaultCurrency(), source: o.source ?? 'GHL', updated_at: now() };
-            const existing = db.get('SELECT id FROM opportunities WHERE location_id = ? AND external_id = ?', locationId, o.id);
-            const dealId = existing?.id ?? id();
-            if (existing) db.update('opportunities', dealId, row);
-            else db.insert('opportunities', { id: dealId, location_id: locationId, external_id: o.id, created_at: o.createdAt ?? now(), stage_changed_at: now(), ...row });
-            saveOppFields(dealId, o);
-            count('opportunities');
+
+            const existingId = oppIdByGhl.get(o.id);
+            const ghlUpdatedAt = String(o.updatedAt ?? o.lastStatusChangeAt ?? o.createdAt ?? '');
+            const seen = seenMap.get(`opportunity:${o.id}`);
+            let skip = false;
+            if (mode === 'new_only' && existingId) {
+              skip = true;
+              if (!seen) markSeen('opportunity', o.id, ghlUpdatedAt);
+            } else if (mode === 'new_and_changed' && existingId && seen && seen.ghl_updated_at === ghlUpdatedAt && ghlUpdatedAt !== '') {
+              skip = true;
+            }
+            if (skip) {
+              bumpStat('opportunities', 'unchanged');
+            } else {
+              const status = ['open', 'won', 'lost', 'abandoned'].includes(o.status) ? o.status : 'open';
+              const row = { pipeline_id: p.id, stage_id: p.stages.get(o.pipelineStageId) ?? [...p.stages.values()][0], contact_id: contactId, name: o.name || 'Opportunity', value: Math.round(Number(o.monetaryValue) || 0), status, currency: getDefaultCurrency(), source: o.source ?? 'GHL', updated_at: now() };
+              const dealId = existingId ?? id();
+              if (existingId) db.update('opportunities', dealId, row);
+              else db.insert('opportunities', { id: dealId, location_id: locationId, external_id: o.id, created_at: o.createdAt ?? now(), stage_changed_at: now(), ...row });
+              oppIdByGhl.set(o.id, dealId);
+              saveOppFields(dealId, o);
+              markSeen('opportunity', o.id, ghlUpdatedAt);
+              bumpStat('opportunities', existingId ? 'updated' : 'created');
+              count('opportunities');
+              writtenThisRun++;
+            }
+            if (limit !== undefined && writtenThisRun >= limit) {
+              if (i < list.length - 1 || (list.length === pageSize && j.meta?.startAfterId && (progress.total === undefined || progress.done + processedOnPage < progress.total))) {
+                hitLimit = true;
+              }
+              break;
+            }
           }
         });
-        importedThisRun += list.length;
-        progress.done += list.length;
-        const nextId = j.meta?.startAfterId;
-        const nextAfter = j.meta?.startAfter;
+        progress.done += processedOnPage;
+        const stoppedMidPage = processedOnPage < list.length;
+        const nextId = stoppedMidPage ? lastIdOnPage : j.meta?.startAfterId;
+        const nextAfter = stoppedMidPage ? lastAfterOnPage : j.meta?.startAfter;
         cursor.opportunities = { startAfterId: nextId, startAfter: nextAfter, done: progress.done, total: progress.total };
         save();
+        if (hitLimit) break;
         const exhausted = !list.length || !nextId || list.length < pageSize || (progress.total !== undefined && progress.done >= progress.total);
         if (exhausted) break;
-        if (limit !== undefined && importedThisRun >= limit) {
-          hitLimit = true;
-          break;
-        }
         if (pauseNow('opportunities')) return progress;
         startAfterId = nextId;
         startAfter = nextAfter;
       }
       if (extraContacts > 0 && opts.limits?.contacts !== undefined) say(`Note: ${extraContacts} additional contact(s) created from opportunities`);
-      if (hitLimit) limitNow('opportunities', importedThisRun, progress.total);
+      if (hitLimit) limitNow('opportunities', writtenThisRun, progress.total);
       else completed.add('opportunities'); // a part that hit its limit stays open; the next parts still run
       save();
-      say(`Opportunities: ${progress.counts.opportunities ?? 0}`);
+      say(`Opportunities: ${formatStats('opportunities')}`);
     } catch (e) {
       say(`Opportunities interrupted: ${(e as Error).message}`);
       save();
@@ -910,36 +1091,45 @@ export async function importFromGhl(
       for (;;) {
         if (pauseNow('notes')) return progress;
         const remaining = limit !== undefined ? Math.max(0, limit - processedThisRun) : 50;
-        const batchSize = Math.min(50, remaining);
-        if (batchSize === 0) {
+        if (remaining === 0) {
           hitLimit = true;
           break;
         }
+        const batchSize = mode === 'refresh_all' ? Math.min(50, remaining) : 50;
         const rows = db.all<{ rid: number; id: string; external_id: string }>('SELECT rowid AS rid, id, external_id FROM contacts WHERE location_id = ? AND rowid > ? AND external_id IS NOT NULL ORDER BY rowid LIMIT ?', locationId, at.after, batchSize);
         if (!rows.length) break;
         for (const c of rows) {
-          try {
-            count('notes', await importContactNotes(app, locationId, client, c.id, c.external_id));
-          } catch (e) {
-            // A contact deleted in GHL is skipped; a bad token or rate limit stops the run so it can be resumed.
-            if (!(e instanceof GhlError) || ![400, 404, 422].includes(e.status)) throw e;
+          const seen = seenMap.get(`contact:${c.external_id}`);
+          if (mode !== 'refresh_all' && seen?.notes_fetched_at) {
+            bumpStat('notes', 'unchanged');
+          } else {
+            try {
+              const added = await importContactNotes(app, locationId, client, c.id, c.external_id);
+              count('notes', added);
+              markNotesFetched(c.external_id);
+              bumpStat('notes', added > 0 ? 'created' : 'unchanged');
+            } catch (e) {
+              // A contact deleted in GHL is skipped; a bad token or rate limit stops the run so it can be resumed.
+              if (!(e instanceof GhlError) || ![400, 404, 422].includes(e.status)) throw e;
+            }
+            processedThisRun++;
           }
           at.after = c.rid;
           at.done++;
-          processedThisRun++;
+          if (limit !== undefined && processedThisRun >= limit && at.done < at.total) {
+            hitLimit = true;
+            break;
+          }
         }
         progress.done = at.done;
         cursor.notes = { ...at };
         save();
-        if (limit !== undefined && processedThisRun >= limit && at.done < at.total) {
-          hitLimit = true;
-          break;
-        }
+        if (hitLimit) break;
         if (pauseNow('notes')) return progress;
       }
       if (hitLimit) limitNow('notes', processedThisRun, at.total);
       else completed.add('notes'); // a part that hit its limit stays open; the next parts still run
-      say(`Notes: ${progress.counts.notes ?? 0}`);
+      say(`Notes: ${formatStats('notes')}`);
     } catch (e) {
       cursor.notes = { ...at };
       say(`Notes interrupted: ${(e as Error).message}`);

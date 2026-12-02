@@ -34,7 +34,7 @@ describe('consent status derivation', () => {
 
   it('an unconfirmed request that ran out is unknown and no longer legacy', () => {
     const e = [ev('email', 'newsletter', 'granted', '2026-01-01T10:00:00Z', { doi_required: 1, expires_at: '2026-01-08T10:00:00Z' })];
-    expect(derivePurpose(e, 'email', 'newsletter', Date.parse('2026-01-09T00:00:00Z'))).toMatchObject({ status: 'unknown', legacy: false, reason: 'Bestätigung abgelaufen' });
+    expect(derivePurpose(e, 'email', 'newsletter', Date.parse('2026-01-09T00:00:00Z'))).toMatchObject({ status: 'unknown', legacy: false, reason: 'Confirmation expired' });
     // The tick records it as an event too – same result.
     expect(derivePurpose([...e, ev('email', 'newsletter', 'expired', '2026-01-08T10:01:00Z')], 'email', 'newsletter')).toMatchObject({ status: 'unknown', legacy: false });
   });
@@ -63,7 +63,7 @@ describe('consent status derivation', () => {
   it('the channel status takes the best of newsletter and marketing; DND is revoked for every communication channel', () => {
     const e = [ev('email', 'newsletter', 'revoked', '2026-01-01T10:00:00Z'), ev('email', 'marketing', 'granted', '2026-01-02T10:00:00Z')];
     expect(deriveChannel(e, 'email').status).toBe('confirmed');
-    expect(deriveChannel(e, 'email', { dnd: true })).toMatchObject({ status: 'revoked', reason: 'Nicht stören (DND) aktiv' });
+    expect(deriveChannel(e, 'email', { dnd: true })).toMatchObject({ status: 'revoked', reason: 'Do Not Disturb (DND) active' });
     expect(deriveChannel(e, 'sms', { dnd: true }).status).toBe('revoked');
     // Tracking is not a communication channel: DND does not touch it.
     expect(deriveChannel([ev('tracking', 'statistics', 'granted', '2026-01-01T10:00:00Z')], 'tracking', { dnd: true }).status).toBe('confirmed');
@@ -88,15 +88,15 @@ describe('send gate', () => {
     for (const policy of ['legacy', 'confirmed'] as const) {
       expect(gateDecision(st('confirmed', false), policy)).toMatchObject({ allow: true, basis: 'confirmed' });
       expect(gateDecision(st('pending', false), policy).allow).toBe(false);
-      expect(gateDecision(st('revoked', false, 'Widerrufen'), policy)).toMatchObject({ allow: false, reason: 'Einwilligung widerrufen' });
+      expect(gateDecision(st('revoked', false, 'Revoked'), policy)).toMatchObject({ allow: false, reason: 'Consent revoked' });
     }
-    expect(gateDecision(st('revoked', false, 'Nicht stören (DND) aktiv'), 'legacy').reason).toContain('Nicht stören');
+    expect(gateDecision(st('revoked', false, 'Do Not Disturb (DND) active'), 'legacy').reason).toContain('Do Not Disturb');
   });
   it('old contacts without proof pass only under the legacy policy; expired or declined ones never', () => {
     expect(gateDecision(st('unknown', true), 'legacy')).toMatchObject({ allow: true, basis: 'legacy' });
-    expect(gateDecision(st('unknown', true), 'confirmed')).toMatchObject({ allow: false, reason: expect.stringContaining('nachgewiesene') });
-    expect(gateDecision(st('unknown', false, 'Bestätigung abgelaufen'), 'legacy')).toMatchObject({ allow: false, reason: expect.stringContaining('abgelaufen') });
-    expect(gateDecision(st('unknown', false, 'Abgelehnt'), 'legacy').allow).toBe(false);
+    expect(gateDecision(st('unknown', true), 'confirmed')).toMatchObject({ allow: false, reason: expect.stringContaining('proven') });
+    expect(gateDecision(st('unknown', false, 'Confirmation expired'), 'legacy')).toMatchObject({ allow: false, reason: expect.stringContaining('expired') });
+    expect(gateDecision(st('unknown', false, 'Declined'), 'legacy').allow).toBe(false);
   });
 });
 

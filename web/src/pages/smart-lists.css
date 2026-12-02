@@ -9,4 +9,8 @@
   .md-wrap.md-full-list .md-list .table-wrap { overflow-x: auto; }
   .md-wrap.md-full-list .md-list > .row:not(.card) { flex-wrap: wrap; overflow-x: visible; }
   .md-wrap.md-full-list .md-list > .row:not(.card) > .grow { flex: 1 1 200px; }
+  .md-wrap.md-ghl-detail > .md { display: block; }
+  .md-wrap.md-ghl-detail > .md > .md-list { display: none !important; }
+  .md-wrap.md-ghl-detail > .md > .md-detail { display: block !important; }
+  .md-wrap.md-ghl-detail .btn.md-back { display: inline-flex; }
 }

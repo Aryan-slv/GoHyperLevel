@@ -16,18 +16,18 @@ import { safeEqual } from '../core/util.js';
 
 export const CHANNELS = ['email', 'sms', 'whatsapp', 'phone', 'tracking'] as const;
 export type ConsentChannel = (typeof CHANNELS)[number];
-export const CHANNEL_LABEL: Record<ConsentChannel, string> = { email: 'E-Mail', sms: 'SMS', whatsapp: 'WhatsApp', phone: 'Telefon', tracking: 'Tracking & Cookies' };
+export const CHANNEL_LABEL: Record<ConsentChannel, string> = { email: 'Email', sms: 'SMS', whatsapp: 'WhatsApp', phone: 'Phone', tracking: 'Tracking & Cookies' };
 
 export const PURPOSES = ['newsletter', 'marketing', 'webinar', 'community', 'transactional', 'statistics', 'external_media'] as const;
 export type ConsentPurpose = (typeof PURPOSES)[number];
 export const PURPOSE_LABEL: Record<ConsentPurpose, string> = {
   newsletter: 'Newsletter',
-  marketing: 'Werbung & Angebote',
-  webinar: 'Webinar-Hinweise',
-  community: 'Community-Nachrichten',
-  transactional: 'Service & Vertrag',
-  statistics: 'Statistik',
-  external_media: 'Externe Medien',
+  marketing: 'Offers & promotions',
+  webinar: 'Webinar updates',
+  community: 'Community updates',
+  transactional: 'Service & contract',
+  statistics: 'Analytics',
+  external_media: 'External media',
 };
 
 /** Which purposes make sense on which channel (the preference centre and the manual form offer exactly these). */
@@ -51,34 +51,34 @@ export const GATE_PURPOSES: Record<ConsentChannel, ConsentPurpose[]> = {
 export const ACTIONS = ['granted', 'confirmed', 'revoked', 'declined', 'expired', 'reset', 'legacy'] as const;
 export type ConsentAction = (typeof ACTIONS)[number];
 export const ACTION_LABEL: Record<ConsentAction, string> = {
-  granted: 'Einwilligung erteilt',
-  confirmed: 'Bestätigt (Double-Opt-in)',
-  revoked: 'Widerrufen',
-  declined: 'Abgelehnt',
-  expired: 'Bestätigung abgelaufen',
-  reset: 'Zurückgesetzt',
-  legacy: 'Altbestand (ohne Nachweis)',
+  granted: 'Consent granted',
+  confirmed: 'Confirmed (Double Opt-In)',
+  revoked: 'Revoked',
+  declined: 'Declined',
+  expired: 'Confirmation expired',
+  reset: 'Reset',
+  legacy: 'Legacy (no proof)',
 };
 
 export const SOURCE_KINDS = ['form', 'funnel', 'webinar', 'community', 'import', 'api', 'manual', 'unsubscribe', 'preferences', 'doi', 'checkout', 'cmp', 'system'] as const;
 export const SOURCE_LABEL: Record<string, string> = {
-  form: 'Formular',
+  form: 'Form',
   funnel: 'Funnel',
   webinar: 'Webinar',
   community: 'Community',
   import: 'Import',
   api: 'API',
-  manual: 'Manuell',
-  unsubscribe: 'Abmeldelink',
-  preferences: 'Einstellungsseite',
-  doi: 'Bestätigungslink',
-  checkout: 'Bestellung',
-  cmp: 'Cookie-Banner',
+  manual: 'Manual',
+  unsubscribe: 'Unsubscribe link',
+  preferences: 'Preferences page',
+  doi: 'Confirmation link',
+  checkout: 'Checkout',
+  cmp: 'Cookie banner',
   system: 'System',
 };
 
 export type Status = 'unknown' | 'pending' | 'confirmed' | 'revoked';
-export const STATUS_LABEL: Record<Status, string> = { unknown: 'Unbekannt', pending: 'Bestätigung offen', confirmed: 'Bestätigt', revoked: 'Widerrufen' };
+export const STATUS_LABEL: Record<Status, string> = { unknown: 'Unknown', pending: 'Confirmation pending', confirmed: 'Confirmed', revoked: 'Revoked' };
 
 /** The fields of a stored event that decide the status. */
 export interface LedgerEvent {
@@ -119,13 +119,13 @@ export function derivePurpose(events: LedgerEvent[], channel: string, purpose: s
         s = { status: 'confirmed', legacy: false, reason: '', expires_at: null, ...at };
         break;
       case 'revoked':
-        s = { status: 'revoked', legacy: false, reason: 'Widerrufen', expires_at: null, ...at };
+        s = { status: 'revoked', legacy: false, reason: 'Revoked', expires_at: null, ...at };
         break;
       case 'declined':
-        s = { status: 'unknown', legacy: false, reason: 'Abgelehnt', expires_at: null, ...at };
+        s = { status: 'unknown', legacy: false, reason: 'Declined', expires_at: null, ...at };
         break;
       case 'expired':
-        s = { status: 'unknown', legacy: false, reason: 'Bestätigung abgelaufen', expires_at: null, ...at };
+        s = { status: 'unknown', legacy: false, reason: 'Confirmation expired', expires_at: null, ...at };
         break;
       case 'reset':
       case 'legacy':
@@ -134,7 +134,7 @@ export function derivePurpose(events: LedgerEvent[], channel: string, purpose: s
     }
   }
   // A pending confirmation that ran out counts as nothing – and is not "legacy": the person never said yes.
-  if (s.status === 'pending' && s.expires_at && Date.parse(s.expires_at) <= nowMs) s = { ...s, status: 'unknown', legacy: false, reason: 'Bestätigung abgelaufen', expires_at: null };
+  if (s.status === 'pending' && s.expires_at && Date.parse(s.expires_at) <= nowMs) s = { ...s, status: 'unknown', legacy: false, reason: 'Confirmation expired', expires_at: null };
   return s;
 }
 
@@ -165,8 +165,8 @@ export function deriveChannel(events: LedgerEvent[], channel: ConsentChannel, op
   for (const p of CHANNEL_PURPOSES[channel]) purposes[p] = derivePurpose(events, channel, p, nowMs);
   let top = aggregate(GATE_PURPOSES[channel].map((p) => purposes[p] ?? derivePurpose(events, channel, p, nowMs)));
   if (opts.dnd && channel !== 'tracking') {
-    top = { status: 'revoked', legacy: false, reason: 'Nicht stören (DND) aktiv', since: top.since, event_id: top.event_id, expires_at: null };
-    for (const p of Object.keys(purposes)) if (p !== 'transactional') purposes[p] = { ...purposes[p], status: 'revoked', legacy: false, reason: 'Nicht stören (DND) aktiv', expires_at: null };
+    top = { status: 'revoked', legacy: false, reason: 'Do Not Disturb (DND) active', since: top.since, event_id: top.event_id, expires_at: null };
+    for (const p of Object.keys(purposes)) if (p !== 'transactional') purposes[p] = { ...purposes[p], status: 'revoked', legacy: false, reason: 'Do Not Disturb (DND) active', expires_at: null };
   }
   return { ...top, purposes };
 }
@@ -191,13 +191,13 @@ export function gateDecision(state: Pick<PurposeState, 'status' | 'legacy' | 're
     case 'confirmed':
       return { allow: true, basis: 'confirmed', reason: '' };
     case 'pending':
-      return { allow: false, basis: '', reason: 'Einwilligung noch nicht bestätigt (Double-Opt-in ausstehend)' };
+      return { allow: false, basis: '', reason: 'Consent not yet confirmed (double opt-in pending)' };
     case 'revoked':
-      return { allow: false, basis: '', reason: state.reason && state.reason !== 'Widerrufen' ? `Keine Werbung erlaubt: ${state.reason}` : 'Einwilligung widerrufen' };
+      return { allow: false, basis: '', reason: state.reason && state.reason !== 'Revoked' ? `No marketing allowed: ${state.reason}` : 'Consent revoked' };
     default:
       if (state.legacy && policy === 'legacy') return { allow: true, basis: 'legacy', reason: '' };
-      if (state.legacy) return { allow: false, basis: '', reason: 'Keine nachgewiesene Einwilligung (nur bestätigte Kontakte)' };
-      return { allow: false, basis: '', reason: state.reason === 'Bestätigung abgelaufen' ? 'Bestätigung der Einwilligung abgelaufen' : 'Keine gültige Einwilligung' };
+      if (state.legacy) return { allow: false, basis: '', reason: 'No proven consent (confirmed contacts only)' };
+      return { allow: false, basis: '', reason: state.reason === 'Confirmation expired' ? 'Consent confirmation expired' : 'No valid consent' };
   }
 }
 
@@ -392,7 +392,7 @@ export function deStamp(iso: string | number | Date | null | undefined, tz = 'Eu
   const d = iso instanceof Date ? iso : new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   try {
-    return new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', ...(time ? { hour: '2-digit', minute: '2-digit' } : {}), timeZone: tz }).format(d);
+    return new Intl.DateTimeFormat('en-US', { day: '2-digit', month: '2-digit', year: 'numeric', ...(time ? { hour: '2-digit', minute: '2-digit' } : {}), timeZone: tz }).format(d);
   } catch {
     return d.toISOString().slice(0, time ? 16 : 10).replace('T', ' ');
   }
