@@ -2,6 +2,7 @@ import { cached } from '../api-cache';
 import { BATCH, BatchProgress, useBatches } from '../bulk';
 import { useSession } from '../session';
 import { useEffect, useState, type ReactNode } from 'react';
+import { Briefcase, Calendar, CheckSquare, DollarSign, FileText, History, Network, StickyNote, X } from 'lucide-react';
 import { Icon, channelIcon } from '../icons';
 import { api, d, dt, msgStatus, name } from '../api';
 import { ElsewhereHint } from './AgencyLists';
@@ -28,7 +29,7 @@ import { NotesPanel } from './NotesPlus';
 import { Later, PageSuspense, lazyPages, preload, whenIdle } from '../lazy';
 import { IMPORT_CONSENT_DEFAULT, ImportConsentFields, type ImportConsent } from './ConsentKit';
 import { useT } from '../i18n';
-import { MoreFields, useSimple, useSimpleColumns } from '../areas/fields';
+import { MoreFields, useSimpleColumns } from '../areas/fields';
 import { CONTACT_COLUMNS, CONTACT_ESSENTIAL, CONTACT_MAIN_FIELDS } from '../areas/easy-core';
 import '../areas/easy-core.css';
 import { ContactBulkOwner } from './ContactBulkOwner';
@@ -38,6 +39,7 @@ import { ColumnsButton, ExtraCells, ExtraHeads, SmartListBar, SortTh, useColumnF
 
 const { ContactConsent } = lazyPages(() => import('./ConsentContact'), 'ContactConsent');
 const { ContactDupeBanner, ContactSequences } = lazyPages(() => import('./ContactSales'), 'ContactDupeBanner', 'ContactSequences');
+const { ContactDocuments } = lazyPages(() => import('./ContactDocuments'), 'ContactDocuments');
 
 /** [field, German label] – the labels are message ids of the contacts catalog (shown through t()). */
 const FIELDS: [string, string][] = [
@@ -490,7 +492,9 @@ export function ContactDetail({ id }: { id: string }) {
   const pipelines = useLoad(() => cached<any[]>('/api/pipelines'), []);
   const templates = useLoad(() => cached<any[]>('/api/templates'), []);
   const tags = useTags();
-  const [tab, setTab] = useState('activity');
+  const [tab, setTab] = useState('messages');
+  const [sideTab, setSideTab] = useState<'activity' | 'associations' | 'opportunities' | 'tasks' | 'notes' | 'appointments' | 'documents' | 'payments' | null>('activity');
+  const invoices = useLoad(() => api.get<any[]>('/api/invoices').catch(() => []), [id]);
   const [task, setTask] = useState({ title: '', due_at: '' });
   const [wf, setWf] = useState('');
   const [edit, setEdit] = useState<any>(null);
@@ -501,7 +505,6 @@ export function ContactDetail({ id }: { id: string }) {
   useEffect(() => {
     api.post<{ added: number }>(`/api/contacts/${id}/ghl-notes`).then((r) => void (r.added && reload())).catch(() => undefined);
   }, [id]);
-  const simple = useSimple();
   if (!c) return <Spinner />;
 
   const save = async (patch: any) => {
@@ -541,8 +544,9 @@ export function ContactDetail({ id }: { id: string }) {
       <Later>
         <ContactDupeBanner contactId={id} />
       </Later>
-      <div className="row" style={{ alignItems: 'flex-start' }}>
-        <div className="card" style={{ flex: '1 1 300px', maxWidth: 380 }} data-tour="contact-card">
+      <div className={`ghl-contact-shell${sideTab ? ' with-drawer' : ''}`}>
+        <div className="ghl-contact-left">
+          <div className="card" data-tour="contact-card">
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <h2>{t('Kontaktdaten')}</h2>
             {edit ? (
@@ -676,17 +680,17 @@ export function ContactDetail({ id }: { id: string }) {
               <Icon name="invoices" /> {t('Rechnung')}
             </button>
           </div>
+          </div>
+          <ContactFollowUp contactId={id} />
         </div>
 
-        <div style={{ flex: '2 1 420px', minWidth: 0 }}>
+        <div className="ghl-contact-center">
           <div className="card" style={{ padding: 0 }} data-tour="contact-timeline">
             <div style={{ padding: '6px 14px 0' }}>
               <Tabs
                 tabs={[
-                  ['activity', t('Aktivität')],
                   ['messages', t('Nachrichten ({n})', { n: msgs.data?.length ?? 0 })],
                   ['notes', t('Notizen ({n})', { n: c.notes.length })],
-                  ['tasks', t('Aufgaben ({n})', { n: c.tasks.filter((x: any) => !x.done).length })],
                   ['consent', t('Einwilligung')],
                 ]}
                 value={tab}
@@ -694,21 +698,9 @@ export function ContactDetail({ id }: { id: string }) {
               />
             </div>
             <div style={{ padding: '0 14px 14px' }}>
-              {tab === 'activity' && (
-                <ul className="timeline">
-                  {c.activities.map((a: any) => (
-                    <li key={a.id}>
-                      <span className="muted small" style={{ minWidth: 110 }}>
-                        {dt(a.created_at)}
-                      </span>
-                      <span>{a.summary}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
               {tab === 'messages' && (
                 <>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 420, overflowY: 'auto', padding: '8px 0' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 460, overflowY: 'auto', padding: '8px 0' }}>
                     {(msgs.data ?? []).map((m) => (
                       <div key={m.id} className={`bubble ${m.direction}${m.channel === 'call' ? ` call ${m.status}` : ''}`}>
                         {m.subject && (
@@ -738,13 +730,68 @@ export function ContactDetail({ id }: { id: string }) {
                   <ContactConsent contactId={id} />
                 </PageSuspense>
               )}
-              {tab === 'tasks' && (
+            </div>
+          </div>
+        </div>
+
+        {sideTab && (
+          <aside className="ghl-contact-drawer card" aria-label={t('Contact sidebar panel')}>
+            <div className="ghl-contact-drawer-head">
+              <h3>
+                {sideTab === 'activity'
+                  ? t('Activity')
+                  : sideTab === 'associations'
+                    ? t('Associations')
+                    : sideTab === 'opportunities'
+                      ? t('Opportunities')
+                      : sideTab === 'tasks'
+                        ? t('Aufgaben ({n})', { n: c.tasks.filter((x: any) => !x.done).length })
+                        : sideTab === 'notes'
+                          ? t('Notizen ({n})', { n: c.notes.length })
+                          : sideTab === 'appointments'
+                            ? t('Termine')
+                            : sideTab === 'documents'
+                              ? t('Documents')
+                              : t('Payments')}
+              </h3>
+              <button type="button" className="btn small ghost" onClick={() => setSideTab(null)} aria-label={t('Close panel')}>
+                <X size={16} />
+              </button>
+            </div>
+            <div className="ghl-contact-drawer-body">
+              {sideTab === 'activity' && (
                 <>
-                  <div className="row">
+                  <ul className="timeline">
+                    {c.activities.map((a: any) => (
+                      <li key={a.id}>
+                        <span className="muted small" style={{ minWidth: 110 }}>
+                          {dt(a.created_at)}
+                        </span>
+                        <span>{a.summary}</span>
+                      </li>
+                    ))}
+                    {!c.activities?.length && <p className="muted small">{t('No activity yet.')}</p>}
+                  </ul>
+                  <ContactLeadScore contactId={id} />
+                  <ContactAttribution contactId={id} />
+                </>
+              )}
+              {sideTab === 'associations' && (
+                <>
+                  <AssociationsPanel type="contact" id={id} title={t('Firmen & Verknüpfungen')} exclude={['opportunity', 'task']} onChange={reload} />
+                  <ContactService contactId={id} />
+                  <ContactCourses contactId={id} />
+                  <PluginPanels on="contact" entityId={id} />
+                </>
+              )}
+              {sideTab === 'opportunities' && <ContactDeals contactId={id} externalId={c.external_id} pipelines={pipelines.data ?? []} />}
+              {sideTab === 'tasks' && (
+                <>
+                  <div className="row" style={{ marginBottom: 10 }}>
                     <div className="grow">
                       <Input value={task.title} onChange={(v) => setTask({ ...task, title: v })} placeholder={t('Neue Aufgabe')} aria-label={t('Neue Aufgabe')} />
                     </div>
-                    <div style={{ width: 170 }}>
+                    <div style={{ width: 140 }}>
                       <Input type="date" value={task.due_at} onChange={(v) => setTask({ ...task, due_at: v })} aria-label={t('Fällig am')} />
                     </div>
                     <button className="btn" disabled={!task.title} aria-label={t('Aufgabe anlegen')} onClick={() => act(() => api.post('/api/tasks', { ...task, contact_id: id, due_at: task.due_at ? new Date(task.due_at).toISOString() : null })).then(() => (setTask({ title: '', due_at: '' }), reload()))}>
@@ -754,38 +801,87 @@ export function ContactDetail({ id }: { id: string }) {
                   {c.tasks.map((x: any) => (
                     <Check key={x.id} checked={!!x.done} onChange={(v) => act(() => api.patch(`/api/tasks/${x.id}`, { done: v })).then(reload)} label={<span style={{ textDecoration: x.done ? 'line-through' : '' }}>{x.title} {x.due_at && <span className="muted small">{t('bis {date}', { date: d(x.due_at) })}</span>}</span>} />
                   ))}
+                  {!c.tasks?.length && <p className="muted small">{t('No tasks yet.')}</p>}
                 </>
               )}
+              {sideTab === 'notes' && <NotesPanel contactId={id} onChanged={reload} />}
+              {sideTab === 'appointments' && (
+                <>
+                  {(appts.data ?? []).map((a) => (
+                    <div key={a.id} style={{ marginBottom: 10, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
+                      <div>{dt(a.start_at)}</div>
+                      <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 4 }}>
+                        <Badge tone={a.status === 'cancelled' || a.status === 'noshow' ? 'red' : a.status === 'showed' ? 'green' : 'blue'}>{APPT_STATUS[a.status] ? t(APPT_STATUS[a.status]) : a.status}</Badge>
+                        <span className="muted small">{a.calendar_name}</span>
+                      </div>
+                    </div>
+                  ))}
+                  {!(appts.data ?? []).length && <p className="muted small">{t('No appointments yet.')}</p>}
+                </>
+              )}
+              {sideTab === 'documents' && (
+                <PageSuspense>
+                  <ContactDocuments contactId={id} notes={c.notes ?? []} />
+                </PageSuspense>
+              )}
+              {sideTab === 'payments' && (() => {
+                const list = (invoices.data ?? []).filter((inv: any) => inv.contact_id === id);
+                return (
+                  <>
+                    <div style={{ marginBottom: 10 }}>
+                      <button
+                        className="btn small"
+                        onClick={async () => {
+                          const inv = await act(() => api.post('/api/invoices', { contact_id: id, items: [{ name: t('Leistung'), qty: 1, price_cents: 0 }] }));
+                          if (inv) navigate(`invoices/${inv.id}`);
+                        }}
+                      >
+                        + {t('Rechnung')}
+                      </button>
+                    </div>
+                    {list.map((inv: any) => (
+                      <div key={inv.id} style={{ marginBottom: 10, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                          <Link to={`invoices/${inv.id}`}><strong>{inv.number || inv.title || t('Rechnung')}</strong></Link>
+                          <Badge tone={inv.status === 'paid' ? 'green' : inv.status === 'overdue' ? 'red' : 'gray'}>{inv.status}</Badge>
+                        </div>
+                        <div className="muted small">
+                          {dt(inv.created_at)} · {((Number(inv.total_cents) || 0) / 100).toFixed(2)} {inv.currency || ''}
+                        </div>
+                      </div>
+                    ))}
+                    {!list.length && <p className="muted small">{t('No invoices or payments yet.')}</p>}
+                  </>
+                );
+              })()}
             </div>
-          </div>
-        </div>
+          </aside>
+        )}
 
-        <div style={{ flex: '1 1 260px', maxWidth: 340 }}>
-          <PluginPanels on="contact" entityId={id} />
-          <ContactDeals contactId={id} externalId={c.external_id} pipelines={pipelines.data ?? []} />
-          {/* no appointments: no card saying so */}
-          {(appts.data ?? []).length > 0 && (
-            <div className="card">
-              <h2>{t('Termine')}</h2>
-              {(appts.data ?? []).map((a) => (
-                <div key={a.id} style={{ marginBottom: 8 }}>
-                  {dt(a.start_at)} <Badge tone={a.status === 'cancelled' || a.status === 'noshow' ? 'red' : a.status === 'showed' ? 'green' : 'blue'}>{APPT_STATUS[a.status] ? t(APPT_STATUS[a.status]) : a.status}</Badge>
-                  <div className="muted small">{a.calendar_name}</div>
-                </div>
-              ))}
-            </div>
-          )}
-          <ContactFollowUp contactId={id} />
-          {!simple && <ContactLeadScore contactId={id} />}
-          <AssociationsPanel type="contact" id={id} title={t('Firmen & Verknüpfungen')} exclude={['opportunity', 'task']} onChange={reload} />
-          {/* Einfach-Modus: lead score, service, courses and origin behind one toggle (Profi: in place, as always) */}
-          <MoreFields id="contact-side" label={t('Mehr zum Kontakt')}>
-            {simple && <ContactLeadScore contactId={id} />}
-            <ContactService contactId={id} />
-            <ContactCourses contactId={id} />
-            <ContactAttribution contactId={id} />
-          </MoreFields>
-        </div>
+        <nav className="ghl-contact-rail card" aria-label={t('Contact sections')}>
+          {([
+            ['activity', History, t('Activity')],
+            ['associations', Network, t('Associations')],
+            ['opportunities', Briefcase, t('Opportunities')],
+            ['tasks', CheckSquare, t('Tasks')],
+            ['notes', StickyNote, t('Notes')],
+            ['appointments', Calendar, t('Appointments')],
+            ['documents', FileText, t('Documents')],
+            ['payments', DollarSign, t('Payments')],
+          ] as const).map(([key, IconComp, label]) => (
+            <button
+              key={key}
+              type="button"
+              className={sideTab === key ? 'on' : ''}
+              title={label}
+              aria-label={label}
+              aria-pressed={sideTab === key}
+              onClick={() => setSideTab(sideTab === key ? null : key)}
+            >
+              <IconComp size={18} />
+            </button>
+          ))}
+        </nav>
       </div>
     </>
   );

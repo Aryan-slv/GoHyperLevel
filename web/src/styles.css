@@ -2366,3 +2366,21 @@ table.bo-cal td.abs.req { background-image: repeating-linear-gradient(45deg, rgb
   .ghl-opp-nav-list { flex-direction: row; overflow-x: auto; }
   .ghl-opp-nav-list > button { white-space: nowrap; }
 }
+
+/* GHL-style Contact detail 3-column layout + right icon rail */
+.ghl-contact-shell { display: grid; grid-template-columns: minmax(290px, 340px) minmax(0, 1fr) 48px; gap: 14px; align-items: start; }
+.ghl-contact-shell.with-drawer { grid-template-columns: minmax(290px, 340px) minmax(0, 1fr) minmax(300px, 360px) 48px; }
+.ghl-contact-left, .ghl-contact-center, .ghl-contact-drawer { min-width: 0; }
+.ghl-contact-drawer { padding: 14px; position: sticky; top: 70px; max-height: calc(100vh - 90px); display: flex; flex-direction: column; }
+.ghl-contact-drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.ghl-contact-drawer-head h3 { margin: 0; font-size: 15px; }
+.ghl-contact-drawer-body { overflow-y: auto; flex: 1; min-height: 0; padding-right: 2px; }
+.ghl-contact-rail { position: sticky; top: 70px; padding: 6px; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.ghl-contact-rail > button { width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.ghl-contact-rail > button:hover { background: var(--bg); color: var(--text); }
+.ghl-contact-rail > button.on { background: var(--brand-soft); color: var(--brand-text, var(--brand)); }
+@media (max-width: 1120px) {
+  .ghl-contact-shell, .ghl-contact-shell.with-drawer { grid-template-columns: 1fr; }
+  .ghl-contact-drawer, .ghl-contact-rail { position: static; max-height: none; }
+  .ghl-contact-rail { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; }
+}
