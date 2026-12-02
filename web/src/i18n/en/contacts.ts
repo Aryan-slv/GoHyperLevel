@@ -226,4 +226,5 @@ export default {
   Tasks: 'Tasks',
   Notes: 'Notes',
   Appointments: 'Appointments',
+  'Follow-up': 'Follow-up',
 } satisfies Catalog;

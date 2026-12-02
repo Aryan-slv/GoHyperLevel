@@ -2,7 +2,7 @@ import { cached } from '../api-cache';
 import { BATCH, BatchProgress, useBatches } from '../bulk';
 import { useSession } from '../session';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Briefcase, Calendar, CheckSquare, DollarSign, FileText, History, Network, StickyNote, X } from 'lucide-react';
+import { Bell, Briefcase, Calendar, CheckSquare, DollarSign, FileText, History, Network, StickyNote, X } from 'lucide-react';
 import { Icon, channelIcon } from '../icons';
 import { api, d, dt, msgStatus, name } from '../api';
 import { ElsewhereHint } from './AgencyLists';
@@ -493,7 +493,7 @@ export function ContactDetail({ id }: { id: string }) {
   const templates = useLoad(() => cached<any[]>('/api/templates'), []);
   const tags = useTags();
   const [tab, setTab] = useState('messages');
-  const [sideTab, setSideTab] = useState<'activity' | 'associations' | 'opportunities' | 'tasks' | 'notes' | 'appointments' | 'documents' | 'payments' | null>('activity');
+  const [sideTab, setSideTab] = useState<'activity' | 'associations' | 'opportunities' | 'tasks' | 'notes' | 'appointments' | 'documents' | 'payments' | 'followup' | null>('activity');
   const invoices = useLoad(() => api.get<any[]>('/api/invoices').catch(() => []), [id]);
   const [task, setTask] = useState({ title: '', due_at: '' });
   const [wf, setWf] = useState('');
@@ -681,7 +681,6 @@ export function ContactDetail({ id }: { id: string }) {
             </button>
           </div>
           </div>
-          <ContactFollowUp contactId={id} />
         </div>
 
         <div className="ghl-contact-center">
@@ -752,7 +751,9 @@ export function ContactDetail({ id }: { id: string }) {
                             ? t('Termine')
                             : sideTab === 'documents'
                               ? t('Documents')
-                              : t('Payments')}
+                              : sideTab === 'payments'
+                                ? t('Payments')
+                                : t('Follow-up')}
               </h3>
               <button type="button" className="btn small ghost" onClick={() => setSideTab(null)} aria-label={t('Close panel')}>
                 <X size={16} />
@@ -854,6 +855,7 @@ export function ContactDetail({ id }: { id: string }) {
                   </>
                 );
               })()}
+              {sideTab === 'followup' && <ContactFollowUp contactId={id} />}
             </div>
           </aside>
         )}
@@ -868,6 +870,7 @@ export function ContactDetail({ id }: { id: string }) {
             ['appointments', Calendar, t('Appointments')],
             ['documents', FileText, t('Documents')],
             ['payments', DollarSign, t('Payments')],
+            ['followup', Bell, t('Follow-up')],
           ] as const).map(([key, IconComp, label]) => (
             <button
               key={key}
