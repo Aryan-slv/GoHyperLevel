@@ -561,15 +561,32 @@ export const nangoModule: Module = {
           'In HyperLevel unter Agentur → Integrationen → Einrichtung → Nango Adresse und Secret-Key eintragen, „Verbindung testen“.',
           'Im Sub-Account Apps → Nango: Integration wählen, „Verbinden“. Danach Workflow-Schritt „API-Aufruf über Nango“ nutzen.',
         ],
+        en: {
+          name: 'Nango (own OAuth apps)',
+          description: 'Hundreds of APIs with auth via Nango (Cloud or self-hosted): agency-owned OAuth apps, connect per sub-account, API calls via proxy in workflows, for AI, and via MCP.',
+          credentials: 'Agency: Nango URL + Secret Key under Agency → Integrations → Setup → Nango and one OAuth app per provider in the Nango dashboard. Sub-accounts: just “Connect” under Apps → Nango.',
+          guide: [
+            'Create a Nango Cloud account or self-host Nango (docker compose --profile nango).',
+            'In the Nango dashboard, create an integration per provider with your own OAuth app (Client ID/Secret).',
+            'In HyperLevel under Agency → Integrations → Setup → Nango, enter the URL and Secret Key and click “Test connection”.',
+            'In the sub-account Apps → Nango: choose an integration and click “Connect”. Then use the “API call via Nango” workflow step.',
+          ],
+        },
       },
-      location: (_ctx, loc) => {
-        if (!config()) return { status: 'missing', detail: 'Nango nicht eingerichtet' };
+      location: (ctx, loc) => {
+        const en = String(ctx.req?.headers?.['x-pghl-lang'] ?? '') === 'en';
+        if (!config()) return { status: 'missing', detail: en ? 'Nango not configured' : 'Nango nicht eingerichtet' };
         const on = db.all(`SELECT DISTINCT integration FROM nango_connections WHERE location_id = ? AND status = 'active'`, loc).map((r) => String(r.integration));
-        return on.length ? { status: 'ok', detail: `${on.length} verbunden: ${on.slice(0, 4).join(', ')}${on.length > 4 ? ' …' : ''}` } : { status: 'info', detail: 'Bereit – noch nichts verbunden' };
+        return on.length
+          ? { status: 'ok', detail: `${on.length} ${en ? 'connected' : 'verbunden'}: ${on.slice(0, 4).join(', ')}${on.length > 4 ? ' …' : ''}` }
+          : { status: 'info', detail: en ? 'Ready – nothing connected yet' : 'Bereit – noch nichts verbunden' };
       },
-      agency: () => {
+      agency: (ctx) => {
+        const en = String(ctx.req?.headers?.['x-pghl-lang'] ?? '') === 'en';
         const cfg = config();
-        return cfg ? { status: 'ok', detail: `${cfg.base === NANGO_CLOUD ? 'Nango Cloud' : cfg.base} · Schlüssel ${cfg.hint}` } : { status: 'missing', detail: 'Kein Nango-Zugang' };
+        return cfg
+          ? { status: 'ok', detail: `${cfg.base === NANGO_CLOUD ? 'Nango Cloud' : cfg.base} · ${en ? 'Key' : 'Schlüssel'} ${cfg.hint}` }
+          : { status: 'missing', detail: en ? 'No Nango credentials' : 'Kein Nango-Zugang' };
       },
     };
     app.services.catalogExtra = [...(app.services.catalogExtra ?? []), catalog];

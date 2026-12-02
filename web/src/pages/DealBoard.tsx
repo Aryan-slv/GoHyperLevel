@@ -50,7 +50,7 @@ export interface StageTotal {
   value: number;
 }
 
-export function DealBoard({ pipeline, list, totals, onMore, onOpen, onMove }: { pipeline: any; list: any[]; totals: StageTotal[]; onMore: (stageId: string, shown: number) => void; onOpen: (o: any) => void; onMove: (stageId: string, oppId: string) => void }) {
+export function DealBoard({ pipeline, list, totals, onMore, onOpen, onMove, selected = [], onToggle }: { pipeline: any; list: any[]; totals: StageTotal[]; onMore: (stageId: string, shown: number) => void; onOpen: (o: any) => void; onMove: (stageId: string, oppId: string) => void; selected?: string[]; onToggle?: (oppId: string) => void }) {
   const t = useT('deals');
   const session = useSession();
   const key = `pghl.board.${session.user?.id ?? ''}.${pipeline.id}`;
@@ -102,7 +102,7 @@ export function DealBoard({ pipeline, list, totals, onMore, onOpen, onMove }: { 
             {!folded && (
               <div className="kcol-body">
                 {items.map((o) => (
-                  <DealCard key={o.id} o={o} pipeline={pipeline} onOpen={onOpen} onMove={onMove} />
+                  <DealCard key={o.id} o={o} pipeline={pipeline} onOpen={onOpen} onMove={onMove} selected={selected.includes(o.id)} onToggle={onToggle} />
                 ))}
                 {count > items.length && (
                   <button type="button" className="btn small secondary" onClick={() => onMore(s.id, items.length)}>
@@ -160,12 +160,24 @@ function Resizer({ name, width, onChange }: { name: string; width: number; onCha
   );
 }
 
-export function DealCard({ o, pipeline, onOpen, onMove }: { o: any; pipeline: any; onOpen: (o: any) => void; onMove: (stageId: string, oppId: string) => void }) {
+export function DealCard({ o, pipeline, onOpen, onMove, selected, onToggle }: { o: any; pipeline: any; onOpen: (o: any) => void; onMove: (stageId: string, oppId: string) => void; selected?: boolean; onToggle?: (oppId: string) => void }) {
   const t = useT('deals');
   const close = closeInfo(o);
   return (
     <div className="kcard" draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', o.id)} {...pressable(() => (publishSelection({ contactId: o.contact_id }), onOpen(o)))}>
-      <div>{o.name}</div>
+      <div className="row" style={{ alignItems: 'center', gap: 6 }}>
+        {onToggle && (
+          <input
+            type="checkbox"
+            checked={!!selected}
+            aria-label={t('Deal „{name}“ auswählen', { name: o.name })}
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+            onChange={() => onToggle(o.id)}
+          />
+        )}
+        <span className="grow">{o.name}</span>
+      </div>
       <div className="row" style={{ justifyContent: 'space-between', marginTop: 4 }}>
         <span className="v">{amount(o.value, o.currency)}</span>
         {o.status !== 'open' && <Badge tone={o.status === 'won' ? 'green' : 'red'}>{LOST_TEXT[o.status] ? t(LOST_TEXT[o.status]) : o.status}</Badge>}

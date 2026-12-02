@@ -618,18 +618,32 @@ export const composioModule: Module = {
           'Im Sub-Account Apps → Composio: App suchen, „Verbinden“ – die Anmeldung läuft bei Composio, danach geht es zurück zu HyperLevel.',
           'In Workflows die Aktion „App-Aktion ausführen (Composio)“ oder den Auslöser „App-Ereignis (Composio)“ nutzen.',
         ],
+        en: {
+          description: 'Slack, Notion, HubSpot, Shopify, Google Sheets, Calendly & 250+ more apps with managed auth – as workflow action, app trigger, for AI, and via MCP.',
+          credentials: 'Agency Composio API key under Agency → Integrations → Setup (optional own key per sub-account under Apps → Composio); connect apps per sub-account with “Connect”.',
+          guide: [
+            'Create an account at composio.dev (free tier available) and generate a project key under Settings → API Keys.',
+            'Enter the key under Agency → Integrations → Setup → Composio and click “Test connection”.',
+            'In the sub-account Apps → Composio: search for an app, click “Connect” – auth runs on Composio, then returns to HyperLevel.',
+            'In workflows use the “Run app action (Composio)” action or the “App event (Composio)” trigger.',
+          ],
+        },
       },
-      location: (_ctx, loc) => {
+      location: (ctx, loc) => {
+        const en = String(ctx.req?.headers?.['x-pghl-lang'] ?? '') === 'en';
         const info = keyInfo(loc);
-        if (!info) return { status: 'missing', detail: 'Kein Composio-Schlüssel' };
+        if (!info) return { status: 'missing', detail: en ? 'No Composio key' : 'Kein Composio-Schlüssel' };
         const on = db.all(`SELECT DISTINCT toolkit_name, toolkit FROM composio_connections WHERE location_id = ? AND status = 'active' AND scope = ?`, loc, info.scope);
-        if (!on.length) return { status: 'info', detail: 'Bereit – noch keine App verbunden' };
+        if (!on.length) return { status: 'info', detail: en ? 'Ready – no app connected yet' : 'Bereit – noch keine App verbunden' };
         const names = on.map((r) => r.toolkit_name || r.toolkit);
         return { status: 'ok', detail: `${names.length} ${names.length === 1 ? 'App' : 'Apps'}: ${names.slice(0, 4).join(', ')}${names.length > 4 ? ' …' : ''}` };
       },
-      agency: () => {
+      agency: (ctx) => {
+        const en = String(ctx.req?.headers?.['x-pghl-lang'] ?? '') === 'en';
         const info = agencyKey();
-        return info ? { status: 'ok', detail: `Agentur-Schlüssel ${info.hint}${info.source === 'env' ? ' (Umgebung)' : ''}` } : { status: 'missing', detail: 'Kein Composio-Schlüssel' };
+        return info
+          ? { status: 'ok', detail: `${en ? 'Agency key' : 'Agentur-Schlüssel'} ${info.hint}${info.source === 'env' ? (en ? ' (env)' : ' (Umgebung)') : ''}` }
+          : { status: 'missing', detail: en ? 'No Composio key' : 'Kein Composio-Schlüssel' };
       },
     };
     app.services.catalogExtra = [...(app.services.catalogExtra ?? []), catalog];

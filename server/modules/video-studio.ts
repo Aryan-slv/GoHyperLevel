@@ -1076,14 +1076,31 @@ export const videoStudioModule: Module = {
           'Agentur → Integrationen → Einrichtung → OpenShorts: Adresse (selbst gehostet z. B. http://openshorts:8000) und ggf. API-Schlüssel eintragen, „Verbindung testen“.',
           'Im Sub-Account Marketing → Video-Studio: Link einfügen oder Video hochladen, Clips prüfen und im Social Planner einplanen.',
         ],
+        en: {
+          name: 'OpenShorts (Video Studio)',
+          description: 'Long videos → AI-selected 9:16 shorts with captions, review in Video Studio, and scheduling in Social Planner.',
+          credentials: 'URL of your own OpenShorts instance (e.g. http://openshorts:8000) or https://api.openshorts.app with API key (osk_…) under Agency → Integrations → Setup. Gemini or LLM_BASE_URL are set in the OpenShorts environment; ElevenLabs/fal.ai optional here.',
+          guide: [
+            'Start OpenShorts alongside HyperLevel: deploy/openshorts/docker-compose.yml (CPU, 1 job at a time, memory limited) – or create an account on openshorts.app.',
+            'Set GEMINI_API_KEY in the OpenShorts environment (free at Google AI Studio) or LLM_BASE_URL to an OpenAI-compatible server.',
+            'Agency → Integrations → Setup → OpenShorts: enter URL (self-hosted e.g. http://openshorts:8000) and API key if needed, then click “Test connection”.',
+            'In the sub-account Marketing → Video Studio: paste a link or upload a video, review clips, and schedule them in Social Planner.',
+          ],
+        },
       },
-      agency: () => {
+      agency: (ctx) => {
+        const en = String(ctx.req?.headers?.['x-pghl-lang'] ?? '') === 'en';
         const c = config();
-        if (!c) return { status: 'missing', detail: 'Keine OpenShorts-Adresse' };
+        if (!c) return { status: 'missing', detail: en ? 'No OpenShorts URL' : 'Keine OpenShorts-Adresse' };
         const s = stored();
-        if (s.error) return { status: 'partial', detail: `Fehler: ${s.error.slice(0, 80)}` };
-        if (!s.info) return { status: 'partial', detail: 'Gespeichert – Verbindung noch nicht getestet' };
-        return { status: 'ok', detail: s.info.mode === 'hosted' ? `openshorts.app${s.info.plan ? ` · Tarif ${s.info.plan}` : ''}` : 'Selbst gehostet' };
+        if (s.error) return { status: 'partial', detail: `${en ? 'Error' : 'Fehler'}: ${s.error.slice(0, 80)}` };
+        if (!s.info) return { status: 'partial', detail: en ? 'Saved – connection not tested yet' : 'Gespeichert – Verbindung noch nicht getestet' };
+        return {
+          status: 'ok',
+          detail: s.info.mode === 'hosted'
+            ? `openshorts.app${s.info.plan ? ` · ${en ? 'Plan' : 'Tarif'} ${s.info.plan}` : ''}`
+            : en ? 'Self-hosted' : 'Selbst gehostet',
+        };
       },
     };
     app.services.catalogExtra = [...(app.services.catalogExtra ?? []), catalog];

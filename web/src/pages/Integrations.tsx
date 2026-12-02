@@ -63,7 +63,7 @@ function Guide({ item, agency, onClose }: { item: Item; agency: boolean; onClose
           <h3 className="integ-h">{t('So geht’s')}</h3>
           <ol className="integ-steps">
             {item.guide.map((g, i) => (
-              <li key={i}>{g.replace(/<deine-domain>/g, location.host)}</li>
+              <li key={i}>{g.replace(/<(?:deine-domain|your-domain)>/g, location.host)}</li>
             ))}
           </ol>
         </>
@@ -107,7 +107,7 @@ export function IntegrationsCatalog({ agency, after }: { agency: boolean; after?
   const items = data.data?.items ?? [];
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return items.filter((i) => (!cat || i.category === cat) && (!s || `${i.name} ${i.description} ${i.category} ${i.detail}`.toLowerCase().includes(s)));
+    return items.filter((i) => (!cat || i.category === cat) && (!s || `${i.name} ${i.description} ${t(i.category)} ${i.detail}`.toLowerCase().includes(s)));
   }, [items, q, cat]);
   if (data.error) return <Empty>{data.error}</Empty>;
   if (!data.data) return <Spinner />;
@@ -139,7 +139,7 @@ export function IntegrationsCatalog({ agency, after }: { agency: boolean; after?
           </button>
           {cats.map((c) => (
             <button key={c} className={`chip${cat === c ? ' on' : ''}`} onClick={() => setCat(cat === c ? '' : c)}>
-              {c}
+              {t(c)}
             </button>
           ))}
         </div>
@@ -155,7 +155,7 @@ export function IntegrationsCatalog({ agency, after }: { agency: boolean; after?
                 <div className="integ-title">
                   <strong>{i.name}</strong>
                   <span className="integ-sub">
-                    <span className="muted small">{i.category}</span>
+                    <span className="muted small">{t(i.category)}</span>
                     <Badge tone={STATUS[i.status][1]}>{t(STATUS[i.status][0])}</Badge>
                   </span>
                 </div>

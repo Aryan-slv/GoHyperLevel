@@ -839,16 +839,28 @@ export const mcpClientModule: Module = {
         description: 'Beliebige MCP-Server (GitHub, Notion, Linear, Atlassian, Zapier, Make, Stripe, Supabase, Sentry, Cloudflare, AnythingMCP …) als Werkzeuge für Workflows, den KI-Agenten und Claude/Codex über HyperLevels /mcp.',
         credentials: 'Server-Adresse und – je nach Server – Token oder „Verbinden“ (OAuth) unter Agentur → MCP-Server oder Apps → MCP-Server; einzelne Werkzeuge freigeben.',
         docs: 'docs/mcp-client.md',
+        en: {
+          name: 'External MCP Servers',
+          description: 'Any MCP server (GitHub, Notion, Linear, Atlassian, Zapier, Make, Stripe, Supabase, Sentry, Cloudflare, AnythingMCP …) as tools for workflows, the AI agent, and Claude/Codex via HyperLevel’s /mcp.',
+          credentials: 'Server URL and – depending on the server – token or “Connect” (OAuth) under Agency → MCP Servers or Apps → MCP Servers; enable individual tools.',
+        },
       },
-      location: (_ctx, loc) => {
+      location: (ctx, loc) => {
+        const en = String(ctx.req?.headers?.['x-pghl-lang'] ?? '') === 'en';
         const list = available(loc);
         const on = list.filter((s) => s.enabled.length);
-        if (!list.length) return { status: 'info', detail: 'Bereit – noch kein MCP-Server' };
-        return on.length ? { status: 'ok', detail: `${on.length} Server mit ${on.reduce((n, s) => n + s.enabled.length, 0)} Werkzeugen` } : { status: 'partial', detail: `${list.length} Server – noch kein Werkzeug freigegeben` };
+        if (!list.length) return { status: 'info', detail: en ? 'Ready – no MCP server yet' : 'Bereit – noch kein MCP-Server' };
+        const tools = on.reduce((n, s) => n + s.enabled.length, 0);
+        return on.length
+          ? { status: 'ok', detail: en ? `${on.length} server${on.length === 1 ? '' : 's'} with ${tools} tool${tools === 1 ? '' : 's'}` : `${on.length} Server mit ${tools} Werkzeugen` }
+          : { status: 'partial', detail: en ? `${list.length} server${list.length === 1 ? '' : 's'} – no tools enabled yet` : `${list.length} Server – noch kein Werkzeug freigegeben` };
       },
-      agency: () => {
+      agency: (ctx) => {
+        const en = String(ctx.req?.headers?.['x-pghl-lang'] ?? '') === 'en';
         const n = Number(db.get('SELECT COUNT(*) AS n FROM mcp_servers WHERE location_id IS NULL')?.n ?? 0);
-        return n ? { status: 'ok', detail: `${n} Agentur-Server` } : { status: 'info', detail: 'Bereit – noch kein Agentur-Server' };
+        return n
+          ? { status: 'ok', detail: en ? `${n} agency server${n === 1 ? '' : 's'}` : `${n} Agentur-Server` }
+          : { status: 'info', detail: en ? 'Ready – no agency server yet' : 'Bereit – noch kein Agentur-Server' };
       },
     };
     app.services.catalogExtra = [...(app.services.catalogExtra ?? []), catalog];

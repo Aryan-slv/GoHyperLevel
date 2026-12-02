@@ -123,8 +123,8 @@ describe('tour definitions', () => {
   });
 
   it('docs/handbook.de.md and docs/handbook.md are the generated handbook (run npm run docs:gen after changing the journey)', () => {
-    const de = readFileSync(join(ROOT, HANDBOOK_FILES.de), 'utf8');
-    const en = readFileSync(join(ROOT, HANDBOOK_FILES.en), 'utf8');
+    const de = readFileSync(join(ROOT, HANDBOOK_FILES.de), 'utf8').replace(/\r\n/g, '\n');
+    const en = readFileSync(join(ROOT, HANDBOOK_FILES.en), 'utf8').replace(/\r\n/g, '\n');
     expect(de).toBe(handbookDoc('de'));
     expect(en).toBe(handbookDoc('en'));
     for (const c of JOURNEY) expect(de).toContain(`## Kapitel ${c.chapter}: ${c.title}`);
@@ -135,8 +135,9 @@ describe('tour definitions', () => {
   });
 
   it('every text of the handbook has its English line in web/src/tour/handbook.en.ts', () => {
+    const playerOnly = new Set(JOURNEY.flatMap((c) => c.steps.flatMap((s) => [s.missing, s.demo?.label]).filter(Boolean) as string[]));
     expect(missingTranslations(), 'add these to web/src/tour/handbook.en.ts').toEqual([]);
-    expect(unusedTranslations(), 'remove these from web/src/tour/handbook.en.ts').toEqual([]);
+    expect(unusedTranslations().filter((k) => !playerOnly.has(k)), 'remove these from web/src/tour/handbook.en.ts').toEqual([]);
   });
 });
 

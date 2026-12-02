@@ -705,4 +705,17 @@ export const HANDBOOK_EN: Record<string, string> = {
   'Backups ziehen, das Protokoll lesen, Server-Ressourcen prüfen – und was zu tun ist, wenn eine Website down ist.': 'Take backups, read the log, check server resources – and what to do when a website is down.',
   'Partner-Links': 'Partner links',
   '„Konto anlegen“-Links zu Anbietern: Partner-Links ersetzen, einzeln oder ganz abschalten und Klicks sehen.': '“Create account” links to providers: replace partner links, switch them off individually or entirely, and see clicks.',
+
+  // Hinweise im Tour-Player, wenn ein Element im Gesamt-Guide gerade fehlt
+  'Die Leiste ist zu – kein Problem.': 'The bar is closed – no problem.',
+  'Keine verpassten Anrufe – super.': 'No missed calls – great.',
+  'Keine Treffer – leere das Suchfeld oder wechsle in die Übungs-Firma.': 'No matches – clear the search box or switch to the practice company.',
+  'Hier gibt es (noch) keine Workflows.': 'There are no workflows here (yet).',
+  'Hier gibt es noch keine Seiten.': 'There are no pages here yet.',
+  'Noch keine Formulare.': 'No forms yet.',
+  'Noch kein Kalender angelegt.': 'No calendar created yet.',
+  'Noch keine Kurse.': 'No courses yet.',
+  'Noch keine Rechnungen.': 'No invoices yet.',
+  'Gerade keine Tickets – gut so.': 'No tickets right now – good.',
+  'Der KI-Assistent ist in diesem Sub-Account aus.': 'The AI assistant is turned off in this sub-account.',
 };

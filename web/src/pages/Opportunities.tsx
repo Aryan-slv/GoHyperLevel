@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { ElsewhereHint } from './AgencyLists';
-import { api, name } from '../api';
+import { api, dt, name } from '../api';
 import { CanvasPin } from '../canvas/pin';
-import { act, confirmAsk, Copy, Field, Input, Modal, PageHead, Select, Spinner, Tabs, Textarea, toastError, useLoad, useRoute } from '../ui';
+import { act, Check, confirmAsk, Copy, Field, Input, Modal, navigate, PageHead, Select, Spinner, Tabs, Textarea, toastError, useLoad, useRoute } from '../ui';
 import { lazyPages } from '../lazy';
-import { AssociationsPanel, DealProperties } from './ObjectKit';
+import { AssociationsPanel, DealGroupFields, useDealProperties } from './ObjectKit';
 import { PluginPanels } from '../werkstatt/PluginFrame';
 import './quickwins.css';
 import { useT } from '../i18n';
@@ -43,23 +43,6 @@ function PipelineEditor({ pipeline, onClose, onSaved }: { pipeline?: any; onClos
     const r = await act(() => (pipeline ? api.patch(`/api/pipelines/${pipeline.id}`, body) : api.post('/api/pipelines', body)), t('Pipeline gespeichert'));
     if (r) onSaved();
   };
-  const toggleSel = (id: string) => setSel((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  const assignOwner = async () => {
-    if (!sel.length || !bulkOwner || assigning) return;
-    setAssigning(true);
-    try {
-      const r = await act(() => api.post<{ count: number; skipped: number }>('/api/opportunities/bulk', { ids: sel, action: 'owner', assigned_to: bulkOwner === '-' ? null : bulkOwner }), t('Zuständigkeit geändert'));
-      if (r) {
-        setSel([]);
-        setBulkOwner('');
-        await opps.reload();
-        setVersion((v) => v + 1);
-      }
-    } finally {
-      setAssigning(false);
-    }
-  };
-
   return (
     <Modal
       title={pipeline ? t('Pipeline bearbeiten') : t('Neue Pipeline')}
@@ -148,24 +131,7 @@ export function OppPeek({ id, onClose }: { id: string; onClose: () => void }) {
         onClose();
       })
       .catch((e) => alive && (toastError(e), onClose()));
-    const toggleSel = (id: string) => setSel((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  const assignOwner = async () => {
-    if (!sel.length || !bulkOwner || assigning) return;
-    setAssigning(true);
-    try {
-      const r = await act(() => api.post<{ count: number; skipped: number }>('/api/opportunities/bulk', { ids: sel, action: 'owner', assigned_to: bulkOwner === '-' ? null : bulkOwner }), t('Zuständigkeit geändert'));
-      if (r) {
-        setSel([]);
-        setBulkOwner('');
-        await opps.reload();
-        setVersion((v) => v + 1);
-      }
-    } finally {
-      setAssigning(false);
-    }
-  };
-
-  return () => {
+    return () => {
       alive = false;
     };
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -192,69 +158,165 @@ function OppModal({ opp, pipeline, className = 'wide', onClose, onSaved }: { opp
   useEffect(() => {
     if (opp || contactQ.length < 2) return setFound([]);
     const timer = setTimeout(() => api.get(`/api/contacts?q=${encodeURIComponent(contactQ)}&limit=6`).then((r) => setFound(r.contacts)), 200);
-    const toggleSel = (id: string) => setSel((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  const assignOwner = async () => {
-    if (!sel.length || !bulkOwner || assigning) return;
-    setAssigning(true);
-    try {
-      const r = await act(() => api.post<{ count: number; skipped: number }>('/api/opportunities/bulk', { ids: sel, action: 'owner', assigned_to: bulkOwner === '-' ? null : bulkOwner }), t('Zuständigkeit geändert'));
-      if (r) {
-        setSel([]);
-        setBulkOwner('');
-        await opps.reload();
-        setVersion((v) => v + 1);
-      }
-    } finally {
-      setAssigning(false);
-    }
-  };
-
-  return () => clearTimeout(timer);
+    return () => clearTimeout(timer);
   }, [contactQ, opp]);
+  const [tab, setTab] = useState('details');
+  const [hideEmpty, setHideEmpty] = useState(false);
+  const dealProps = useDealProperties(opp?.id);
   const save = async () => {
     // Moving a deal to lost needs a reason (the server insists, too); an already lost deal keeps its reason.
     if (opp && o.status === 'lost' && !lostReason && (opp.status !== 'lost' || opp.lost_reason)) return toastError(new Error(t('Bitte einen Verlustgrund wählen')));
     const common = { expected_close_date: o.expected_close_date || null, currency: o.currency || 'EUR' };
     const body = opp
-      ? { name: o.name, ...(locked ? {} : { value: o.value }), stage_id: o.stage_id, status: o.status, ...common, ...(o.status === 'lost' && lostReason ? { lost_reason: lostReason } : {}) }
+      ? { name: o.name, ...(locked ? {} : { value: o.value }), stage_id: o.stage_id, status: o.status, assigned_to: o.assigned_to || null, ...common, ...(o.status === 'lost' && lostReason ? { lost_reason: lostReason } : {}) }
       : { pipeline_id: pipeline.id, stage_id: o.stage_id, value: Number(o.value) || 0, name: o.name, ...common, ...(o.contact_id ? { contact_id: o.contact_id } : { contact: o.contact }) };
     const r = await act(() => (opp ? api.patch(`/api/opportunities/${opp.id}`, body) : api.post('/api/opportunities', body)), t('Gespeichert'));
-    if (r) onSaved();
+    if (!r) return;
+    if (opp && !(await dealProps.saveProps())) return;
+    onSaved();
   };
-  const toggleSel = (id: string) => setSel((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  const assignOwner = async () => {
-    if (!sel.length || !bulkOwner || assigning) return;
-    setAssigning(true);
-    try {
-      const r = await act(() => api.post<{ count: number; skipped: number }>('/api/opportunities/bulk', { ids: sel, action: 'owner', assigned_to: bulkOwner === '-' ? null : bulkOwner }), t('Zuständigkeit geändert'));
-      if (r) {
-        setSel([]);
-        setBulkOwner('');
-        await opps.reload();
-        setVersion((v) => v + 1);
-      }
-    } finally {
-      setAssigning(false);
-    }
-  };
+
+  if (opp) {
+    const activeGroup = tab.startsWith('group:') ? dealProps.groups.find((g) => `group:${g.key}` === tab) : undefined;
+    return (
+      <Modal
+        title={t('Edit "{name}"', { name: opp.name })}
+        onClose={onClose}
+        className={`${className} ghl-opp-modal`}
+        footer={
+          <div className="ghl-opp-foot">
+            <span className="muted small">{t('Created on: {date}', { date: dt(opp.created_at) })}</span>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <button className="btn danger" onClick={async () => confirmAsk(t('Löschen?')) && (await act(() => api.del(`/api/opportunities/${opp.id}`))) && onSaved()}>
+                {t('Löschen')}
+              </button>
+              <button className="btn secondary" onClick={onClose}>
+                {t('Cancel')}
+              </button>
+              <button className="btn" onClick={save}>
+                {t('Update')}
+              </button>
+            </div>
+          </div>
+        }
+      >
+        <p className="muted small" style={{ margin: '0 0 12px' }}>
+          {t('Add and edit opportunity details, tasks, notes and appointments.')}
+        </p>
+        <div className="ghl-opp-shell">
+          <nav className="ghl-opp-nav" aria-label={t('Opportunity sections')}>
+            <div className="ghl-opp-nav-list">
+              <button type="button" className={tab === 'details' ? 'on' : ''} onClick={() => setTab('details')}>
+                {t('Opportunity details')}
+              </button>
+              {dealProps.groups.map((g) => (
+                <button key={g.key} type="button" className={tab === `group:${g.key}` ? 'on' : ''} onClick={() => setTab(`group:${g.key}`)}>
+                  {g.label}
+                </button>
+              ))}
+              <button type="button" className={tab === 'notes' ? 'on' : ''} onClick={() => setTab('notes')}>
+                {t('Notes')}
+              </button>
+              <button type="button" className={tab === 'sales' ? 'on' : ''} onClick={() => setTab('sales')}>
+                {t('Line items & quotes')}
+              </button>
+              <button type="button" className={tab === 'assoc' ? 'on' : ''} onClick={() => setTab('assoc')}>
+                {t('Associated objects')}
+              </button>
+            </div>
+            <button
+              type="button"
+              className="ghl-opp-manage"
+              onClick={() => {
+                onClose();
+                navigate('properties/opportunity');
+              }}
+            >
+              ⚙ {t('Manage fields')}
+            </button>
+          </nav>
+          <div className="ghl-opp-body">
+            {tab === 'details' && (
+              <>
+                <div className="ghl-opp-sec">
+                  <h4>{t('Contact details')}</h4>
+                  <DealContacts dealId={opp.id} externalId={opp.external_id} onPrimary={setPrimaryId} />
+                </div>
+                <div className="ghl-opp-sec">
+                  <h4>{t('Opportunity details')}</h4>
+                  <Field label={`${t('Opportunity name')} *`} tour="opp-name">
+                    <Input value={o.name} onChange={(v) => setO({ ...o, name: v })} />
+                  </Field>
+                  <div className="grid2">
+                    <Field label={t('Stufe')} tour="opp-stage">
+                      <Select value={o.stage_id} onChange={(v) => setO({ ...o, stage_id: v })} options={pipeline.stages.map((s: any) => [s.id, s.name])} />
+                    </Field>
+                    <Field label={t('Status')}>
+                      <Select value={o.status} onChange={(v) => setO({ ...o, status: v })} options={[['open', t('Offen')], ['won', t('Gewonnen')], ['lost', t('Verloren')], ['abandoned', t('Aufgegeben')]]} />
+                    </Field>
+                    <Field label={t('Wert')} tour="opp-value" hint={locked ? t('Ergibt sich aus den Positionen (Nettosumme)') : undefined}>
+                      <Input type="number" value={o.value} onChange={(v) => setO({ ...o, value: v })} disabled={locked} />
+                    </Field>
+                    <Field label={t('Währung')} tour="opp-currency">
+                      <Select value={o.currency || 'EUR'} onChange={(v) => setO({ ...o, currency: v })} options={[...new Set([...CURRENCIES, o.currency || 'EUR'])]} />
+                    </Field>
+                    <Field label={t('Owner')}>
+                      <Select
+                        value={o.assigned_to ?? ''}
+                        onChange={(v) => setO({ ...o, assigned_to: v || null })}
+                        placeholder={t('Unassigned')}
+                        options={dealProps.users.map((u: any) => [u.id, u.name || u.email])}
+                      />
+                    </Field>
+                    <Field label={t('Erwarteter Abschluss')} tour="opp-close-date">
+                      <Input type="date" value={o.expected_close_date ?? ''} onChange={(v) => setO({ ...o, expected_close_date: v })} />
+                    </Field>
+                  </div>
+                  {o.status === 'lost' && (
+                    <Field label={t('Verlustgrund (Pflicht)')} tour="opp-lost-reason">
+                      <Select value={reasonPick} onChange={setReasonPick} placeholder={t('Grund wählen…')} options={[...reasonList, [OTHER_REASON, t('Anderer Grund…')] as [string, string]]} />
+                      {reasonPick === OTHER_REASON && <Input value={reasonText} onChange={setReasonText} maxLength={200} placeholder={t('Kurz beschreiben, warum der Deal verloren ging')} aria-label={t('Eigener Verlustgrund')} />}
+                    </Field>
+                  )}
+                </div>
+                <PluginPanels on="deal" entityId={opp.id} />
+              </>
+            )}
+            {activeGroup && (
+              <div className="ghl-opp-sec">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <h4 style={{ margin: 0 }}>{activeGroup.label}</h4>
+                  <Check checked={hideEmpty} onChange={setHideEmpty} label={t('Leere Felder ausblenden')} />
+                </div>
+                <DealGroupFields
+                  fields={activeGroup.fields}
+                  savedProps={dealProps.savedProps}
+                  current={dealProps.current}
+                  onChange={dealProps.setVals}
+                  users={dealProps.users}
+                  hideEmpty={hideEmpty}
+                />
+              </div>
+            )}
+            {tab === 'notes' && <NotesPanel key={primaryId} contactId={primaryId} />}
+            {tab === 'sales' && <DealSales deal={{ ...opp, contact_id: primaryId }} onLock={setLocked} />}
+            {tab === 'assoc' && <AssociationsPanel type="opportunity" id={opp.id} title={t('Firmen & Verknüpfungen')} exclude={['contact']} compact />}
+          </div>
+        </div>
+      </Modal>
+    );
+  }
 
   return (
     <Modal
-      title={opp ? opp.name : t('Neue Opportunity')}
+      title={t('Neue Opportunity')}
       onClose={onClose}
       className={className}
 
       footer={
-        <>
-          {opp && (
-            <button className="btn danger" onClick={async () => confirmAsk(t('Löschen?')) && (await act(() => api.del(`/api/opportunities/${opp.id}`))) && onSaved()}>
-              {t('Löschen')}
-            </button>
-          )}
-          <button className="btn" onClick={save}>
-            {t('Speichern')}
-          </button>
-        </>
+        <button className="btn" onClick={save}>
+          {t('Speichern')}
+        </button>
       }
     >
       {!opp && (
@@ -277,7 +339,6 @@ function OppModal({ opp, pipeline, className = 'wide', onClose, onSaved }: { opp
           )}
         </Field>
       )}
-      {opp && <DealContacts dealId={opp.id} externalId={opp.external_id} onPrimary={setPrimaryId} />}
       <Field label={t('Name (optional)')} tour="opp-name">
         <Input value={o.name} onChange={(v) => setO({ ...o, name: v })} />
       </Field>
@@ -325,32 +386,6 @@ function OppModal({ opp, pipeline, className = 'wide', onClose, onSaved }: { opp
           </>
         );
       })()}
-      {opp && (
-        <Field label={t('Status')}>
-          <Select value={o.status} onChange={(v) => setO({ ...o, status: v })} options={[['open', t('Offen')], ['won', t('Gewonnen')], ['lost', t('Verloren')], ['abandoned', t('Aufgegeben')]]} />
-        </Field>
-      )}
-      {opp && o.status === 'lost' && (
-        <Field label={t('Verlustgrund (Pflicht)')} tour="opp-lost-reason">
-          <Select value={reasonPick} onChange={setReasonPick} placeholder={t('Grund wählen…')} options={[...reasonList, [OTHER_REASON, t('Anderer Grund…')] as [string, string]]} />
-          {reasonPick === OTHER_REASON && <Input value={reasonText} onChange={setReasonText} maxLength={200} placeholder={t('Kurz beschreiben, warum der Deal verloren ging')} aria-label={t('Eigener Verlustgrund')} />}
-        </Field>
-      )}
-      {opp && <DealProperties oppId={opp.id} />}
-      {opp && (
-        <details className="prop-folder">
-          <summary>{t('Notizen zum Kontakt')}</summary>
-          <NotesPanel key={primaryId} contactId={primaryId} />
-        </details>
-      )}
-      {opp && (
-        // Einfach-Modus: line items, quotes and call notes fold away – open by themselves when the deal has line items
-        <MoreFields key={simple && locked ? 'lines' : 'none'} id="opp-sales" label={t('Positionen, Angebote & Notizen')} values={[locked]}>
-          <DealSales deal={{ ...opp, contact_id: primaryId }} onLock={setLocked} />
-        </MoreFields>
-      )}
-      {opp && <PluginPanels on="deal" entityId={opp.id} />}
-      {opp && <AssociationsPanel type="opportunity" id={opp.id} title={t('Firmen & Verknüpfungen')} exclude={['contact']} compact />}
     </Modal>
   );
 }
@@ -423,24 +458,7 @@ export function Opportunities() {
   useEffect(() => {
     const on = () => (void opps.reload(), setVersion((v) => v + 1));
     window.addEventListener('pghl:deals-changed', on);
-    const toggleSel = (id: string) => setSel((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  const assignOwner = async () => {
-    if (!sel.length || !bulkOwner || assigning) return;
-    setAssigning(true);
-    try {
-      const r = await act(() => api.post<{ count: number; skipped: number }>('/api/opportunities/bulk', { ids: sel, action: 'owner', assigned_to: bulkOwner === '-' ? null : bulkOwner }), t('Zuständigkeit geändert'));
-      if (r) {
-        setSel([]);
-        setBulkOwner('');
-        await opps.reload();
-        setVersion((v) => v + 1);
-      }
-    } finally {
-      setAssigning(false);
-    }
-  };
-
-  return () => window.removeEventListener('pghl:deals-changed', on);
+    return () => window.removeEventListener('pghl:deals-changed', on);
   });
   if (!pipelines.data) return <Spinner />;
   if (!pipeline) return <p>{t('Keine Pipeline.')}</p>;

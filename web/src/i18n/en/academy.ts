@@ -81,4 +81,28 @@ export default {
   'Drucken / als PDF speichern': 'Print / save as PDF',
   'Tipp: Im Druckdialog „Als PDF speichern“ wählen – dann hast du das Handbuch als Datei. Die Markdown-Fassung liegt im Code unter docs/handbook.de.md (Englisch: docs/handbook.md).':
     'Tip: choose “Save as PDF” in the print dialog to get the handbook as a file. The Markdown version is in the code at docs/handbook.md (German: docs/handbook.de.md).',
+  // tour player (tour/engine.tsx)
+  'Kapitel {n}': 'Chapter {n}',
+  'Kapitel {n} geschafft!': 'Chapter {n} done!',
+  'Wo möchtest du üben?': 'Where would you like to practise?',
+  'In dieser Tour legst du selbst etwas an. Am besten übst du in der **Übungs-Firma** – dort sind alle Kunden erfunden und nichts wird verschickt.':
+    'In this tour you create something yourself. It is best to practise in the **practice company** – all customers there are made up and nothing is sent.',
+  'Das hast du gelernt:': 'What you have learnt:',
+  'Tour schließen': 'Close tour',
+  'Schließen (Esc)': 'Close (Esc)',
+  'Du bist schon in der Übungs-Firma – perfekt.': 'You are already in the practice company – perfect.',
+  'Übungs-Firma anlegen & wechseln': 'Create & switch to practice company',
+  'Hier im aktuellen Account weiter': 'Continue here in the current account',
+  'Mehr dazu:': 'More:',
+  'Tippe einfach los – oder klick auf „Weiter“.': 'Just start typing – or click “Next”.',
+  'Ich warte, bis es geklappt hat …': 'Waiting for it to succeed …',
+  'Ich warte auf deinen Klick … oder „Weiter“.': 'Waiting for your click … or “Next”.',
+  'Das markierte Element ist hier gerade nicht zu sehen (vielleicht ist die Liste noch leer oder der Bereich nicht eingerichtet). Kein Problem – du kannst einfach weitermachen.':
+    'The highlighted element is not visible here right now (perhaps the list is still empty or the area is not set up). No problem – you can simply continue.',
+  'Mach’s für mich': 'Do it for me',
+  'Zum nächsten Kapitel springen': 'Jump to next chapter',
+  'Tour beenden – Fortschritt bleibt gespeichert': 'End tour – progress stays saved',
+  Überspringen: 'Skip',
+  'Weiter: Kapitel {n} →': 'Next: Chapter {n} →',
+  'Weiter →': 'Next →',
 } satisfies Catalog;

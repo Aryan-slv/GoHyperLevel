@@ -842,6 +842,67 @@ export function FieldFolders<F extends { key: string; group_key?: string }>({ ob
   );
 }
 
+/** Deal properties hook + group renderer for GHL-style Opportunity modal tabs. */
+export function useDealProperties(oppId?: string) {
+  const data = useLoad(() => (oppId ? api.get<any>(`/api/opportunities/${oppId}/properties`) : Promise.resolve(null)), [oppId]);
+  const groupsRes = useLoad(() => cached<{ groups: { key: string; label: string }[] }>('/api/properties?object=opportunity'), []);
+  const users = useUsers();
+  const [vals, setVals] = useState<Record<string, any> | null>(null);
+  const defs = (data.data?.definitions ?? []) as FieldDef[];
+  const known = groupsRes.data?.groups ?? [];
+  const loose = defs.filter((f) => !known.some((g) => g.key === f.group_key));
+  const groups: { key: string; label: string; fields: FieldDef[] }[] = [
+    ...known.map((g) => ({ key: g.key, label: g.label, fields: defs.filter((f) => f.group_key === g.key) })).filter((g) => g.fields.length > 0),
+    ...(loose.length ? [{ key: '__other__', label: 'Additional Info', fields: loose }] : []),
+  ];
+  const savedProps = (data.data?.properties ?? {}) as Record<string, any>;
+  const current = vals ?? savedProps;
+  const saveProps = async () => {
+    if (!oppId || !vals) return true;
+    const r = await act(() => api.put(`/api/opportunities/${oppId}/properties`, { properties: vals }));
+    if (r) {
+      setVals(null);
+      data.reload();
+      return true;
+    }
+    return false;
+  };
+  return { groups, savedProps, current, vals, setVals, users, saveProps, reload: data.reload };
+}
+
+export function DealGroupFields({
+  fields,
+  savedProps,
+  current,
+  onChange,
+  users,
+  hideEmpty,
+}: {
+  fields: FieldDef[];
+  savedProps: Record<string, any>;
+  current: Record<string, any>;
+  onChange: (next: Record<string, any>) => void;
+  users: any[];
+  hideEmpty: boolean;
+}) {
+  const list = hideEmpty ? fields.filter((f) => anyFilled([savedProps?.[f.key]])) : fields;
+  return (
+    <div className="grid2">
+      {list.map((f) =>
+        f.type === 'checkbox' ? (
+          <div key={f.key} className="field">
+            <PropInput def={f} value={current[f.key]} onChange={(x) => onChange({ ...current, [f.key]: x })} users={users} />
+          </div>
+        ) : (
+          <Field key={f.key} label={`${f.label}${f.required ? ' *' : ''}`}>
+            <PropInput def={f} value={current[f.key]} onChange={(x) => onChange({ ...current, [f.key]: x })} users={users} />
+          </Field>
+        ),
+      )}
+    </div>
+  );
+}
+
 /** Deal properties from the properties page, inside the opportunity dialog (nothing when none exist). */
 export function DealProperties({ oppId }: { oppId: string }) {
   const data = useLoad(() => api.get<any>(`/api/opportunities/${oppId}/properties`), [oppId]);

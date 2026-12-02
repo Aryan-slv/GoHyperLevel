@@ -67,7 +67,8 @@ export const dealListModule: Module = {
           }
         });
       } else if (action === 'owner') {
-        const owner = ctx.body.assigned_to ? String(ctx.body.assigned_to) : null;
+        const rawOwner = ctx.body.assigned_to !== undefined ? ctx.body.assigned_to : ctx.body.user_id;
+        const owner = rawOwner ? String(rawOwner) : null;
         if (owner && !db.get(`SELECT 1 AS x FROM users WHERE id = ? AND (role = 'admin' OR EXISTS (SELECT 1 FROM json_each(users.locations) WHERE value = ?))`, owner, ctx.locationId)) throw bad('Unbekannte Person');
         db.tx(() => {
           for (const d of deals) {

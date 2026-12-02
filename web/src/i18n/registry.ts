@@ -171,7 +171,7 @@ export const NAMESPACES = {
   // Ersteinstieg: the welcome wizard (goals → data → first success), the "Erste Schritte" card on the dashboard, the academy hint and the practice-company banner
   onboarding: { complete: true, files: ['onboarding/FirstRun.tsx', 'onboarding/FirstSteps.tsx', 'onboarding/first-run-model.ts', 'tour/welcome.tsx', 'tour/help.tsx'] },
   // the Akademie page with its badges, the handbook and the guides from docs/ (tour titles and summaries: tour/handbook.en.ts)
-  academy: { complete: true, files: ['pages/Academy.tsx', 'tour/docs.tsx', 'tour/catalog.ts#badges'] },
+  academy: { complete: true, files: ['pages/Academy.tsx', 'tour/docs.tsx', 'tour/engine.tsx', 'tour/catalog.ts#badges'] },
   // the assistant's panel (Strg/⌘+J): chat, history, tool cards, confirmations, voice (its top-bar button is in `shell`)
   agent: { complete: true, files: ['agent/Panel.tsx#MODE_LABEL,StatusIcon,SOURCE_LABEL,STATUS_TEXT,ToolCardView,ARG_LABELS,argValue,friendlyError,ConfirmCard,AgentPanel,TypingDots'] },
   // screens converted together: Settings panels, companies/objects/properties/project, calls, team calendar, sales
