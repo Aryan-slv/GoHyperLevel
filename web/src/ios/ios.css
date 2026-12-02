@@ -210,9 +210,9 @@ table.t tr.click.on td { background: var(--brand-soft); }
 .task-row.on { background: var(--brand-soft); border-radius: 8px; }
 .md-back { display: inline-flex; }
 @container (min-width: 760px) {
-  .md { display: grid; grid-template-columns: minmax(300px, 36%) minmax(0, 1fr); gap: 18px; align-items: start; }
-  .md > .md-list, .md > .md-detail { display: block !important; }
-  .md > .md-list { position: sticky; top: 8px; max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow: auto; overscroll-behavior: contain; padding-right: 2px; }
+  .md-wrap > .md { display: grid; grid-template-columns: minmax(300px, 36%) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .md-wrap > .md > .md-list, .md-wrap > .md > .md-detail { display: block !important; }
+  .md-wrap > .md > .md-list { position: sticky; top: 8px; max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow: auto; overscroll-behavior: contain; padding-right: 2px; }
   .md-list .page-head { flex-wrap: wrap; gap: 8px; }
   .md-list .page-head .actions { flex-wrap: wrap; }
   .md-list table.t th:nth-child(n+3), .md-list table.t td:nth-child(n+3) { display: none; }
