@@ -106,6 +106,8 @@ Where to enter the webhook (`https://<domain>/hooks/sms/<provider>/<locationId>/
 - **Vonage:** your Vonage application → Messages → _Inbound URL_ and _Status URL_; enable signed webhooks with the signature secret.
 - **Plivo:** Messaging → Applications → _Message URL_ (POST). HyperLevel sends the status callback URL with every SMS.
 
+- **Telnyx:** Mission Control → Messaging → your Messaging Profile → _Inbound webhook URL_ (API v2), and assign the number to the profile. Fields: API key, public key (Keys & Credentials), sender number, optional messaging profile id. Webhooks are always checked (Ed25519, at most 5 minutes old). US numbers need a 10DLC brand and campaign before SMS go out. Calls still run over Twilio.
+
 Signatures over the URL (seven.io, Bird, Plivo) need `PGHL_BASE_URL` to be exactly the address the provider calls.
 
 ## Web push to contacts

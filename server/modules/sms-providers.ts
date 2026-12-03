@@ -2,7 +2,7 @@ import type { App, LocationRow, Module } from '../core/app.js';
 import { HttpError, bad, notFound, str, text, type Ctx } from '../core/http.js';
 import { applyDelivery, channelFetch, deleteAccount, firstSeen, getAccount, header, noteError, noteWebhook, publicUrl, safeEqual, saveAccount, secretsSet, type ChannelAccount } from '../services/channel-kit.js';
 import { receiveMessage } from '../services/messaging.js';
-import { SMS_PROVIDERS, isSmsProvider, parseBird, parsePlivo, parseSeven, parseVonage, sendSms, testSms, verifyBird, verifyPlivo, verifySeven, verifyVonageJwt, type SmsProvider, type SmsWebhook } from '../services/sms-providers.js';
+import { SMS_PROVIDERS, isSmsProvider, parseBird, parsePlivo, parseSeven, parseTelnyx, parseVonage, sendSms, testSms, verifyBird, verifyPlivo, verifySeven, verifyTelnyx, verifyVonageJwt, type SmsProvider, type SmsWebhook } from '../services/sms-providers.js';
 
 /**
  * SMS APIs besides Twilio, chosen per sub-account (Einstellungen → E-Mail & SMS → Anbieter):
@@ -140,6 +140,10 @@ export const smsProvidersModule: Module = {
         case 'plivo':
           if (!verifyPlivo(url, h('x-plivo-signature-v2-nonce'), h('x-plivo-signature-v2'), a.secrets.auth_token)) throw new HttpError(401, 'Signatur ungültig');
           w = parsePlivo(ctx.body);
+          break;
+        case 'telnyx':
+          if (!verifyTelnyx(h('telnyx-timestamp'), ctx.rawBody, h('telnyx-signature-ed25519'), a.secrets.public_key)) throw new HttpError(401, 'Signatur ungültig');
+          w = parseTelnyx(ctx.body);
           break;
       }
       noteWebhook(app, loc, chan(p));

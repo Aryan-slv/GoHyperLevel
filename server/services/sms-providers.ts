@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, createPublicKey, verify } from 'node:crypto';
 import { hmac, readJson, safeEqual, sha256hex, type DeliveryEvent, type FetchLike } from './channel-kit.js';
 import type { FieldSpec } from './email-providers.js';
 
@@ -8,7 +8,7 @@ import type { FieldSpec } from './email-providers.js';
  * reports and inbound SMS. Pure – modules/sms-providers.ts stores credentials and applies results.
  */
 
-export type SmsProvider = 'seven' | 'bird' | 'vonage' | 'plivo';
+export type SmsProvider = 'seven' | 'bird' | 'vonage' | 'plivo' | 'telnyx';
 export interface SmsProviderInfo {
   label: string;
   secrets: FieldSpec[];
@@ -58,6 +58,16 @@ export const SMS_PROVIDERS: Record<SmsProvider, SmsProviderInfo> = {
     ],
     config: [SENDER],
     signed: 'X-Plivo-Signature-V2 (HMAC mit dem Auth Token) – immer geprüft',
+  },
+  telnyx: {
+    label: 'Telnyx',
+    secrets: [
+      { key: 'api_key', label: 'API Key', pattern: /^KEY[\w-]{20,200}$/ },
+      // Mission Control → Keys & Credentials → Public Key. Required: an unsigned webhook is never accepted.
+      { key: 'public_key', label: 'Public Key (Webhooks)', pattern: /^[A-Za-z0-9+/]{43}=$|^[A-Za-z0-9+/]{59}=$/ },
+    ],
+    config: [{ ...SENDER, label: 'Sender number (Telnyx)', hint: '+13125550100' }, { key: 'messaging_profile_id', label: 'Messaging Profile ID', pattern: /^[0-9a-f-]{36}$/i, optional: true }],
+    signed: 'Ed25519 (telnyx-signature-ed25519, telnyx-timestamp)',
   },
 };
 export const isSmsProvider = (p: unknown): p is SmsProvider => typeof p === 'string' && Object.hasOwn(SMS_PROVIDERS, p);
@@ -120,6 +130,16 @@ export async function sendSms(p: SmsProvider, c: SmsCreds, to: string, text: str
       const j = await readJson(r, 'Plivo', (x) => x?.error);
       return { providerId: String((Array.isArray(j.message_uuid) ? j.message_uuid[0] : j.message_uuid) ?? '') };
     }
+    case 'telnyx': {
+      const r = await fetcher('https://api.telnyx.com/v2/messages', {
+        method: 'POST',
+        headers: { ...json, authorization: `Bearer ${c.secrets.api_key}` },
+        body: JSON.stringify({ from: c.config.from, to: `+${digits(to)}`, text, ...(c.config.messaging_profile_id ? { messaging_profile_id: c.config.messaging_profile_id } : {}) }),
+        signal: T(),
+      });
+      const j = await readJson(r, 'Telnyx', (x) => x?.errors?.[0]?.detail || x?.errors?.[0]?.title);
+      return { providerId: String(j.data?.id ?? '') };
+    }
   }
 }
 
@@ -141,6 +161,10 @@ export async function testSms(p: SmsProvider, c: SmsCreds, fetcher: FetchLike): 
     case 'plivo': {
       const j = await readJson(await fetcher(`https://api.plivo.com/v1/Account/${encodeURIComponent(c.secrets.auth_id)}/`, { headers: { authorization: basic(c.secrets.auth_id, c.secrets.auth_token) }, signal: T() }), 'Plivo', (x) => x?.error);
       return `Konto ${j.name || j.auth_id || ''}${j.cash_credits ? ` · Guthaben ${j.cash_credits}` : ''}`.trim();
+    }
+    case 'telnyx': {
+      const j = await readJson(await fetcher('https://api.telnyx.com/v2/balance', { headers: { authorization: `Bearer ${c.secrets.api_key}`, accept: 'application/json' }, signal: T() }), 'Telnyx', (x) => x?.errors?.[0]?.detail);
+      return j.data?.balance !== undefined ? `Balance ${j.data.balance} ${j.data.currency ?? ''}`.trim() : 'Connected';
     }
   }
 }
@@ -203,6 +227,17 @@ export function verifyPlivo(url: string, nonce: string, signature: string, authT
   return safeEqual(signature, signPlivo(url, nonce, authToken));
 }
 
+/** Telnyx: Ed25519 over "timestamp|raw body". The portal's public key is base64, raw (32 bytes) or SPKI. */
+export function verifyTelnyx(timestamp: string, body: string, signature: string, publicKey: string, nowSec = Math.floor(Date.now() / 1000)): boolean {
+  if (!publicKey || !signature || !/^\d{1,12}$/.test(timestamp) || Math.abs(nowSec - Number(timestamp)) > 300) return false;
+  try {
+    const key = createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: Buffer.from(publicKey, 'base64').subarray(-32).toString('base64url') }, format: 'jwk' });
+    return verify(null, Buffer.from(`${timestamp}|${body}`), key, Buffer.from(signature, 'base64'));
+  } catch {
+    return false;
+  }
+}
+
 // --- webhook parsing ------------------------------------------------------------------------
 
 export interface InboundSms {
@@ -263,6 +298,25 @@ export function parseVonage(b: any): SmsWebhook {
   }
   const from = phone(b.from);
   return from && b.text !== undefined ? { events: [], inbound: [{ from, to: String(b.to ?? ''), text: String(b.text).slice(0, 5000), id }] } : none();
+}
+
+export function parseTelnyx(b: any): SmsWebhook {
+  const ev = String(b?.data?.event_type ?? '');
+  const p = b?.data?.payload ?? {};
+  const id = String(p.id ?? '');
+  if (!id) return none();
+  if (ev === 'message.received') {
+    const from = phone(p.from?.phone_number);
+    const text = String(p.text ?? '') || (p.media ?? []).map((m: any) => String(m?.url ?? '')).join('\n');
+    return from ? { events: [], inbound: [{ from, to: String(p.to?.[0]?.phone_number ?? ''), text: text.slice(0, 5000), id }] } : none();
+  }
+  if (ev === 'message.sent' || ev === 'message.finalized') {
+    const s = String(p.to?.[0]?.status ?? '');
+    const status: DeliveryEvent['status'] | undefined = s === 'delivered' ? 'delivered' : s === 'sending_failed' || s === 'delivery_failed' ? 'failed' : s === 'sent' ? 'sent' : undefined;
+    const e = p.errors?.[0];
+    return status ? { events: [{ providerId: id, status, reason: status === 'failed' ? [e?.code, e?.title].filter(Boolean).join(' ') || undefined : undefined, eventId: `${id}:${s}` }], inbound: [] } : none();
+  }
+  return none();
 }
 
 export function parsePlivo(b: any): SmsWebhook {

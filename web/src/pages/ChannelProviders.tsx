@@ -23,6 +23,7 @@ export const SMS_PROVIDER_OPTIONS: [string, string][] = [
   ['bird', 'Bird / MessageBird'],
   ['vonage', 'Vonage'],
   ['plivo', 'Plivo'],
+  ['telnyx', 'Telnyx'],
 ];
 export const isApiProvider = (kind: 'mail' | 'sms', p: string) => (kind === 'mail' ? EMAIL_PROVIDER_OPTIONS : SMS_PROVIDER_OPTIONS).some(([k]) => k === p);
 
@@ -36,6 +37,7 @@ const WEBHOOK_HINT: Record<string, string> = {
   bird: 'Bird → Developer → Webhooks: Abo für sms.outbound (Status) und sms.inbound mit dieser Adresse.',
   vonage: 'Vonage-Application → Messages: Inbound URL und Status URL = diese Adresse; „Signed webhooks“ mit dem Signature Secret.',
   plivo: 'Plivo → Messaging → Applications: Message URL = diese Adresse (POST). Statusmeldungen schickt HyperLevel bei jeder SMS mit.',
+  telnyx: 'Telnyx → Messaging → Messaging Profile: set “Inbound webhook URL” to this address (API version 2) and assign your number to the profile. Copy the Public Key from Keys & Credentials into the field above.',
 };
 
 export function ProviderPanel({ kind, provider, onSaved }: { kind: 'mail' | 'sms'; provider: string; onSaved: (patch: Record<string, string>) => void }) {
