@@ -30,7 +30,7 @@ export const DEFAULT_DISPOSITIONS: Disposition[] = [
   { key: 'busy', label: 'Besetzt', kind: 'retry', positive: false, dnd: false, tag: '' },
   { key: 'voicemail', label: 'Mailbox, nichts hinterlassen', kind: 'retry', positive: false, dnd: false, tag: '' },
   { key: 'voicemail_drop', label: 'Nachricht auf der Mailbox hinterlassen', kind: 'retry', positive: false, dnd: false, tag: '' },
-  { key: 'wrong_number', label: 'Falsche Nummer', kind: 'final', positive: false, dnd: false, tag: 'falsche-nummer' },
+  { key: 'wrong_number', label: 'Falsche Number', kind: 'final', positive: false, dnd: false, tag: 'falsche-nummer' },
   { key: 'not_interested', label: 'Kein Interesse', kind: 'final', positive: false, dnd: false, tag: '' },
   { key: 'do_not_call', label: 'Nicht mehr anrufen', kind: 'final', positive: false, dnd: true, tag: '' },
 ];

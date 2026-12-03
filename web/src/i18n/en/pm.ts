@@ -749,7 +749,7 @@ export default {
   'Leer = Netto des Belegs': 'Empty = net amount of the receipt',
   'Kategorie (optional)': 'Category (optional)',
   'Beleg aus der Buchhaltung (optional)': 'Receipt from accounting (optional)',
-  'Lieferant oder Nummer suchen': 'Search supplier or number',
+  'Lieferant oder Number suchen': 'Search supplier or number',
   'Beleg wählen': 'Choose a receipt',
   'Kein Beleg': 'No receipt',
   '+ Kosten erfassen': '+ Record cost',

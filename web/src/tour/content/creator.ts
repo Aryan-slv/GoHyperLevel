@@ -79,7 +79,7 @@ export const CREATOR_TOURS: Tour[] = [
       { title: 'Deine Prüfliste', target: 'reviews', optional: true, text: 'Kurzantworten bewertest du mit „richtig“ oder „falsch“; Abgaben mit „bestanden“, „bitte überarbeiten“ oder „nicht bestanden“ und einer Rückmeldung. Die Person bekommt Bescheid, der Kurs geht weiter.' },
       { title: 'Zertifikate', target: 'tab-certificates', kind: 'click', do: 'Klicke auf **Zertifikate**.', text: 'Gestaltung und Ausstellung.' },
       { title: 'Vorlagen', target: 'cert-templates', optional: true, text: 'Eine Vorlage legt Aussehen und Zeitpunkt fest: bei Kursabschluss, nach einem bestimmten Quiz oder nur von Hand. Ohne Vorlage stellt ein Kurs kein Zertifikat aus.' },
-      { title: 'Ausgestellte Zertifikate', target: 'cert-issued', optional: true, text: 'Jedes Zertifikat hat eine Nummer, ein PDF und eine öffentliche Prüfseite, auf der jeder die Echtheit sehen kann. Du kannst es erneut senden oder widerrufen.' },
+      { title: 'Ausgestellte Zertifikate', target: 'cert-issued', optional: true, text: 'Jedes Zertifikat hat eine Number, ein PDF und eine öffentliche Prüfseite, auf der jeder die Echtheit sehen kann. Du kannst es erneut senden oder widerrufen.' },
     ],
   },
   {

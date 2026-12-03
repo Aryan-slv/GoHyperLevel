@@ -341,7 +341,7 @@ export function RegistrationTab({ form, set, w }: TabProps) {
         {r.ask_phone && (
           <>
             <Check checked={r.phone_required} onChange={(v) => set('settings.registration.phone_required', v)} label={t('Telefonnummer ist Pflicht')} />
-            <Field label={t('Text der SMS-Einwilligung')} hint={t('Erscheint nur, wenn eine Nummer eingetragen wird und mindestens eine Erinnerung per SMS eingestellt ist.')}>
+            <Field label={t('Text der SMS-Einwilligung')} hint={t('Erscheint nur, wenn eine Number eingetragen wird und mindestens eine Erinnerung per SMS eingestellt ist.')}>
               <Input value={r.sms_consent_text} onChange={(v) => set('settings.registration.sms_consent_text', v)} />
             </Field>
           </>

@@ -431,7 +431,7 @@ export function Composer({ contact, onSent, templates, chat, addon, extra, initi
       </div>
       {channel === 'email' && <Input value={subject} onChange={setSubject} placeholder={t('Betreff')} aria-label={t('Betreff')} />}
       {ext?.render(onSent, draft?.channel === channel ? draft : undefined)}
-      {!ext && <Textarea value={body} onChange={setBody} placeholder={channel === 'chat' ? t('Antwort im Website-Chat') : channel === 'email' ? t('Nachricht an {to}', { to: contact.email || t('(keine E-Mail)') }) : t('SMS an {to}', { to: contact.phone || t('(keine Nummer)') })} aria-label={t('Nachricht')} rows={4} />}
+      {!ext && <Textarea value={body} onChange={setBody} placeholder={channel === 'chat' ? t('Antwort im Website-Chat') : channel === 'email' ? t('Nachricht an {to}', { to: contact.email || t('(keine E-Mail)') }) : t('SMS an {to}', { to: contact.phone || t('(keine Number)') })} aria-label={t('Nachricht')} rows={4} />}
       {!ext && <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         {/* the placeholder warning only when someone actually types one */}
         <small className="muted">{channel === 'sms' ? t('{chars} Zeichen · {sms} SMS', { chars: body.length, sms: Math.max(1, Math.ceil(body.length / 160)) }) : body.includes('{{') ? t('Platzhalter wie {{contact.first_name}} gehen hier nicht – nur in Workflows/Kampagnen.') : null}</small>

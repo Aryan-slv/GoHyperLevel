@@ -275,7 +275,7 @@ function GroupDialog({ initial, onClose, onSaved }: { initial: any | null; onClo
       </div>
       <div className="cr-line">
         <div className="grow">
-          <Input value={numText} onChange={setNumText} placeholder={t('Nummer(n) hinzufügen, z. B. +49151…')} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addNumbers())} aria-label={t('Nummern')} />
+          <Input value={numText} onChange={setNumText} placeholder={t('Number(n) hinzufügen, z. B. +49151…')} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addNumbers())} aria-label={t('Nummern')} />
         </div>
         <button className="btn secondary" onClick={addNumbers} disabled={!numText.trim()}>
           {t('Hinzufügen')}
@@ -287,7 +287,7 @@ function GroupDialog({ initial, onClose, onSaved }: { initial: any | null; onClo
             <li key={`${x.type}:${x.id}`}>
               <span className="cr-line">
                 <span className="grow">
-                  {x.name} <span className="muted small">{x.type === 'user' ? t('Browser-Telefon') : t('Nummer')}</span>
+                  {x.name} <span className="muted small">{x.type === 'user' ? t('Browser-Telefon') : t('Number')}</span>
                 </span>
                 {cur.strategy !== 'simultaneous' && (
                   <>
@@ -336,7 +336,7 @@ function GroupDialog({ initial, onClose, onSaved }: { initial: any | null; onClo
           <Select value={o.kind} onChange={(v) => set({ overflow: { ...o, kind: v } })} options={m.overflows.map((x: any) => [x.key, x.label])} />
         </Field>
         {o.kind === 'number' && (
-          <Field label={t('Nummer')}>
+          <Field label={t('Number')}>
             <Input value={o.number} onChange={(v) => set({ overflow: { ...o, number: v } })} placeholder="+49…" />
           </Field>
         )}
@@ -430,7 +430,7 @@ function Groups({ reloadMeta }: { reloadMeta: () => void }) {
                   <strong>{g.name}</strong> <Badge tone={g.kind === 'queue' ? 'blue' : 'gray'}>{g.kind === 'queue' ? t('Warteschlange') : t('Ruf-Gruppe')}</Badge>
                   <div className="cr-sub">
                     {g.members.length}{' '}{t('Mitglied')}{g.members.length === 1 ? '' : 'er'} · {g.members.map((m: any) => m.name).join(', ')}
-                    {g.numbers.length > 0 && ` · Nummer ${g.numbers.map((n: any) => n.number).join(', ')}`}
+                    {g.numbers.length > 0 && ` · Number ${g.numbers.map((n: any) => n.number).join(', ')}`}
                   </div>
                 </Item>
                 {stats === g.id && <GroupStats id={g.id} />}
@@ -543,7 +543,7 @@ export function CallsRouting({ tab, meta, reloadMeta }: { tab: 'schedules' | 'gr
       {tab === 'groups' && <Groups reloadMeta={reloadMeta} />}
       {tab === 'audio' && <Audio reloadMeta={reloadMeta} />}
       <Callout>
-        {t('Welche Nummer in welches Menü, welche Gruppe oder zu welcher Person führt, stellst du unter')}{' '}<strong>{t('Anrufe → Nummern')}</strong> ein.
+        {t('Welche Number in welches Menü, welche Gruppe oder zu welcher Person führt, stellst du unter')}{' '}<strong>{t('Anrufe → Nummern')}</strong> ein.
       </Callout>
     </>
   );

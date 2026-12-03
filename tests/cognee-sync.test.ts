@@ -25,7 +25,7 @@ describe('sharing is opt-in', () => {
     c = await cogneeApp();
     await c.connect();
     const ct = await contact(c.A);
-    await c.at(c.A)('POST', `/api/contacts/${ct.id}/notes`, { body: 'Notiz Nummer eins' });
+    await c.at(c.A)('POST', `/api/contacts/${ct.id}/notes`, { body: 'Notiz Number eins' });
     await wikiPage(c.A, 'Onboarding', 'Der Onboarding-Call läuft so ab: erst Begrüßung, dann Ziele.');
     c.fake.reset();
     // Off by default: the background job finds nothing to share and sends nothing (only the daily check whether the server asks for a login).

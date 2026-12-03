@@ -37,7 +37,7 @@ const TOOLS: Tool[] = [
   {
     name: 'ghl_certificate_list',
     title: 'Ausgestellte Zertifikate',
-    description: 'Ausgestellte Zertifikate eines Sub-Accounts (optional nach Kurs oder Kontakt gefiltert) mit Nummer, Name, Datum und Prüfadresse.',
+    description: 'Ausgestellte Zertifikate eines Sub-Accounts (optional nach Kurs oder Kontakt gefiltert) mit Number, Name, Datum und Prüfadresse.',
     inputSchema: obj({ ...LOC, course_id: { type: 'string' }, contact_id: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 200 } }, ['location_id']),
     annotations: { readOnlyHint: true, openWorldHint: false },
     run: (call, a) => {
@@ -120,7 +120,7 @@ export const quizCertificatesModule: Module = {
         label: 'Zertifikat ausgestellt',
         category: 'content',
         summary: 'Für eine Person wurde ein Kurs-Zertifikat ausgestellt.',
-        doc: '{{event.certificate.url}} ist die öffentliche Prüfseite, {{event.certificate.pdf_url}} das PDF, {{event.certificate.number}} die Nummer. Passend für eine Glückwunsch-Mail, einen LinkedIn-Hinweis oder ein Tag „absolvent“.',
+        doc: '{{event.certificate.url}} ist die öffentliche Prüfseite, {{event.certificate.pdf_url}} das PDF, {{event.certificate.number}} die Number. Passend für eine Glückwunsch-Mail, einen LinkedIn-Hinweis oder ein Tag „absolvent“.',
         fields: [{ key: 'course_id', label: 'Nur für Kurs', type: 'text' }],
         sample: { certificateId: 'z1', courseId: 'k1', course: { id: 'k1', title: 'Online-Kurs' }, certificate: { id: 'z1', number: 'ZERT-2026-0001', url: 'https://example.com/zertifikat/z1', pdf_url: 'https://example.com/zertifikat/z1/pdf' }, percent: 90, source: 'completion' },
         keywords: 'zertifikat urkunde abschluss kurs absolvent',
@@ -352,7 +352,7 @@ export const quizCertificatesModule: Module = {
     router.get('/zertifikat/:id', 'public', (ctx) => {
       if (VERIFY_LIMIT(ctx.ip)) return page('Zu viele Anfragen', '<h1>Zu viele Anfragen</h1><p class="muted">Bitte in ein paar Minuten noch einmal.</p>', 429);
       const c = publicCert(ctx.params.id);
-      if (!c) return page('Zertifikat nicht gefunden', '<h1>Kein Zertifikat gefunden</h1><p class="muted">Zu dieser Adresse gibt es kein Zertifikat. Bitte prüfe den Link oder die Nummer.</p>', 404);
+      if (!c) return page('Zertifikat nicht gefunden', '<h1>Kein Zertifikat gefunden</h1><p class="muted">Zu dieser Adresse gibt es kein Zertifikat. Bitte prüfe den Link oder die Number.</p>', 404);
       const loc = app.location(c.location_id);
       const issuer = c.config.issuer || loc?.settings?.branding?.name || loc?.name || '';
       const date = deDate(c.issued_at, loc?.timezone);

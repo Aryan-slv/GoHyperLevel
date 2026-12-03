@@ -434,7 +434,7 @@ function Entries({ accounts, lockedThrough }: { accounts: any[]; lockedThrough: 
       <div className="row" style={{ alignItems: 'flex-end', marginBottom: 8 }}>
         <div style={{ width: 200 }}>
           <Field label={t('Suche')}>
-            <Input value={q} onChange={setQ} placeholder={t('Text, Beleg, Nummer')} />
+            <Input value={q} onChange={setQ} placeholder={t('Text, Beleg, Number')} />
           </Field>
         </div>
         <div style={{ width: 150 }}>

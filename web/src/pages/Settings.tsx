@@ -216,7 +216,7 @@ function EmailSms() {
             <Field label={t('Auth Token')}>
               <Input type="password" value={m.authToken} onChange={(v) => setM({ authToken: v })} />
             </Field>
-            <Field label={t('Absender-Nummer')}>
+            <Field label={t('Absender-Number')}>
               <Input value={m.from} onChange={(v) => setM({ from: v })} placeholder="+49…" />
             </Field>
           </>

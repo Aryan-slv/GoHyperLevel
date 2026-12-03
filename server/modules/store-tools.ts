@@ -13,7 +13,7 @@ const TOOLS: Tool[] = [
     name: 'ghl_store_orders',
     title: 'Shop-Bestellungen auflisten',
     description:
-      'Bestellungen des Online-Shops, neueste zuerst: Nummer, Käufer, Positionen, Summe, Zahlungsstatus (pending, paid, cancelled, refunded), Versandstatus (unfulfilled, processing, shipped, delivered, cancelled), Sendungsnummer, Rechnung. Filter: status, fulfilment ("open" = bezahlt und noch nicht versendet), q (Nummer, E-Mail, Name, Sendungsnummer), limit.',
+      'Bestellungen des Online-Shops, neueste zuerst: Number, Käufer, Positionen, Summe, Zahlungsstatus (pending, paid, cancelled, refunded), Versandstatus (unfulfilled, processing, shipped, delivered, cancelled), Sendungsnummer, Rechnung. Filter: status, fulfilment ("open" = bezahlt und noch nicht versendet), q (Number, E-Mail, Name, Sendungsnummer), limit.',
     inputSchema: {
       type: 'object',
       properties: {

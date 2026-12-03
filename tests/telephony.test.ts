@@ -107,7 +107,7 @@ describe('telephony (Twilio Voice)', () => {
   it('stores settings with a sealed, masked auth token', async () => {
     expect((await t.api.get('/api/calls/status')).data.ready).toBe(false);
     expect((await t.api.put('/api/telephony/settings', { account_sid: 'XY123' })).status).toBe(400);
-    expect((await t.api.put('/api/telephony/settings', { numbers: '+4930123456', forward_to: '+4930123456' })).data.error).toContain('Twilio-Nummer');
+    expect((await t.api.put('/api/telephony/settings', { numbers: '+4930123456', forward_to: '+4930123456' })).data.error).toContain('Twilio-Number');
     const r = await t.api.put('/api/telephony/settings', { account_sid: SID, auth_token: TOKEN, numbers: TWILIO_NUMBER, forward_to: '0151 12345678', hours_mode: 'always' });
     expect(r.status).toBe(200);
     expect(r.data).toMatchObject({ ready: true, auth_token_set: true, auth_token: '••••••', forward_to: [MOBILE], numbers: [TWILIO_NUMBER] });

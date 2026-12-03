@@ -342,7 +342,7 @@ export function CostsPanel({ projectId, projects, onChanged }: { projectId?: str
         </Field>
         {accounting && (
           <Field label={t('Beleg aus der Buchhaltung (optional)')}>
-            <Input value={q} onChange={setQ} placeholder={t('Lieferant oder Nummer suchen')} />
+            <Input value={q} onChange={setQ} placeholder={t('Lieferant oder Number suchen')} />
             <select value={f.receipt_id} onChange={(e) => setF({ ...f, receipt_id: e.target.value })} aria-label={t('Beleg wählen')}>
               <option value="">{t('Kein Beleg')}</option>
               {(receipts.data?.receipts ?? []).map((r) => (

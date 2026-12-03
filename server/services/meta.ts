@@ -354,7 +354,7 @@ export class MetaApiError extends Error {
 export function knownError(code: number, sub?: number): string | undefined {
   if (code === 190) return 'Zugriffstoken ungültig oder abgelaufen – bitte einen neuen (dauerhaften) Token eintragen';
   if (code === 131047 || sub === 2018278) return 'Außerhalb des 24-Stunden-Fensters – bitte eine Vorlage senden';
-  if (code === 131026) return 'Nachricht nicht zustellbar (hat die Nummer WhatsApp?)';
+  if (code === 131026) return 'Nachricht nicht zustellbar (hat die Number WhatsApp?)';
   if (code === 131030) return 'Empfänger ist nicht als Testnummer freigegeben (Meta-App im Testmodus)';
   if (code === 131049) return 'Meta hat die Marketing-Nachricht nicht zugestellt (Limit pro Person)';
   if (code === 131050) return 'Kontakt hat Marketing-Nachrichten abbestellt';

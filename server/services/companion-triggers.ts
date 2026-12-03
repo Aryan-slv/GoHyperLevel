@@ -147,7 +147,7 @@ export function triggerMessage(trigger: string, data: Record<string, any>, lang:
     case 'invoice_overdue': {
       const i = data.invoice ?? {};
       const who = personOf(data.contact ?? i) || L('dem Kunden', 'the customer');
-      const num = clip(i.number, 30) || L('ohne Nummer', 'without number');
+      const num = clip(i.number, 30) || L('ohne Number', 'without number');
       const open = euro(Number(i.total_cents ?? 0) - Number(i.paid_cents ?? 0) - Number(i.credited_cents ?? 0) - Number(i.deducted_cents ?? 0), lang, i.currency);
       return {
         title: L(`Rechnung ${num} ist überfällig`, `Invoice ${num} is overdue`),

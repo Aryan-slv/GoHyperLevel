@@ -54,7 +54,7 @@ function StartModal({ goals, onClose, onDone }: { goals: Record<string, string>;
           </Field>
           {found.map((c) => (
             <button key={c.id} className="btn small secondary" style={{ display: 'block', marginBottom: 6 }} onClick={() => setContact(c)}>
-              {name(c)} <span className="muted">{c.phone || t('keine Nummer')}</span>
+              {name(c)} <span className="muted">{c.phone || t('keine Number')}</span>
             </button>
           ))}
         </>
@@ -99,7 +99,7 @@ export function VoiceOutboundPanel() {
         <Field label={t('Höchstens Anrufe pro Tag')}>
           <Input type="number" min={0} max={1000} value={s.daily_limit} onChange={(v) => setS({ ...s, daily_limit: Number(v) })} />
         </Field>
-        <Field label={t('Absendernummer')} hint={t('Twilio-Nummer oder eine bestätigte eigene Nummer (Einstellungen → Telefonie).')}>
+        <Field label={t('Absendernummer')} hint={t('Twilio-Number oder eine bestätigte eigene Number (Einstellungen → Telefonie).')}>
           <Select value={s.caller_id} onChange={(v) => setS({ ...s, caller_id: v })} options={[['', t('Standard')], ...numbers.map((n) => [n, n] as [string, string])]} />
         </Field>
       </div>

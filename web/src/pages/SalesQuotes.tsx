@@ -11,7 +11,7 @@ const { QuoteApprovalPanel, QuoteApprovalInbox } = lazyPages(() => import('./Quo
 
 /**
  * Angebote aus dem Deal: Positionen, Varianten zur Auswahl, optionale Positionen, Anzahlung, Gültigkeit. Der Kunde bekommt eine
- * eigene Seite, wählt, nimmt an und unterschreibt dort; danach entstehen Angebot mit Nummer und – auf Wunsch – Anzahlungs- oder Rechnung.
+ * eigene Seite, wählt, nimmt an und unterschreibt dort; danach entstehen Angebot mit Number und – auf Wunsch – Anzahlungs- oder Rechnung.
  */
 
 const PAYMENT: { value: string; label: string; text: string }[] = [
@@ -69,7 +69,7 @@ function SendDialog({ quote, onClose, onSent }: { quote: any; onClose: () => voi
     <Modal title={`Angebot ${quote.number || ''} senden`.trim()} className="sales-modal" onClose={onClose} footer={<button className="btn" onClick={go} data-tour="quote-send-go">{deliver ? t('Senden') : t('Freigeben')}</button>}>
       <p className="muted">
         {t('An')}{' '}<b>{quote.contact ? quote.contact.name : '–'}</b>
-        {quote.contact?.email ? ` (${quote.contact.email})` : ''}{t('. Der Kunde bekommt einen Link zur Angebotsseite, wählt dort und unterschreibt. Mit dem Senden bekommt das Angebot seine Nummer – danach lässt es sich nicht mehr ändern (nur eine neue Version anlegen).')}
+        {quote.contact?.email ? ` (${quote.contact.email})` : ''}{t('. Der Kunde bekommt einen Link zur Angebotsseite, wählt dort und unterschreibt. Mit dem Senden bekommt das Angebot seine Number – danach lässt es sich nicht mehr ändern (nur eine neue Version anlegen).')}
       </p>
       <Check checked={deliver} onChange={setDeliver} label={t('Per E-Mail senden')} />
       {!deliver && <p className="muted small">{t('Das Angebot wird nur freigegeben – den Link gibst du selbst weiter (Chat, Telefon, eigene Mail).')}</p>}

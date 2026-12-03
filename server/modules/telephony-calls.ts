@@ -175,12 +175,12 @@ export const telephonyCallsModule: Module = {
         targetId = person.id;
       } else if (to.type === 'number') {
         const n = normalizePhone(String(to.id ?? ''));
-        if (!E164.test(n)) throw bad('Keine gültige Nummer (Format +49…)');
-        if (isOwnNumber(app, ctx.locationId, n)) throw bad('Das ist eine eigene Nummer');
+        if (!E164.test(n)) throw bad('Keine gültige Number (Format +49…)');
+        if (isOwnNumber(app, ctx.locationId, n)) throw bad('Das ist eine eigene Number');
         numbers = [n];
         label = n;
         targetId = n;
-      } else throw bad('Ziel: Person oder Nummer');
+      } else throw bad('Ziel: Person oder Number');
       const remote = await remoteLeg(cfg, pc);
       const t: TransferRow = { id: id(), location_id: ctx.locationId, call_id: call.id, user_id: ctx.user?.id ?? null, mode, target_type: to.type, target_id: targetId, target_label: label, note, status: 'ringing', error: '', created_at: now(), updated_at: now() };
       const q = (step: string) => `${hook('phone-transfer', ctx.locationId)}?${new URLSearchParams({ t: t.id, step })}`;
@@ -207,7 +207,7 @@ export const telephonyCallsModule: Module = {
         }
       } else {
         const contact = call.contact_id ? getContact(app, ctx.locationId, call.contact_id) : undefined;
-        const who = contact && (contact.first_name || contact.last_name) ? contactName(contact) : (call.direction === 'in' ? call.from_number : call.to_number) || 'einer unbekannten Nummer';
+        const who = contact && (contact.first_name || contact.last_name) ? contactName(contact) : (call.direction === 'in' ? call.from_number : call.to_number) || 'einer unbekannten Number';
         const screening = twiml(
           `<Gather${attrs({ input: 'dtmf', numDigits: 1, timeout: 10, action: q('accept'), method: 'POST' })}>${say(`Übergabe eines Anrufs ${call.direction === 'in' ? 'von' : 'an'} ${who}.${note ? ` ${note}.` : ''} Drücken Sie die 1, um das Gespräch anzunehmen.`)}</Gather>${say('Es wurde keine Taste gedrückt. Auf Wiederhören.')}<Hangup/>`,
         );

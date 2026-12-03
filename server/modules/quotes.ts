@@ -13,7 +13,7 @@ import type { Tool } from './mcp.js';
 
 /**
  * Angebote aus dem Deal (docs/sales.md): Positionen, Varianten zur Auswahl, optionale Positionen, Anzahlung, Gültigkeit – eine
- * Angebotsseite, auf der der Kunde wählt, annimmt und unterschreibt (Vertragsdatensatz mit Prüfsumme), danach Angebot mit Nummer,
+ * Angebotsseite, auf der der Kunde wählt, annimmt und unterschreibt (Vertragsdatensatz mit Prüfsumme), danach Angebot mit Number,
  * Anzahlungs- oder Rechnung mit Stripe-Zahlungslink. Die Logik steht in services/quote-engine.ts, die Rechenregeln in sales-lines.ts
  * und quote-model.ts, die Seite in quote-page.ts.
  */
@@ -38,7 +38,7 @@ const TOOLS: Tool[] = [
   {
     name: 'ghl_quote_list',
     title: 'Angebote auflisten',
-    description: 'Angebote (Nummer, Titel, Status, Summe, Deal, Kontakt, gültig bis) mit Kennzahlen. Filter: status (draft|sent|viewed|accepted|declined|expired|void), deal_id. Nur lesen.',
+    description: 'Angebote (Number, Titel, Status, Summe, Deal, Kontakt, gültig bis) mit Kennzahlen. Filter: status (draft|sent|viewed|accepted|declined|expired|void), deal_id. Nur lesen.',
     inputSchema: { type: 'object', properties: { ...LOC, status: { type: 'string', enum: [...QUOTE_STATUSES] }, deal_id: { type: 'string' } }, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
     run: (call, a) => call.api('GET', `/api/quotes?${new URLSearchParams({ ...(a.status ? { status: a.status } : {}), ...(a.deal_id ? { deal_id: a.deal_id } : {}) })}`, { location: a.location_id }),

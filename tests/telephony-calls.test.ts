@@ -201,7 +201,7 @@ describe('handing a call over: cold', () => {
     requests.length = 0;
     const r = await t.api.post(`/api/phone/calls/${live.id}/transfer`, { to: { type: 'number', id: '12345' }, mode: 'cold' });
     expect(r.status).toBe(400); // not a valid number
-    expect(r.data.error).toContain('Keine gültige Nummer');
+    expect(r.data.error).toContain('Keine gültige Number');
     const ok = await t.api.post(`/api/phone/calls/${live.id}/transfer`, { to: { type: 'number', id: TARGET }, mode: 'cold', note: 'Buchhaltung' });
     expect(ok.status).toBe(200);
     expect(ok.data).toMatchObject({ mode: 'cold', target_type: 'number', target_label: TARGET, status: 'ringing' });
@@ -283,9 +283,9 @@ describe('handing a call over: cold', () => {
 
   it('refuses own numbers, strangers’ calls and calls that are over', async () => {
     const live = liveCall({ direction: 'in' });
-    expect((await t.api.post(`/api/phone/calls/${live.id}/transfer`, { to: { type: 'number', id: TWILIO_NUMBER } })).data.error).toContain('eigene Nummer');
-    expect((await t.api.post(`/api/phone/calls/${live.id}/transfer`, { to: { type: 'number', id: MOBILE } })).data.error).toContain('eigene Nummer'); // forwarding target
-    expect((await t.api.post(`/api/phone/calls/${live.id}/transfer`, { to: { type: 'gruppe', id: 'x' } })).data.error).toContain('Person oder Nummer');
+    expect((await t.api.post(`/api/phone/calls/${live.id}/transfer`, { to: { type: 'number', id: TWILIO_NUMBER } })).data.error).toContain('eigene Number');
+    expect((await t.api.post(`/api/phone/calls/${live.id}/transfer`, { to: { type: 'number', id: MOBILE } })).data.error).toContain('eigene Number'); // forwarding target
+    expect((await t.api.post(`/api/phone/calls/${live.id}/transfer`, { to: { type: 'gruppe', id: 'x' } })).data.error).toContain('Person oder Number');
     expect((await bea('POST', `/api/phone/calls/${live.id}/transfer`, { to: { type: 'number', id: TARGET } })).status).toBe(403); // Chef's call
     expect((await t.api.post(`/api/phone/calls/gibtsnicht/transfer`, { to: { type: 'number', id: TARGET } })).status).toBe(404);
     db().run(`UPDATE calls SET ended_at = ?, status = 'completed' WHERE id = ?`, new Date().toISOString(), live.id);

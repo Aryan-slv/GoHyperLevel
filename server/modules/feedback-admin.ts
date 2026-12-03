@@ -202,7 +202,7 @@ const TOOLS: Tool[] = [
   {
     name: 'ghl_list_bug_reports',
     title: 'Fehlermeldungen auflisten',
-    description: `Fehlermeldungen, Fragen und automatisch erfasste Fehler (Browser/Server) aller HyperLevel-Nutzer. kind: reports (Standard: bug+question+auto)|bug|question|auto|all; state: open (Standard)|done|all; status: neu|bestaetigt|in_arbeit|behoben|ausgeliefert|abgelehnt; sort: updated|new|priority|occurrences; q sucht in Titel/Text/#Nummer. ${LOC_NOTE}`,
+    description: `Fehlermeldungen, Fragen und automatisch erfasste Fehler (Browser/Server) aller HyperLevel-Nutzer. kind: reports (Standard: bug+question+auto)|bug|question|auto|all; state: open (Standard)|done|all; status: neu|bestaetigt|in_arbeit|behoben|ausgeliefert|abgelehnt; sort: updated|new|priority|occurrences; q sucht in Titel/Text/#Number. ${LOC_NOTE}`,
     inputSchema: obj({ kind: { type: 'string' }, state: { type: 'string' }, status: { type: 'string' }, sort: { type: 'string' }, q: { type: 'string' }, limit: { type: 'integer' } }),
     annotations: { readOnlyHint: true, openWorldHint: false },
     agencyOnly: true,
@@ -223,7 +223,7 @@ const TOOLS: Tool[] = [
   {
     name: 'ghl_update_bug_report',
     title: 'Fehlermeldung bearbeiten',
-    description: 'Triage: status (neu|bestaetigt|in_arbeit|behoben|ausgeliefert|abgelehnt; reason = öffentliche Begründung bei abgelehnt), reply = öffentliche Antwort an die Melder (App, Push, E-Mail), fixed_in = „Behoben in Version …“ (benachrichtigt alle verknüpften Melder; changelog = Zeile für „Was ist neu“; ohne status → ausgeliefert), note = interne Notiz, duplicate_of = Original (ID/Nummer).',
+    description: 'Triage: status (neu|bestaetigt|in_arbeit|behoben|ausgeliefert|abgelehnt; reason = öffentliche Begründung bei abgelehnt), reply = öffentliche Antwort an die Melder (App, Push, E-Mail), fixed_in = „Behoben in Version …“ (benachrichtigt alle verknüpften Melder; changelog = Zeile für „Was ist neu“; ohne status → ausgeliefert), note = interne Notiz, duplicate_of = Original (ID/Number).',
     inputSchema: obj({ report: { type: 'string' }, status: { type: 'string' }, reason: { type: 'string' }, reply: { type: 'string' }, fixed_in: { type: 'string' }, changelog: { type: 'string' }, note: { type: 'string' }, duplicate_of: { type: 'string' } }, ['report']),
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     agencyOnly: true,

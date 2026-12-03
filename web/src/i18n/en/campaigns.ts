@@ -83,7 +83,7 @@ export default {
   'Empfänger: alle, die die erste Kampagne bekommen und nicht geöffnet haben (bei Versand ermittelt).': 'Recipients: everyone who got the first campaign and did not open it (worked out when sending).',
   erreichbar: 'reachable',
   'von {total} (ohne DND / fehlende E-Mail)': 'of {total} (without DND / missing email)',
-  'von {total} (ohne DND / fehlende Nummer)': 'of {total} (without DND / missing number)',
+  'von {total} (ohne DND / fehlende Number)': 'of {total} (without DND / missing number)',
   'ohne gültige Einwilligung werden übersprungen': 'without valid consent are skipped',
   Versandregel: 'sending rule',
   'mit ungültiger Adresse werden übersprungen': 'with an invalid address are skipped',

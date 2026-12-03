@@ -131,7 +131,7 @@ describe.skipIf(!process.env.PGHL_BROWSER_TESTS || !playwright)('public forms in
   it('runs several pages: show-if, jump to a page, back, Alt + arrows', async () => {
     const f = await mk('Seiten', [
       { id: 'm1', type: 'radio', label: 'Kunde?', name: 'kunde', options: ['Ja', 'Nein'], required: true, jumps: [{ op: 'eq', value: 'Nein', goto: 'page:3' }] },
-      { id: 'm2', type: 'text', label: 'Nummer', name: 'nummer', required: true, show_if: { field: 'kunde', op: 'eq', value: 'Ja' } },
+      { id: 'm2', type: 'text', label: 'Number', name: 'nummer', required: true, show_if: { field: 'kunde', op: 'eq', value: 'Ja' } },
       { id: 'm3', type: 'page_break', label: '', name: 'pb1' },
       { id: 'm4', type: 'text', label: 'Zweite Seite', name: 'zweite', required: true },
       { id: 'm5', type: 'page_break', label: '', name: 'pb2' },
@@ -162,7 +162,7 @@ describe.skipIf(!process.env.PGHL_BROWSER_TESTS || !playwright)('public forms in
     await page.fill('[name=email]', 'm@example.de');
     await page.press('[name=email]', 'Enter');
     await done(page);
-    expect((await subs(f.id))[0].data).toMatchObject({ Nummer: '4711', 'Zweite Seite': 'Hallo', 'Kunde?': 'Ja' });
+    expect((await subs(f.id))[0].data).toMatchObject({ Number: '4711', 'Zweite Seite': 'Hallo', 'Kunde?': 'Ja' });
     expect(seen.errors).toEqual([]);
   }, 60_000);
 

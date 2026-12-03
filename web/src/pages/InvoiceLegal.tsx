@@ -54,7 +54,7 @@ export function LockBar({ inv }: { inv: any }) {
   if (inv.status === 'void' && !inv.locked)
     return (
       <div className="card notice-card" data-tour="invoice-lock">
-        {t('Dieser Entwurf wurde verworfen – es wurde nie eine Nummer vergeben.')}
+        {t('Dieser Entwurf wurde verworfen – es wurde nie eine Number vergeben.')}
       </div>
     );
   if (!inv.locked) return null;
@@ -135,7 +135,7 @@ export function FinaliseModal({ inv, onClose, onDone, send, email }: { inv: any;
       ) : (
         <>
           <p style={{ marginTop: 0 }}>
-            {inv.kind === 'credit_note' ? t('Beim Festschreiben bekommt die Gutschrift ihre endgültige Nummer') : t('Beim Festschreiben bekommt die Rechnung ihre endgültige Nummer')}
+            {inv.kind === 'credit_note' ? t('Beim Festschreiben bekommt die Gutschrift ihre endgültige Number') : t('Beim Festschreiben bekommt die Rechnung ihre endgültige Number')}
             {p.next_number ? (
               <>
                 {' '}
@@ -214,7 +214,7 @@ export function StornoModal({ inv, onClose, onDone }: { inv: any; onClose: () =>
       }
     >
       <p style={{ marginTop: 0 }}>
-        {t('Es entsteht eine Stornorechnung mit eigener Nummer, Verweis auf {number} und den Beträgen mit umgekehrtem Vorzeichen ({amount}). Die Rechnung gilt danach als storniert, die Buchhaltung wird gegengebucht. Das lässt sich nicht rückgängig machen.', {
+        {t('Es entsteht eine Stornorechnung mit eigener Number, Verweis auf {number} und den Beträgen mit umgekehrtem Vorzeichen ({amount}). Die Rechnung gilt danach als storniert, die Buchhaltung wird gegengebucht. Das lässt sich nicht rückgängig machen.', {
           number: inv.number,
           amount: money(-inv.total_cents, inv.currency),
         })}

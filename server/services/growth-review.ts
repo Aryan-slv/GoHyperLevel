@@ -326,7 +326,7 @@ function openQuotes({ d, L, lang, wr }: Env): GrowthItem | null {
     kind: 'opportunity',
     area: 'pipeline',
     title: L(`${list.length} ${plural(list.length, 'Angebot wartet', 'Angebote warten')} auf Antwort · ${euro(total, lang)}`, `${list.length} ${plural(list.length, 'quote awaits', 'quotes await')} an answer · ${euro(total, lang)}`),
-    detail: L(`Größtes: ${clip(top.number, 30) || 'ohne Nummer'}${who ? ` an ${who}` : ''} (${euro(Number(top.total_cents) / 100, lang)}, seit ${ageDays(top.sent_at, d.now)} Tagen offen)`, `Biggest: ${clip(top.number, 30) || 'no number'}${who ? ` to ${who}` : ''} (${euro(Number(top.total_cents) / 100, lang)}, open for ${ageDays(top.sent_at, d.now)} days)`),
+    detail: L(`Größtes: ${clip(top.number, 30) || 'ohne Number'}${who ? ` an ${who}` : ''} (${euro(Number(top.total_cents) / 100, lang)}, seit ${ageDays(top.sent_at, d.now)} Tagen offen)`, `Biggest: ${clip(top.number, 30) || 'no number'}${who ? ` to ${who}` : ''} (${euro(Number(top.total_cents) / 100, lang)}, open for ${ageDays(top.sent_at, d.now)} days)`),
     impact_eur: Math.round(total * Math.max(wr, 0.4)),
     estimate: true,
     count: list.length,
@@ -540,7 +540,7 @@ function overdueInvoices({ d, L, lang }: Env): GrowthItem | null {
     kind: 'risk',
     area: 'cash',
     title: L(`${late.length} überfällige ${plural(late.length, 'Rechnung', 'Rechnungen')} · ${euro(total, lang)} offen`, `${late.length} overdue ${plural(late.length, 'invoice', 'invoices')} · ${euro(total, lang)} open`),
-    detail: L(`Größte: ${clip(top.number, 30) || 'ohne Nummer'}${who ? ` von ${who}` : ''} (${euro(Number(top.open_cents) / 100, lang)}, ${top.days_overdue} Tage drüber)`, `Biggest: ${clip(top.number, 30) || 'no number'}${who ? ` from ${who}` : ''} (${euro(Number(top.open_cents) / 100, lang)}, ${top.days_overdue} days late)`),
+    detail: L(`Größte: ${clip(top.number, 30) || 'ohne Number'}${who ? ` von ${who}` : ''} (${euro(Number(top.open_cents) / 100, lang)}, ${top.days_overdue} Tage drüber)`, `Biggest: ${clip(top.number, 30) || 'no number'}${who ? ` from ${who}` : ''} (${euro(Number(top.open_cents) / 100, lang)}, ${top.days_overdue} days late)`),
     impact_eur: Math.round(total),
     estimate: false,
     count: late.length,
@@ -685,7 +685,7 @@ const OPENERS = {
   },
 };
 const OPP = {
-  de: ['Größte Chance: {t} – rund {e}.', 'Am meisten bringt gerade: {t} ({e}).', 'Chance Nummer eins: {t}, etwa {e}.', 'Hier liegt Umsatz: {t} – {e}.'],
+  de: ['Größte Chance: {t} – rund {e}.', 'Am meisten bringt gerade: {t} ({e}).', 'Chance Number eins: {t}, etwa {e}.', 'Hier liegt Umsatz: {t} – {e}.'],
   en: ['Biggest opportunity: {t} – about {e}.', 'Worth the most right now: {t} ({e}).', 'Opportunity number one: {t}, around {e}.', 'Revenue waiting: {t} – {e}.'],
 };
 const OPP_NOEUR = { de: ['Chance: {t}.', 'Gute Gelegenheit: {t}.'], en: ['Opportunity: {t}.', 'Good chance: {t}.'] };

@@ -107,6 +107,16 @@ export const perfIndexesModule: Module = {
       CREATE INDEX IF NOT EXISTS ix_contacts_phone_tail ON contacts(location_id, substr(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '/', ''), '(', ''), ')', ''), -7));
       `,
     ],
+    [
+      '006-board-totals-and-followups',
+      `
+      -- Covering index for 900k-deal board totals (GROUP BY stage_id, currency without heap reads) and status='all' board columns.
+      CREATE INDEX IF NOT EXISTS ix_opps_board_totals ON opportunities(location_id, pipeline_id, status, stage_id, currency, value);
+      CREATE INDEX IF NOT EXISTS ix_opps_board_all_status ON opportunities(location_id, pipeline_id, stage_id, updated_at DESC);
+      -- Correlated EXISTS / NOT EXISTS on contact_followups when ?follow_up=hide|waiting|due is active on 500k contacts.
+      CREATE INDEX IF NOT EXISTS ix_contact_followups_contact_due ON contact_followups(contact_id, due_at);
+      `,
+    ],
   ],
   register() {
     /* only indexes */

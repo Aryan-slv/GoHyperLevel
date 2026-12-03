@@ -163,10 +163,11 @@ export const pipelinesModule: Module = {
       const allWhere = [...where, ...list.where].join(' AND ');
       const allParams = [...params, ...(list.params as any[])];
       const select = (cond: string, args: any[], limit: number, offset: number, props = 'rp.props') => {
+        const joinFrom = props === 'NULL' && !/\brp\./.test(cond) ? 'opportunities o JOIN contacts c ON c.id = o.contact_id' : DEAL_FROM;
         const rows = parseRows(
           db.all(
             `SELECT o.*, c.first_name, c.last_name, c.email, c.phone, c.company AS contact_company, c.tags AS contact_tags, ${props} AS props
-             FROM ${DEAL_FROM}
+             FROM ${joinFrom}
              WHERE ${cond} ORDER BY ${list.order} LIMIT ? OFFSET ?`,
             ...args,
             limit,
@@ -186,7 +187,12 @@ export const pipelinesModule: Module = {
         return {
           opportunities: stages.flatMap((s) => select(`${allWhere} AND o.stage_id = ?`, [...allParams, s.id], clampLimit(more.get(s.id) ?? null, perStage, 2000), 0, 'NULL')),
           totals: db
-            .all(`SELECT o.stage_id, o.currency, COUNT(*) AS n, SUM(o.value) AS value FROM ${fromSql} WHERE ${allWhere} GROUP BY o.stage_id, o.currency`, ...allParams)
+            .memo(`opps:totals:${ctx.locationId}:${allWhere}:${JSON.stringify(allParams)}`, 30_000, () =>
+              db.all<{ stage_id: string; currency: string; n: number; value: number }>(
+                `SELECT o.stage_id, o.currency, COUNT(*) AS n, SUM(o.value) AS value FROM ${fromSql} WHERE ${allWhere} GROUP BY o.stage_id, o.currency`,
+                ...allParams,
+              ),
+            )
             .map((r) => (hideValue ? { ...r, value: 0 } : r)),
         };
       }

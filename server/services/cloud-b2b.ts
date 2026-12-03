@@ -18,7 +18,7 @@ export interface Business {
 export function checkBusiness(b: Record<string, unknown>, on: boolean): { error?: string; data?: Business } {
   const vat = normalizeVatId(b.vat_id);
   const confirmed = !!b.business;
-  if (vat && !VAT_ID.test(vat)) return { error: 'Die USt-IdNr. sieht nicht gültig aus (Ländercode und Nummer, z. B. DE123456789).' };
+  if (vat && !VAT_ID.test(vat)) return { error: 'Die USt-IdNr. sieht nicht gültig aus (Ländercode und Number, z. B. DE123456789).' };
   if (on && !vat && !confirmed) return { error: 'Unser Angebot richtet sich nur an Unternehmen: bitte die USt-IdNr. angeben oder bestätigen, dass du als Unternehmen bestellst.' };
   return vat || confirmed ? { data: { vat_id: vat, confirmed } } : {};
 }

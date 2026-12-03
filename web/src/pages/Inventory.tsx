@@ -64,7 +64,7 @@ function Stock({ articles, places, loading, onChange }: { articles: any[]; place
       <div className="row" style={{ alignItems: 'flex-end' }}>
         <div style={{ width: 240 }}>
           <Field label={t('Suche')}>
-            <Input value={q} onChange={setQ} placeholder={t('Nummer, Name, EAN, Lieferant')} />
+            <Input value={q} onChange={setQ} placeholder={t('Number, Name, EAN, Lieferant')} />
           </Field>
         </div>
         <div style={{ marginBottom: 14 }}>
@@ -215,7 +215,7 @@ function ArticleModal({ article, articles, places, onClose, onDone }: { article?
       }
     >
       <div className="grid3">
-        <Field label={t('Artikelnummer (SKU)')} hint={article ? undefined : t('Leer lassen für eine automatische Nummer')}>
+        <Field label={t('Artikelnummer (SKU)')} hint={article ? undefined : t('Leer lassen für eine automatische Number')}>
           <Input value={f.sku} onChange={set('sku')} />
         </Field>
         <Field label={t('Bezeichnung')}>
@@ -492,7 +492,7 @@ function Orders({ articles, places, onChange }: { articles: any[]; places: any[]
           <table className="t">
             <thead>
               <tr>
-                <th>{t('Nummer')}</th>
+                <th>{t('Number')}</th>
                 <th>{t('Lieferant')}</th>
                 <th>{t('Status')}</th>
                 <th className="num">{t('Positionen')}</th>

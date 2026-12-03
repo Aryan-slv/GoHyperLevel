@@ -47,7 +47,7 @@ function Overview({ policy }: { policy: string }) {
     <>
       <div className="grid2" data-tour="consent-overview">
         {row(`E-Mail (${data.email.total} Kontakte mit Adresse)`, data.email)}
-        {row(`SMS (${data.sms.total} Kontakte mit Nummer)`, data.sms)}
+        {row(`SMS (${data.sms.total} Kontakte mit Number)`, data.sms)}
       </div>
       {data.doi_pending > 0 && <p className="muted small">{data.doi_pending}{' '}{t('Bestätigungs-Mails warten auf einen Klick.')}</p>}
     </>

@@ -163,7 +163,7 @@ describe('compressed API answers', () => {
   });
 
   it('compresses server-rendered pages too (public form page)', async () => {
-    const form = await t.api.post('/api/forms', { name: 'Kontakt', fields: Array.from({ length: 12 }, (_, i) => ({ key: `f${i}`, label: `Feld Nummer ${i} mit etwas längerem Text`, type: 'text' })) });
+    const form = await t.api.post('/api/forms', { name: 'Kontakt', fields: Array.from({ length: 12 }, (_, i) => ({ key: `f${i}`, label: `Feld Number ${i} mit etwas längerem Text`, type: 'text' })) });
     const r = await raw(t.base, 'GET', `/f/${form.data.id}`, { 'accept-encoding': 'gzip' });
     expect(r.status).toBe(200);
     expect(r.headers['content-encoding']).toBe('gzip');

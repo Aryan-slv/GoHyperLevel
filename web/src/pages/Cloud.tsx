@@ -254,7 +254,7 @@ function PlanTab({ me, reload }: { me: CloudMe; reload: () => void }) {
 <table className="t">
             <thead>
               <tr>
-                <th>Nummer</th>
+                <th>Number</th>
                 <th>Datum</th>
                 <th>Betrag</th>
                 <th>Status</th>

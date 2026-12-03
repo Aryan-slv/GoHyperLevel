@@ -174,7 +174,7 @@ describe('asking the memory', () => {
     c = await cogneeApp();
     await c.connect();
     const { space } = await wikiPage(c.A, 'Lang 0', `Kuchenrezept ${'Mehl Zucker Butter Eier '.repeat(120)}`);
-    for (let i = 1; i < 14; i++) await wikiPage(c.A, `Lang ${i}`, `Kuchenrezept Nummer ${i}: ${'Mehl Zucker Butter Eier '.repeat(120)}`, space.id);
+    for (let i = 1; i < 14; i++) await wikiPage(c.A, `Lang ${i}`, `Kuchenrezept Number ${i}: ${'Mehl Zucker Butter Eier '.repeat(120)}`, space.id);
     await c.share(c.A);
     const full = (await c.at(c.A)('GET', '/api/cognee/recall?q=Kuchenrezept&limit=20')).data;
     expect(full.results.length).toBeGreaterThan(8);

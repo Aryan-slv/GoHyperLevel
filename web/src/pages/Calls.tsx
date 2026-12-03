@@ -197,7 +197,7 @@ function CallLog() {
       <div className="row" style={{ alignItems: 'center', marginBottom: 10 }}>
         <Tabs tabs={TABS} value={tab} onChange={setTab} />
         <div style={{ width: 260, marginLeft: 'auto' }} data-tour="calls-search">
-          <Input value={q} onChange={setQ} placeholder="Nummer, Name, Transkription…" />
+          <Input value={q} onChange={setQ} placeholder="Number, Name, Transkription…" />
         </div>
       </div>
       {!list.data ? (
@@ -227,7 +227,7 @@ function CallLog() {
                     </td>
                     <td>
                       {c.contact_id ? <Link to={`contacts/${c.contact_id}`}>{c.contact_name || name(c)}</Link> : <span className="muted">Unbekannt</span>}
-                      <div className="muted small">{number || 'Nummer unterdrückt'}</div>
+                      <div className="muted small">{number || 'Number unterdrückt'}</div>
                       <CallMeta c={c} />
                     </td>
                     <td>
@@ -272,7 +272,7 @@ function CallLog() {
           </table>
         </div>
       ) : (
-        <Empty>{tab === 'all' && !q ? 'Noch keine Anrufe. Anrufe auf deine Twilio-Nummer und Klicks auf „Anrufen“ beim Kontakt landen hier.' : 'Keine Anrufe in dieser Ansicht.'}</Empty>
+        <Empty>{tab === 'all' && !q ? 'Noch keine Anrufe. Anrufe auf deine Twilio-Number und Klicks auf „Anrufen“ beim Kontakt landen hier.' : 'Keine Anrufe in dieser Ansicht.'}</Empty>
       )}
     </>
   );
@@ -342,7 +342,7 @@ export function TelephonySettings() {
         <Field label="Auth Token" hint={t('Wird verschlüsselt gespeichert und nie wieder angezeigt.')}>
           <Input type="password" value={s.auth_token} onChange={(v) => set({ auth_token: v })} placeholder={d.uses_sms_credentials ? t('aus den SMS-Einstellungen') : ''} autoComplete="new-password" />
         </Field>
-        <Field label={t('Twilio-Nummer(n)')} hint={d.effective_numbers.length && !s.numbers ? `Aus den SMS-Einstellungen: ${d.effective_numbers.join(', ')}` : t('Mehrere mit Komma trennen; die erste ist Absender bei Klick-Anrufen.')}>
+        <Field label={t('Twilio-Number(n)')} hint={d.effective_numbers.length && !s.numbers ? `Aus den SMS-Einstellungen: ${d.effective_numbers.join(', ')}` : t('Mehrere mit Komma trennen; die erste ist Absender bei Klick-Anrufen.')}>
           <Input value={s.numbers} onChange={(v) => set({ numbers: v })} placeholder="+4930…" />
         </Field>
         <div className="actions">
@@ -366,7 +366,7 @@ export function TelephonySettings() {
                       <button
                         className="btn small"
                         onClick={async () => {
-                          if (n.voice_url && !confirmAsk(`Diese Nummer zeigt bisher auf ${n.voice_url}. Auf HyperLevel umstellen?`)) return;
+                          if (n.voice_url && !confirmAsk(`Diese Number zeigt bisher auf ${n.voice_url}. Auf HyperLevel umstellen?`)) return;
                           const r = await act(() => api.post(`/api/telephony/numbers/${n.sid}/connect`), t('Webhooks eingetragen'));
                           if (r) {
                             data.setData(r.settings);
@@ -390,7 +390,7 @@ export function TelephonySettings() {
           </table>
         )}
         <MoreFields id="tel-webhooks" label={t('Webhook-Adressen')}>
-          <p className="muted small">{t('„Verbinden“ trägt diese Adressen bei der Nummer ein. Von Hand: Twilio → Phone Numbers → Nummer → Voice Configuration.')}</p>
+          <p className="muted small">{t('„Verbinden“ trägt diese Adressen bei der Number ein. Von Hand: Twilio → Phone Numbers → Number → Voice Configuration.')}</p>
           <Field label="A call comes in (Webhook, POST)">
             <CodeBox text={d.webhooks.voice} />
           </Field>
@@ -444,10 +444,10 @@ export function TelephonySettings() {
         </h2>
         <Field label={t('Ansage, wenn niemand abnimmt')} hint={t('Platzhalter: {{location.name}}. Wird mit deutscher Computerstimme vorgelesen.')}>
           <Textarea
-            value={s.greeting === d.default_greeting && t.locale === 'en' ? t('Hallo, Sie haben {{location.name}} erreicht. Gerade ist leider niemand erreichbar. Bitte hinterlassen Sie nach dem Signalton Ihren Namen und Ihre Nummer – wir rufen zurück.') : s.greeting}
+            value={s.greeting === d.default_greeting && t.locale === 'en' ? t('Hallo, Sie haben {{location.name}} erreicht. Gerade ist leider niemand erreichbar. Bitte hinterlassen Sie nach dem Signalton Ihren Namen und Ihre Number – wir rufen zurück.') : s.greeting}
             onChange={(v) => set({ greeting: v })}
             rows={3}
-            placeholder={t.locale === 'en' ? t('Hallo, Sie haben {{location.name}} erreicht. Gerade ist leider niemand erreichbar. Bitte hinterlassen Sie nach dem Signalton Ihren Namen und Ihre Nummer – wir rufen zurück.') : d.default_greeting}
+            placeholder={t.locale === 'en' ? t('Hallo, Sie haben {{location.name}} erreicht. Gerade ist leider niemand erreichbar. Bitte hinterlassen Sie nach dem Signalton Ihren Namen und Ihre Number – wir rufen zurück.') : d.default_greeting}
           />
         </Field>
         <Check checked={s.voicemail} onChange={(v) => set({ voicemail: v })} label={t('Nach der Ansage eine Voicemail aufnehmen')} />

@@ -82,7 +82,7 @@ export default {
   'JSON-Body ({{to}}, {{body}})': 'JSON body ({{to}}, {{body}})',
   'Account SID': 'Account SID',
   'Auth Token': 'Auth token',
-  'Absender-Nummer': 'Sender number',
+  'Absender-Number': 'Sender number',
   'Test an E-Mail oder +49…': 'Test to an email or +44…',
   'Nur gespeichert – Anbieter „Nur speichern“ aktiv': 'Only saved – the provider “Only save” is active',
   'Test gesendet ✓': 'Test sent ✓',

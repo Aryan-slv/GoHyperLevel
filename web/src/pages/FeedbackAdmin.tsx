@@ -290,7 +290,7 @@ export function BugTriagePanel({ ticketId, onChanged }: { ticketId: string; onCh
           <p className="muted small" style={{ marginTop: 0 }}>
             {t('Melder, Stimmen und Vorkommen ziehen zum Original um und werden dort informiert. Dieses Ticket wird „Duplikat“.')}
           </p>
-          <Field label={t('Original suchen (Titel oder #Nummer)')}>
+          <Field label={t('Original suchen (Titel oder #Number)')}>
             <Input value={search} onChange={setSearch} placeholder={t('#12 oder Stichwort')} autoFocus />
           </Field>
           <div className="fb-pick">

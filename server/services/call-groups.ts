@@ -20,7 +20,7 @@ export type OverflowKind = (typeof OVERFLOWS)[number];
 export const OVERFLOW_LABEL: Record<OverflowKind, string> = {
   default: 'Wie sonst (KI-Telefonagent oder Voicemail)',
   voicemail: 'Voicemail mit eigener Ansage',
-  number: 'An eine Nummer weiterleiten',
+  number: 'An eine Number weiterleiten',
   group: 'An eine andere Ruf-Gruppe',
   ai: 'KI-Telefonagent',
   hangup: 'Auflegen',
@@ -112,7 +112,7 @@ export function cleanGroup(raw: any, cur: GroupDef = defaultGroup(), refs: Group
         return { type: 'user' as const, id: uid, name };
       }
       const number = normalizePhone(str(m?.id ?? m?.number, 30));
-      if (!E164.test(number)) throw bad(`${number || 'Nummer'} ist keine gültige Nummer (Format +49…)`);
+      if (!E164.test(number)) throw bad(`${number || 'Number'} ist keine gültige Number (Format +49…)`);
       return { type: 'number' as const, id: number, name: str(m?.name, 60) || number };
     }).filter((m: Member) => (seen.has(memberKey(m)) ? false : (seen.add(memberKey(m)), true)));
     g.rr_next = 0;
@@ -132,7 +132,7 @@ export function cleanGroup(raw: any, cur: GroupDef = defaultGroup(), refs: Group
     const next: Overflow = { kind: o.kind, number: '', group_id: '', box: str(o.box, 60), say: str(o.say, 500) };
     if (o.kind === 'number') {
       next.number = normalizePhone(str(o.number, 30));
-      if (!E164.test(next.number)) throw bad('Überlauf: keine gültige Nummer (Format +49…)');
+      if (!E164.test(next.number)) throw bad('Überlauf: keine gültige Number (Format +49…)');
     }
     if (o.kind === 'group') {
       next.group_id = str(o.group_id, 40);

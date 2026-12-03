@@ -112,7 +112,7 @@ export const SITE_TEMPLATES: SiteTemplate[] = [
         name: 'Contact',
         slug: 'kontakt',
         seo: { title: 'Kontakt – {{firma}}' },
-        blocks: [contact('Schreib mir', 'Ich melde mich in der Regel innerhalb von zwei Werktagen.\n\nLieber telefonieren? Hinterlasse deine Nummer in der Nachricht.', formBlock('Deine Nachricht'))],
+        blocks: [contact('Schreib mir', 'Ich melde mich in der Regel innerhalb von zwei Werktagen.\n\nLieber telefonieren? Hinterlasse deine Number in der Nachricht.', formBlock('Deine Nachricht'))],
       },
       ...legalPages(),
     ],

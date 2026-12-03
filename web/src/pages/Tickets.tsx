@@ -323,7 +323,7 @@ function TicketList() {
     <>
       <div className="row ticket-filters" data-tour="tickets-filters">
         <div className="grow">
-          <Input value={q} onChange={setQ} placeholder={t('Suchen: Betreff, Kontakt, #Nummer…')} />
+          <Input value={q} onChange={setQ} placeholder={t('Suchen: Betreff, Kontakt, #Number…')} />
         </div>
         {layout === 'list' && (
           <div style={{ width: 150 }}>
@@ -356,7 +356,7 @@ function TicketList() {
           </div>
         )}
         <div style={{ width: 175 }}>
-          <Select value={f.sort} onChange={(v) => set({ sort: v })} placeholder={t('Zuletzt geändert')} aria={t('Sortierung')} options={[['due', t('SLA zuerst')], ['priority', t('Priorität')], ['created', t('Neueste')], ['number', t('Nummer')]]} />
+          <Select value={f.sort} onChange={(v) => set({ sort: v })} placeholder={t('Zuletzt geändert')} aria={t('Sortierung')} options={[['due', t('SLA zuerst')], ['priority', t('Priorität')], ['created', t('Neueste')], ['number', t('Number')]]} />
         </div>
       </div>
       <div className="row view-row" data-tour="tickets-views">
@@ -889,7 +889,7 @@ function MergeModal({ ticket, onClose, onDone }: { ticket: any; onClose: () => v
       }
     >
       <p className="muted">{t('Verlauf, Tags und Kontakt der gewählten Tickets wandern in dieses Ticket; die anderen werden geschlossen.')}</p>
-      <Input value={q} onChange={setQ} placeholder={t('Suchen (Betreff, Kontakt, #Nummer)…')} />
+      <Input value={q} onChange={setQ} placeholder={t('Suchen (Betreff, Kontakt, #Number)…')} />
       <div style={{ marginTop: 10 }}>
         {others.map((x: any) => (
           <Check

@@ -16,7 +16,7 @@ export interface SmsProviderInfo {
   signed: string;
 }
 
-const SENDER: FieldSpec = { key: 'from', label: 'Absender (Nummer oder Name, max. 11 Zeichen)', pattern: /^(\+?\d{3,15}|[A-Za-z0-9 ]{1,11})$/, hint: '+4930… oder Firma' };
+const SENDER: FieldSpec = { key: 'from', label: 'Absender (Number oder Name, max. 11 Zeichen)', pattern: /^(\+?\d{3,15}|[A-Za-z0-9 ]{1,11})$/, hint: '+4930… oder Firma' };
 
 export const SMS_PROVIDERS: Record<SmsProvider, SmsProviderInfo> = {
   seven: {

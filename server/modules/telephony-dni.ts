@@ -142,7 +142,7 @@ export const telephonyDniModule: Module = {
         if (b[k] === undefined) continue;
         const v = String(b[k] ?? '').trim();
         // The number as printed on the site: any way of writing it, but it must be a phone number.
-        if (v && !/^\+?[\d\s()/.-]{5,25}$/.test(v)) throw bad(`${k === 'default_number' ? 'Nummer auf der Website' : 'Ersatznummer'}: keine Telefonnummer`);
+        if (v && !/^\+?[\d\s()/.-]{5,25}$/.test(v)) throw bad(`${k === 'default_number' ? 'Number auf der Website' : 'Ersatznummer'}: keine Telefonnummer`);
         out[k] = v;
       }
       if (b.session_minutes !== undefined) out.session_minutes = Math.min(Math.max(Math.round(num(b.session_minutes, 30)), 5), 240);

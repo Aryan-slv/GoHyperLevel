@@ -284,7 +284,7 @@ export function CertificatesTab() {
       </Panel>
       <Panel
         title="Ausgestellte Zertifikate"
-        sub="Jedes hat eine Nummer, ein PDF und eine öffentliche Prüfseite."
+        sub="Jedes hat eine Number, ein PDF und eine öffentliche Prüfseite."
         tour="cert-issued"
         actions={
           <button className="btn secondary" onClick={() => setIssuing(true)}>

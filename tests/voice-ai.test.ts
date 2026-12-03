@@ -177,7 +177,7 @@ describe('KI-Telefonagent', () => {
     expect(s.calendars.map((c: any) => c.id)).toContain(calendarId);
     expect((await t.api.put('/api/voice-ai/settings', { calendar_ids: ['nope'] })).status).toBe(400);
     expect((await t.api.put('/api/voice-ai/settings', { voice: 'Alice' })).status).toBe(400);
-    expect((await t.api.put('/api/voice-ai/settings', { transfer_number: TWILIO_NUMBER })).data.error).toContain('Twilio-Nummer');
+    expect((await t.api.put('/api/voice-ai/settings', { transfer_number: TWILIO_NUMBER })).data.error).toContain('Twilio-Number');
     const r = await t.api.put('/api/voice-ai/settings', { mode: 'always', persona: 'Ruhig und freundlich.', instructions: 'Termine für Erstgespräche vergeben.', calendar_ids: [calendarId], voice: 'Google.de-DE-Neural2-F' });
     expect(r.status).toBe(200);
     expect(r.data.settings).toMatchObject({ mode: 'always', calendar_ids: [calendarId], voice: 'Google.de-DE-Neural2-F' });
@@ -214,7 +214,7 @@ describe('KI-Telefonagent', () => {
     expect(prompt).toContain('<freie_termine>');
     expect(prompt).toContain(`calendar_id: ${calendarId}`);
     expect(prompt).toContain('Anrufer: Ich hätte gern einen Termin für ein Erstgespräch.');
-    expect(prompt).toContain('Anrufer-Nummer: +4917011111');
+    expect(prompt).toContain('Anrufer-Number: +4917011111');
     expect(prompt).toContain('Termine für Erstgespräche vergeben.');
     expect(prompt).toContain('"book_appointment"');
     expect(prompt).toContain('"transfer"');

@@ -205,7 +205,7 @@ export const voiceAiModule: Module = {
       const call = getCall(ses.call_id);
       const cfg = telephonyConfig(app, loc.id);
       db.run(`UPDATE calls SET answered = 0, answered_at = NULL, status = 'ringing', reason = 'ai_error', updated_at = ? WHERE id = ?`, now(), ses.call_id);
-      const line = `Entschuldigung, ich habe gerade eine technische Störung. ${cfg.s.voicemail ? 'Bitte hinterlassen Sie nach dem Signalton Ihren Namen, Ihre Nummer und Ihr Anliegen – wir rufen zurück.' : 'Bitte rufen Sie später noch einmal an.'}`;
+      const line = `Entschuldigung, ich habe gerade eine technische Störung. ${cfg.s.voicemail ? 'Bitte hinterlassen Sie nach dem Signalton Ihren Namen, Ihre Number und Ihr Anliegen – wir rufen zurück.' : 'Bitte rufen Sie später noch einmal an.'}`;
       say(ses, 'agent', line);
       if (!cfg.s.voicemail) {
         if (call) finalizeCall(app, getCall(ses.call_id)!, 'missed', { reason: 'ai_error' });
@@ -232,7 +232,7 @@ export const voiceAiModule: Module = {
     const callBlock = (ses: Session, s: VoiceAiSettings, tools: VoiceAction[]) => {
       const done = ses.actions.filter((a) => a.ok && DONE_TYPES.includes(a.type)).map((a) => a.detail);
       const lines = [
-        `Anrufer-Nummer: ${callerPhone(ses) || 'unterdrückt'}`,
+        `Anrufer-Number: ${callerPhone(ses) || 'unterdrückt'}`,
         `Angenommen, weil: ${STAGE_TEXT[ses.stage] ?? STAGE_TEXT.unanswered}`,
         `Gesprächsrunde ${ses.turns} von höchstens ${s.max_turns}`,
         done.length ? `Schon erledigt: ${done.join('; ')}` : '',
@@ -740,7 +740,7 @@ export const voiceAiModule: Module = {
         next && `Nächster Schritt: ${next}`,
         appt && `Termin: ${formatInTz(appt.start_at, appt.timezone)} (${appt.title})`,
         ses.message && `Nachricht: ${ses.message}`,
-        `Anrufer: ${callerPhone(ses) || 'Nummer unterdrückt'}`,
+        `Anrufer: ${callerPhone(ses) || 'Number unterdrückt'}`,
         `Verlauf: ${app.baseUrl()}/app/calls`,
       ]
         .filter(Boolean)
@@ -804,7 +804,7 @@ export const voiceAiModule: Module = {
         if (next.stage_id && !p.stages.some((st: any) => st.id === next.stage_id)) throw bad('Stufe nicht gefunden');
       } else next.stage_id = '';
       const cfg = telephonyConfig(app, ctx.locationId);
-      if (next.transfer_number && cfg.numbers.includes(next.transfer_number)) throw bad('Die Weiterleitung darf nicht auf die Twilio-Nummer selbst zeigen');
+      if (next.transfer_number && cfg.numbers.includes(next.transfer_number)) throw bad('Die Weiterleitung darf nicht auf die Twilio-Number selbst zeigen');
       db.run(
         'INSERT INTO voice_ai_settings (location_id, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(location_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at',
         ctx.locationId,

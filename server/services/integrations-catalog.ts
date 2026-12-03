@@ -62,7 +62,7 @@ export const CATALOG: CatalogEntry[] = [
     scope: 'location',
     setup: { location: 'settings/telephony' },
     description: 'SMS, Telefonie, Browser-Telefon und KI-Telefonagent.',
-    credentials: 'Account SID, Auth Token und Nummer unter Einstellungen → Telefonie (SMS unter E-Mail & SMS).',
+    credentials: 'Account SID, Auth Token und Number unter Einstellungen → Telefonie (SMS unter E-Mail & SMS).',
     docs: 'docs/self-hosting.md#telephony-twilio',
     en: {
       description: 'SMS, telephony, browser phone, and AI voice agent.',

@@ -37,7 +37,7 @@ export const ROUTE_LABEL: Record<RouteKind, string> = {
   group: 'Ruf-Gruppe oder Warteschlange',
   ai: 'KI-Telefonagent',
   voicemail: 'Direkt auf die Voicemail',
-  forward: 'An eine feste Nummer',
+  forward: 'An eine feste Number',
   user: 'An eine Person (Browser-Telefon)',
 };
 export const KINDS = ['main', 'tracking', 'pool'] as const;
@@ -167,12 +167,12 @@ export const telephonyNumbersModule: Module = {
 
     router.patch('/api/telephony/registry/:id', 'location', (ctx) => {
       const r = rowOf(ctx.locationId, ctx.params.id);
-      if (!r || r.status !== 'active') throw notFound('Nummer nicht gefunden');
+      if (!r || r.status !== 'active') throw notFound('Number nicht gefunden');
       const b = ctx.body ?? {};
       const patch: Record<string, unknown> = {};
       if (b.label !== undefined) patch.label = str(b.label, 'Bezeichnung', { max: 80 });
       if (b.kind !== undefined) {
-        if (!(KINDS as readonly string[]).includes(b.kind)) throw bad('Art: Hauptnummer, Tracking-Nummer oder Pool');
+        if (!(KINDS as readonly string[]).includes(b.kind)) throw bad('Art: Hauptnummer, Tracking-Number oder Pool');
         patch.kind = b.kind;
         if (b.kind !== 'pool') patch.pool_id = null;
       }
@@ -191,8 +191,8 @@ export const telephonyNumbersModule: Module = {
         if (kind === 'group' && !db.get('SELECT 1 FROM call_groups WHERE id = ? AND location_id = ?', rid, ctx.locationId)) throw bad('Ruf-Gruppe nicht gefunden');
         if (kind === 'forward') {
           rid = normalizePhone(rid);
-          if (!E164.test(rid)) throw bad('Weiterleitung: keine gültige Nummer (Format +49…)');
-          if (db.get('SELECT 1 FROM phone_numbers WHERE location_id = ? AND number = ? AND status = ?', ctx.locationId, rid, 'active')) throw bad('Die Weiterleitung darf nicht auf eine eigene Nummer zeigen');
+          if (!E164.test(rid)) throw bad('Weiterleitung: keine gültige Number (Format +49…)');
+          if (db.get('SELECT 1 FROM phone_numbers WHERE location_id = ? AND number = ? AND status = ?', ctx.locationId, rid, 'active')) throw bad('Die Weiterleitung darf nicht auf eine eigene Number zeigen');
         }
         if (kind === 'user') {
           const u = db.get<{ locations: string; role: string }>('SELECT locations, role FROM users WHERE id = ?', rid);
@@ -282,12 +282,12 @@ export const telephonyNumbersModule: Module = {
     /** Buys a number and points its webhooks here. Costs money at Twilio, hence the explicit `confirm`. */
     router.post('/api/telephony/numbers/buy', 'location', async (ctx) => {
       const b = ctx.body ?? {};
-      if (b.confirm !== true) throw bad('Bitte den Kauf bestätigen – die Nummer kostet bei Twilio eine monatliche Gebühr.');
+      if (b.confirm !== true) throw bad('Bitte den Kauf bestätigen – die Number kostet bei Twilio eine monatliche Gebühr.');
       const number = String(b.phone_number ?? '').trim();
-      if (!E164.test(number)) throw bad('Nummer ungültig (Format +49…)');
+      if (!E164.test(number)) throw bad('Number ungültig (Format +49…)');
       const cfg = needTwilio(ctx.locationId);
       const kind = (b.kind ?? 'main') as (typeof KINDS)[number];
-      if (!KINDS.includes(kind)) throw bad('Art: Hauptnummer, Tracking-Nummer oder Pool');
+      if (!KINDS.includes(kind)) throw bad('Art: Hauptnummer, Tracking-Number oder Pool');
       let poolId: string | null = null;
       if (kind === 'pool') {
         poolId = str(b.pool_id, 'Pool', { required: true, max: 40 });
@@ -298,7 +298,7 @@ export const telephonyNumbersModule: Module = {
       if (addressSid && !ADDRESS_SID.test(addressSid)) throw bad('Adress-SID ungültig (beginnt mit AD)');
       if (bundleSid && !BUNDLE_SID.test(bundleSid)) throw bad('Bundle-SID ungültig (beginnt mit BU)');
       const existing = rowOf2(ctx.locationId, number);
-      if (existing?.status === 'active') throw new HttpError(409, 'Diese Nummer gehört schon zu diesem Sub-Account');
+      if (existing?.status === 'active') throw new HttpError(409, 'Diese Number gehört schon zu diesem Sub-Account');
       const loc = app.location(ctx.locationId)!;
       const label = str(b.label, 'Bezeichnung', { max: 80 }) || `${loc.name} ${number}`.slice(0, 80);
       const params: [string, string][] = [
@@ -321,7 +321,7 @@ export const telephonyNumbersModule: Module = {
         throw e;
       }
       const sid = String(j.sid ?? '');
-      if (!NUMBER_SID.test(sid)) throw new HttpError(502, 'Twilio hat die Nummer nicht eingerichtet');
+      if (!NUMBER_SID.test(sid)) throw new HttpError(502, 'Twilio hat die Number nicht eingerichtet');
       const bought = E164.test(String(j.phone_number ?? '')) ? String(j.phone_number) : number;
       const row = {
         id: existing?.id ?? id(),
@@ -356,10 +356,10 @@ export const telephonyNumbersModule: Module = {
 
     /** Gives the number back to Twilio (it stops costing money and can ring nowhere). */
     router.post('/api/telephony/numbers/:id/release', 'location', async (ctx) => {
-      if (ctx.body?.confirm !== true) throw bad('Bitte bestätigen – die Nummer geht an Twilio zurück und lässt sich nicht zurückholen.');
+      if (ctx.body?.confirm !== true) throw bad('Bitte bestätigen – die Number geht an Twilio zurück und lässt sich nicht zurückholen.');
       const r = rowOf(ctx.locationId, ctx.params.id);
-      if (!r || r.status !== 'active') throw notFound('Nummer nicht gefunden');
-      if (!NUMBER_SID.test(r.sid)) throw bad('Diese Nummer wurde nicht hier gekauft – bitte in der Twilio-Konsole freigeben');
+      if (!r || r.status !== 'active') throw notFound('Number nicht gefunden');
+      if (!NUMBER_SID.test(r.sid)) throw bad('Diese Number wurde nicht hier gekauft – bitte in der Twilio-Konsole freigeben');
       const cfg = needTwilio(ctx.locationId);
       try {
         await twilioRequest(app, cfg, 'DELETE', `/IncomingPhoneNumbers/${r.sid}.json`);

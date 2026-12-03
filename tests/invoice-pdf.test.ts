@@ -75,12 +75,12 @@ describe('invoice PDF', () => {
   });
 
   it('flows long invoices over several pages and numbers them', () => {
-    const items = Array.from({ length: 60 }, (_, i) => ({ name: `Position Nummer ${i + 1}`, description: 'Eine Beschreibung, die ein wenig länger ist als nur ein Wort.', qty: 1 + (i % 3), price_cents: 1000 + i * 7, tax_rate: 19 }));
+    const items = Array.from({ length: 60 }, (_, i) => ({ name: `Position Number ${i + 1}`, description: 'Eine Beschreibung, die ein wenig länger ist als nur ein Wort.', qty: 1 + (i % 3), price_cents: 1000 + i * 7, tax_rate: 19 }));
     const pdf = invoicePdf(doc({ items }));
     const n = pageCount(pdf);
     expect(n).toBeGreaterThanOrEqual(3);
     expect(text(pdf)).toContain(`Seite ${n} von ${n}`);
-    expect(text(pdf)).toContain('Position Nummer 60');
+    expect(text(pdf)).toContain('Position Number 60');
     expect(text(pdf)).toContain('Gesamtbetrag');
   });
 

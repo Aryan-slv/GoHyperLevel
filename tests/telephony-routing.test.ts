@@ -88,7 +88,7 @@ describe('number registry and purchase', () => {
     const r = await t.api.patch(`/api/telephony/registry/${reg.numbers[0].id}`, { label: 'Hauptnummer' });
     expect(r.data.label).toBe('Hauptnummer');
     expect((await t.api.patch(`/api/telephony/registry/${reg.numbers[0].id}`, { route_kind: 'ivr', route_id: 'nope' })).status).toBe(400);
-    expect((await t.api.patch(`/api/telephony/registry/${reg.numbers[0].id}`, { route_kind: 'forward', route_id: TWILIO_NUMBER })).data.error).toContain('eigene Nummer');
+    expect((await t.api.patch(`/api/telephony/registry/${reg.numbers[0].id}`, { route_kind: 'forward', route_id: TWILIO_NUMBER })).data.error).toContain('eigene Number');
     expect((await t.api.patch(`/api/telephony/registry/${reg.numbers[0].id}`, { route_kind: 'zzz' })).status).toBe(400);
   });
 
@@ -213,7 +213,7 @@ describe('telephone menu on a phone number', () => {
     const r = await t.api.put(`/api/telephony/ivr/${flowId}`, b);
     expect(r.status).toBe(400);
     expect(r.data.error).toContain('„Hauptmenü“, Taste 5: Das Ziel „weg“ gibt es nicht');
-    expect((await t.api.post('/api/telephony/ivr', { name: 'x', flow: { start: 'a', nodes: [{ id: 'a', type: 'forward', numbers: [], users: [] }] } })).data.error).toContain('mindestens eine Nummer');
+    expect((await t.api.post('/api/telephony/ivr', { name: 'x', flow: { start: 'a', nodes: [{ id: 'a', type: 'forward', numbers: [], users: [] }] } })).data.error).toContain('mindestens eine Number');
   });
 
   it('plays the menu in business hours, runs the dry run and reports the path', async () => {

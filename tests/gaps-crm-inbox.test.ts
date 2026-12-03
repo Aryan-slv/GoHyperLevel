@@ -117,7 +117,7 @@ describe('message index on an existing database', () => {
     a.app.db.raw.exec('DROP TRIGGER messages_fts_ai; DROP TRIGGER messages_fts_ad; DROP TRIGGER messages_fts_au; DROP TABLE messages_fts; DROP TABLE messages_fts_state;');
     a.app.db.raw.exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 25000)
       INSERT INTO messages (id, location_id, conversation_id, contact_id, channel, direction, subject, body, status, created_at)
-      SELECT 'old' || i, '${l}', '${conv.id}', '${conv.contact_id}', 'email', 'in', '', 'Altnachricht Nummer ' || i, 'received', '2020-01-01T00:00:00.000Z' FROM n`);
+      SELECT 'old' || i, '${l}', '${conv.id}', '${conv.contact_id}', 'email', 'in', '', 'Altnachricht Number ' || i, 'received', '2020-01-01T00:00:00.000Z' FROM n`);
     const cookie = a.api.cookie;
     await a.close().catch(() => undefined);
     const b = await startTestApp({ dataDir: dir, dbFile });

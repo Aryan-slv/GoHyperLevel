@@ -217,12 +217,12 @@ export function cleanInvoiceSettings(app: App, loc: string, b: Record<string, an
 /** Moves the counter of a range forward ("next number"): numbers already given out can never be given out again. */
 function setNextNumber(app: App, loc: string, key: RangeKey, next: unknown) {
   const n = Number(next);
-  if (!Number.isInteger(n) || n < 0 || n > 999_999_999) throw bad('Nächste Nummer: eine ganze Zahl');
+  if (!Number.isInteger(n) || n < 0 || n > 999_999_999) throw bad('Nächste Number: eine ganze Zahl');
   const cfg = rangeCfg(billingSettings(app, loc), key);
   const year = ymdInTz(new Date(), tzOf(app, loc)).slice(0, 4);
   const period = rangePeriod(cfg, year);
   const row = app.db.get<{ last: number }>('SELECT last FROM invoice_counters WHERE location_id = ? AND range = ? AND period = ?', loc, key, period);
-  if (row && n <= row.last) throw new HttpError(409, `${RANGE_LABELS[key]}: die Nummer ${n} ist schon vergeben – die nächste muss größer als ${row.last} sein (Nummern werden nie zweimal verwendet)`);
+  if (row && n <= row.last) throw new HttpError(409, `${RANGE_LABELS[key]}: die Number ${n} ist schon vergeben – die nächste muss größer als ${row.last} sein (Nummern werden nie zweimal verwendet)`);
   app.db.run(`INSERT INTO invoice_counters (location_id, range, period, last) VALUES (?, ?, ?, ?) ON CONFLICT(location_id, range, period) DO UPDATE SET last = excluded.last`, loc, key, period, n - 1);
 }
 

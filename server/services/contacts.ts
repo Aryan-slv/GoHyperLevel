@@ -246,8 +246,9 @@ export function findContacts(app: App, locationId: string, f: { tags?: string[];
   const scope = scopeClause(access, 'contacts', 'contacts');
   if (scope) (where.push(scope.sql), params.push(...scope.params));
   // Filters other modules add (e.g. attribution source): app.services.contactFilters = [(f) => ({ sql, params }) | undefined].
+  const filterCtx = { ...f, locationId };
   for (const fn of app.services.contactFilters ?? []) {
-    const x = fn(f);
+    const x = fn(filterCtx);
     if (x?.sql) (where.push(x.sql), params.push(...x.params));
   }
   // Sort orders other modules add (e.g. lead score): app.services.contactSorts = { key: (locationId) => 'ORDER BY sql' }.
@@ -259,9 +260,10 @@ export function findContacts(app: App, locationId: string, f: { tags?: string[];
   // Memoize COUNT(*) so paging/sorting on 100k–500k+ contacts doesn't recount the whole table on every request.
   const whereSql = where.join(' AND ');
   if (f.idsOnly) return { total: 0, contacts: [], ids: app.db.all<{ id: string }>(`SELECT id FROM contacts WHERE ${whereSql}`, ...params).map((r) => r.id) };
+  const memoParams = params.map((p) => (typeof p === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(p) ? p.slice(0, 18) : p));
   const total = f.noTotal
     ? 0
-    : app.db.memo(`contacts:count:${locationId}:${whereSql}:${JSON.stringify(params)}`, 30_000, () => app.db.get<{ n: number }>(`SELECT COUNT(*) n FROM contacts WHERE ${whereSql}`, ...params)!.n);
+    : app.db.memo(`contacts:count:${locationId}:${whereSql}:${JSON.stringify(memoParams)}`, 30_000, () => app.db.get<{ n: number }>(`SELECT COUNT(*) n FROM contacts WHERE ${whereSql}`, ...params)!.n);
   const rows = app.db.all<Contact>(
     `SELECT * FROM contacts WHERE ${whereSql} ORDER BY ${order} LIMIT ? OFFSET ?`,
     ...params,

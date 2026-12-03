@@ -228,7 +228,7 @@ function OrdersTab({ onChanged }: { onChanged: () => void }) {
       <div className="row shop-filter">
         <Select value={filter} onChange={setFilter} aria={t('Filter')} options={[['', t('Alle Bestellungen')], ['open', t('Zu versenden')], ['pending', t('Zahlung offen')], ['paid', t('Bezahlt')], ['refunded', t('Erstattet')], ['cancelled', t('Abgebrochen')]]} />
         <div className="grow">
-          <Input value={q} onChange={setQ} placeholder={t('Suchen: Nummer, E-Mail, Name, Sendungsnummer')} aria-label={t('Bestellungen suchen')} />
+          <Input value={q} onChange={setQ} placeholder={t('Suchen: Number, E-Mail, Name, Sendungsnummer')} aria-label={t('Bestellungen suchen')} />
         </div>
       </div>
       {list.loading && !list.data ? (

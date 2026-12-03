@@ -70,7 +70,7 @@ describe('articles and places', () => {
     expect((await t.api.post('/api/inventory/articles', { sku: 'X2', name: '' })).status).toBe(400);
     expect((await t.api.post('/api/inventory/articles', { sku: 'X3', name: 'Minus', min_stock: -1 })).status).toBe(400);
     expect((await t.api.post('/api/inventory/articles', { sku: 'bad sku!', name: 'Zeichen' })).status).toBe(400);
-    const auto = await art({ name: 'Ohne Nummer' });
+    const auto = await art({ name: 'Ohne Number' });
     expect(auto.sku).toMatch(/^A-\d{4}$/);
     expect((await t.api.patch(`/api/inventory/articles/${auto.id}`, { parent_id: auto.id })).status).toBe(400);
     expect((await t.api.patch(`/api/inventory/articles/${auto.id}`, { name: 'Umbenannt', min_stock: 2.5 })).data).toMatchObject({ name: 'Umbenannt', min_stock: 2.5 });

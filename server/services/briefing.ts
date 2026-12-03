@@ -111,7 +111,7 @@ const invoices: Collector = async ({ get, L, lang }) => {
   const sum = late.reduce((n, i) => n + Number(i.open_cents), 0) / 100;
   const top = late[0];
   const who = clip(nameOf(top) || top.company || L('dem Kunden', 'the customer'), 60);
-  const num = top.number || L('ohne Nummer', 'without number');
+  const num = top.number || L('ohne Number', 'without number');
   const amount = euro(Number(top.open_cents) / 100, lang);
   return {
     key: 'overdue_invoices',

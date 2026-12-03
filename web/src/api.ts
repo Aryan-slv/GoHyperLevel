@@ -28,8 +28,20 @@ export class ApiError extends Error {
 /** Failed calls are announced (method, path, status, error text – never bodies) for the diagnostics of bug reports. */
 const announce = (method: string, path: string, status: number, error: string) => typeof window !== 'undefined' && window.dispatchEvent(new CustomEvent('pghl:api-error', { detail: { method, path, status, error } }));
 
+let activeSignal: AbortSignal | undefined;
+export function withSignal<T>(signal: AbortSignal, fn: () => T): T {
+  const prev = activeSignal;
+  activeSignal = signal;
+  try {
+    return fn();
+  } finally {
+    activeSignal = prev;
+  }
+}
+
 async function call<T = any>(method: string, path: string, body?: unknown): Promise<T> {
   let r: Response;
+  const signal = method === 'GET' ? activeSignal : undefined;
   try {
     r = await fetch(path, {
       method,
@@ -42,9 +54,10 @@ async function call<T = any>(method: string, path: string, body?: unknown): Prom
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
       credentials: 'same-origin',
+      ...(signal ? { signal } : {}),
     });
   } catch (e) {
-    announce(method, path, 0, (e as Error).message || 'Netzwerkfehler'); // i18n-ignore (diagnostics for bug reports)
+    if ((e as Error).name !== 'AbortError') announce(method, path, 0, (e as Error).message || 'Netzwerkfehler'); // i18n-ignore (diagnostics for bug reports)
     throw e;
   }
   const type = r.headers.get('content-type') ?? '';

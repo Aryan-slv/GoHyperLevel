@@ -43,7 +43,7 @@ export const SETTINGS_KEYWORDS: Readonly<Record<string, string>> = {
   deliverability: 'SPF DKIM DMARC DNS Domain Zustellbarkeit Spam deliverability',
   channels: 'WhatsApp Facebook Instagram Messenger Meta',
   'more-channels': 'Telegram Discord Slack LinkedIn TikTok Google Business',
-  telephony: 'Telefon Anrufe Nummer Voicemail Browser-Telefon Voice phone calls',
+  telephony: 'Telefon Anrufe Number Voicemail Browser-Telefon Voice phone calls',
   billing: 'Rechnung Steuernummer USt-IdNr IBAN Bank Nummernkreis XRechnung ZUGFeRD Kleinunternehmer Zahlungsziel invoice tax',
   stripe: 'Stripe Zahlung PayPal Mollie bezahlen Checkout payments',
   reviews: 'Bewertung Google Rezension Sterne reviews',

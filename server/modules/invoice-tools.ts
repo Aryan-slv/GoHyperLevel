@@ -22,7 +22,7 @@ const TOOLS: Tool[] = [
     name: 'ghl_invoice_finalise',
     title: 'Rechnung festschreiben',
     description:
-      'Schreibt einen Rechnungsentwurf fest (GoBD): vergibt die nächste fortlaufende Nummer ohne Lücken, friert Positionen, Beträge und Kundendaten ein und speichert Momentaufnahme + SHA-256. Danach sind nur noch Hinweistext und Fälligkeit änderbar; eine Korrektur geht nur per Stornorechnung (ghl_invoice_cancel). Prüft Pflichtangaben (z. B. Reverse Charge braucht beide USt-IdNr. und den Hinweistext). Optional invoice_date (ISO).',
+      'Schreibt einen Rechnungsentwurf fest (GoBD): vergibt die nächste fortlaufende Number ohne Lücken, friert Positionen, Beträge und Kundendaten ein und speichert Momentaufnahme + SHA-256. Danach sind nur noch Hinweistext und Fälligkeit änderbar; eine Korrektur geht nur per Stornorechnung (ghl_invoice_cancel). Prüft Pflichtangaben (z. B. Reverse Charge braucht beide USt-IdNr. und den Hinweistext). Optional invoice_date (ISO).',
     inputSchema: { type: 'object', properties: { ...LOC, ...ID, invoice_date: { type: 'string', description: 'Rechnungsdatum (ISO); Standard: heute' } }, required: ['invoice_id'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     run: (call, a) => call.api('POST', path(a.invoice_id, '/finalise'), { location: a.location_id, body: a.invoice_date ? { issued_at: a.invoice_date } : {} }),
@@ -31,7 +31,7 @@ const TOOLS: Tool[] = [
     name: 'ghl_invoice_cancel',
     title: 'Rechnung stornieren (Stornorechnung)',
     description:
-      'Storniert eine festgeschriebene Rechnung: erzeugt eine Stornorechnung mit eigener Nummer, Verweis auf die Rechnung und negativen Beträgen; die Rechnung gilt als storniert, die Buchhaltung wird gegengebucht. Unwiderruflich – eine Rechnung wird nie „zurückgesetzt“. Entwürfe werden stattdessen gelöscht. Gibt es schon Gutschriften zur Rechnung, wird die Stornierung abgelehnt (sie würde mehr erstatten, als die Rechnung wert ist) – dann ghl_invoice_credit_note mit remainder=true. Optional reason (Grund, steht auf dem Beleg).',
+      'Storniert eine festgeschriebene Rechnung: erzeugt eine Stornorechnung mit eigener Number, Verweis auf die Rechnung und negativen Beträgen; die Rechnung gilt als storniert, die Buchhaltung wird gegengebucht. Unwiderruflich – eine Rechnung wird nie „zurückgesetzt“. Entwürfe werden stattdessen gelöscht. Gibt es schon Gutschriften zur Rechnung, wird die Stornierung abgelehnt (sie würde mehr erstatten, als die Rechnung wert ist) – dann ghl_invoice_credit_note mit remainder=true. Optional reason (Grund, steht auf dem Beleg).',
     inputSchema: { type: 'object', properties: { ...LOC, ...ID, reason: { type: 'string', description: 'Grund der Stornierung (max. 300 Zeichen)' } }, required: ['invoice_id'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
     run: (call, a) => call.api('POST', path(a.invoice_id, '/storno'), { location: a.location_id, body: { reason: a.reason } }),
@@ -40,7 +40,7 @@ const TOOLS: Tool[] = [
     name: 'ghl_invoice_credit_note',
     title: 'Gutschrift / Rechnungskorrektur erstellen',
     description:
-      'Erstellt eine Teil-Gutschrift (Rechnungskorrektur) zu einer festgeschriebenen Rechnung. items positiv angeben (Menge × Preis netto, gutzuschreibender Betrag) – gespeichert wird negativ, mit Verweis auf die Rechnung. Standard: Entwurf; mit finalise=true gleich festschreiben (Nummer, Buchung). Die Summe aller Gutschriften darf die Rechnung nicht übersteigen. remainder=true statt items: „Restbetrag gutschreiben“ – je Steuersatz das, was noch nicht gutgeschrieben ist (so wird der Rest einer Rechnung mit Gutschriften aufgehoben; eine Stornorechnung ist dann nicht mehr möglich).',
+      'Erstellt eine Teil-Gutschrift (Rechnungskorrektur) zu einer festgeschriebenen Rechnung. items positiv angeben (Menge × Preis netto, gutzuschreibender Betrag) – gespeichert wird negativ, mit Verweis auf die Rechnung. Standard: Entwurf; mit finalise=true gleich festschreiben (Number, Buchung). Die Summe aller Gutschriften darf die Rechnung nicht übersteigen. remainder=true statt items: „Restbetrag gutschreiben“ – je Steuersatz das, was noch nicht gutgeschrieben ist (so wird der Rest einer Rechnung mit Gutschriften aufgehoben; eine Stornorechnung ist dann nicht mehr möglich).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -84,7 +84,7 @@ const TOOLS: Tool[] = [
   {
     name: 'ghl_quote_to_invoice',
     title: 'Angebot in Rechnung umwandeln',
-    description: 'Macht aus einem versendeten oder angenommenen Angebot einen Rechnungsentwurf mit Verweis auf das Angebot (Positionen, Kunde, Hinweise werden übernommen). inv_type: standard, partial (Abschlagsrechnung) oder final (Schlussrechnung). Der Entwurf hat noch keine Nummer – ghl_invoice_finalise schreibt ihn fest.',
+    description: 'Macht aus einem versendeten oder angenommenen Angebot einen Rechnungsentwurf mit Verweis auf das Angebot (Positionen, Kunde, Hinweise werden übernommen). inv_type: standard, partial (Abschlagsrechnung) oder final (Schlussrechnung). Der Entwurf hat noch keine Number – ghl_invoice_finalise schreibt ihn fest.',
     inputSchema: { type: 'object', properties: { ...LOC, quote_id: { type: 'string' }, inv_type: { type: 'string', enum: ['standard', 'partial', 'final'] } }, required: ['quote_id'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     run: (call, a) => call.api('POST', path(a.quote_id, '/convert'), { location: a.location_id, body: { inv_type: a.inv_type } }),

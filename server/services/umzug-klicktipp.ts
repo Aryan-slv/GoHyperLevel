@@ -172,7 +172,7 @@ async function describe(h: VendorHttp, parts: PartKey[]) {
     }
     const typeOf = new Map<string, FieldType>(STD_LABEL.map(([k, , t]) => [k, t]));
     for (const [k, label] of labels) fields.push({ ref: `f:${k}`, label, type: typeOf.get(k) ?? (DATE_NAME.test(label) ? 'date' : 'text'), std: STD_FIELD[k], group: STD_FIELD[k] ? 'standard' : 'custom' });
-    fields.push({ ref: 'sms', label: 'SMS-Nummer', type: 'phone', group: 'custom' });
+    fields.push({ ref: 'sms', label: 'SMS-Number', type: 'phone', group: 'custom' });
     warnings.push('KlickTipp nennt über die Schnittstelle nur aktive Kontakte: wer sich abgemeldet hat, fehlt in dieser Liste – diese Personen kommen über den CSV-Export (Spalte „Status“) dazu. Dezimalfelder liefert KlickTipp als ganze Zahl mal 100.');
   }
   return { counts, fields, warnings };

@@ -1,6 +1,7 @@
 import { Children, Fragment, createContext, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import { serverText, useT } from './i18n';
 import { LearnLink } from './tour/learn';
+import { withSignal } from './api';
 
 // --- router --------------------------------------------------------------------
 export const BASE = '/app';
@@ -59,19 +60,36 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   const [loading, setLoading] = useState(true);
   const fnRef = useRef(fn);
   fnRef.current = fn;
-  const reload = useCallback(async () => {
+  const abortRef = useRef<AbortController | null>(null);
+  const run = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
     try {
-      setData(await fnRef.current());
+      const p = signal ? withSignal(signal, () => fnRef.current()) : fnRef.current();
+      const res = await p;
+      if (signal?.aborted) return;
+      setData(res);
       setError('');
     } catch (e) {
+      if (signal?.aborted || (e as Error).name === 'AbortError') return;
       setError(serverText((e as Error).message));
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, []);
+  const reload = useCallback(async () => {
+    abortRef.current?.abort();
+    const ac = new AbortController();
+    abortRef.current = ac;
+    await run(ac.signal);
+  }, [run]);
   useEffect(() => {
-    void reload();
+    abortRef.current?.abort();
+    const ac = new AbortController();
+    abortRef.current = ac;
+    void run(ac.signal);
+    return () => {
+      ac.abort();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
   return { data, error, loading, reload, setData };

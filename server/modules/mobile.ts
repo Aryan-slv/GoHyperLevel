@@ -470,7 +470,7 @@ export const mobileModule: Module = {
     });
     app.events.on('call.missed', (e) => {
       const c = contactOf(e.locationId, e.data.contactId);
-      feed({ locationId: e.locationId, type: 'call_missed', area: 'calls', title: `Verpasster Anruf: ${who(c, e.data.from || 'Nummer unterdrückt')}`, body: e.data.from ? `von ${e.data.from}` : '', link: '/app/calls', ref: `call_missed:${e.data.callId}` });
+      feed({ locationId: e.locationId, type: 'call_missed', area: 'calls', title: `Verpasster Anruf: ${who(c, e.data.from || 'Number unterdrückt')}`, body: e.data.from ? `von ${e.data.from}` : '', link: '/app/calls', ref: `call_missed:${e.data.callId}` });
     });
     app.events.on('contact.created', (e) => {
       const c = e.data.contact ?? contactOf(e.locationId, e.data.contactId);

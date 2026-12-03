@@ -116,7 +116,7 @@ describe('building a sequence', () => {
 
 describe('sending', () => {
   it('first mail inside the business hours, the second as an answer in the same thread, then a call task', async () => {
-    const sid = await sequence([mail({ subject: 'Kennenlernen mit {{contact.first_name}}' }), mail({ delay_days: 2, reply_in_thread: true, subject: '', body: 'Kurz nachgefasst.' }), { type: 'call', title: 'Anrufen: {{contact.first_name}}', delay_days: 1, wait: false, note: 'Nummer prüfen' }]);
+    const sid = await sequence([mail({ subject: 'Kennenlernen mit {{contact.first_name}}' }), mail({ delay_days: 2, reply_in_thread: true, subject: '', body: 'Kurz nachgefasst.' }), { type: 'call', title: 'Anrufen: {{contact.first_name}}', delay_days: 1, wait: false, note: 'Number prüfen' }]);
     const cid = await contact({ first_name: 'Greta', email: 'greta@kunde.example' });
     expect((await enroll(sid, [cid])).data.enrolled).toBe(1);
     const e0 = enrollment(sid, cid);
@@ -156,7 +156,7 @@ describe('sending', () => {
     expect(await runDue(day4)).toMatchObject({ tasks: 1 });
     const task = t.app.db.get(`SELECT * FROM tasks WHERE contact_id = ? AND title LIKE 'Anrufen:%'`, cid) as any;
     expect(task).toMatchObject({ title: 'Anrufen: Anrufen: Greta', assigned_to: adminId, done: 0 });
-    expect(task.description).toBe('Nummer prüfen');
+    expect(task.description).toBe('Number prüfen');
     expect(enrollment(sid, cid)).toMatchObject({ status: 'finished', finished_at: expect.any(String) });
     expect(events(sid).map((x) => x.kind)).toEqual(['enrolled', 'sent', 'sent', 'task', 'finished']);
     const acts = (await t.api.get(`/api/contacts/${cid}`)).data;

@@ -476,7 +476,7 @@ export function CampaignEditor({ id }: { id: string }) {
             {data.parent_id && <p className="muted small">{t('Empfänger: alle, die die erste Kampagne bekommen und nicht geöffnet haben (bei Versand ermittelt).')}</p>}
             {aud && (
               <p>
-                <strong>{aud.reachable}</strong> {t('erreichbar')} <span className="muted">{t(email ? 'von {total} (ohne DND / fehlende E-Mail)' : 'von {total} (ohne DND / fehlende Nummer)', { total: aud.total })}</span>
+                <strong>{aud.reachable}</strong> {t('erreichbar')} <span className="muted">{t(email ? 'von {total} (ohne DND / fehlende E-Mail)' : 'von {total} (ohne DND / fehlende Number)', { total: aud.total })}</span>
                 {aud.no_consent > 0 && (
                   <span className="muted" data-tour="campaign-no-consent">
                     {' '}

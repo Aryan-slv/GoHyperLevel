@@ -36,7 +36,7 @@ import type { Tool } from './mcp.js';
  */
 
 export const DEFAULT_GREETING =
-  'Hallo, Sie haben {{location.name}} erreicht. Gerade ist leider niemand erreichbar. Bitte hinterlassen Sie nach dem Signalton Ihren Namen und Ihre Nummer – wir rufen zurück.';
+  'Hallo, Sie haben {{location.name}} erreicht. Gerade ist leider niemand erreichbar. Bitte hinterlassen Sie nach dem Signalton Ihren Namen und Ihre Number – wir rufen zurück.';
 
 export interface TelephonySettings {
   account_sid: string;
@@ -129,8 +129,8 @@ export function telephonyConfig(app: App, locationId: string): Config {
   const missing = [
     !accountSid && 'Account SID',
     !token && 'Auth Token',
-    !numbers.length && 'Twilio-Nummer',
-    !forward.length && 'Weiterleitungsnummer (dein Handy)',
+    !numbers.length && 'Twilio-Number',
+    !forward.length && 'Forwarding Number (your mobile phone)',
   ].filter(Boolean) as string[];
   return { s, accountSid, token, numbers, forward, ownToken: !!row?.auth_token, smsFallback, ready: !missing.length, missing };
 }
@@ -138,7 +138,7 @@ export function telephonyConfig(app: App, locationId: string): Config {
 const phoneList = (v: unknown, field: string): string[] => {
   const raw = Array.isArray(v) ? v : String(v ?? '').split(/[,;\n]/);
   const list = uniq(raw.map((x) => normalizePhone(String(x))).filter(Boolean));
-  for (const n of list) if (!E164.test(n)) throw bad(`${field}: ${n} ist keine gültige Nummer (Format +49…)`);
+  for (const n of list) if (!E164.test(n)) throw bad(`${field}: ${n} ist keine gültige Number (Format +49…)`);
   return list.slice(0, 10);
 };
 const hm = (v: unknown, fallback: string) => {
@@ -154,7 +154,7 @@ function cleanSettings(b: any, cur: TelephonySettings): TelephonySettings {
     if (v && !ACCOUNT_SID.test(v)) throw bad('Account SID: beginnt mit AC und hat 34 Zeichen');
     s.account_sid = v;
   }
-  if (b.numbers !== undefined) s.numbers = phoneList(b.numbers, 'Twilio-Nummer');
+  if (b.numbers !== undefined) s.numbers = phoneList(b.numbers, 'Twilio-Number');
   if (b.forward_to !== undefined) s.forward_to = phoneList(b.forward_to, 'Weiterleitung');
   if (b.ring_timeout !== undefined) s.ring_timeout = clamp(b.ring_timeout, 5, 60, 20);
   if (b.hours_mode !== undefined) {
@@ -185,7 +185,7 @@ type CallRow = Record<string, any>;
 
 function describe(c: CallRow, who: string): { subject: string; body: string } {
   const inbound = c.direction === 'in';
-  const party = inbound ? `von ${c.from_number || 'unbekannter Nummer'}` : `an ${who || c.to_number}`;
+  const party = inbound ? `von ${c.from_number || 'unbekannter Number'}` : `an ${who || c.to_number}`;
   switch (c.status) {
     case 'missed':
       return { subject: 'Verpasster Anruf', body: `Verpasster Anruf ${party}${c.reason === 'closed' ? ' (außerhalb der Geschäftszeiten)' : ''}` };
@@ -281,7 +281,7 @@ export function finalizeCall(app: App, call: CallRow, status: string, patch: { d
     if (c.contact_id) logActivity(app, c.location_id, c.contact_id, 'call.missed', `Verpasster Anruf${c.reason === 'closed' ? ' (außerhalb der Geschäftszeiten)' : ''}`);
     app.events.emit(c.location_id, 'call.missed', eventData(c));
     const cfg = telephonyConfig(app, c.location_id);
-    if (cfg.s.notify_missed && c.status === 'missed') void notifyTeam(app, c.location_id, `Verpasster Anruf: ${who}`, `${who} (${c.from_number || 'Nummer unterdrückt'}) hat angerufen.\n\n${app.baseUrl()}/app/calls`);
+    if (cfg.s.notify_missed && c.status === 'missed') void notifyTeam(app, c.location_id, `Verpasster Anruf: ${who}`, `${who} (${c.from_number || 'Number unterdrückt'}) hat angerufen.\n\n${app.baseUrl()}/app/calls`);
   } else if (c.answered) {
     if (c.contact_id) logActivity(app, c.location_id, c.contact_id, 'call.completed', `${c.direction === 'in' ? 'Eingehender' : 'Ausgehender'} Anruf (${mmss(c.duration)})`);
     app.events.emit(c.location_id, 'call.completed', eventData(c));
@@ -331,7 +331,7 @@ function storeRecording(app: App, cfg: Config, call: CallRow, p: Record<string, 
   if (v.contact_id) logActivity(app, v.location_id, v.contact_id, 'call.voicemail', `Voicemail erhalten (${mmss(v.recording_duration)})`);
   app.events.emit(v.location_id, 'call.voicemail', eventData(v));
   app.events.emit(v.location_id, 'call.recorded', { contactId: v.contact_id ?? undefined, callId: v.id, voicemail: true, direction: v.direction, duration: v.recording_duration ?? 0, channels: 1 });
-  if (cfg.s.notify_voicemail) void notifyTeam(app, v.location_id, `Neue Voicemail${v.voicemail_box ? ` (${v.voicemail_box})` : ''}: ${who}`, `${who} (${v.from_number || 'Nummer unterdrückt'}) hat eine Voicemail hinterlassen (${mmss(v.recording_duration)}).\n\nAnhören: ${app.baseUrl()}/app/calls`);
+  if (cfg.s.notify_voicemail) void notifyTeam(app, v.location_id, `Neue Voicemail${v.voicemail_box ? ` (${v.voicemail_box})` : ''}: ${who}`, `${who} (${v.from_number || 'Number unterdrückt'}) hat eine Voicemail hinterlassen (${mmss(v.recording_duration)}).\n\nAnhören: ${app.baseUrl()}/app/calls`);
 }
 
 function callOut(c: CallRow) {
@@ -578,7 +578,7 @@ export const telephonyModule: Module = {
       const cur = telephonyConfig(app, ctx.locationId);
       const s = cleanSettings(b, cur.s);
       const numbers = s.numbers.length ? s.numbers : cur.numbers;
-      if (s.forward_to.some((n) => numbers.includes(n))) throw bad('Die Weiterleitung darf nicht auf die Twilio-Nummer selbst zeigen');
+      if (s.forward_to.some((n) => numbers.includes(n))) throw bad('Die Weiterleitung darf nicht auf die Twilio-Number selbst zeigen');
       let token: string | null | undefined;
       if (b.auth_token === null) token = null;
       else if (typeof b.auth_token === 'string' && b.auth_token && b.auth_token !== MASK) {
@@ -603,7 +603,7 @@ export const telephonyModule: Module = {
       }));
     });
     router.post('/api/telephony/numbers/:sid/connect', 'location', async (ctx) => {
-      if (!NUMBER_SID.test(ctx.params.sid)) throw bad('Nummer unbekannt');
+      if (!NUMBER_SID.test(ctx.params.sid)) throw bad('Number unbekannt');
       const cfg = telephonyConfig(app, ctx.locationId);
       const j = await twilioApi(cfg, 'POST', `/IncomingPhoneNumbers/${ctx.params.sid}.json`, [
         ['VoiceUrl', hook('voice', ctx.locationId)],
@@ -612,7 +612,7 @@ export const telephonyModule: Module = {
         ['StatusCallbackMethod', 'POST'],
       ]);
       if (E164.test(j.phone_number ?? '') && !cfg.s.numbers.includes(j.phone_number)) {
-        if (cfg.s.forward_to.includes(j.phone_number)) throw bad('Diese Nummer ist als Weiterleitung eingetragen');
+        if (cfg.s.forward_to.includes(j.phone_number)) throw bad('Diese Number ist als Weiterleitung eingetragen');
         saveSettings(ctx.locationId, { ...cfg.s, numbers: [...cfg.s.numbers, j.phone_number] });
       }
       return { ok: true, phone_number: j.phone_number, settings: settingsOut(ctx.locationId) };
@@ -686,7 +686,7 @@ export const telephonyModule: Module = {
       if (!contact) throw notFound('Kontakt nicht gefunden');
       const to = normalizePhone(contact.phone);
       if (!E164.test(to)) throw bad('Kontakt hat keine gültige Telefonnummer');
-      if (isOwnNumber(app, ctx.locationId, to)) throw bad('Das ist eine eigene Nummer');
+      if (isOwnNumber(app, ctx.locationId, to)) throw bad('Das ist eine eigene Number');
       const record = ctx.body.record !== undefined ? !!ctx.body.record : cfg.s.record_outbound;
       // A call the power dialer places: its rules (Nicht stören, consent, calling hours) are checked again here, on the server.
       let dialerItem: string | null = null;

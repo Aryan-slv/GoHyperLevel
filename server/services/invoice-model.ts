@@ -231,7 +231,7 @@ export function cleanRange(input: any, base: RangeCfg): RangeCfg {
     if (!Number.isInteger(n) || n < 0 || n > 999_999_999) throw new Error('Startnummer: eine ganze Zahl von 0 bis 999 999 999');
     out.start = n;
   }
-  if (out.year_reset && !out.with_year) throw new Error('„Jedes Jahr neu beginnen“ geht nur mit Jahreszahl in der Nummer – sonst würden Nummern doppelt vergeben');
+  if (out.year_reset && !out.with_year) throw new Error('„Jedes Jahr neu beginnen“ geht nur mit Jahreszahl in der Number – sonst würden Nummern doppelt vergeben');
   return out;
 }
 

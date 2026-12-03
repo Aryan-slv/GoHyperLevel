@@ -107,7 +107,7 @@ describe('reply suggestions and summaries', () => {
     const urls = (await t.api.get('/api/settings/inbound')).data;
     const u = new URL(urls.email);
     for (let i = 1; i <= 24; i++) {
-      const body = i === 24 ? 'Hier mein Zugang, Passwort: hunter2 – und Key sk-ant-api03-leakedleakedleaked. Habt ihr nächste Woche Zeit?' : `Frage Nummer ${i}`;
+      const body = i === 24 ? 'Hier mein Zugang, Passwort: hunter2 – und Key sk-ant-api03-leakedleakedleaked. Habt ihr nächste Woche Zeit?' : `Frage Number ${i}`;
       await t.api.raw(u.pathname + u.search, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ from: 'Anna <anna@kunde.de>', subject: 'Website', text: body }) });
     }
     await flush();
@@ -130,15 +130,15 @@ describe('reply suggestions and summaries', () => {
     expect(system).toContain('Wie lange dauert ein Projekt?');
     expect((await t.api.get('/api/ai/settings')).data.sources).toEqual({ profile: true, faq_count: 1 });
     // The volatile part (time, conversation) stays out of the cached system prompt.
-    expect(system).not.toContain('Frage Nummer');
+    expect(system).not.toContain('Frage Number');
     expect(system).not.toMatch(/Jetzt: /);
     const user = req.body.messages[0].content as string;
     expect(user).toContain('Vorname: Anna');
     expect(user).toContain('Tags: lead');
     expect(user).toContain('Feld budget: 5000');
     expect(user).not.toContain('streng-geheim');
-    expect(user).not.toContain('Frage Nummer 4\n');
-    expect(user).toContain('Frage Nummer 5');
+    expect(user).not.toContain('Frage Number 4\n');
+    expect(user).toContain('Frage Number 5');
     expect(user).toContain('Habt ihr nächste Woche Zeit?');
     expect(user).not.toContain('hunter2');
     expect(user).not.toContain('sk-ant-api03-leaked');

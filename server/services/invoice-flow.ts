@@ -270,7 +270,7 @@ export function allocateNumber(app: App, loc: string, range: RangeKey, issuedAt:
     const number = formatNumber(cfg, row!.last, year);
     if (!app.db.get('SELECT 1 AS x FROM invoices WHERE location_id = ? AND number = ?', loc, number)) return number;
   }
-  throw new HttpError(409, 'Keine freie Nummer gefunden – bitte den Nummernkreis prüfen (Einstellungen → Rechnungen)');
+  throw new HttpError(409, 'Keine freie Number gefunden – bitte den Nummernkreis prüfen (Einstellungen → Rechnungen)');
 }
 
 export const rangeOf = (inv: Pick<Inv, 'kind' | 'credit_type'>): RangeKey => (inv.kind === 'estimate' ? 'estimate' : inv.kind === 'credit_note' ? (inv.credit_type === 'storno' ? 'storno' : 'credit') : 'invoice');
@@ -806,7 +806,7 @@ export function verifyInvoice(app: App, loc: string, invoiceId: string): VerifyR
   }
   const hash = snapshotHash(s);
   add('SHA-256 der Momentaufnahme', hash === inv.doc_hash, hash === inv.doc_hash ? hash : 'Die Prüfsumme stimmt nicht mit der gespeicherten überein');
-  add('Nummer', s.number === inv.number, s.number === inv.number ? inv.number : `Momentaufnahme ${s.number}, Rechnung ${inv.number}`);
+  add('Number', s.number === inv.number, s.number === inv.number ? inv.number : `Momentaufnahme ${s.number}, Rechnung ${inv.number}`);
   add('Positionen', JSON.stringify(s.items) === JSON.stringify(inv.items));
   add('Beträge', s.totals.total_cents === inv.total_cents && s.totals.tax_cents === inv.tax_cents && s.totals.subtotal_cents === inv.subtotal_cents, `${centsToMoney(inv.total_cents, inv.currency)}`);
   add('Rechnungsdatum', s.issued_at === inv.issued_at);

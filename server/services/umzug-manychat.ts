@@ -104,7 +104,7 @@ export const MANYCHAT: SourceDef = {
   tagline: 'Kontakte aus der Export-Datei mit Kanälen, Tags und Feldern – dazu Tags und die Flow-Liste über die Schnittstelle',
   credentials: [{ key: 'api_token', label: 'API-Schlüssel', secret: true, placeholder: '123456789:abcdef…', hint: 'ManyChat → Einstellungen → „API“ → „Generate Your API Key“ (Pro-Tarif)' }],
   howto: [
-    'In ManyChat links unten auf „Settings“ → „API“ → „Generate Your API Key“ (die Schnittstelle gehört zum Pro-Tarif). Den Schlüssel – er beginnt mit der Seiten-Nummer, einem Doppelpunkt und dem Token – hier einfügen.',
+    'In ManyChat links unten auf „Settings“ → „API“ → „Generate Your API Key“ (die Schnittstelle gehört zum Pro-Tarif). Den Schlüssel – er beginnt mit der Seiten-Number, einem Doppelpunkt und dem Token – hier einfügen.',
     'Die Schnittstelle kann Kontakte nicht auflisten. Exportiere sie deshalb in ManyChat als Datei (Contacts → „Export“ bzw. im Bulk-Menü) und lade die Datei bei „Export-Datei hochladen“ hoch: Namen, E-Mail, Telefon, Tags, eigene Felder und die Opt-in-Spalten kommen mit.',
     'Mit dem Schlüssel legt HyperLevel die Tags an und schreibt eine Referenzliste deiner Flows ins Wiki. Gelesen wird nur – in ManyChat ändert sich nichts.',
   ],

@@ -184,10 +184,10 @@ export function cleanFlow(raw: unknown, refs: FlowRefs): IvrFlow {
       }
       case 'forward': {
         const numbers = (Array.isArray(n.numbers) ? n.numbers : []).map((x: unknown) => normalizePhone(str(x, 30))).filter(Boolean);
-        for (const num of numbers) if (!E164.test(num)) throw bad(`${where}: ${num} ist keine gültige Nummer (Format +49…)`);
+        for (const num of numbers) if (!E164.test(num)) throw bad(`${where}: ${num} ist keine gültige Number (Format +49…)`);
         const users = [...new Set((Array.isArray(n.users) ? n.users : []).map((x: unknown) => str(x, 64)).filter(Boolean))] as string[];
         for (const u of users) if (!refs.users.has(u)) throw bad(`${where}: Die Person gibt es in diesem Sub-Account nicht`);
-        if (!numbers.length && !users.length) throw bad(`${where}: Bitte mindestens eine Nummer oder Person eintragen`);
+        if (!numbers.length && !users.length) throw bad(`${where}: Bitte mindestens eine Number oder Person eintragen`);
         nodes[id] = { ...base, type, say: str(n.say, 500), numbers: numbers.slice(0, 10), users: users.slice(0, 10), timeout: clampInt(n.timeout, 5, 60, 20), on_fail: target(n.on_fail, `${where}, niemand erreichbar`) };
         break;
       }

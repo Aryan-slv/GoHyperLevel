@@ -104,7 +104,7 @@ function PaperDialog({ onClose, onSaved }: { onClose: () => void; onSaved: (id: 
               <Select value={f.kind} onChange={set('kind')} options={[['RCUR', t('Wiederkehrende Zahlungen')], ['OOFF', t('Eine einmalige Zahlung')]]} />
             </Field>
           </div>
-          <Field label={t('Mandatsreferenz (optional)')} hint={t('Leer lassen: HyperLevel vergibt die nächste Nummer. Die Referenz auf dem Papier-Mandat muss genau so lauten.')}>
+          <Field label={t('Mandatsreferenz (optional)')} hint={t('Leer lassen: HyperLevel vergibt die nächste Number. Die Referenz auf dem Papier-Mandat muss genau so lauten.')}>
             <Input value={f.reference} onChange={set('reference')} maxLength={35} spellCheck={false} />
           </Field>
           <Fold title={t('Anschrift des Kontoinhabers (außerhalb des EWR Pflicht)')}>

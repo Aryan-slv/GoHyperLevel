@@ -59,7 +59,7 @@ describe('telephone menu: flow definition', () => {
     expect(() => cleanFlow(a, refs)).toThrow(/Audiodatei/);
     const n = flow();
     n.nodes[2].numbers = ['123'];
-    expect(() => cleanFlow(n, refs)).toThrow(/keine gültige Nummer/);
+    expect(() => cleanFlow(n, refs)).toThrow(/keine gültige Number/);
     const dup = flow();
     dup.nodes[5].id = 'vm';
     expect(() => cleanFlow(dup, refs)).toThrow(/doppelt/);
@@ -256,7 +256,7 @@ describe('ring groups: who rings next', () => {
     expect(ok.members.map((m) => `${m.type}:${m.id}:${m.name}`)).toEqual(['user:u1:Anna', 'number:+4915111111111:Chris']);
     expect(() => cleanGroup({ name: 'x', members: [] }, defaultGroup(), r)).toThrow(/mindestens ein Mitglied/);
     expect(() => cleanGroup({ name: 'x', members: [{ type: 'user', id: 'fremd' }] }, defaultGroup(), r)).toThrow(/Person gibt es/);
-    expect(() => cleanGroup({ name: 'x', members: [{ type: 'number', id: '123' }] }, defaultGroup(), r)).toThrow(/keine gültige Nummer/);
+    expect(() => cleanGroup({ name: 'x', members: [{ type: 'number', id: '123' }] }, defaultGroup(), r)).toThrow(/keine gültige Number/);
     expect(() => cleanGroup({ name: 'x', members: [{ type: 'user', id: 'u1' }], overflow: { kind: 'group', group_id: 'g1' } }, defaultGroup(), r, 'g1')).toThrow(/andere Ruf-Gruppe/);
     expect(() => cleanGroup({ name: 'x', members: [{ type: 'user', id: 'u1' }], hold_audio_id: 'weg' }, defaultGroup(), r)).toThrow(/Wartemusik/);
   });

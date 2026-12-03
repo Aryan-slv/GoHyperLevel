@@ -133,11 +133,16 @@ export const contactFollowupModule: Module = {
       ...(app.services.contactFilters ?? []),
       (f: any) => {
         const v = String(f?.query?.get?.('follow_up') ?? f?.extra?.follow_up ?? '').trim();
+        if (v !== 'hide' && v !== 'waiting' && v !== 'due') return undefined;
+        const ts = now();
+        if (v === 'hide' || v === 'waiting') {
+          const hasFuture = !f?.locationId || !!db.get('SELECT 1 FROM contact_followups WHERE location_id = ? AND due_at > ? LIMIT 1', f.locationId, ts);
+          if (!hasFuture) return v === 'hide' ? undefined : { sql: '0', params: [] };
+        }
         const exists = 'EXISTS (SELECT 1 FROM contact_followups fu WHERE fu.contact_id = contacts.id AND fu.due_at';
-        if (v === 'hide') return { sql: `NOT ${exists} > ?)`, params: [now()] };
-        if (v === 'waiting') return { sql: `${exists} > ?)`, params: [now()] };
-        if (v === 'due') return { sql: `${exists} <= ?)`, params: [now()] };
-        return undefined;
+        if (v === 'hide') return { sql: `NOT ${exists} > ?)`, params: [ts] };
+        if (v === 'waiting') return { sql: `${exists} > ?)`, params: [ts] };
+        return { sql: `${exists} <= ?)`, params: [ts] };
       },
     ];
 

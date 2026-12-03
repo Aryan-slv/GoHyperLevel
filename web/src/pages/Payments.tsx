@@ -563,7 +563,7 @@ function RecurringBox({ inv, onSaved }: { inv: any; onSaved: (r: any) => void })
   return (
     <div className="card" style={{ background: 'var(--bg)', marginTop: 12 }} data-tour="invoice-recurring">
       <h3 style={{ marginBottom: 8 }}><Icon name="repeat" /> {t('Wiederkehrend (Abo)')}</h3>
-      <p className="muted small" style={{ marginTop: 0 }}>{t('Diese Rechnung wird zur Vorlage: zum Termin entsteht automatisch eine neue Rechnung mit eigener Nummer.')}</p>
+      <p className="muted small" style={{ marginTop: 0 }}>{t('Diese Rechnung wird zur Vorlage: zum Termin entsteht automatisch eine neue Rechnung mit eigener Number.')}</p>
       <div className="grid2">
         <Field label={t('Intervall')}>
           <Select value={f.interval} onChange={(v) => setF({ ...f, interval: v })} options={INTERVALS.map(([k, l]) => [k, t(l)] as [string, string])} />

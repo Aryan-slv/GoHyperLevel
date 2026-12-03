@@ -528,7 +528,7 @@ function FlowEditor({ id, meta, onBack }: { id: string; meta: Meta; onBack: () =
       )}
       {data.data.numbers.length === 0 && (
         <Callout>
-          {t('Dieses Menü ist noch keiner Nummer zugeordnet. Unter „Nummern“ legst du fest, welche Nummer in dieses Menü führt.')}
+          {t('Dieses Menü ist noch keiner Number zugeordnet. Unter „Nummern“ legst du fest, welche Number in dieses Menü führt.')}
         </Callout>
       )}
       <div className="cr-panels two">
@@ -614,7 +614,7 @@ function FlowList({ onOpen }: { onOpen: (id: string) => void }) {
               >
                 <strong>{f.name}</strong>
                 <div className="cr-sub">
-                  {Object.keys(f.flow.nodes).length}{' '}{t('Schritte ·')}{' '}{f.numbers.length ? f.numbers.map((n: any) => n.label || n.number).join(', ') : t('noch keiner Nummer zugeordnet')}
+                  {Object.keys(f.flow.nodes).length}{' '}{t('Schritte ·')}{' '}{f.numbers.length ? f.numbers.map((n: any) => n.label || n.number).join(', ') : t('noch keiner Number zugeordnet')}
                 </div>
               </Item>
             ))}

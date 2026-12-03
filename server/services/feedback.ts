@@ -115,7 +115,7 @@ export function redact(input: unknown, max = 2000): string {
     .replace(/eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}/g, '[Token entfernt]')
     .replace(/((?:pass(?:word)?|passwort|token|secret|api[_-]?key|apikey|authorization|session|cookie|signature|otp)["']?\s*[:=]\s*["']?)[^\s"'&,;)}…]+/gi, '$1[entfernt]')
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[E-Mail]')
-    .replace(/\b(?:\d[ -]?){13,19}\b/g, '[Nummer]')
+    .replace(/\b(?:\d[ -]?){13,19}\b/g, '[Number]')
     .replace(/\b[A-Za-z0-9+_-]{40,}={0,2}/g, '[entfernt]');
   return s.slice(0, max);
 }

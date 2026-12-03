@@ -85,11 +85,11 @@ export const CRM_TOURS: Tour[] = [
     learned: ['Verpasste Anrufe und Voicemails finden', 'Aufnahmen und Transkriptionen anhören', 'Zurückrufen – übers Handy oder im Browser', 'Wo die Telefonie eingerichtet wird'],
     docs: { label: 'Telefonie einrichten', file: 'self-hosting.de', anchor: 'telefonie-twilio' },
     steps: [
-      { title: 'Die Anrufliste', route: 'calls', target: 'page-head', text: 'Alle ein- und ausgehenden Anrufe über deine Twilio-Nummer – mit Kontakt, Dauer, Voicemail und Aufnahme.' },
+      { title: 'Die Anrufliste', route: 'calls', target: 'page-head', text: 'Alle ein- und ausgehenden Anrufe über deine Twilio-Number – mit Kontakt, Dauer, Voicemail und Aufnahme.' },
       { title: 'Noch nicht eingerichtet?', target: 'calls-setup', optional: true, text: 'Solange Twilio fehlt, steht hier, was noch zu tun ist. Eingerichtet wird unter **Einstellungen → Telefonie**.', missing: 'Die Telefonie ist eingerichtet – sehr gut.' },
       { title: 'Zahlen der letzten Tage', target: 'calls-stats', optional: true, text: 'Anrufe gesamt, verpasste, angenommene und die Gesprächszeit.', missing: 'Sobald es Anrufe gibt, stehen hier die Zahlen.' },
       { title: 'Verpasste Anrufe', target: 'tab-missed', kind: 'click', text: 'Der wichtigste Reiter: Wer angerufen hat und niemanden erreicht hat – mit oder ohne Voicemail.', do: 'Klicke auf **Verpasst**.' },
-      { title: 'Suchen', target: 'calls-search', text: 'Nach Nummer, Name oder sogar nach Worten aus der Voicemail-Transkription.' },
+      { title: 'Suchen', target: 'calls-search', text: 'Nach Number, Name oder sogar nach Worten aus der Voicemail-Transkription.' },
       { title: 'Zurückrufen', target: 'calls-list', optional: true, text: 'In jeder Zeile: Kontakt, Status, Voicemail zum Anhören und **Zurückrufen**. Erst klingelt dein Handy (oder der Browser), dann wird verbunden.', missing: 'Noch keine Anrufe in dieser Ansicht.' },
       { title: 'Browser-Telefon', target: 'phone-fab', optional: true, text: 'Ist das Browser-Telefon eingerichtet, telefonierst du über diesen Knopf direkt im Browser – mit Wähltastatur, Stumm, Halten und Weiterleiten.', missing: 'Das Browser-Telefon ist noch nicht eingerichtet (Einstellungen → Telefonie → Browser-Telefon).' },
     ],

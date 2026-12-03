@@ -170,7 +170,7 @@ async function describe(h: VendorHttp, parts: PartKey[]) {
   if (parts.includes('contacts')) await count('contacts', 'contacts', 'Kunden (Lieferanten werden nicht übernommen)', () => totalOf('/contacts', { customer: true }));
   if (parts.includes('documents')) {
     await count('documents', 'documents', 'Belege (Rechnungen, Gutschriften, Angebote …, ohne Entwürfe)', () => totalOf('/voucherlist', { voucherType: VOUCHER_TYPES, voucherStatus: VOUCHER_STATUS, archived: false }));
-    warnings.push('Die Belege kommen nur als Eintrag im Verlauf des Kontakts (Nummer, Datum, Betrag, Status) – nicht als Rechnungen in HyperLevel: Sie vergeben keine Rechnungsnummer, werden nicht festgeschrieben und ändern die Buchhaltung nicht. Die Originale mit PDF bleiben bei Lexware – vor dem Kündigen alles exportieren (Aufbewahrungspflicht: 8 bzw. 10 Jahre).');
+    warnings.push('Die Belege kommen nur als Eintrag im Verlauf des Kontakts (Number, Datum, Betrag, Status) – nicht als Rechnungen in HyperLevel: Sie vergeben keine Rechnungsnummer, werden nicht festgeschrieben und ändern die Buchhaltung nicht. Die Originale mit PDF bleiben bei Lexware – vor dem Kündigen alles exportieren (Aufbewahrungspflicht: 8 bzw. 10 Jahre).');
   }
   if (parts.includes('contacts') || parts.includes('documents')) warnings.push('Lexware Office erlaubt zwei Anfragen pro Sekunde und 25 Einträge pro Seite – bei vielen Belegen dauert der Umzug entsprechend; er lässt sich pausieren und fortsetzen.');
   return { counts, fields: parts.includes('contacts') ? FIELDS : [], warnings };
@@ -187,7 +187,7 @@ export const LEXOFFICE: SourceDef = {
     'Nach dem Umzug den Schlüssel bei Lexware löschen. Wichtig: Rechnungen und Belege müssen gesetzlich 8 bzw. 10 Jahre aufbewahrt werden – exportiere sie (z. B. über den DATEV-Export oder die PDFs) und behalte den Zugang zur Buchhaltung, bevor du kündigst.',
   ],
   limits: [
-    'Rechnungen, Gutschriften und alle anderen Belege kommen NICHT als Rechnungen in HyperLevel, sondern nur als Verlaufseintrag am Kontakt (Nummer, Datum, Betrag, Status) – ohne PDF, ohne Positionen, ohne Rechnungsnummer im Nummernkreis von HyperLevel',
+    'Rechnungen, Gutschriften und alle anderen Belege kommen NICHT als Rechnungen in HyperLevel, sondern nur als Verlaufseintrag am Kontakt (Number, Datum, Betrag, Status) – ohne PDF, ohne Positionen, ohne Rechnungsnummer im Nummernkreis von HyperLevel',
     'Die Buchhaltung selbst: Belege der Lieferanten, Buchungen, Zahlungen, Konten, Umsatzsteuer-Voranmeldungen und Kassenbuch',
     'Artikel und Dienstleistungen, Dokumentvorlagen, wiederkehrende Rechnungen und Zahlungsbedingungen',
     'Lieferanten (nur Kunden werden übernommen) und archivierte Kontakte; Entwürfe von Belegen',

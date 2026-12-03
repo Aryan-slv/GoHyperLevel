@@ -80,7 +80,7 @@ describe('PII redaction', () => {
     expect(ibanValid('DE89 3704 0044 0532 0130 00')).toBe(true);
     expect(ibanValid('GB82WEST12345698765432')).toBe(true);
     expect(ibanValid('DE00 3704 0044 0532 0130 00')).toBe(false);
-    expect(redact('Nummer DE00 3704 0044 0532 0130 00').counts.iban).toBe(0);
+    expect(redact('Number DE00 3704 0044 0532 0130 00').counts.iban).toBe(0);
   });
 
   it('does nothing to text without personal data', () => {

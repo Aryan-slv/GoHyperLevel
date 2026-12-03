@@ -117,7 +117,7 @@ export const quizAssignmentsModule: Module = {
         label: 'Aufgabe abgegeben',
         category: 'content',
         summary: 'Jemand gibt eine Kurs-Aufgabe ab.',
-        doc: '{{event.assignment.title}} nennt die Aufgabe, {{event.attempt}} die Nummer der Abgabe. Passend für eine Benachrichtigung an die Kursleitung oder eine Aufgabe im Team.',
+        doc: '{{event.assignment.title}} nennt die Aufgabe, {{event.attempt}} die Number der Abgabe. Passend für eine Benachrichtigung an die Kursleitung oder eine Aufgabe im Team.',
         fields: [{ key: 'course_id', label: 'Nur für Kurs', type: 'text' }],
         sample: { assignmentId: 'a1', courseId: 'k1', assignment: { id: 'a1', title: 'Konzept abgeben' }, course: { id: 'k1', title: 'Online-Kurs' }, attempt: 1 },
         keywords: 'aufgabe abgabe kurs einreichen hausaufgabe',

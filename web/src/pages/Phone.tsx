@@ -525,7 +525,7 @@ function PhonePanel() {
           }}
         >
           <div className="phone-number">
-            <input value={num} onChange={(e) => setNum(e.target.value)} placeholder={t('Nummer eingeben')} inputMode="tel" autoComplete="tel" aria-label={t('Telefonnummer')} />
+            <input value={num} onChange={(e) => setNum(e.target.value)} placeholder={t('Number eingeben')} inputMode="tel" autoComplete="tel" aria-label={t('Telefonnummer')} />
             {num && (
               <button type="button" className="icon-btn" onClick={() => setNum(num.slice(0, -1))} aria-label={t('Löschen')}>
                 <Icon name="backspace" size={16} />
@@ -537,7 +537,7 @@ function PhonePanel() {
             <Icon name="phone" size={16} />{' '}{t('Anrufen')}
           </button>
           {p.incomingAllowed && <Check checked={p.available} onChange={(v) => void setAvailable(v)} label={t('Für eingehende Anrufe erreichbar')} />}
-          {p.number && <div className="muted small">{t('Angezeigte Nummer:')}{' '}{p.number}</div>}
+          {p.number && <div className="muted small">{t('Angezeigte Number:')}{' '}{p.number}</div>}
         </form>
       )}
       {p.held.length > 0 && (
@@ -549,7 +549,7 @@ function PhonePanel() {
               <button className="btn small" onClick={() => void resumeCall(h.callId)} disabled={!!c}>
                 {t('Fortsetzen')}
               </button>
-              <button className="btn small secondary" onClick={() => setTransfer({ callId: h.callId, held: true, name: h.name || h.number })} title={t('An eine Kollegin, einen Kollegen oder eine Nummer übergeben')}>
+              <button className="btn small secondary" onClick={() => setTransfer({ callId: h.callId, held: true, name: h.name || h.number })} title={t('An eine Kollegin, einen Kollegen oder eine Number übergeben')}>
                 {t('Übergeben')}
               </button>
               <button className="btn small danger" onClick={() => void hangUpHeld(h.callId)} aria-label={t('Gehaltenen Anruf beenden')}>

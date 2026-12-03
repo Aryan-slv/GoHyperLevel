@@ -225,7 +225,7 @@ async function describe(h: VendorHttp, parts: PartKey[]) {
     await count('documents', 'invoices', 'Rechnungen (mit Entwürfen)', () => totalOf('/Invoice'));
     await count('documents', 'credit_notes', 'Gutschriften (mit Entwürfen)', () => totalOf('/CreditNote'));
     await count('documents', 'orders', 'Angebote, Auftragsbestätigungen und Lieferscheine (mit Entwürfen)', () => totalOf('/Order'));
-    warnings.push('Die Belege kommen nur als Eintrag im Verlauf des Kontakts (Nummer, Datum, Betrag, Status) – nicht als Rechnungen in HyperLevel: Sie vergeben keine Rechnungsnummer, werden nicht festgeschrieben und ändern die Buchhaltung nicht. Die Originale mit PDF bleiben bei sevDesk – vor dem Kündigen alles exportieren (Aufbewahrungspflicht: 8 bzw. 10 Jahre). Entwürfe werden nicht übernommen.');
+    warnings.push('Die Belege kommen nur als Eintrag im Verlauf des Kontakts (Number, Datum, Betrag, Status) – nicht als Rechnungen in HyperLevel: Sie vergeben keine Rechnungsnummer, werden nicht festgeschrieben und ändern die Buchhaltung nicht. Die Originale mit PDF bleiben bei sevDesk – vor dem Kündigen alles exportieren (Aufbewahrungspflicht: 8 bzw. 10 Jahre). Entwürfe werden nicht übernommen.');
   }
   return { counts, fields: parts.includes('contacts') ? FIELDS : [], warnings };
 }
@@ -241,7 +241,7 @@ export const SEVDESK: SourceDef = {
     'Nach dem Umzug den Token bei sevDesk neu erzeugen. Wichtig: Rechnungen und Belege müssen gesetzlich 8 bzw. 10 Jahre aufbewahrt werden – exportiere sie (PDFs, DATEV-Export) und behalte den Zugang zur Buchhaltung, bevor du kündigst.',
   ],
   limits: [
-    'Rechnungen, Gutschriften und alle anderen Belege kommen NICHT als Rechnungen in HyperLevel, sondern nur als Verlaufseintrag am Kontakt (Nummer, Datum, Betrag, Status) – ohne PDF, ohne Positionen, ohne Rechnungsnummer im Nummernkreis von HyperLevel',
+    'Rechnungen, Gutschriften und alle anderen Belege kommen NICHT als Rechnungen in HyperLevel, sondern nur als Verlaufseintrag am Kontakt (Number, Datum, Betrag, Status) – ohne PDF, ohne Positionen, ohne Rechnungsnummer im Nummernkreis von HyperLevel',
     'Die Buchhaltung selbst: Belege der Lieferanten, Buchungen, Bankkonten und Transaktionen, Umsatzsteuer, Kassenbuch und Mahnwesen',
     'Produkte und Artikel, Vorlagen, wiederkehrende Rechnungen, Tags und eigene Kategorien; Entwürfe von Belegen',
     'Lieferanten (nur Kunden und Interessenten werden übernommen)',

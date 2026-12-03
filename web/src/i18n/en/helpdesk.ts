@@ -69,7 +69,7 @@ export default {
   'Hierher ziehen': 'Drag here',
 
   // list, filters, saved views
-  'Suchen: Betreff, Kontakt, #Nummer…': 'Search: subject, contact, #number…',
+  'Suchen: Betreff, Kontakt, #Number…': 'Search: subject, contact, #number…',
   Offen: 'Open',
   Gelöst: 'Resolved',
   Geschlossen: 'Closed',
@@ -89,7 +89,7 @@ export default {
   Sortierung: 'Sorting',
   'SLA zuerst': 'SLA first',
   Neueste: 'Newest',
-  Nummer: 'Number',
+  Number: 'Number',
   Ansicht: 'View',
   Liste: 'List',
   Kanban: 'Kanban',
@@ -191,7 +191,7 @@ export default {
   'In #{number} zusammenführen': 'Merge into #{number}',
   zusammenführen: 'merge',
   'Verlauf, Tags und Kontakt der gewählten Tickets wandern in dieses Ticket; die anderen werden geschlossen.': 'History, tags and contact of the chosen tickets move into this ticket; the others are closed.',
-  'Suchen (Betreff, Kontakt, #Nummer)…': 'Search (subject, contact, #number)…',
+  'Suchen (Betreff, Kontakt, #Number)…': 'Search (subject, contact, #number)…',
   'Keine passenden Tickets.': 'No matching tickets.',
   'Zur Ticketliste': 'Go to the ticket list',
   '← Tickets': '← Tickets',

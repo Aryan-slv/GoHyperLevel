@@ -72,7 +72,7 @@ export function VoiceAiSettings() {
           <Icon name="ai" size={14} /> {d.ai_problem}{' '}{t('Solange nimmt der Agent keine Anrufe an –')}{' '}<Link to="settings/ai">{t('KI-Assistent einrichten')}</Link>.
         </p>
       )}
-      {!d.telephony_ready && <p className="voice-warn small">{t('Erst oben Twilio-Zugang und Nummer eintragen.')}</p>}
+      {!d.telephony_ready && <p className="voice-warn small">{t('Erst oben Twilio-Zugang und Number eintragen.')}</p>}
 
       <div className="grid2">
         <Field label={t('Wann nimmt der Agent ab?')} tour="voice-mode">
@@ -86,7 +86,7 @@ export function VoiceAiSettings() {
           <Select value={s.voice} onChange={(v) => set({ voice: v })} options={d.voices.map((v: any) => [v.id, v.label])} />
         </Field>
       </div>
-      <Field tour="voice-greeting" label={t('Begrüßung')} hint={t('Platzhalter: {{location.name}}, {{contact.first_name}} (wenn die Nummer bekannt ist). Ehrlich sagen, dass hier eine KI spricht.')}>
+      <Field tour="voice-greeting" label={t('Begrüßung')} hint={t('Platzhalter: {{location.name}}, {{contact.first_name}} (wenn die Number bekannt ist). Ehrlich sagen, dass hier eine KI spricht.')}>
         <Textarea value={s.greeting} onChange={(v) => set({ greeting: v })} rows={2} />
       </Field>
       <Field label={t('Anweisungen')} hint={t('Was soll der Agent tun – und was nicht?')} tour="voice-instructions">
@@ -207,7 +207,7 @@ function AiCallModal({ callId, onClose }: { callId: string; onClose: () => void 
           <div className="row" style={{ alignItems: 'center', gap: 8 }}>
             {v.outcome ? <Badge tone={OUTCOME_TONE[v.outcome] ?? 'gray'}>{v.outcome_label}</Badge> : <Badge tone="blue">{t('läuft')}</Badge>}
             <span className="muted small">
-              {dt(v.started_at)} · {v.from_number || t('Nummer unterdrückt')} · {v.turns}{' '}{t('Runden')}
+              {dt(v.started_at)} · {v.from_number || t('Number unterdrückt')} · {v.turns}{' '}{t('Runden')}
             </span>
             {v.contact_id && <Link to={`contacts/${v.contact_id}`}>{v.contact_name || t('Kontakt')}</Link>}
           </div>

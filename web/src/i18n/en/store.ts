@@ -46,7 +46,7 @@ export default {
   Filter: 'Filter',
   'Alle Bestellungen': 'All orders',
   'Zu versenden': 'To ship',
-  'Suchen: Nummer, E-Mail, Name, Sendungsnummer': 'Search: number, e-mail, name, tracking number',
+  'Suchen: Number, E-Mail, Name, Sendungsnummer': 'Search: number, e-mail, name, tracking number',
   'Bestellungen suchen': 'Search orders',
   'Noch keine Bestellungen. Sobald jemand im Shop kauft, steht die Bestellung hier.': 'No orders yet. As soon as someone buys in the store, the order shows up here.',
   'Nr.': 'No.',

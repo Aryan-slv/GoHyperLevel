@@ -42,7 +42,7 @@ function probes(app: App) {
     twilio: async (ctx, loc) => {
       const r = await get(ctx, '/api/telephony/settings', loc);
       const en = isEn(ctx);
-      if (r.ready) return ok(`${en ? 'Number' : 'Nummer'} ${r.effective_numbers?.[0] ?? ''}`.trim());
+      if (r.ready) return ok(`${en ? 'Number' : 'Number'} ${r.effective_numbers?.[0] ?? ''}`.trim());
       const started = r.account_sid || r.auth_token_set || r.uses_sms_credentials;
       return started ? partial(`${en ? 'Missing' : 'Fehlt'}: ${(r.missing ?? []).join(', ')}`) : missing(en ? 'No Twilio credentials' : 'Keine Twilio-Zugangsdaten');
     },
