@@ -4,10 +4,10 @@
 
 WhatsApp Business (Cloud API), Facebook Messenger und Instagram Direct landen direkt in **Konversationen** – neben E-Mail, SMS und Live-Chat. Jeder Sub-Account verbindet seine eigene Nummer und eine oder [mehrere Seiten mit ihren Instagram-Konten](#mehrere-seiten-und-instagram-konten).
 
-- **Posteingang:** Kanal-Symbol an jeder Konversation und Nachricht, Filter je Kanal, Bilder/Sprachnachrichten/Videos/Dokumente direkt in der Nachricht, Standorte als Kartenlink, Status *gesendet → zugestellt → gelesen* (oder *fehlgeschlagen* mit Grund).
-- **Antworten:** Im Eingabefeld erscheinen die Reiter *WhatsApp*, *Messenger* bzw. *Instagram*. Das Feld zeigt, ob das 24-Stunden-Fenster offen ist. Außerhalb des Fensters bietet WhatsApp die freigegebenen **Vorlagen** an (Vorschau, Platzhalter ausfüllen).
+- **Posteingang:** Kanal-Symbol an jeder Konversation und Nachricht, Filter je Kanal, Bilder/Sprachnachrichten/Videos/Dokumente direkt in der Nachricht, Standorte als Kartenlink, Status _gesendet → zugestellt → gelesen_ (oder _fehlgeschlagen_ mit Grund).
+- **Antworten:** Im Eingabefeld erscheinen die Reiter _WhatsApp_, _Messenger_ bzw. _Instagram_. Das Feld zeigt, ob das 24-Stunden-Fenster offen ist. Außerhalb des Fensters bietet WhatsApp die freigegebenen **Vorlagen** an (Vorschau, Platzhalter ausfüllen).
 - **Kontakte:** WhatsApp-Absender werden über die Telefonnummer (E.164, wie im Kontaktmodul) zugeordnet – vorhandene Kontakte werden wiederverwendet und nicht umbenannt. Messenger/Instagram-Absender bekommen einen Kontakt mit Namen aus dem Meta-Profil (soweit Meta ihn herausgibt) und den Tag `messenger` bzw. `instagram`; die Zuordnung PSID/IGSID → Kontakt merkt sich die App.
-- **Automationen:** Auslöser „Nachricht empfangen“ mit Kanal *WhatsApp/Messenger/Instagram*; Aktion **„WhatsApp senden“** (Text im 24-h-Fenster, sonst Vorlage – oder immer eins von beiden, Platzhalter wie `{{contact.first_name}}` gehen). „STOP“ setzt „Nicht stören“.
+- **Automationen:** Auslöser „Nachricht empfangen“ mit Kanal _WhatsApp/Messenger/Instagram_; Aktion **„WhatsApp senden“** (Text im 24-h-Fenster, sonst Vorlage – oder immer eins von beiden, Platzhalter wie `{{contact.first_name}}` gehen). „STOP“ setzt „Nicht stören“.
 - **API & MCP:** `POST /api/messages` mit `channel: whatsapp|messenger|instagram`, Vorlagen über `POST /api/messages/meta`; MCP-Werkzeuge `ghl_send_message` (alle Kanäle), `ghl_list_whatsapp_templates`, `ghl_send_whatsapp`.
 
 Voraussetzung: HyperLevel ist unter einer öffentlichen **https**-Adresse erreichbar (`PGHL_BASE_URL`), sonst kann Meta keine Nachrichten zustellen.
@@ -15,19 +15,19 @@ Voraussetzung: HyperLevel ist unter einer öffentlichen **https**-Adresse erreic
 ## 1. Meta-App anlegen
 
 1. Auf [business.facebook.com](https://business.facebook.com) ein Business-Portfolio haben (für höhere Limits später verifizieren).
-2. Auf [developers.facebook.com](https://developers.facebook.com/apps) → **App erstellen** → Anwendungsfall *Sonstiges* → Typ **Business** → mit dem Business-Portfolio verbinden.
-3. **App-Einstellungen → Allgemein:** den **App-Geheimcode** (App-Secret) kopieren. Er kommt in HyperLevel unter **Einstellungen → Kanäle → App-Secret**. Ohne ihn nimmt HyperLevel keine Nachricht an – jede Zustellung wird mit der Signatur `X-Hub-Signature-256` geprüft.
+2. Auf [developers.facebook.com](https://developers.facebook.com/apps) → **App erstellen** → Anwendungsfall _Sonstiges_ → Typ **Business** → mit dem Business-Portfolio verbinden.
+3. **App-Einstellungen → General:** den **App-Geheimcode** (App-Secret) kopieren. Er kommt in HyperLevel unter **Einstellungen → Kanäle → App-Secret**. Ohne ihn nimmt HyperLevel keine Nachricht an – jede Zustellung wird mit der Signatur `X-Hub-Signature-256` geprüft.
 
 ## 2. WhatsApp Business
 
 1. In der App **Produkt hinzufügen → WhatsApp**. Unter **WhatsApp → API-Einrichtung** eine eigene Nummer hinzufügen (oder zum Testen die Testnummer nehmen). Die Nummer darf nicht gleichzeitig in der normalen WhatsApp-App laufen.
-2. Dort **Telefonnummer-ID** (*Phone number ID*, nicht die Nummer selbst) und **WhatsApp-Business-Konto-ID** (*WhatsApp Business Account ID*) kopieren.
+2. Dort **Telefonnummer-ID** (_Phone number ID_, nicht die Nummer selbst) und **WhatsApp-Business-Konto-ID** (_WhatsApp Business Account ID_) kopieren.
 3. **Dauerhaften Token** erzeugen (der Token auf der API-Seite läuft nach 24 Stunden ab):
-   - Business-Einstellungen → **Benutzer → Systembenutzer** → *Hinzufügen* (Rolle Admin).
-   - *Assets zuweisen*: die App und das WhatsApp-Konto (volle Kontrolle).
-   - *Neuen Token generieren*: App wählen, Ablauf **Nie**, Berechtigungen `whatsapp_business_messaging` und `whatsapp_business_management`.
+   - Business-Einstellungen → **Benutzer → Systembenutzer** → _Hinzufügen_ (Rolle Admin).
+   - _Assets zuweisen_: die App und das WhatsApp-Konto (volle Kontrolle).
+   - _Neuen Token generieren_: App wählen, Ablauf **Nie**, Berechtigungen `whatsapp_business_messaging` und `whatsapp_business_management`.
 4. In HyperLevel **Einstellungen → Kanäle**: Telefonnummer-ID, Konto-ID, Token eintragen → **Speichern** → **Verbindung testen** (zeigt Anzeigename, Nummer und Qualitätsstufe).
-5. **Webhook:** in der App unter **WhatsApp → Konfiguration → Webhook bearbeiten** die **Rückruf-URL** (`https://<domain>/hooks/meta/<locationId>`) und den **Verify-Token** aus HyperLevel eintragen → *Überprüfen und speichern*. Danach bei den Webhook-Feldern **`messages`** abonnieren.
+5. **Webhook:** in der App unter **WhatsApp → Konfiguration → Webhook bearbeiten** die **Rückruf-URL** (`https://<domain>/hooks/meta/<locationId>`) und den **Verify-Token** aus HyperLevel eintragen → _Überprüfen und speichern_. Danach bei den Webhook-Feldern **`messages`** abonnieren.
    Alternativ setzt **„Webhooks bei Meta abonnieren“** in HyperLevel die Rückruf-URL nur für dieses WhatsApp-Konto (Webhook-Override) und abonniert die App für das Konto; das Feld `messages` muss in der App trotzdem abonniert sein.
 6. App auf **Live** schalten. Im Entwicklungsmodus gehen Nachrichten nur an eingetragene Testnummern (Fehler „nicht als Testnummer freigegeben“).
 7. Im **WhatsApp Manager** eine Zahlungsmethode hinterlegen und **Vorlagen** anlegen (Kategorie Marketing, Service oder Authentifizierung). Freigegebene Vorlagen erscheinen nach ein paar Minuten in HyperLevel (Liste wird 5 Minuten zwischengespeichert). Unterstützt werden Text-Kopfzeilen, Bild/Video/Dokument-Kopfzeilen (per https-Link), Platzhalter `{{1}}` oder benannte `{{vorname}}`, Antwort-, Telefon- und Link-Buttons.
@@ -35,10 +35,10 @@ Voraussetzung: HyperLevel ist unter einer öffentlichen **https**-Adresse erreic
 ## 3. Facebook Messenger und Instagram Direct
 
 1. Die Facebook-Seite gehört zum Business-Portfolio; das Instagram-Profi-Konto ist mit der Seite verknüpft. In der Instagram-App: **Einstellungen → Nachrichten und Story-Antworten → Verbundene Tools → Zugriff auf Nachrichten erlauben**.
-2. In der App **Produkt hinzufügen → Messenger** (für Instagram zusätzlich **Instagram** mit *Facebook Login*).
-3. **Seiten-Token:** dem Systembenutzer die Seite als Asset zuweisen und einen Token (Ablauf *Nie*) mit `pages_messaging`, `pages_manage_metadata`, `pages_show_list` sowie für Instagram `instagram_basic` und `instagram_manage_messages` erzeugen.
+2. In der App **Produkt hinzufügen → Messenger** (für Instagram zusätzlich **Instagram** mit _Facebook Login_).
+3. **Seiten-Token:** dem Systembenutzer die Seite als Asset zuweisen und einen Token (Ablauf _Nie_) mit `pages_messaging`, `pages_manage_metadata`, `pages_show_list` sowie für Instagram `instagram_basic` und `instagram_manage_messages` erzeugen.
 4. **Seiten-ID** (Seite → Info → Seitentransparenz) und **Instagram-Konto-ID** (im Graph-API-Explorer: `GET /<seiten-id>?fields=instagram_business_account`) in HyperLevel eintragen, Token dazu → Speichern → Verbindung testen.
-5. **Webhooks:** unter **Messenger → Einstellungen → Webhooks** (Objekt *Page*) und für das Objekt **Instagram** dieselbe Rückruf-URL und denselben Verify-Token eintragen. Felder: `messages`, `messaging_postbacks`, `message_deliveries`, `message_reads` (optional `message_reactions`).
+5. **Webhooks:** unter **Messenger → Einstellungen → Webhooks** (Objekt _Page_) und für das Objekt **Instagram** dieselbe Rückruf-URL und denselben Verify-Token eintragen. Felder: `messages`, `messaging_postbacks`, `message_deliveries`, `message_reads` (optional `message_reactions`).
 6. Die Seite muss die App abonnieren: **„Webhooks bei Meta abonnieren“** in HyperLevel erledigt das (`POST /<seiten-id>/subscribed_apps`), alternativ in der Messenger-Einstellung der App „Seite hinzufügen“.
 7. Für Nachrichten von beliebigen Personen braucht die App die **App-Prüfung** (Advanced Access) für `pages_messaging` und `instagram_manage_messages`. Bis dahin funktioniert es nur mit Personen, die eine Rolle in der App haben.
 
@@ -46,7 +46,7 @@ Namen kommen aus dem Meta-Profil (`first_name/last_name` bzw. `name/username`). 
 
 ## Mehrere Seiten und Instagram-Konten
 
-Ein Sub-Account kann **mehrere Facebook-Seiten** (je mit verknüpftem Instagram-Konto) verbinden – z. B. eine Seite je Filiale oder Marke. Unter **Einstellungen → Kanäle → Seiten und Instagram-Konten** → *+ Weitere Seite*: Seiten-ID, optional Instagram-Konto-ID und den Token **dieser** Seite eintragen; *Verbindung testen* liest Namen und Benutzernamen aller Seiten, *Webhooks bei Meta abonnieren* abonniert jede Seite.
+Ein Sub-Account kann **mehrere Facebook-Seiten** (je mit verknüpftem Instagram-Konto) verbinden – z. B. eine Seite je Filiale oder Marke. Unter **Einstellungen → Kanäle → Seiten und Instagram-Konten** → _+ Weitere Seite_: Seiten-ID, optional Instagram-Konto-ID und den Token **dieser** Seite eintragen; _Verbindung testen_ liest Namen und Benutzernamen aller Seiten, _Webhooks bei Meta abonnieren_ abonniert jede Seite.
 
 - **Eingang:** Jede Nachricht wird über die Seiten-ID bzw. Instagram-Konto-ID (`entry.id` des Webhooks) der richtigen Seite zugeordnet – auch über Sub-Accounts mit gleichem App-Secret hinweg.
 - **Posteingang:** Bei mehr als einer Seite steht die Seite als Unterkanal an der Nachricht („Messenger · Filiale Nord“, „Instagram · @marke“), und das Eingabefeld zeigt, über welche Seite die Antwort rausgeht.
@@ -56,7 +56,7 @@ Ein Sub-Account kann **mehrere Facebook-Seiten** (je mit verknüpftem Instagram-
 
 ## Kommentare unter Beiträgen (Kommentar-zu-DM)
 
-Dieselbe Verbindung trägt auch [Kommentar-zu-DM](comment-to-dm.md): Auf ein Stichwort im Kommentar unter einem Instagram-Beitrag, Reel oder Facebook-Beitrag antwortet HyperLevel öffentlich und schickt privat eine Nachricht mit Link. Dafür zusätzlich im Webhook abonnieren: Instagram `comments`, Seite `feed` (der Knopf *Kommentare abonnieren* auf der Seite *Kommentar-zu-DM* erledigt es per API) und die Berechtigungen `instagram_manage_comments`, `pages_manage_engagement`, `pages_read_engagement`, `pages_manage_metadata`; für fremde Konten braucht die App Advanced Access (App Review) – Einzelheiten in der Anleitung.
+Dieselbe Verbindung trägt auch [Kommentar-zu-DM](comment-to-dm.md): Auf ein Stichwort im Kommentar unter einem Instagram-Beitrag, Reel oder Facebook-Beitrag antwortet HyperLevel öffentlich und schickt privat eine Nachricht mit Link. Dafür zusätzlich im Webhook abonnieren: Instagram `comments`, Seite `feed` (der Knopf _Kommentare abonnieren_ auf der Seite _Kommentar-zu-DM_ erledigt es per API) und die Berechtigungen `instagram_manage_comments`, `pages_manage_engagement`, `pages_read_engagement`, `pages_manage_metadata`; für fremde Konten braucht die App Advanced Access (App Review) – Einzelheiten in der Anleitung.
 
 ## Eine Meta-App für mehrere Sub-Accounts
 
@@ -81,15 +81,15 @@ Nachrichten an IDs, die keinem Sub-Account gehören, werden ignoriert; der Hinwe
 
 ## Fehlersuche
 
-| Meldung | Ursache |
-| --- | --- |
-| Meta: „Rückruf-URL konnte nicht überprüft werden“ | Verify-Token falsch kopiert, Adresse nicht per https erreichbar, oder ein Proxy blockt `/hooks/` |
-| Keine eingehenden Nachrichten, „Noch nichts empfangen“ | Feld `messages` nicht abonniert, Seite nicht abonniert, App im Entwicklungsmodus |
-| 401 „Signatur ungültig“ im Server-Log | App-Secret in HyperLevel passt nicht zur App |
-| „Zugriffstoken ungültig oder abgelaufen“ | Kurzzeit-Token benutzt – dauerhaften Systembenutzer-Token eintragen |
-| „Außerhalb des 24-Stunden-Fensters“ | Vorlage senden oder warten, bis der Kontakt schreibt |
-| „Empfänger ist nicht als Testnummer freigegeben“ | App noch im Entwicklungsmodus |
-| „…an unbekannte ID … ignoriert“ | Telefonnummer-ID/Seiten-ID/Instagram-ID in den Einstellungen prüfen |
+| Meldung                                                | Ursache                                                                                          |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Meta: „Rückruf-URL konnte nicht überprüft werden“      | Verify-Token falsch kopiert, Adresse nicht per https erreichbar, oder ein Proxy blockt `/hooks/` |
+| Keine eingehenden Nachrichten, „Noch nichts empfangen“ | Feld `messages` nicht abonniert, Seite nicht abonniert, App im Entwicklungsmodus                 |
+| 401 „Signatur ungültig“ im Server-Log                  | App-Secret in HyperLevel passt nicht zur App                                                     |
+| „Zugriffstoken ungültig oder abgelaufen“               | Kurzzeit-Token benutzt – dauerhaften Systembenutzer-Token eintragen                              |
+| „Außerhalb des 24-Stunden-Fensters“                    | Vorlage senden oder warten, bis der Kontakt schreibt                                             |
+| „Empfänger ist nicht als Testnummer freigegeben“       | App noch im Entwicklungsmodus                                                                    |
+| „…an unbekannte ID … ignoriert“                        | Telefonnummer-ID/Seiten-ID/Instagram-ID in den Einstellungen prüfen                              |
 
 ## API
 

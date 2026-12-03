@@ -107,7 +107,7 @@ describe('checkout rules (§ 312j, § 356 BGB)', () => {
     await t.api.put('/api/checkout-law/settings', { terms_url: 'https://shop.example/agb' });
     const h = await page(prod.id);
     expect(h).toMatch(/<input type="checkbox" name="law_terms" value="1" required>/);
-    expect(h).toContain('<a href="https://shop.example/agb" target="_blank" rel="noopener">Allgemeinen Geschäftsbedingungen</a> gelesen und akzeptiere sie.');
+    expect(h).toContain('<a href="https://shop.example/agb" target="_blank" rel="noopener">Generalen Geschäftsbedingungen</a> gelesen und akzeptiere sie.');
     const before = calls.length;
     const no = await buy(prod.id, 'email=b%40example.com');
     expect(no.status).toBe(400);
@@ -125,7 +125,7 @@ describe('checkout rules (§ 312j, § 356 BGB)', () => {
     expect(p.get('metadata[law_terms]')).toBe('v1');
     expect(p.get('metadata[law_waiver]')).toBe('');
     // The text that was shown is kept (versioned).
-    expect(t.app.db.get<any>('SELECT text, version FROM consent_texts WHERE id = ?', row.terms_text_id)).toMatchObject({ version: 1, text: 'Ich habe die Allgemeinen Geschäftsbedingungen gelesen und akzeptiere sie.' });
+    expect(t.app.db.get<any>('SELECT text, version FROM consent_texts WHERE id = ?', row.terms_text_id)).toMatchObject({ version: 1, text: 'Ich habe die Generalen Geschäftsbedingungen gelesen und akzeptiere sie.' });
   });
 
   it('digital content: the waiver box with its exact words is required and kept with the order', async () => {

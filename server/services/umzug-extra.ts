@@ -375,7 +375,7 @@ export class ExtraWriter {
       this.host.stat('kb_categories', 'skipped');
       return;
     }
-    const name = clip(rec.name, 120) || 'Allgemein';
+    const name = clip(rec.name, 120) || 'General';
     if (known && this.db.get('SELECT 1 FROM kb_categories WHERE id = ? AND location_id = ?', known.local, this.loc)) {
       this.host.stat('kb_categories', 'updated');
       return;

@@ -319,11 +319,11 @@ export const ZOHO: SourceDef = {
     'E-Mails, Anhänge und Dateien sowie der Aktivitätsverlauf außer Aufgaben und Notizen (Notizen an Accounts bleiben bei Zoho)',
     'Produkte, Angebote, Aufträge, Rechnungen, Kampagnen',
     'Pro Abruf höchstens 50 Felder: bei mehr eigenen Feldern kommen die ersten mit',
-    'Eine Werbeeinwilligung: Zoho kennt nur das Opt-out-Feld – die Kontakte kommen ohne Einwilligung herein',
+    'Eine Werbeconsent: Zoho kennt nur das Opt-out-Feld – die Kontakte kommen ohne Einwilligung herein',
   ],
   parts: [
     { key: 'companies', label: 'Accounts → Firmen', on: true },
-    { key: 'contacts', label: 'Kontakte und Leads (mit eigenen Feldern)', on: true, note: 'Leads bekommen das Tag „Zoho: Lead“ (Lead-Status als Tag), umgewandelte werden übersprungen. Opt-out für E-Mails wird zu „Nicht stören“; alle anderen kommen ohne Werbeeinwilligung.' },
+    { key: 'contacts', label: 'Kontakte und Leads (mit eigenen Feldern)', on: true, note: 'Leads bekommen das Tag „Zoho: Lead“ (Lead-Status als Tag), umgewandelte werden übersprungen. Opt-out für E-Mails wird zu „Nicht stören“; alle anderen kommen ohne Werbeconsent.' },
     { key: 'deals', label: 'Deals mit Pipelines und Phasen', on: true, note: 'Pipelines und Phasen stammen aus der Zoho-Konfiguration; gewonnen/verloren nach der Phasen-Art.' },
     { key: 'tasks', label: 'Aufgaben', on: true },
     { key: 'notes', label: 'Notizen (an Kontakten, Leads und Deals)', on: true },

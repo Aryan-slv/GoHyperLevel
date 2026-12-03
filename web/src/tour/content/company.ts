@@ -180,7 +180,7 @@ const LESSONS: Omit<Tour, 'group' | 'chapter' | 'next'>[] = [
     perm: 'settings',
     minutes: 15,
     routes: ['settings/consent'],
-    keywords: 'dsgvo datenschutz avv auftragsverarbeitung aufbewahrung löschfrist gobd einwilligung double opt-in impressum',
+    keywords: 'dsgvo datenschutz avv auftragsverarbeitung aufbewahrung löschfrist gobd consent double opt-in impressum',
     learned: ['Einwilligungen und Double-Opt-in nachweisbar machen', 'Wissen, wann ein AVV nötig ist', 'Aufbewahrungsfristen und GoBD-Grundsätze kennen', 'Wann die Steuerberatung oder ein Anwalt gefragt ist'],
     docs: docs('9-privacy--compliance'),
     steps: [

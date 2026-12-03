@@ -187,7 +187,7 @@ export async function seedDemo(app: App, opts: DemoSeedOptions = {}): Promise<De
     }
     const haveFields = new Set(app.db.all<{ key: string }>('SELECT key FROM custom_fields WHERE location_id = ?', L).map((f) => f.key));
     for (const [i, f] of plan.fields.entries()) if (!haveFields.has(f.key)) await call('POST', '/api/custom-fields', { key: f.key, label: f.label, type: f.type, options: f.options ?? [], position: i });
-    for (const [name, value] of plan.values) await call('POST', '/api/custom-values', { name, value, folder: 'Allgemein' });
+    for (const [name, value] of plan.values) await call('POST', '/api/custom-values', { name, value, folder: 'General' });
 
     // --- contacts (companies come from the "Firma" field) ---------------------------------
     const tagNames = plan.tags.map(([n]) => n);

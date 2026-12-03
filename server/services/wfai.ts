@@ -347,7 +347,7 @@ function checkValue(fl: AiField, raw: unknown, where: string, env: CheckEnv, sib
         }
         if (refKind === 'stage' && env.refs.pipeline && sibling.pipeline_id) {
           const p = env.refs.pipeline.find((x) => x.id === sibling.pipeline_id);
-          if (p && !p.stages.some((x) => x.id === s)) errors.push(`${label}: Stufe „${s}“ gehört nicht zur Pipeline „${p.name}“`);
+          if (p && !p.stages.some((x) => x.id === s)) errors.push(`${label}: level "${s}“ gehört nicht zur Pipeline „${p.name}“`);
         }
       }
       return s;

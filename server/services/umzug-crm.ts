@@ -9,7 +9,7 @@ import type { Consent, ConsentProof, RActivity, RPipeline, RStage } from './umzu
 export function crmConsent(label: string, optOut: unknown, extra: { channel?: 'email' } = {}): { consent: Consent; native?: string; proof: ConsentProof[] } {
   const out = optOut === true || /^(true|1|yes|ja)$/i.test(String(optOut ?? ''));
   if (out) return { consent: 'unsubscribed', native: 'Opt-out', proof: [{ basis: 'revoked', reason: `${label}: Opt-out für E-Mails gesetzt`, ...extra }] };
-  return { consent: 'unknown', proof: [{ basis: 'none', method: `${label}-Kontakt (das CRM kennt nur ein Opt-out, keine Werbeeinwilligung)`, ...extra }] };
+  return { consent: 'unknown', proof: [{ basis: 'none', method: `${label}-Kontakt (das CRM kennt nur ein Opt-out, keine Werbeconsent)`, ...extra }] };
 }
 
 /** Won / lost / open from the CRM's flags, else from the stage's name ("Closed Won", "Gewonnen" …). */

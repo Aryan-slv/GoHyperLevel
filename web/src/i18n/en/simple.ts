@@ -122,7 +122,7 @@ export default {
   'Anheften': 'Pin',
   'Alle Bereiche': 'All areas',
   'Bereich suchen…': 'Search areas…',
-  'Allgemein': 'General',
+  'General': 'General',
   'Alle Bereiche sind schon in deinem Menü.': 'All areas are already in your menu.',
   'In deinem Menü': 'In your menu',
   'Kein Bereich gefunden.': 'No area found.',

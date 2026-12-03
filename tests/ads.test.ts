@@ -223,8 +223,8 @@ describe('report: CPL and ROAS from attribution', () => {
 
     // A Meta lead that did not allow marketing (no banner choice, or "Nur notwendige") is not sent – the log says why.
     requests.length = 0;
-    const none = await send('e@kunde.de', 'https://lp.de/?utm_source=facebook&utm_medium=paid&utm_campaign=ohne-einwilligung&fbclid=IwARnone', {});
-    const rejected = await send('f@kunde.de', 'https://lp.de/?utm_source=facebook&utm_medium=paid&utm_campaign=ohne-einwilligung', { cookie: `pghl_cmp=v${cmp.version}.000.cmpvisitor0002` });
+    const none = await send('e@kunde.de', 'https://lp.de/?utm_source=facebook&utm_medium=paid&utm_campaign=ohne-consent&fbclid=IwARnone', {});
+    const rejected = await send('f@kunde.de', 'https://lp.de/?utm_source=facebook&utm_medium=paid&utm_campaign=ohne-consent', { cookie: `pghl_cmp=v${cmp.version}.000.cmpvisitor0002` });
     await t.app.events.flush();
     for (const c of [none, rejected]) expect(t.app.db.get('SELECT status, error FROM ads_capi_log WHERE event_id = ?', `lead_${c.contactId}`)).toEqual({ status: 'blocked', error: 'Keine Einwilligung (Marketing) – nicht gesendet' });
     expect(requests.filter((x) => x.url.endsWith('/events'))).toEqual([]);

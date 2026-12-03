@@ -214,7 +214,7 @@ export default {
   'Lege zuerst unter Umsatz → Produkte ein Produkt an.': 'First create a product under Revenue → Products.',
   'Formular anlegen': 'Create form',
   // categories and features of the templates (server: services/form-templates.ts – the templates themselves stay German)
-  Allgemein: 'General',
+  General: 'General',
   Coaching: 'Coaching',
   Events: 'Events',
   'Handwerk & Dienstleistung': 'Trades & services',

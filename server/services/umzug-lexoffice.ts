@@ -64,7 +64,7 @@ export function lexofficeContacts(c: Json): { company?: RCompany; contacts: RCon
   const companyMail = first(c.emailAddresses, 'business', 'office', 'private', 'other');
   const companyPhone = first(c.phoneNumbers, 'business', 'office', 'mobile', 'private', 'other');
   const mk = (ext: string, v: Record<string, unknown>): RContact => {
-    return { kind: 'contact', ext, values: { ...common, company: orgName, tax_number: c.company?.taxNumber, vat_id: c.company?.vatRegistrationId, ...v }, consent: 'unknown', org: orgName ? `co:${c.id}` : undefined, org_name: orgName, proof: [{ basis: 'none', method: 'Kunde in Lexware Office (Lexware kennt keine Werbeeinwilligung)', channel: 'email' }] };
+    return { kind: 'contact', ext, values: { ...common, company: orgName, tax_number: c.company?.taxNumber, vat_id: c.company?.vatRegistrationId, ...v }, consent: 'unknown', org: orgName ? `co:${c.id}` : undefined, org_name: orgName, proof: [{ basis: 'none', method: 'Kunde in Lexware Office (Lexware kennt keine Werbeconsent)', channel: 'email' }] };
   };
   if (orgName) {
     const persons: Json[] = Array.isArray(c.company?.contactPersons) ? c.company.contactPersons : [];
@@ -191,7 +191,7 @@ export const LEXOFFICE: SourceDef = {
     'Die Buchhaltung selbst: Belege der Lieferanten, Buchungen, Zahlungen, Konten, Umsatzsteuer-Voranmeldungen und Kassenbuch',
     'Artikel und Dienstleistungen, Dokumentvorlagen, wiederkehrende Rechnungen und Zahlungsbedingungen',
     'Lieferanten (nur Kunden werden übernommen) und archivierte Kontakte; Entwürfe von Belegen',
-    'Lexware kennt keine Werbeeinwilligung: Kunden sind im Einwilligungs-Nachweis „ohne Werbeeinwilligung“ vermerkt – Rechnungen und Service gehen, Newsletter erst nach einer neuen Einwilligung',
+    'Lexware kennt keine Werbeconsent: Kunden sind im Einwilligungs-Nachweis „ohne Werbeconsent“ vermerkt – Rechnungen und Service gehen, Newsletter erst nach einer neuen Einwilligung',
   ],
   parts: [
     { key: 'contacts', label: 'Kunden → Kontakte und Firmen', on: true, note: 'Eine Firma wird Firma mit ihrer Hauptansprechperson als Kontakt (weitere Personen als weitere Kontakte); Kundennummer, Steuernummer und USt-IdNr. kommen als Felder mit.' },

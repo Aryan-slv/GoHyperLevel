@@ -61,7 +61,7 @@ function NewGroup({ onClose }: { onClose: () => void }) {
         </button>
       }
     >
-      <Field tour="community-name" label={t('Name')} hint={t('Startet mit den Kanälen Allgemein, Vorstellungsrunde und Ankündigungen (nur Team). Zugang: alle im Mitgliederbereich – änderbar.')}>
+      <Field tour="community-name" label={t('Name')} hint={t('Startet mit den Kanälen General, Vorstellungsrunde und Ankündigungen (nur Team). Zugang: alle im Mitgliederbereich – änderbar.')}>
         <Input value={f.name} onChange={(v) => setF({ ...f, name: v })} autoFocus placeholder={t('z. B. Mastermind')} />
       </Field>
       <Field label={t('Beschreibung (optional)')}>
@@ -443,7 +443,7 @@ function Channels({ group, reload }: { group: any; reload: () => void }) {
   return (
     <div className="card">
       <p className="muted small" style={{ marginTop: 0 }}>
-        {t('Kanäle ordnen die Beiträge (z. B. Allgemein, Fragen, Erfolge). Kategorien gruppieren Kanäle in der Seitenleiste. „Nur Team“ = Mitglieder lesen und kommentieren, schreiben aber keine Beiträge.')}
+        {t('Kanäle ordnen die Beiträge (z. B. General, Fragen, Erfolge). Kategorien gruppieren Kanäle in der Seitenleiste. „Nur Team“ = Mitglieder lesen und kommentieren, schreiben aber keine Beiträge.')}
       </p>
       <div className="table-wrap">
         <table className="t">

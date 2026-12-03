@@ -84,7 +84,7 @@ export function MorePanel({ entries, core, more, promoted, hiddenCount, onClose 
           )}
           {sections.map((s) => (
             <section key={s || 'top'}>
-              <h3>{s || t('Allgemein')}</h3>
+              <h3>{s || t('General')}</h3>
               <ul>{others.filter((r) => r.section === s).map((r) => item(r, false))}</ul>
             </section>
           ))}

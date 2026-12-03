@@ -11,7 +11,7 @@ export const UMZUG_TOURS: Tour[] = [
     perm: 'settings',
     minutes: 7,
     routes: ['umzug', 'settings/umzug'],
-    keywords: 'umzug import migration wechsel mailchimp activecampaign kit convertkit kajabi teachable keap pipedrive systeme klaviyo brevo klicktipp manychat zendesk intercom salesforce zoho monday clickup notion airtable typeform calendly lexoffice lexware sevdesk csv export kontakte tags listen deals kurse tickets projekte wiki tabellen formulare termine belege einwilligung zuordnung probelauf rückgängig',
+    keywords: 'umzug import migration wechsel mailchimp activecampaign kit convertkit kajabi teachable keap pipedrive systeme klaviyo brevo klicktipp manychat zendesk intercom salesforce zoho monday clickup notion airtable typeform calendly lexoffice lexware sevdesk csv export kontakte tags listen deals kurse tickets projekte wiki tabellen formulare termine belege consent zuordnung probelauf rückgängig',
     learned: ['Ein Tool per Schlüssel verbinden oder eine Export-Datei hochladen', 'In der Vorschau sehen, was mitkommt, und Felder zuordnen – auch neue anlegen', 'Mit dem Probelauf prüfen, ohne etwas zu schreiben', 'Den Umzug pausieren, fortsetzen und bei Bedarf komplett rückgängig machen'],
     docs: { label: 'Umzug zu HyperLevel', file: 'umzug' },
     steps: [

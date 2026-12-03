@@ -15,7 +15,7 @@ export type LegalDoc = (typeof LEGAL_DOCS)[number];
 export const isLegalDoc = (v: unknown): v is LegalDoc => LEGAL_DOCS.includes(v as LegalDoc);
 
 export const LEGAL_TITLE: Record<LegalDoc, string> = {
-  agb: 'Allgemeine Geschäftsbedingungen (AGB)',
+  agb: 'Generale Geschäftsbedingungen (AGB)',
   avv: 'Auftragsverarbeitungsvertrag (AVV)',
   datenschutz: 'Datenschutzerklärung',
   impressum: 'Impressum',

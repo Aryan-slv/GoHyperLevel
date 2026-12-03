@@ -97,7 +97,7 @@ function CalendarEditor({ cal: initialCal, type, onClose, onSaved }: { cal?: any
         ];
         const { tabs, hidden } = simpleTabs(
           [
-            ['basic', t('Allgemein')],
+            ['basic', t('General')],
             ['hours', t('Verfügbarkeit')],
             ['notify', t('Bestätigung & Erinnerung')],
             ['after', t('Nachfassen')],

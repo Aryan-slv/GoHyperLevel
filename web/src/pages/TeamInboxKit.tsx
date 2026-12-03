@@ -550,14 +550,116 @@ function Mentions({ text }: { text: string }) {
   return <>{parts}</>;
 }
 
+type InboxT = ReturnType<typeof useT>;
+
+function translateStatusLabel(label: string, t: InboxT): string {
+  switch (label) {
+    case 'Offen': return t('Offen');
+    case 'Wartet auf Kontakt': return t('Wartet auf Kontakt');
+    case 'Erledigt': return t('Erledigt');
+    default: return label;
+  }
+}
+
+function translatePriorityLabel(label: string, t: InboxT): string {
+  switch (label) {
+    case 'Niedrig': return t('Niedrig');
+    case 'Normal': return t('Normal');
+    case 'Hoch': return t('Hoch');
+    case 'Dringend': return t('Dringend');
+    default: return label;
+  }
+}
+
+function translateTimelineReason(reason: string, t: InboxT): string {
+  switch (reason) {
+    case 'hat geantwortet': return t('hat geantwortet');
+    case 'Antwort gesendet': return t('Antwort gesendet');
+    case 'Neue Nachricht': return t('Neue Nachricht');
+    case 'Zurückstellen abgelaufen': return t('Zurückstellen abgelaufen');
+    case 'Zuständig am Kontakt': return t('Zuständig am Kontakt');
+    case 'Geringste Auslastung': return t('Geringste Auslastung');
+    case 'Reihum': return t('Reihum');
+  }
+  const noReply = /^Keine Antwort seit (\d+) Tagen$/.exec(reason);
+  if (noReply) return t('Keine Antwort seit {n} Tagen', { n: noReply[1] });
+  const rule = /^Regel „(.+)“$/.exec(reason);
+  if (rule) return t('Regel „{name}“', { name: rule[1] });
+  return reason;
+}
+
+function translateTimelineActor(actor: string, t: InboxT): string {
+  switch (actor) {
+    case 'Antwort': return t('Antwort');
+    case 'Automatik': return t('Automatik');
+    case 'Neue Nachricht': return t('Neue Nachricht');
+    case 'Zuweisungsregel': return t('Zuweisungsregel');
+    case 'System': return t('System');
+    default: return actor;
+  }
+}
+
+function translateTimelineTarget(target: string, t: InboxT): string {
+  if (target === 'niemand') return t('niemand');
+  const team = /^Team (.+)$/.exec(target);
+  if (team) return t('Team {name}', { name: team[1] });
+  return target;
+}
+
+function formatTimelineBody(item: TimelineItem, t: InboxT): string {
+  const { type, body } = item;
+  if (type === 'status') {
+    const m = /^Status: (.+?) → (.+?)(?: · (.+))?$/.exec(body);
+    if (m) {
+      const base = t('Status: {from} → {to}', {
+        from: translateStatusLabel(m[1], t),
+        to: translateStatusLabel(m[2], t),
+      });
+      return m[3] ? `${base} · ${translateTimelineReason(m[3], t)}` : base;
+    }
+  }
+  if (type === 'assigned') {
+    const m = /^(.+?) → (.+?)(?: · (.+))?$/.exec(body);
+    if (m) {
+      const base = `${translateTimelineActor(m[1], t)} → ${translateTimelineTarget(m[2], t)}`;
+      return m[3] ? `${base} · ${translateTimelineReason(m[3], t)}` : base;
+    }
+  }
+  if (type === 'priority') {
+    const m = /^Priorität: (.+?) → (.+)$/.exec(body);
+    if (m) {
+      return t('Priorität: {from} → {to}', {
+        from: translatePriorityLabel(m[1], t),
+        to: translatePriorityLabel(m[2], t),
+      });
+    }
+  }
+  if (type === 'snooze') {
+    if (body === 'Zurückstellen aufgehoben') return t('Zurückstellen aufgehoben');
+    const m = /^Zurückgestellt bis (.+)$/.exec(body);
+    if (m) return t('Zurückgestellt bis {until}', { until: m[1] });
+  }
+  if (type === 'auto' && body === 'Neu zugewiesen, weil die bisherige Person abwesend ist') {
+    return t('Neu zugewiesen, weil die bisherige Person abwesend ist');
+  }
+  if (type === 'sla') {
+    const m = /^(Erste|Weitere) Antwort überfällig \(fällig (.+)\)$/.exec(body);
+    if (m) {
+      return m[1] === 'Erste'
+        ? t('Erste Antwort überfällig (fällig {date})', { date: m[2] })
+        : t('Weitere Antwort überfällig (fällig {date})', { date: m[2] });
+    }
+  }
+  return body;
+}
+
 export function TimelineEntry({ t: item, me, admin, convId, onChanged }: { t: TimelineItem; me: string | null; admin: boolean; convId: string; onChanged: () => void }) {
   const t = useT('inbox');
   if (item.type !== 'note') {
-    // The line itself ("Anna hat zugewiesen …") is written by the server and stays German.
     return (
       <div className="tx-sys" data-type={item.type}>
         <Icon name={item.type === 'assigned' ? 'contact' : item.type === 'snooze' ? 'schedule' : item.type === 'priority' || item.type === 'sla' ? 'flag' : 'history'} size={12} />
-        <span>{item.body}</span>
+        <span>{formatTimelineBody(item, t)}</span>
         <span className="tx-sys-time">{dt(item.created_at)}</span>
       </div>
     );

@@ -267,10 +267,10 @@ const TICKETS: [subject: string, text: string, category: string][] = [
   ['Angebot anpassen', 'Könnten Sie das Angebot um einen zweiten Standort erweitern? Bitte mit neuem Gesamtpreis.', 'Vertrieb'],
   ['Lieferung noch nicht angekommen', 'Meine Bestellung sollte laut Mail gestern kommen. Gibt es eine Sendungsnummer?', 'Versand'],
   ['Kündigungsfrist', 'Wie lange läuft mein Vertrag noch und bis wann muss ich kündigen?', 'Vertrag'],
-  ['Bitte um Rückruf', 'Ich hätte gern einen Rückruf zu meiner Anfrage – am besten vormittags.', 'Allgemein'],
+  ['Bitte um Rückruf', 'Ich hätte gern einen Rückruf zu meiner Anfrage – am besten vormittags.', 'General'],
   ['Dokument fehlt', 'In der E-Mail war der Anhang nicht dabei. Können Sie ihn nochmal schicken?', 'Dokumente'],
   ['Wie funktioniert der Export?', 'Ich möchte meine Daten als Tabelle herunterladen. Wo finde ich das?', 'Bedienung'],
-  ['Lob und eine Frage', 'Vielen Dank für die tolle Betreuung! Eine Frage hätte ich noch zur Wartung.', 'Allgemein'],
+  ['Lob und eine Frage', 'Vielen Dank für die tolle Betreuung! Eine Frage hätte ich noch zur Wartung.', 'General'],
 ];
 const SAAS_TICKETS: [string, string, string][] = [
   ['Schichtplan lässt sich nicht veröffentlichen', 'Beim Veröffentlichen kommt eine Warnung wegen der Ruhezeiten. Wie finde ich die betroffene Schicht?', 'Bedienung'],

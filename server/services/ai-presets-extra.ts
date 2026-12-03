@@ -78,7 +78,7 @@ export const EXTRA_PRESETS: Preset[] = [
     id: 'zai', label: 'Zhipu GLM (Z.ai)', group: 'text', wire: 'openai', baseUrl: 'https://api.z.ai/api/paas/v4', customUrl: false, auth: 'bearer', keyRequired: true, keyHint: 'Z.ai-API-Schlüssel',
     capabilities: [...TV], models: { text: ['glm-5.3', 'glm-5.3-flash'] }, listModels: 'none', price: { input: 0.6, output: 2.2 },
     keyUrl: 'https://z.ai/manage-apikey/apikey-list', docs: 'https://docs.z.ai/guides/overview/quick-start', tags: ['cheap'], verified: '2026-10',
-    note: 'Allgemeine API (paas/v4). Der „GLM Coding Plan“ hat einen eigenen, nur für Coding-Werkzeuge gedachten Zugang und gehört nicht hierher. Verarbeitung bei Z.ai, nicht in der EU.',
+    note: 'Generale API (paas/v4). Der „GLM Coding Plan“ hat einen eigenen, nur für Coding-Werkzeuge gedachten Zugang und gehört nicht hierher. Verarbeitung bei Z.ai, nicht in der EU.',
   }),
   P({
     id: 'qwen', label: 'Alibaba Qwen (Model Studio)', group: 'text', wire: 'openai', baseUrl: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1', customUrl: true, auth: 'bearer', keyRequired: true, keyHint: 'sk-… (Model-Studio-Schlüssel der Region)',

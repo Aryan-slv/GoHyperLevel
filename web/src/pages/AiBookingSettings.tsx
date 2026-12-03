@@ -32,7 +32,7 @@ export function AiBookingSettings() {
       <Check checked={!!s.chat_bot} onChange={(v) => setS({ ...s, chat_bot: v })} label={t('Website-Chat-Bot darf Termine buchen („Termin buchen“)')} />
       <Field
         label={t('Kalender, die die KI buchen darf')}
-        hint={t('Gilt auch für KI-Agenten mit der Sicherheitsstufe „Termin buchen“ und für MCP. Kostenpflichtige Kalender und solche mit Pflichtfragen bucht die KI nie.')}
+        hint={t('Gilt auch für KI-Agenten mit der Sicherheitslevel "Termin buchen“ und für MCP. Kostenpflichtige Kalender und solche mit Pflichtfragen bucht die KI nie.')}
       >
         <div className="cv-fcal">
           <Check checked={all} onChange={(v) => setS({ ...s, calendars: v ? [] : cals.filter((c) => c.bookable).map((c) => c.id) })} label={t('Alle passenden Kalender')} />

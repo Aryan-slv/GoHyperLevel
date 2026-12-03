@@ -26,7 +26,7 @@ const flow = (): any => ({
     { id: 'menu', type: 'menu', label: 'Hauptmenü', say: 'Eins für Vertrieb, zwei für Support.', options: { '1': 'sales', '2': 'support' }, option_labels: { '1': 'Vertrieb', '2': 'Support' }, on_timeout: 'vm', retries: 1 },
     { id: 'sales', type: 'forward', label: 'Vertrieb', numbers: ['+4930123456'], users: ['u1'], timeout: 15, on_fail: 'vm' },
     { id: 'support', type: 'group', label: 'Support', group_id: 'g1' },
-    { id: 'vm', type: 'voicemail', label: 'Voicemail', box: 'Allgemein', say: '' },
+    { id: 'vm', type: 'voicemail', label: 'Voicemail', box: 'General', say: '' },
     { id: 'feiertag', type: 'say', label: 'Feiertag', say: 'Heute ist Feiertag.', next: 'vm' },
   ],
 });

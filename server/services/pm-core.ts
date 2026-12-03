@@ -26,7 +26,7 @@ export const DEFAULT_STATUSES: { name: string; category: StatusCategory; color: 
   { name: 'In Prüfung', category: 'active', color: '#f59e0b' },
   { name: 'Erledigt', category: 'done', color: '#10b981' },
 ];
-export const DEFAULT_PROJECT_NAME = 'Allgemein';
+export const DEFAULT_PROJECT_NAME = 'General';
 export const FIELD_TYPES = ['text', 'number', 'date', 'select', 'checkbox', 'url'] as const;
 const COLOR = /^#[0-9a-f]{6}$/i;
 
@@ -236,7 +236,7 @@ export function insertStatuses(app: App, locationId: string, projectId: string, 
 }
 
 /**
- * The sub-account's "Allgemein" project (created on first use). Tasks written by the rest of the app – the plain
+ * The sub-account's "General" project (created on first use). Tasks written by the rest of the app – the plain
  * task list, workflows, Todoist, the mobile app – land there; any left without a project are adopted here.
  */
 export function ensureDefaultProject(app: App, locationId: string): string {

@@ -95,7 +95,7 @@ async function describe(h: VendorHttp, parts: PartKey[]) {
   return { counts, fields, warnings };
 }
 
-const NOPE = { basis: 'none' as const, method: 'Support-Kontakt (Zendesk kennt keine Werbeeinwilligung)', channel: 'email' as const };
+const NOPE = { basis: 'none' as const, method: 'Support-Kontakt (Zendesk kennt keine Werbeconsent)', channel: 'email' as const };
 
 export function zendeskContact(u: Json, orgNames: Map<string, string>): RContact {
   const n = nameParts(u.name);
@@ -234,7 +234,7 @@ export const ZENDESK: SourceDef = {
     'Mehrsprachige Artikel-Übersetzungen (es kommen die Artikel, die die Hilfe-Center-Schnittstelle liefert) – alle Artikel landen als Entwurf',
   ],
   parts: [
-    { key: 'contacts', label: 'Kunden → Kontakte', on: true, note: 'Zendesk kennt keine Werbeeinwilligung: im Einwilligungs-Nachweis steht „keine Werbeeinwilligung“ – Werbung geht erst nach einer neuen Einwilligung. Service-Nachrichten sind nicht betroffen.' },
+    { key: 'contacts', label: 'Kunden → Kontakte', on: true, note: 'Zendesk kennt keine Werbeconsent: im Einwilligungs-Nachweis steht „keine Werbeconsent“ – Werbung geht erst nach einer neuen Einwilligung. Service-Nachrichten sind nicht betroffen.' },
     { key: 'companies', label: 'Organisationen → Firmen', on: true },
     { key: 'tickets', label: 'Tickets mit Kommentaren', on: true, note: 'Ohne SLA-Fristen, ohne E-Mails und ohne Workflow-Auslöser; Kunden- und Team-Antworten und interne Notizen stehen mit Zeitpunkt im Verlauf.' },
     { key: 'articles', label: 'Hilfe-Artikel → Wissensdatenbank (als Entwurf)', on: true, note: 'Alle Artikel kommen als Entwurf – prüfe Bilder und Links, bevor du sie veröffentlichst.' },

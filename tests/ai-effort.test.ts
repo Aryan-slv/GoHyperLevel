@@ -104,7 +104,7 @@ describe('a provider that refuses the level (adapters)', () => {
   it('the Werkstatt gets a clear error instead of thinking less quietly', async () => {
     let calls = 0;
     const p = chatWithTools({ connection: target, system: 'S', messages, tools: [], effort: 'xhigh', strictEffort: true }, (async () => (++calls, refuse())) as any);
-    await expect(p).rejects.toThrow(/nimmt die Denkstufe „xhigh“ nicht an/);
+    await expect(p).rejects.toThrow(/nimmt die Denklevel "xhigh“ nicht an/);
     expect(calls).toBe(1);
     expect(effortPlanOf({ connection: target, strictEffort: true, effort: 'low' }).applied).toBe('high');
   });

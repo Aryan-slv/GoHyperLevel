@@ -130,7 +130,7 @@ function cleanProject(app: App, locationId: string, b: any, cur?: ProjectRow) {
   if (b.color !== undefined) out.color = cleanColor(b.color, cur?.color ?? '#2563eb');
   if (b.status !== undefined) {
     if (!PROJECT_STATES.includes(b.status)) throw bad('Status: aktiv, pausiert, abgeschlossen oder archiviert');
-    if (cur?.is_default && b.status === 'archived') throw bad('Das Projekt „Allgemein“ lässt sich nicht archivieren');
+    if (cur?.is_default && b.status === 'archived') throw bad('Das Projekt „General“ lässt sich nicht archivieren');
     out.status = b.status;
   }
   Object.assign(out, cleanLinks(app, locationId, b, cur));
@@ -213,11 +213,11 @@ export function updateProject(app: App, locationId: string, projectId: string, b
   return getProjectOut(app, locationId, cur.id);
 }
 
-/** Deletes a project; its tasks move to "Allgemein" (default) or are deleted with it. */
+/** Deletes a project; its tasks move to "General" (default) or are deleted with it. */
 export function deleteProject(app: App, locationId: string, projectId: string, tasks: 'move' | 'delete', actor: Actor) {
   const { db } = app;
   const p = getProject(app, locationId, projectId);
-  if (p.is_default) throw bad('Das Projekt „Allgemein“ lässt sich nicht löschen');
+  if (p.is_default) throw bad('Das Projekt „General“ lässt sich nicht löschen');
   const home = ensureDefaultProject(app, locationId);
   if (tasks === 'delete') {
     const files = db.all<{ file: string | null }>(`SELECT a.file FROM pm_attachments a JOIN tasks t ON t.id = a.task_id WHERE t.project_id = ? AND a.file IS NOT NULL`, p.id);

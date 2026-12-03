@@ -90,7 +90,7 @@ Ein Segment lässt sich nicht löschen, solange es von einem Entwurf, einer gepl
 
 Kanal **WhatsApp** in der Kampagne. Gesendet wird eine von Meta **freigegebene Vorlage** (die Verbindung und die Vorlagen kommen aus _Einstellungen → Kanäle_, siehe [meta-channels.de.md](meta-channels.de.md)). Die Werte für die Platzhalter der Vorlage dürfen Merge-Felder enthalten (`{{contact.first_name|du}}`).
 
-- Die **Kategorie** liest der Server bei Meta, sie kommt nie aus dem Browser. **Marketing**-Vorlagen sind Werbung: Es bekommen nur Kontakte mit gültiger **WhatsApp-Einwilligung** die Nachricht (die [Versandregel](consent.md)). **Service-Vorlagen (Utility)** brauchen keine Werbeeinwilligung – „Nicht stören“ und fehlende Nummern bleiben aber ausgeschlossen. **Einmalcode-Vorlagen (Authentication)** lassen sich nicht als Kampagne senden.
+- Die **Kategorie** liest der Server bei Meta, sie kommt nie aus dem Browser. **Marketing**-Vorlagen sind Werbung: Es bekommen nur Kontakte mit gültiger **WhatsApp-Einwilligung** die Nachricht (die [Versandregel](consent.md)). **Service-Vorlagen (Utility)** brauchen keine Werbeconsent – „Nicht stören“ und fehlende Nummern bleiben aber ausgeschlossen. **Einmalcode-Vorlagen (Authentication)** lassen sich nicht als Kampagne senden.
 - Fehlende oder nicht freigegebene Vorlagen, nicht ausgefüllte Platzhalter und fehlende Verbindung werden vor dem Versand mit einer klaren Meldung abgelehnt. Die Empfängerzahl zeigt, wie viele wegen fehlender Einwilligung übersprungen werden.
 - Geschwindigkeit, Planung und Segmente gelten wie bei E-Mail; A/B-Test, Erinnerung und Sendezeit gibt es nur für E-Mail.
 

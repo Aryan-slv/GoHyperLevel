@@ -32,7 +32,7 @@ describe('call scripts', () => {
 
   it('creates scripts; references into other sub-accounts are dropped', async () => {
     expect((await t.api.post('/api/call-scripts', { name: 'Leer', steps: [] })).status).toBe(400);
-    const general = await t.api.post('/api/call-scripts', { name: 'Allgemein', steps: [{ title: 'Hallo', text: 'Guten Tag {{contact.first_name|du}}' }] });
+    const general = await t.api.post('/api/call-scripts', { name: 'General', steps: [{ title: 'Hallo', text: 'Guten Tag {{contact.first_name|du}}' }] });
     expect(general.status, JSON.stringify(general.data)).toBe(200);
     const web = await t.api.post('/api/call-scripts', { name: 'Webdesign', steps, pipeline_ids: [pipe.id, 'fremd'], dialer_list_ids: ['fremd'] });
     expect(web.data.pipeline_ids).toEqual([pipe.id]);
@@ -43,13 +43,13 @@ describe('call scripts', () => {
 
   it('picks the script for a call: open deal in the pipeline, else the general one – with the contact filled in', async () => {
     let r = (await t.api.get(`/api/call-scripts/for?contact_id=${anna.id}`)).data;
-    expect(r.script.name).toBe('Allgemein');
+    expect(r.script.name).toBe('General');
     expect(r.script.steps[0].text).toBe('Guten Tag Anna');
     await t.api.post('/api/opportunities', { pipeline_id: pipe.id, contact_id: anna.id, name: 'Website' });
     r = (await t.api.get(`/api/call-scripts/for?contact_id=${anna.id}`)).data;
     expect(r.script.name).toBe('Webdesign');
     expect(r.script.steps[0].text).toMatch(/^Hallo Anna, hier ist /);
-    expect(r.others.map((o: any) => o.name)).toEqual(['Allgemein']);
+    expect(r.others.map((o: any) => o.name)).toEqual(['General']);
     expect((await t.api.get('/api/call-scripts/for?contact_id=fremd')).status).toBe(404);
   });
 
@@ -62,14 +62,14 @@ describe('call scripts', () => {
 
   it('inactive scripts are not offered; delete can be undone', async () => {
     const all = (await t.api.get('/api/call-scripts')).data as any[];
-    const general = all.find((s) => s.name === 'Allgemein');
+    const general = all.find((s) => s.name === 'General');
     await t.api.patch(`/api/call-scripts/${general.id}`, { active: false });
     const other = (await t.api.post('/api/contacts', { email: 'ohne@example.com' })).data;
     expect((await t.api.get(`/api/call-scripts/for?contact_id=${other.id}`)).data.script).toBeNull();
     const del = await t.api.del(`/api/call-scripts/${general.id}`);
     expect(del.status).toBe(200);
     expect((await t.api.post(`/api/undo/${del.headers.get('x-undo-id')}`, {})).status).toBe(200);
-    expect(t.app.db.get('SELECT name, active FROM call_scripts WHERE id = ?', general.id)).toEqual({ name: 'Allgemein', active: 0 });
+    expect(t.app.db.get('SELECT name, active FROM call_scripts WHERE id = ?', general.id)).toEqual({ name: 'General', active: 0 });
   });
 
   it('travels with a snapshot, pointing at the copied pipeline', async () => {

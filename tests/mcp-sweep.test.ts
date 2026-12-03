@@ -15,7 +15,7 @@ import { normalizeArgs } from '../server/modules/mcp.js';
 const CRASH = /TypeError|ReferenceError|SyntaxError|RangeError|Cannot read|is not a function|is not iterable|\bundefined\b|\[object |Unexpected token|SQLITE|no such column|Unknown named parameter|\(500\)|Interner Fehler/;
 /** Rows a read may write: the key's "last used" stamp and the audit log of exports. */
 const READ_NOISE = new Set(['agency_api_keys', 'api_keys', 'audit_log']);
-/** Read-only tools with a documented side effect: the first look at the planning board creates the "Allgemein" project once; the
+/** Read-only tools with a documented side effect: the first look at the planning board creates the "General" project once; the
  *  mail-domain check keeps its result in the list of domains (its description says so). */
 const READ_WRITES: Record<string, string[]> = { ghl_pm_list_projects: ['pm_projects', 'pm_statuses', 'tasks'], ghl_mail_domain_check: ['mail_domains'] };
 
@@ -228,7 +228,7 @@ describe('MCP regressions (second bug sweep)', () => {
   it('a stage given as a number is looked up, not a crash', async () => {
     const opp = rowOf('opportunity_id', A);
     const r = await call('ghl_update_opportunity', { location_id: A, opportunity_id: opp.id, stage: 12345 });
-    expect(r.text).toContain('Stufe „12345“ nicht gefunden');
+    expect(r.text).toContain('level "12345“ nicht gefunden');
   });
 
   it('a canvas element the scene cannot use is a 400 (it was a 500), and no half-made board is left', async () => {

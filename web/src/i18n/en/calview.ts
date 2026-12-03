@@ -175,7 +175,7 @@ export default {
     'The bot looks up free times by the same rules as the booking page and the AI phone agent, and books only once the visitor has confirmed a time and given their name and e-mail. The confirmation in the chat carries links to reschedule and to cancel.',
   'Website-Chat-Bot darf Termine buchen („Termin buchen“)': 'The website chat bot may book appointments (“Book appointments”)',
   'Kalender, die die KI buchen darf': 'Calendars the AI may book',
-  'Gilt auch für KI-Agenten mit der Sicherheitsstufe „Termin buchen“ und für MCP. Kostenpflichtige Kalender und solche mit Pflichtfragen bucht die KI nie.':
+  'Gilt auch für KI-Agenten mit der Sicherheitslevel "Termin buchen“ und für MCP. Kostenpflichtige Kalender und solche mit Pflichtfragen bucht die KI nie.':
     'Also applies to AI agents with the safety level “Book appointments” and to MCP. The AI never books paid calendars or ones with required questions.',
   'Alle passenden Kalender': 'All suitable calendars',
   'nur über die Buchungsseite': 'booking page only',

@@ -22,7 +22,7 @@ Der Schlüssel wird verschlüsselt gespeichert (AES-256-GCM mit dem Server-Gehei
 Der Assistent läuft auf **Claude** (Anthropic, Standard) oder **OpenAI** (GPT, über die Responses API) – je Sub-Account, mit einem Standard der Agentur.
 
 - **Einstellungen → KI-Assistent → Einrichtung → KI-Anbieter:** „Wie die Agentur“ (Standard der Agentur übernehmen), „Anthropic (Claude)“ oder „OpenAI (GPT)“. Bei OpenAI trägst du einen OpenAI-API-Schlüssel ein (aus [platform.openai.com → API keys](https://platform.openai.com/api-keys), beginnt mit `sk-`), wählst ein Modell und klickst **OpenAI testen** (prüft den Schlüssel über die Models-API, kostet keine Tokens). Die Felder für Anthropic-Schlüssel und -Modell treten zurück, solange OpenAI gewählt ist.
-- **Modelle:** GPT-5 mini (Standard, schnell und günstig), GPT-5.1 (am stärksten), GPT-5 nano (am günstigsten), GPT-4.1 mini (ohne Denken, sehr schnell – gut für Chat und Telefon) – oder jede andere Modell-ID als Freitext (auch feinabgestimmte wie `ft:gpt-4.1-mini:org::id`). Denkmodelle laufen mit der **Denkstufe** ihrer Fähigkeit (Standard `xhigh`, auf das gesenkt, was das Modell annimmt; *Einstellungen → KI-Anbieter → Denkstufe*, siehe [docs/werkstatt.md](werkstatt.md#denkstufe-reasoning-effort)) – kurze Texte und den Telefonagenten stellst du niedriger, um Kosten und Zeit zu sparen.
+- **Modelle:** GPT-5 mini (Standard, schnell und günstig), GPT-5.1 (am stärksten), GPT-5 nano (am günstigsten), GPT-4.1 mini (ohne Denken, sehr schnell – gut für Chat und Telefon) – oder jede andere Modell-ID als Freitext (auch feinabgestimmte wie `ft:gpt-4.1-mini:org::id`). Denkmodelle laufen mit der **Denkstufe** ihrer Fähigkeit (Standard `xhigh`, auf das gesenkt, was das Modell annimmt; _Einstellungen → KI-Anbieter → Denkstufe_, siehe [docs/werkstatt.md](werkstatt.md#denkstufe-reasoning-effort)) – kurze Texte und den Telefonagenten stellst du niedriger, um Kosten und Zeit zu sparen.
 - **Standard der Agentur (Agentur → KI-Werkzeuge → KI-Anbieter):** Anbieter, Modell und optional ein OpenAI-Schlüssel der Agentur, den jeder Sub-Account ohne eigene Wahl bzw. eigenen Schlüssel benutzt. Reihenfolge der Schlüssel bei OpenAI: Schlüssel des Sub-Accounts → Schlüssel der Agentur → `PGHL_OPENAI_API_KEY` in der Server-Umgebung.
 - **Alles nutzt den gewählten Anbieter:** Antwortvorschläge, Zusammenfassungen, der Chat-Bot, E-Mail-Entwürfe, die Workflow-Aktion „KI-Text erzeugen“, der Telefonagent, Video-Recycling und Diktat in der App (`app.services.aiRun` kennt keinen bestimmten Anbieter). JSON-Antworten (Zusammenfassungen, Chat-Bot, Telefonagent, Recycling, Diktat) nutzen bei OpenAI **Structured Outputs** (`text.format: json_schema`, streng, wenn das Schema es erlaubt) – das Auslesen funktioniert also bei beiden gleich.
 - **Limit und Protokoll bleiben je Sub-Account:** das Monatslimit, das Limit des SaaS-Tarifs und das Protokoll unter **Nutzung & Limit** zählen auch OpenAI-Aufrufe, bepreist mit den Listenpreisen von OpenAI (zwischengespeicherte Eingaben sind günstiger; unbekannte Modelle werden vorsichtig wie ein teures gerechnet). Anfragen gehen mit `store: false` raus.
@@ -40,11 +40,11 @@ Mitgeschickt werden: Kontaktdaten (Name, E-Mail, Telefon, Firma, Ort, Tags, eige
 
 **Einstellungen → KI-Assistent → Live-Chat-Bot** (der Live-Chat selbst muss unter Einstellungen → Live-Chat an sein):
 
-| Modus | Verhalten |
-| --- | --- |
-| Aus | Der Bot antwortet nie; nur Vorschläge für das Team |
+| Modus                         | Verhalten                                                                                                                                    |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aus                           | Der Bot antwortet nie; nur Vorschläge für das Team                                                                                           |
 | Außerhalb der Geschäftszeiten | Antwortet nur außerhalb der eingetragenen Geschäftszeiten (Zeitzone des Sub-Accounts); gleiche Uhrzeit bei „von“ und „bis“ = rund um die Uhr |
-| Immer | Antwortet auf jede Chat-Nachricht |
+| Immer                         | Antwortet auf jede Chat-Nachricht                                                                                                            |
 
 Bot-Antworten beginnen im Chat mit 🤖; fragt jemand, sagt der Bot ehrlich, dass er eine KI ist. Er nutzt nur das hinterlegte Wissen und erfindet keine Preise oder Zusagen.
 
@@ -64,7 +64,7 @@ Schreibt jemand aus dem Team selbst im Gespräch, hält sich der Bot zwei Stunde
 
 ### Termine buchen
 
-**KI-Assistent → Live-Chat-Bot → Termine buchen:** Ist „Website-Chat-Bot darf Termine buchen“ an, bekommt der Bot die freien Zeiten der nächsten zwei Wochen der freigegebenen Kalender (dieselben Regeln wie Buchungsseite und KI-Telefonagent), kann einen Tag nachsehen und bucht, sobald der Besucher eine Zeit bestätigt und Vor- und Nachname sowie E-Mail (oder Telefon) genannt hat. Die Antwort enthält die Bestätigung mit Links zum **Verschieben** und **Absagen**; die Bestätigungs-E-Mail und die Erinnerungen des Kalenders kommen wie bei jeder Buchung. Kostenpflichtige Kalender und solche mit Pflichtfragen bucht der Bot nie, höchstens zwei Buchungen je Kontakt und Tag (einstellbar bis 10). Welche Kalender die KI buchen darf, gilt auch für KI-Agenten mit der Sicherheitsstufe „Termin buchen“ und für MCP – Details in [booking.md](booking.md#ai-books-appointments).
+**KI-Assistent → Live-Chat-Bot → Termine buchen:** Ist „Website-Chat-Bot darf Termine buchen“ an, bekommt der Bot die freien Zeiten der nächsten zwei Wochen der freigegebenen Kalender (dieselben Regeln wie Buchungsseite und KI-Telefonagent), kann einen Tag nachsehen und bucht, sobald der Besucher eine Zeit bestätigt und Vor- und Nachname sowie E-Mail (oder Telefon) genannt hat. Die Antwort enthält die Bestätigung mit Links zum **Verschieben** und **Absagen**; die Bestätigungs-E-Mail und die Erinnerungen des Kalenders kommen wie bei jeder Buchung. Kostenpflichtige Kalender und solche mit Pflichtfragen bucht der Bot nie, höchstens zwei Buchungen je Kontakt und Tag (einstellbar bis 10). Welche Kalender die KI buchen darf, gilt auch für KI-Agenten mit der Sicherheitslevel "Termin buchen“ und für MCP – Details in [booking.md](booking.md#ai-books-appointments).
 
 Technisch hängt dann am JSON-Objekt der Antwort ein Feld `booking` (`action`: `none`, `check_slots` oder `book`, dazu `calendar_id`, `date`, `time`); nach einem Nachsehen fragt der Server das Modell mit dem Ergebnis erneut (höchstens drei Aufrufe je Nachricht), eine gebuchte Zeit hängt er selbst an die Antwort an.
 
@@ -90,12 +90,12 @@ Auch am Telefon antwortet dieser Assistent: **Einstellungen → Telefonie → KI
 
 ## Prompt-Optimierer
 
-*KI-Agenten → Prompt-Tests* (mit dem Bereich *Einstellungen*): Testfälle für die Anweisungen eines **KI-Agenten**, des **KI-Telefonagenten** (Persona + Anweisungen) oder eines **eigenen Prompts** – je Fall eine typische Kundennachricht und was eine gute Antwort tun muss („sagt, dass das Erstgespräch kostenlos ist“, „erfindet keine Öffnungszeiten“).
+_KI-Agenten → Prompt-Tests_ (mit dem Bereich _Einstellungen_): Testfälle für die Anweisungen eines **KI-Agenten**, des **KI-Telefonagenten** (Persona + Anweisungen) oder eines **eigenen Prompts** – je Fall eine typische Kundennachricht und was eine gute Antwort tun muss („sagt, dass das Erstgespräch kostenlos ist“, „erfindet keine Öffnungszeiten“).
 
 - **Jetzt testen:** Das Modell beantwortet jeden Fall mit den aktuellen Anweisungen, ein zweiter, strenger Aufruf bewertet die Antwort (bestanden ja/nein, 0–10 Punkte, Begründung). Das Ergebnis bleibt gespeichert, damit derselbe Test nach jeder Änderung wieder läuft. Jeder Fall kostet zwei KI-Aufrufe (Zweck `prompt_lab` im Protokoll, gleiches Monatslimit); höchstens 10 Fälle je Test.
 - **Verbesserung vorschlagen:** Aus den nicht bestandenen Fällen schlägt die KI überarbeitete Anweisungen mit einer Liste der Änderungen vor (erfundene Fakten werden durch Platzhalter wie `[PREIS]` ersetzt). Nichts ändert sich, bis du den Vorschlag prüfst und **Übernehmen** klickst – das läuft über die Route des Agenten bzw. des Telefonagenten (Protokoll, Rückgängig).
 - API: `GET|POST /api/prompt-lab`, `PATCH|DELETE /api/prompt-lab/:id`, `POST /api/prompt-lab/:id/run` (optional `{prompt}` = Entwurf testen, ohne zu speichern), `POST …/improve`, `POST …/apply` `{instructions}`. MCP: `ghl_prompt_tests`, `ghl_prompt_test_run`. Modul `server/modules/prompt-lab.ts`.
-- Nur KI-Agenten, die du auch unter *KI-Agenten* siehst: Den privaten Agenten einer Kollegin (und Tests darauf) sieht niemand sonst – auch kein Admin; ein Sub-Account-API-Schlüssel nur die geteilten Agenten.
+- Nur KI-Agenten, die du auch unter _KI-Agenten_ siehst: Den privaten Agenten einer Kollegin (und Tests darauf) sieht niemand sonst – auch kein Admin; ein Sub-Account-API-Schlüssel nur die geteilten Agenten.
 
 ## MCP
 
@@ -112,16 +112,16 @@ Werkzeug `ghl_ai_suggest_reply` (`conversation_id` oder `contact_id`, optional `
 
 ## API
 
-| Methode | Pfad | Bereich | Zweck |
-| --- | --- | --- | --- |
-| GET | `/api/ai/status` | alle | `{enabled, bot_mode, assistant_name}` |
-| GET/PUT | `/api/ai/settings` | Einstellungen | Einstellungen lesen/speichern (`api_key` zum Setzen, `api_key: null` zum Entfernen) |
-| POST | `/api/ai/test` | Einstellungen | Schlüssel prüfen (`{api_key?, model?}`) |
-| GET/PUT | `/api/ai/provider` | Einstellungen | AI provider `{provider: "" \| anthropic \| openai, openai_model, openai_key}` (key never returned) |
-| POST | `/api/ai/provider/test` | Einstellungen | Check the OpenAI key (`{openai_key?, model?}`) |
-| GET/PUT | `/api/agency/ai-provider` | Admin | Agency default provider, model and OpenAI key |
-| GET | `/api/ai/usage?limit=` | Einstellungen | Monatssumme, nach Zweck, letzte Aufrufe |
-| GET/PUT | `/api/ai-booking/settings` | Einstellungen | Termine buchen: `{chat_bot, calendars, per_contact_day}` plus die Kalender mit `bookable` ([booking.md](booking.md#ai-books-appointments)) |
-| POST | `/api/ai/suggest` | Konversationen | `{conversation_id \| contact_id, channel?, instruction?}` → `{text, subject, channel}` |
-| POST | `/api/ai/summarize` | Konversationen | `{conversation_id}` → `{summary, next_step}` |
-| GET/PATCH | `/api/ai/conversations/:id` | Konversationen | Bot-Status und Zusammenfassung; PATCH `{bot_status: active \| paused}` |
+| Methode   | Pfad                        | Bereich        | Zweck                                                                                                                                      |
+| --------- | --------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET       | `/api/ai/status`            | alle           | `{enabled, bot_mode, assistant_name}`                                                                                                      |
+| GET/PUT   | `/api/ai/settings`          | Einstellungen  | Einstellungen lesen/speichern (`api_key` zum Setzen, `api_key: null` zum Entfernen)                                                        |
+| POST      | `/api/ai/test`              | Einstellungen  | Schlüssel prüfen (`{api_key?, model?}`)                                                                                                    |
+| GET/PUT   | `/api/ai/provider`          | Einstellungen  | AI provider `{provider: "" \| anthropic \| openai, openai_model, openai_key}` (key never returned)                                         |
+| POST      | `/api/ai/provider/test`     | Einstellungen  | Check the OpenAI key (`{openai_key?, model?}`)                                                                                             |
+| GET/PUT   | `/api/agency/ai-provider`   | Admin          | Agency default provider, model and OpenAI key                                                                                              |
+| GET       | `/api/ai/usage?limit=`      | Einstellungen  | Monatssumme, nach Zweck, letzte Aufrufe                                                                                                    |
+| GET/PUT   | `/api/ai-booking/settings`  | Einstellungen  | Termine buchen: `{chat_bot, calendars, per_contact_day}` plus die Kalender mit `bookable` ([booking.md](booking.md#ai-books-appointments)) |
+| POST      | `/api/ai/suggest`           | Konversationen | `{conversation_id \| contact_id, channel?, instruction?}` → `{text, subject, channel}`                                                     |
+| POST      | `/api/ai/summarize`         | Konversationen | `{conversation_id}` → `{summary, next_step}`                                                                                               |
+| GET/PATCH | `/api/ai/conversations/:id` | Konversationen | Bot-Status und Zusammenfassung; PATCH `{bot_status: active \| paused}`                                                                     |

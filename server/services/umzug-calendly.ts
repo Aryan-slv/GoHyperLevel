@@ -148,7 +148,7 @@ export function contactOf(inv: Json): RContact | undefined {
     values: { email: inv.email, first_name: inv.first_name || n.first, last_name: inv.last_name || n.last, phone: inv.text_reminder_number ?? undefined },
     consent: 'unknown',
     created_at: toIso(inv.created_at),
-    proof: [{ basis: 'none', method: 'Terminbuchung über Calendly (Calendly kennt keine Werbeeinwilligung)', channel: 'email', at: toIso(inv.created_at) }],
+    proof: [{ basis: 'none', method: 'Terminbuchung über Calendly (Calendly kennt keine Werbeconsent)', channel: 'email', at: toIso(inv.created_at) }],
   };
 }
 
@@ -276,12 +276,12 @@ export const CALENDLY: SourceDef = {
     'Die Termine anderer Teammitglieder (jedes Mitglied hat eigene Termine – mit deren Token wiederholen) und Team-Zuweisungen',
     'Routing-Formulare, Workflows, E-Mail-Texte und Erinnerungen, Umfragen (Polls), Zahlungen über Calendly und eingebettete Buchungsseiten',
     'Kalender-Verbindungen (Google, Outlook) – in HyperLevel neu verbinden; das Design der Buchungsseite',
-    'Calendly kennt keine Werbeeinwilligung: wer gebucht hat, ist im Einwilligungs-Nachweis „ohne Werbeeinwilligung“ vermerkt',
+    'Calendly kennt keine Werbeconsent: wer gebucht hat, ist im Einwilligungs-Nachweis „ohne Werbeconsent“ vermerkt',
   ],
   parts: [
     { key: 'calendars', label: 'Termintypen → Kalender (inaktiv)', on: true, note: 'Dauer, Beschreibung, Ort, Wochenzeiten und Sonderzeiten einzelner Tage kommen mit. Die Kalender sind inaktiv, ohne Bestätigungs-Mail und ohne Erinnerung – nichts geht von selbst live.' },
     { key: 'appointments', label: 'Termine → Termine', on: true, note: 'Vergangene, kommende und abgesagte Termine, je Teilnehmer einer; die Antworten auf die Buchungsfragen stehen in den Notizen. Es wird nichts verschickt.' },
-    { key: 'contacts', label: 'Teilnehmer → Kontakte', on: true, note: 'Wer gebucht hat, wird Kontakt (oder dem vorhandenen Kontakt mit gleicher E-Mail zugeordnet) – ohne Werbeeinwilligung: Newsletter erst nach einer neuen Einwilligung.' },
+    { key: 'contacts', label: 'Teilnehmer → Kontakte', on: true, note: 'Wer gebucht hat, wird Kontakt (oder dem vorhandenen Kontakt mit gleicher E-Mail zugeordnet) – ohne Werbeconsent: Newsletter erst nach einer neuen Einwilligung.' },
   ],
   exports: [],
   http,

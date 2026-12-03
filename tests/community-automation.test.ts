@@ -79,7 +79,7 @@ describe('steps', () => {
     const r = await runWorkflow(t, [{ type: 'community_join', group_id: 'fremd' }], { contact: { email: 'x1@example.de' } });
     expect(results(r.log)[0]).toBe('Community-Gruppe nicht gefunden');
     const r2 = await runWorkflow(t, [{ type: 'community_join', group_id: g.id, tier: 'Gibt es nicht' }], { contact: { email: 'x2@example.de' } });
-    expect(results(r2.log)[0]).toContain('Stufe „Gibt es nicht“ gibt es nicht');
+    expect(results(r2.log)[0]).toContain('level "Gibt es nicht“ gibt es nicht');
     const open = (await t.api.post('/api/community/groups', { name: 'Offener Club' })).data;
     const r3 = await runWorkflow(t, [{ type: 'community_join', group_id: open.id }], { contact: { email: 'x3@example.de' } });
     expect(results(r3.log)[0]).toBe('Aufgenommen in „Offener Club“'); // other groups keep the old behaviour: access comes from tags or courses

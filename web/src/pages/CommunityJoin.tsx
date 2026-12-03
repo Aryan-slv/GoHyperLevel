@@ -265,12 +265,12 @@ function TierEditor({ group, data, tier, onClose, onDone }: { group: any; data: 
     if (await act(() => (tier.id ? api.patch(`/api/community/tiers/${tier.id}`, body) : api.post(`/api/community/groups/${group.id}/tiers`, body)), t('Gespeichert'))) onDone();
   };
   const del = async () => {
-    if (await confirmAsk(t('Stufe „{name}“ löschen?', { name: tier.name }))) if (await act(() => api.del(`/api/community/tiers/${tier.id}`), t('Gelöscht'))) onDone();
+    if (await confirmAsk(t('level "{name}“ löschen?', { name: tier.name }))) if (await act(() => api.del(`/api/community/tiers/${tier.id}`), t('Gelöscht'))) onDone();
   };
   const productLine = (p: any) => `${p.name} – ${euro(p.price_cents, p.currency)}${p.recurring === 'month' ? t(' / Monat') : p.recurring === 'year' ? t(' / Jahr') : ''}`;
   return (
     <Modal
-      title={tier.id ? t('Stufe „{name}“', { name: tier.name }) : t('Neue Stufe')}
+      title={tier.id ? t('level "{name}“', { name: tier.name }) : t('Neue Stufe')}
       onClose={onClose}
       wide
       footer={

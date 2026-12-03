@@ -59,7 +59,7 @@ export function cleanStages(input: unknown): Stage[] {
     return { id: sid, name, kind, ...(s?.pause_sla ? { pause_sla: true } : {}) };
   });
   if (!out.some((s) => OPEN_KINDS.includes(s.kind))) throw bad('Mindestens eine offene Stufe');
-  if (!out.some((s) => s.kind === 'resolved' || s.kind === 'closed')) throw bad('Mindestens eine Stufe „Gelöst“ oder „Geschlossen“');
+  if (!out.some((s) => s.kind === 'resolved' || s.kind === 'closed')) throw bad('Mindestens eine level "Gelöst“ oder „Geschlossen“');
   return out;
 }
 
@@ -92,7 +92,7 @@ const policy = (first: number, resolution: number): SlaPolicy => ({ first_respon
 
 export function defaultHelpdeskSettings(): HelpdeskSettings {
   return {
-    categories: ['Allgemein', 'Technik', 'Rechnung', 'Reklamation'],
+    categories: ['General', 'Technik', 'Rechnung', 'Reklamation'],
     business_hours: defaultHours(),
     holidays: [],
     sla: {

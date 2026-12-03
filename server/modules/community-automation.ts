@@ -89,7 +89,7 @@ export const communityAutomationModule: Module = {
     const addTo = (g: ReturnType<typeof groupOf> & object, contact: { id: string; email: string }, tierName: string, by: string) => {
       if (cleanGroupAccess(g.access).mode !== 'join') throw new Error('Diese Gruppe lässt Mitglieder nicht über die Community-Seite herein');
       const tier = tierName ? tierByName(g, tierName) : (tiersOf(app, g.id, true)[0] ?? undefined);
-      if (tierName && !tier) throw new Error(`Stufe „${tierName}“ gibt es nicht`);
+      if (tierName && !tier) throw new Error(`level "${tierName}“ gibt es nicht`);
       const cur = membershipOf(app, g.id, contact.id);
       if (cur && grants(app, cur)) return 'War schon Mitglied';
       const full = getContact(app, g.location_id, contact.id)!;

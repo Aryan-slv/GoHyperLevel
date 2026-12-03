@@ -24,7 +24,7 @@ export default {
   'Angelegt – jetzt Typ, Team und Fragen einstellen': 'Created – now set the type, team and questions',
   'Kalender: {name}': 'Calendar: {name}',
   'Neuer Kalender': 'New calendar',
-  Allgemein: 'General',
+  General: 'General',
   Verfügbarkeit: 'Availability',
   'Bestätigung & Erinnerung': 'Confirmation & reminders',
   Nachfassen: 'Follow-up',

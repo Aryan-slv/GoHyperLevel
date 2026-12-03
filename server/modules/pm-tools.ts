@@ -31,7 +31,7 @@ const SUBTASK = {
 const TASK_FIELDS = {
   title: { type: 'string' },
   description: { type: 'string' },
-  project_id: { type: 'string', description: 'Planungsprojekt (aus ghl_pm_list_projects); ohne Angabe: „Allgemein“' },
+  project_id: { type: 'string', description: 'Planungsprojekt (aus ghl_pm_list_projects); ohne Angabe: „General“' },
   parent_id: { type: 'string', description: 'Übergeordnete Aufgabe (macht die neue zur Unteraufgabe)' },
   status: { type: 'string', description: 'Statusname des Projekts, z. B. „In Arbeit“ (siehe ghl_pm_get_project)' },
   priority: { type: 'string', enum: ['none', 'low', 'normal', 'high', 'urgent'] },
@@ -107,7 +107,7 @@ export const TOOLS: Tool[] = [
   {
     name: 'ghl_pm_list_projects',
     title: 'Planung: Projekte auflisten',
-    description: 'Die Planungsprojekte eines Sub-Accounts (nicht zu verwechseln mit dem Sub-Account selbst) mit Fortschritt, offenen/überfälligen Aufgaben, Kunde und gebuchten Stunden. Das Projekt „Allgemein“ enthält Aufgaben ohne eigenes Projekt.',
+    description: 'Die Planungsprojekte eines Sub-Accounts (nicht zu verwechseln mit dem Sub-Account selbst) mit Fortschritt, offenen/überfälligen Aufgaben, Kunde und gebuchten Stunden. Das Projekt „General“ enthält Aufgaben ohne eigenes Projekt.',
     inputSchema: obj({ ...LOC, status: { type: 'string', enum: ['active', 'paused', 'done', 'archived', 'all'] }, contact_id: { type: 'string', description: 'Nur Projekte dieses Kunden' } }, ['location_id']),
     annotations: RO,
     run: async (call, a) => {

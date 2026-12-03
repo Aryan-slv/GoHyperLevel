@@ -268,7 +268,7 @@ export default {
   'Diese Vorlage wird hier nicht unterstützt': 'This template is not supported here',
   'Werbliche Vorlage (Marketing): Es bekommen nur Kontakte mit gültiger WhatsApp-Einwilligung die Nachricht, alle anderen werden übersprungen.':
     'Marketing template: only contacts with valid WhatsApp consent get the message, everyone else is skipped.',
-  'Service-Vorlage (Utility): ohne Werbeeinwilligung, aber nur für Nachrichten zu einem bestehenden Vorgang – keine Werbung darin. Kontakte mit „Nicht stören“ werden trotzdem ausgelassen.':
+  'Service-Vorlage (Utility): ohne Werbeconsent, aber nur für Nachrichten zu einem bestehenden Vorgang – keine Werbung darin. Kontakte mit „Nicht stören“ werden trotzdem ausgelassen.':
     'Utility template: no marketing consent needed, but only for messages about an existing transaction – no advertising in it. Contacts with “Do not disturb” are still left out.',
   'z. B. {example}': 'e.g. {example}',
   'Diese Vorlage hat keine Platzhalter.': 'This template has no placeholders.',

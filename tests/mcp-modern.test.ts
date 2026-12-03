@@ -136,7 +136,7 @@ describe('Skills over MCP', () => {
   it('turns wiki pages of a space „Skills“ into skills (agency: prefixed with the sub-account)', async () => {
     const space = (await t.api.post('/api/wiki/spaces', { name: 'Skills' })).data;
     await t.api.post('/api/wiki/pages', { space_id: space.id, title: 'Angebot schreiben', body: 'So schreiben wir Angebote: immer mit Festpreis und 14 Tagen Gültigkeit.\n\n## Schritte\n1. Kontakt suchen' });
-    const other = (await t.api.post('/api/wiki/spaces', { name: 'Allgemein' })).data;
+    const other = (await t.api.post('/api/wiki/spaces', { name: 'General' })).data;
     await t.api.post('/api/wiki/pages', { space_id: other.id, title: 'Kein Skill', body: 'Nur eine Notiz' });
     const own = (await modern(locKey, 'skills/list')).json.result.skills.map((s: any) => s.frontmatter.name);
     expect(own).toContain('angebot-schreiben');

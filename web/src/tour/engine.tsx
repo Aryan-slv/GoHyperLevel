@@ -5,7 +5,7 @@ import { Icon } from '../icons';
 import { can, useSession, type Session } from '../session';
 import { act, navigate } from '../ui';
 import { JOURNEY, TOURS, composeSteps, resumeIndex, tourById, toursForPath, type Access, type RunStep } from './catalog';
-import { tourText } from './handbook';
+import { setExtraToursEn, tourText } from './handbook';
 import { academyState, clearActive, createSandbox, loadAcademy, saveProgress, useAcademy } from './progress';
 import type { Tour } from './types';
 
@@ -151,6 +151,14 @@ export function TourLayer() {
   const locale = useLocale();
   const t = useT('academy');
   const r = useRunState();
+  const [toursEnReady, setToursEnReady] = useState(false);
+  useEffect(() => {
+    if (locale !== 'en' || !r || toursEnReady) return;
+    void import('./tours.en').then((m) => {
+      setExtraToursEn(m.TOURS_EN);
+      setToursEnReady(true);
+    });
+  }, [locale, !!r, toursEnReady]);
   const academy = useAcademy();
   const access = useMemo(() => accessOf(session), [session.user, session.saas]);
   const tour = r ? tourById(r.id) : undefined;

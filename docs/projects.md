@@ -13,7 +13,7 @@ variables to set up; it uses the sub-account's invoice settings and member area.
 ## Projects and tasks
 
 - **Projects** belong to a sub-account and can be linked to a contact, a company or a deal (`pm_projects`). Every
-  sub-account has a default project **"Allgemein"** that takes all tasks without a project; the migration moved
+  sub-account has a default project **"General"** that takes all tasks without a project; the migration moved
   all tasks that existed before into it. It cannot be deleted or archived.
 - **Statuses** are per project (default: Offen, In Arbeit, In Prüfung, Erledigt) and each belongs to a category
   `todo`, `active` or `done`. "Done" is derived from the category, so the plain `done` flag of the old task list

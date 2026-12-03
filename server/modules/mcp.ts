@@ -92,7 +92,7 @@ async function stageId(call: Caller, loc: string, pipelineId: string | undefined
     const s = p.stages.find((x: any) => x.id === stage || String(x.name).toLowerCase() === wanted);
     if (s) return s.id;
   }
-  throw new HttpError(400, `Stufe „${stage}“ nicht gefunden – verfügbare: ${list.flatMap((p) => p.stages.map((s: any) => s.name)).join(', ')}`);
+  throw new HttpError(400, `level "${stage}“ nicht gefunden – verfügbare: ${list.flatMap((p) => p.stages.map((s: any) => s.name)).join(', ')}`);
 }
 
 export const TOOLS: Tool[] = [

@@ -286,7 +286,7 @@ export function registerUndoEntities(app: App) {
       verb: (b, a) => {
         if (!a) return 'gelöscht';
         if (!b) return undefined;
-        if (b.row.stage_id !== a.row.stage_id) return `→ Stufe „${stageName(a.row.pipeline_id, a.row.stage_id)}“`;
+        if (b.row.stage_id !== a.row.stage_id) return `→ level "${stageName(a.row.pipeline_id, a.row.stage_id)}“`;
         if (b.row.status !== a.row.status) return a.row.status === 'won' ? 'als gewonnen markiert' : a.row.status === 'lost' ? 'als verloren markiert' : a.row.status === 'open' ? 'wieder geöffnet' : 'Status geändert';
         return undefined;
       },

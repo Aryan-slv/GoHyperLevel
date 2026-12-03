@@ -59,8 +59,8 @@ export function PmStepEditor({ step, set }: { step: Record<string, any>; set: (p
           <Textarea value={step.description} onChange={(v) => set({ description: v })} />
         </Field>
         <div className="grid2">
-          <Field label={t('Projekt')} hint={t('Leer = Projekt „Allgemein“')}>
-            <Select value={step.project_id} onChange={(v) => set({ project_id: v })} placeholder={t('Allgemein')} options={projects.filter((p) => !p.is_default).map((p) => [p.id, p.name])} />
+          <Field label={t('Projekt')} hint={t('Leer = Projekt „General“')}>
+            <Select value={step.project_id} onChange={(v) => set({ project_id: v })} placeholder={t('General')} options={projects.filter((p) => !p.is_default).map((p) => [p.id, p.name])} />
           </Field>
           <Field label={t('Zuständig')}>
             <Select value={step.assignee} onChange={(v) => set({ assignee: v })} placeholder={t('niemand')} options={people.map((p) => [p.id, p.name])} />

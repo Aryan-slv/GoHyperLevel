@@ -177,7 +177,7 @@ export function typeformResponse(r: Json, def: Json, wantContact: boolean): { su
       values: { email, first_name: n.first, last_name: n.last, phone },
       consent: 'unknown',
       created_at: toIso(r.submitted_at ?? r.landed_at),
-      proof: [{ basis: 'none', method: `Antwort im Typeform-Formular „${clip(def.title, 80)}“ (Typeform kennt keine Werbeeinwilligung)`, channel: 'email' }],
+      proof: [{ basis: 'none', method: `Antwort im Typeform-Formular „${clip(def.title, 80)}“ (Typeform kennt keine Werbeconsent)`, channel: 'email' }],
     },
   };
 }
@@ -293,12 +293,12 @@ export const TYPEFORM: SourceDef = {
     'Logik (Sprünge), Designs, Willkommens- und Dankeseiten, Berechnungen und Bewertungen – die Fragen und ihre Reihenfolge kommen mit',
     'Datei-Uploads (die Dateien bleiben bei Typeform, der Verweis steht in der Antwort), Zahlungen und Matrix- oder Rangfolge-Fragen (werden Textfelder)',
     'Unvollständige Antworten (abgebrochene Formulare), Webhooks, Integrationen und Auswertungen',
-    'Typeform kennt keine Werbeeinwilligung: wer geantwortet hat, ist im Einwilligungs-Nachweis „ohne Werbeeinwilligung“ vermerkt',
+    'Typeform kennt keine Werbeconsent: wer geantwortet hat, ist im Einwilligungs-Nachweis „ohne Werbeconsent“ vermerkt',
   ],
   parts: [
     { key: 'forms', label: 'Formulare → Formulare (bitte prüfen)', on: true, note: 'Fragen mit Typ, Pflichtangabe und Auswahlmöglichkeiten; am Ende kommt eine Einwilligungs-Checkbox dazu. Jedes Formular heißt „… (aus Typeform, bitte prüfen)“.' },
     { key: 'submissions', label: 'Antworten → Antworten der Formulare', on: true, note: 'Mit Datum und den Fragen als Spalten; ohne Benachrichtigung, ohne Workflow. Dafür braucht es den Teil „Formulare“ (jetzt oder aus einem früheren Umzug).' },
-    { key: 'contacts', label: 'Absender mit E-Mail → Kontakte', on: false, note: 'Typeform kennt keine Werbeeinwilligung: die Kontakte sind im Einwilligungs-Nachweis „ohne Werbeeinwilligung“ vermerkt – Newsletter erst nach einer neuen Einwilligung. Ohne diesen Teil werden Antworten nur Bestehenden Kontakten (gleiche E-Mail) zugeordnet.' },
+    { key: 'contacts', label: 'Absender mit E-Mail → Kontakte', on: false, note: 'Typeform kennt keine Werbeconsent: die Kontakte sind im Einwilligungs-Nachweis „ohne Werbeconsent“ vermerkt – Newsletter erst nach einer neuen Einwilligung. Ohne diesen Teil werden Antworten nur Bestehenden Kontakten (gleiche E-Mail) zugeordnet.' },
   ],
   exports: [],
   http,

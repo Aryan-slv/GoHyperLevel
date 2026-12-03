@@ -67,7 +67,7 @@ function General({ project, meta, reload }: { project: ProjectDetail; meta: Meta
   const set = (patch: Partial<ReturnType<typeof init>>) => setF({ ...f, ...patch });
   const linked = !!(f.contact || f.company || f.deal);
   return (
-    <Card title={t('Allgemein')} tour="pm-set-general">
+    <Card title={t('General')} tour="pm-set-general">
       <div className="grid2">
         <Field label="Name">
           <input value={f.name} onChange={(e) => set({ name: e.target.value })} />
@@ -918,8 +918,8 @@ function Danger({ project }: { project: ProjectDetail }) {
             type="button"
             className="btn danger"
             onClick={async () => {
-              if (!confirmAsk(t('Projekt „{name}“ löschen?\n\nOK = Aufgaben nach „Allgemein“ verschieben.\nAbbrechen = nichts tun.', { name: project.name }))) return;
-              const withTasks = confirmAsk(t('Aufgaben ebenfalls löschen?\n\nOK = Projekt UND alle Aufgaben löschen.\nAbbrechen = Aufgaben nach „Allgemein“ verschieben.'));
+              if (!confirmAsk(t('Projekt „{name}“ löschen?\n\nOK = Aufgaben nach „General“ verschieben.\nAbbrechen = nichts tun.', { name: project.name }))) return;
+              const withTasks = confirmAsk(t('Aufgaben ebenfalls löschen?\n\nOK = Projekt UND alle Aufgaben löschen.\nAbbrechen = Aufgaben nach „General“ verschieben.'));
               if (await act(() => api.del(`/api/pm/projects/${project.id}${withTasks ? '?tasks=delete' : ''}`), t('Projekt gelöscht'))) navigate('pm');
             }}
           >
@@ -927,7 +927,7 @@ function Danger({ project }: { project: ProjectDetail }) {
           </button>
         )}
       </div>
-      {project.is_default && <p className="muted small">{t('„Allgemein“ nimmt alle Aufgaben ohne Projekt auf und lässt sich weder löschen noch archivieren.')}</p>}
+      {project.is_default && <p className="muted small">{t('„General“ nimmt alle Aufgaben ohne Projekt auf und lässt sich weder löschen noch archivieren.')}</p>}
       {copy && (
         <Modal title={t('Projekt duplizieren')} onClose={() => setCopy(null)}>
           <Field label={t('Name der Kopie')}>

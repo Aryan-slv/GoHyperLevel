@@ -9,7 +9,7 @@ Wunsch ──► Werkstatt ──► private plugin ──► Sub-Account ──
            approval, build  sees it           (team)            (admin)           sub-account     enthalten"
 ```
 
-- **Werkstatt** (`/app/werkstatt`) is where a wish is built: *Bauen lassen* on a wish (or in the done screen of
+- **Werkstatt** (`/app/werkstatt`) is where a wish is built: _Bauen lassen_ on a wish (or in the done screen of
   "Neuer Wunsch") makes the AI propose a plan, the requester confirms it, the build runs with a log, cost tracking and
   a monthly budget per sub-account.
 - **Marktplatz** (`/app/marktplatz`) is where plugins are discovered and installed – with categories, search,
@@ -38,24 +38,24 @@ them there and the server messages and the web app follow. The UI is German; thi
 
 ## Screenshots
 
-| | Light | Dark | Phone |
-| --- | --- | --- | --- |
-| The build plan (what gets created, permissions, cost) | [![Plan](assets/werkstatt-plan.png)](assets/werkstatt-plan.png) | [![Plan, dark](assets/werkstatt-plan-dark.png)](assets/werkstatt-plan-dark.png) | [![Plan, phone](assets/werkstatt-plan-phone.png)](assets/werkstatt-plan-phone.png) |
-| A running plugin (Deal-Ampel, sandboxed iframe) | [![Plugin](assets/werkstatt-plugin.png)](assets/werkstatt-plugin.png) | [![Plugin, dark](assets/werkstatt-plugin-dark.png)](assets/werkstatt-plugin-dark.png) | [![Plugin, phone](assets/werkstatt-plugin-phone.png)](assets/werkstatt-plugin-phone.png) |
-| The Marktplatz | [![Marktplatz](assets/marktplatz.png)](assets/marktplatz.png) | [![Marktplatz, dark](assets/marktplatz-dark.png)](assets/marktplatz-dark.png) | [![Marktplatz, phone](assets/marktplatz-phone.png)](assets/marktplatz-phone.png) |
+|                                                       | Light                                                                 | Dark                                                                                  | Phone                                                                                    |
+| ----------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| The build plan (what gets created, permissions, cost) | [![Plan](assets/werkstatt-plan.png)](assets/werkstatt-plan.png)       | [![Plan, dark](assets/werkstatt-plan-dark.png)](assets/werkstatt-plan-dark.png)       | [![Plan, phone](assets/werkstatt-plan-phone.png)](assets/werkstatt-plan-phone.png)       |
+| A running plugin (Deal-Ampel, sandboxed iframe)       | [![Plugin](assets/werkstatt-plugin.png)](assets/werkstatt-plugin.png) | [![Plugin, dark](assets/werkstatt-plugin-dark.png)](assets/werkstatt-plugin-dark.png) | [![Plugin, phone](assets/werkstatt-plugin-phone.png)](assets/werkstatt-plugin-phone.png) |
+| The Marktplatz                                        | [![Marktplatz](assets/marktplatz.png)](assets/marktplatz.png)         | [![Marktplatz, dark](assets/marktplatz-dark.png)](assets/marktplatz-dark.png)         | [![Marktplatz, phone](assets/marktplatz-phone.png)](assets/marktplatz-phone.png)         |
 
 The Sicherheitsnetz and the agent chat (made by `scripts/werkstatt-safety-screenshots.ts`, scripted AI, fictional demo data):
 
-| | Light | Dark | Phone |
-| --- | --- | --- | --- |
-| Agent chat: the plan as a card, confirmed with the person's own button | [![Chat plan](assets/werkstatt-chat-plan.png)](assets/werkstatt-chat-plan.png) | [![Chat plan, dark](assets/werkstatt-chat-plan-dark.png)](assets/werkstatt-chat-plan-dark.png) | [![Chat plan, phone](assets/werkstatt-chat-plan-phone.png)](assets/werkstatt-chat-plan-phone.png) |
-| Agent chat: finished, with the sandboxed preview, Öffnen / Ändern lassen / Verwerfen | [![Chat done](assets/werkstatt-chat-done.png)](assets/werkstatt-chat-done.png) | [![Chat done, dark](assets/werkstatt-chat-done-dark.png)](assets/werkstatt-chat-done-dark.png) | [![Chat done, phone](assets/werkstatt-chat-done-phone.png)](assets/werkstatt-chat-done-phone.png) |
-| Agent chat: "mach die Karten kräftiger" → version 2 with the diff summary | [![Chat change](assets/werkstatt-chat-change.png)](assets/werkstatt-chat-change.png) | [![Chat change, dark](assets/werkstatt-chat-change-dark.png)](assets/werkstatt-chat-change-dark.png) | [![Chat change, phone](assets/werkstatt-chat-change-phone.png)](assets/werkstatt-chat-change-phone.png) |
-| Publish dialog: review and second opinion side by side | [![Publish](assets/werkstatt-publish.png)](assets/werkstatt-publish.png) | [![Publish, dark](assets/werkstatt-publish-dark.png)](assets/werkstatt-publish-dark.png) | [![Publish, phone](assets/werkstatt-publish-phone.png)](assets/werkstatt-publish-phone.png) |
-| Versions with their seals and the diff | [![Versions](assets/werkstatt-versions.png)](assets/werkstatt-versions.png) | [![Versions, dark](assets/werkstatt-versions-dark.png)](assets/werkstatt-versions-dark.png) | [![Versions, phone](assets/werkstatt-versions-phone.png)](assets/werkstatt-versions-phone.png) |
-| The model gate says no (an everyday model is connected) | [![Model gate](assets/werkstatt-model-gate.png)](assets/werkstatt-model-gate.png) | [![Model gate, dark](assets/werkstatt-model-gate-dark.png)](assets/werkstatt-model-gate-dark.png) | [![Model gate, phone](assets/werkstatt-model-gate-phone.png)](assets/werkstatt-model-gate-phone.png) |
-| Policy: Mindest-Modell | [![Model policy](assets/werkstatt-model-policy.png)](assets/werkstatt-model-policy.png) | [![Model policy, dark](assets/werkstatt-model-policy-dark.png)](assets/werkstatt-model-policy-dark.png) | [![Model policy, phone](assets/werkstatt-model-policy-phone.png)](assets/werkstatt-model-policy-phone.png) |
-| KI-Anbieter → Denkstufe | [![Denkstufe](assets/ai-effort.png)](assets/ai-effort.png) | [![Denkstufe, dark](assets/ai-effort-dark.png)](assets/ai-effort-dark.png) | [![Denkstufe, phone](assets/ai-effort-phone.png)](assets/ai-effort-phone.png) |
+|                                                                                      | Light                                                                                   | Dark                                                                                                    | Phone                                                                                                      |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Agent chat: the plan as a card, confirmed with the person's own button               | [![Chat plan](assets/werkstatt-chat-plan.png)](assets/werkstatt-chat-plan.png)          | [![Chat plan, dark](assets/werkstatt-chat-plan-dark.png)](assets/werkstatt-chat-plan-dark.png)          | [![Chat plan, phone](assets/werkstatt-chat-plan-phone.png)](assets/werkstatt-chat-plan-phone.png)          |
+| Agent chat: finished, with the sandboxed preview, Öffnen / Ändern lassen / Verwerfen | [![Chat done](assets/werkstatt-chat-done.png)](assets/werkstatt-chat-done.png)          | [![Chat done, dark](assets/werkstatt-chat-done-dark.png)](assets/werkstatt-chat-done-dark.png)          | [![Chat done, phone](assets/werkstatt-chat-done-phone.png)](assets/werkstatt-chat-done-phone.png)          |
+| Agent chat: "mach die Karten kräftiger" → version 2 with the diff summary            | [![Chat change](assets/werkstatt-chat-change.png)](assets/werkstatt-chat-change.png)    | [![Chat change, dark](assets/werkstatt-chat-change-dark.png)](assets/werkstatt-chat-change-dark.png)    | [![Chat change, phone](assets/werkstatt-chat-change-phone.png)](assets/werkstatt-chat-change-phone.png)    |
+| Publish dialog: review and second opinion side by side                               | [![Publish](assets/werkstatt-publish.png)](assets/werkstatt-publish.png)                | [![Publish, dark](assets/werkstatt-publish-dark.png)](assets/werkstatt-publish-dark.png)                | [![Publish, phone](assets/werkstatt-publish-phone.png)](assets/werkstatt-publish-phone.png)                |
+| Versions with their seals and the diff                                               | [![Versions](assets/werkstatt-versions.png)](assets/werkstatt-versions.png)             | [![Versions, dark](assets/werkstatt-versions-dark.png)](assets/werkstatt-versions-dark.png)             | [![Versions, phone](assets/werkstatt-versions-phone.png)](assets/werkstatt-versions-phone.png)             |
+| The model gate says no (an everyday model is connected)                              | [![Model gate](assets/werkstatt-model-gate.png)](assets/werkstatt-model-gate.png)       | [![Model gate, dark](assets/werkstatt-model-gate-dark.png)](assets/werkstatt-model-gate-dark.png)       | [![Model gate, phone](assets/werkstatt-model-gate-phone.png)](assets/werkstatt-model-gate-phone.png)       |
+| Policy: Mindest-Modell                                                               | [![Model policy](assets/werkstatt-model-policy.png)](assets/werkstatt-model-policy.png) | [![Model policy, dark](assets/werkstatt-model-policy-dark.png)](assets/werkstatt-model-policy-dark.png) | [![Model policy, phone](assets/werkstatt-model-policy-phone.png)](assets/werkstatt-model-policy-phone.png) |
+| KI-Anbieter → Denkstufe                                                              | [![Denkstufe](assets/ai-effort.png)](assets/ai-effort.png)                              | [![Denkstufe, dark](assets/ai-effort-dark.png)](assets/ai-effort-dark.png)                              | [![Denkstufe, phone](assets/ai-effort-phone.png)](assets/ai-effort-phone.png)                              |
 
 A plugin's detail page with the live preview ([image](assets/marktplatz-detail.png)), a finished order with its log
 ([image](assets/werkstatt-build-done.png)) and the policy screen ([image](assets/werkstatt-policy.png)). They are made
@@ -67,19 +67,19 @@ from a fictional demo instance by `scripts/werkstatt-screenshots.ts` (scripted A
 Everything is its own set of modules; nothing was added to the existing feature modules except small hooks
 (`app.services`, a guard list, the workflow action registry).
 
-| Module | What it does |
-| --- | --- |
-| `modules/werkstatt.ts` | Builds: analyse → plan → consent → (approval) → build, log, progress, cost, notes in the app, policy, dry run |
-| `modules/plugins.ts` | Plugin store (versions, installs, rollout scopes), the bridge route, the isolated UI routes, workflow action `plugin_action`, the job scheduler, export/import |
-| `modules/marktplatz.ts` | Catalogue, install with consent, updates, reviews, screenshots, AI security review and publishing |
-| `modules/werkstatt-core.ts` | Stage 3: spec + GitHub issue for a coding agent, status tracking, "im Kern enthalten" |
-| `modules/werkstatt-tools.ts` | MCP tools and the agent hint |
-| `modules/flags.ts` | `app.services.flags.enabled(name, { locationId, userId })` and the admin screen |
-| `modules/ai-effort.ts` | Denkstufe settings (agency default, per capability, per sub-account) for `aiRun` and the agent chat |
-| `modules/license.ts` | `app.services.license.has('pro')` – a stub that says yes until a license system exists |
-| `services/werkstatt/*` | Pure logic: manifest, static checks, bridge, sandbox runner, declarative steps, generation prompts, policy, health, model gate (`modelgate.ts`, `models.ts`), signing (`signing.ts`, `trust.ts`), second opinion, version diff and badges |
-| `services/ai-effort.ts` | Which Denkstufe a model takes and what each provider receives |
-| `web/src/werkstatt/ChatCards.tsx` | The cards of the agent chat (plan, live progress, preview, diff) – a lazy chunk |
+| Module                            | What it does                                                                                                                                                                                                                              |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modules/werkstatt.ts`            | Builds: analyse → plan → consent → (approval) → build, log, progress, cost, notes in the app, policy, dry run                                                                                                                             |
+| `modules/plugins.ts`              | Plugin store (versions, installs, rollout scopes), the bridge route, the isolated UI routes, workflow action `plugin_action`, the job scheduler, export/import                                                                            |
+| `modules/marktplatz.ts`           | Catalogue, install with consent, updates, reviews, screenshots, AI security review and publishing                                                                                                                                         |
+| `modules/werkstatt-core.ts`       | Stage 3: spec + GitHub issue for a coding agent, status tracking, "im Kern enthalten"                                                                                                                                                     |
+| `modules/werkstatt-tools.ts`      | MCP tools and the agent hint                                                                                                                                                                                                              |
+| `modules/flags.ts`                | `app.services.flags.enabled(name, { locationId, userId })` and the admin screen                                                                                                                                                           |
+| `modules/ai-effort.ts`            | Denkstufe settings (agency default, per capability, per sub-account) for `aiRun` and the agent chat                                                                                                                                       |
+| `modules/license.ts`              | `app.services.license.has('pro')` – a stub that says yes until a license system exists                                                                                                                                                    |
+| `services/werkstatt/*`            | Pure logic: manifest, static checks, bridge, sandbox runner, declarative steps, generation prompts, policy, health, model gate (`modelgate.ts`, `models.ts`), signing (`signing.ts`, `trust.ts`), second opinion, version diff and badges |
+| `services/ai-effort.ts`           | Which Denkstufe a model takes and what each provider receives                                                                                                                                                                             |
+| `web/src/werkstatt/ChatCards.tsx` | The cards of the agent chat (plan, live progress, preview, diff) – a lazy chunk                                                                                                                                                           |
 
 **Two stages of building.** The AI (through `app.services.aiRun`, so it works with Anthropic, OpenAI and any
 OpenAI-compatible connection such as OpenRouter; structured output) decides per wish:
@@ -89,7 +89,7 @@ OpenAI-compatible connection such as OpenRouter; structured output) decides per 
    reports, dashboards, custom AI agents (private), templates, forms, pipelines, tags. Everything can be undone.
 2. **Stufe 2 "Mini-App"** – a plugin: manifest + UI + optional server logic. The AI is treated as an untrusted author:
    its output is parsed, validated, statically checked and self-tested in the sandbox; problems go back to the model
-   (up to the policy's *Korrekturrunden*, default 2) before the build gives up with a readable message. The log stays.
+   (up to the policy's _Korrekturrunden_, default 2) before the build gives up with a readable message. The log stays.
 
 **The order's life:** `planning` → `planned` (the plan: what is created, permissions, estimated cost) →
 `awaiting_approval` (only if the policy asks) → `building` → `done` | `failed`; `cancelled`, `rejected` and `undone`
@@ -98,37 +98,37 @@ are the other ends. While it works the build shows a progress line with step nam
 
 **Notifications.** Plan ready, approval needed, approved/declined, finished/failed: an entry in the app (strip on the
 Werkstatt page, badge under the menu item), a push notification and – for decisions somebody waits for – an email.
-The approval request goes to all admins with two push buttons *Freigeben* / *Ablehnen* and two links in the email
+The approval request goes to all admins with two push buttons _Freigeben_ / _Ablehnen_ and two links in the email
 (`/app/werkstatt/<id>?loc=<sub-account>&action=approve|reject`). The links only **open** the order with its plan and
 a confirmation dialog – nothing is ever decided by a link or a button press on the notification itself.
 Push kind `werkstatt` can be switched off per user like the other kinds; emails respect the "E-Mail bei Antworten"
-switch of *Fehler & Wünsche*. Orders and alarms that belong to a sub-account also land in the phone app's notification
+switch of _Fehler & Wünsche_. Orders and alarms that belong to a sub-account also land in the phone app's notification
 feed (`/api/mobile/feed`, event type `werkstatt`); app versions that do not know the type skip it.
 
 **Plugin lifecycle.** A plugin has versions (`1.0.0`, `1.0.1`, …) with a changelog; the first one starts **private**
-(only its author). *Ändern lassen* writes a new version from chat feedback (estimate shown first); the old versions stay
+(only its author). _Ändern lassen_ writes a new version from chat feedback (estimate shown first); the old versions stay
 and can be restored. A version that asks for more permissions than the active one needs a new consent before it
 becomes active. Rollout scopes: `private` → `location` (the sub-account) → `agency` (all sub-accounts, admins only) →
 `marketplace` (admins only, after the security review).
 
 ## Policy, approval and budget
 
-*Werkstatt → Richtlinien* (admins; agency-wide, stored in `agency_settings`). The defaults are safe:
+_Werkstatt → Richtlinien_ (admins; agency-wide, stored in `agency_settings`). The defaults are safe:
 
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| Wer darf bauen (`who`) | `admins` | `admins`, `team` (people with the right "Einstellungen") or `everyone` of a sub-account |
-| Zusätzlich erlaubte Personen / Sub-Accounts (`allow_users`, `allow_locations`) | empty | Grants only: these people (or everyone in these sub-accounts) may build even when `who` is `admins`. Never restricts a wider `who`. |
-| Freigabe (`approval`) | on | Builds by non-admins wait for an admin's approval |
-| Budget (`budget_usd`, `budgets`) | 5 $ per sub-account and month | All AI cost of the Werkstatt (plans, builds, changes, reviews, specs) counts; when it is used up nothing new starts. Own amount per sub-account possible. |
-| Korrekturrunden (`repair_rounds`) | 2 | How often the model may repair an unusable answer or a failed check (0–4) |
-| Server-Logik (`server_logic`) | `script` | `script` (sandbox), `declarative` (steps only) or `off` |
-| Externe Hosts (`allowed_hosts`) | none | Hosts a plugin may declare for images/fonts/scripts/connections |
-| Notausschalter (`kill`) | 10 errors in 10 min and ≥ 50 %, or an average of 8000 ms over ≥ 10 calls | See [Kill switch](#kill-switch) |
-| Mindest-Modell (`model_gate`) | on, all four families, newer versions, Stufe 1 with the normal model | See [Model gate](#model-gate-mindest-modell) |
-| Zweitmeinung (`second_opinion`) | on | Pro; publishing waits for a second opinion when a second model is connected |
-| Signierte Plugins (`trusted_keys`) | none | Public Ed25519 keys whose signed bundles count as „signiert“ (the HyperLevel keys are built in) |
-| Kernfeatures (`core`) | – | GitHub repository, agent (`@codex` / `@claude`), sub-account holding the GitHub token |
+| Setting                                                                        | Default                                                                  | Meaning                                                                                                                                                   |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wer darf bauen (`who`)                                                         | `admins`                                                                 | `admins`, `team` (people with the right "Einstellungen") or `everyone` of a sub-account                                                                   |
+| Zusätzlich erlaubte Personen / Sub-Accounts (`allow_users`, `allow_locations`) | empty                                                                    | Grants only: these people (or everyone in these sub-accounts) may build even when `who` is `admins`. Never restricts a wider `who`.                       |
+| Freigabe (`approval`)                                                          | on                                                                       | Builds by non-admins wait for an admin's approval                                                                                                         |
+| Budget (`budget_usd`, `budgets`)                                               | 5 $ per sub-account and month                                            | All AI cost of the Werkstatt (plans, builds, changes, reviews, specs) counts; when it is used up nothing new starts. Own amount per sub-account possible. |
+| Korrekturrunden (`repair_rounds`)                                              | 2                                                                        | How often the model may repair an unusable answer or a failed check (0–4)                                                                                 |
+| Server-Logik (`server_logic`)                                                  | `script`                                                                 | `script` (sandbox), `declarative` (steps only) or `off`                                                                                                   |
+| Externe Hosts (`allowed_hosts`)                                                | none                                                                     | Hosts a plugin may declare for images/fonts/scripts/connections                                                                                           |
+| Notausschalter (`kill`)                                                        | 10 errors in 10 min and ≥ 50 %, or an average of 8000 ms over ≥ 10 calls | See [Kill switch](#kill-switch)                                                                                                                           |
+| Mindest-Modell (`model_gate`)                                                  | on, all four families, newer versions, Stufe 1 with the normal model     | See [Model gate](#model-gate-mindest-modell)                                                                                                              |
+| Zweitmeinung (`second_opinion`)                                                | on                                                                       | Pro; publishing waits for a second opinion when a second model is connected                                                                               |
+| Signierte Plugins (`trusted_keys`)                                             | none                                                                     | Public Ed25519 keys whose signed bundles count as „signiert“ (the HyperLevel keys are built in)                                                           |
+| Kernfeatures (`core`)                                                          | –                                                                        | GitHub repository, agent (`@codex` / `@claude`), sub-account holding the GitHub token                                                                     |
 
 Costs: the plan shows the model and an estimate (typical and worst case with repair rounds) before the requester
 confirms; the build's real cost (from the provider's usage) is added to the order and to the month's total. The AI
@@ -141,14 +141,14 @@ sub-account** (Einstellungen → KI-Assistent) – the Werkstatt shows exactly t
 ### Model gate (Mindest-Modell)
 
 Writing code and judging it is only as good as the model behind it. The Werkstatt therefore works with a **top model**
-only: *Werkstatt → Richtlinien → Mindest-Modell*. Four families are built in, matched case-insensitively and also behind
+only: _Werkstatt → Richtlinien → Mindest-Modell_. Four families are built in, matched case-insensitively and also behind
 an OpenRouter vendor prefix (`anthropic/claude-opus-5.5`):
 
-| Family | Patterns |
-| --- | --- |
-| GPT-6 Sol | `gpt-6*sol*` |
-| Astra | `*astra*` |
-| Claude Opus 5.5 | `*opus-5-5*`, `*opus-5.5*` |
+| Family           | Patterns                     |
+| ---------------- | ---------------------------- |
+| GPT-6 Sol        | `gpt-6*sol*`                 |
+| Astra            | `*astra*`                    |
+| Claude Opus 5.5  | `*opus-5-5*`, `*opus-5.5*`   |
 | Claude Fable 5.5 | `*fable-5-5*`, `*fable-5.5*` |
 
 - **Newer versions of these families** (GPT-7 Sol, Claude Opus 5.6, Fable 6 …) count too (switch, default on). Versions
@@ -156,8 +156,8 @@ an OpenRouter vendor prefix (`anthropic/claude-opus-5.5`):
 - Admins can switch families off one by one and add **own patterns** (`*my-model*`; globs with at least three fixed
   characters, so no blanket `*`).
 - **Stufe 1 may use the normal model** (switch, default on): planning and building a configuration from existing blocks
-  (no code) works with whatever is connected. A Mini-App plan made with a weaker model is shown with the refusal, *Plan
-  neu erstellen* plans it again once a top model is connected.
+  (no code) works with whatever is connected. A Mini-App plan made with a weaker model is shown with the refusal, _Plan
+  neu erstellen_ plans it again once a top model is connected.
 - What is gated: writing plugins (`werkstatt_build`, also "Ändern lassen"), the security review and the second opinion,
   core specifications – and, with Stufe 1 switched off, the plan as well. The check happens before a single token is
   spent, and again when the build starts.
@@ -165,13 +165,13 @@ an OpenRouter vendor prefix (`anthropic/claude-opus-5.5`):
   Claude Opus 5.5 oder Fable 5.5) – aktuell ist „…“ eingestellt. Wähle unter Einstellungen → KI-Anbieter bei „Werkstatt“
   ein passendes Modell (`/app/settings/ai-providers`).“ (members are told to ask an admin).
 
-**Which model serves the Werkstatt** is its own routing capability in *Einstellungen → KI-Anbieter → Wofür welches
-Modell?*: **Werkstatt** (builds, changes, plans, specs; falls back to **Text**), and **Werkstatt: Zweitmeinung** (the
+**Which model serves the Werkstatt** is its own routing capability in _Einstellungen → KI-Anbieter → Wofür welches
+Modell?_: **Werkstatt** (builds, changes, plans, specs; falls back to **Text**), and **Werkstatt: Zweitmeinung** (the
 second reviewer, see [Sicherheitsnetz](#sicherheitsnetz)). A model id can be typed for either.
 
 ### Denkstufe (reasoning effort)
 
-*Einstellungen → KI-Anbieter → Denkstufe*: how hard the models think. One **Denkstufe (Standard)** – built in:
+_Einstellungen → KI-Anbieter → Denkstufe_: how hard the models think. One **Denkstufe (Standard)** – built in:
 **maximal (`xhigh`)** – and an optional level per capability: KI-Agent, Werkstatt (build, change, specs), Werkstatt
 (review, second opinion), quick AI texts, summaries, phone agent. It can be set for the whole agency and, optionally,
 per sub-account (the sub-account's own value wins). A higher level costs more tokens and takes longer; phone agent and
@@ -179,15 +179,15 @@ quick texts are usually fine with a lower one. **The Werkstatt never goes below 
 
 What a provider receives:
 
-| Wire | Parameter |
-| --- | --- |
-| Anthropic Messages | `output_config.effort` (Claude 5 family; Haiku has none) |
-| OpenAI Responses | `reasoning.effort` (gpt-5, o-series, gpt-6) |
-| OpenAI-compatible Chat Completions (OpenAI, Azure, Gemini's layer, Groq …) | `reasoning_effort` |
-| OpenRouter | `reasoning: { effort }` |
+| Wire                                                                       | Parameter                                                |
+| -------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Anthropic Messages                                                         | `output_config.effort` (Claude 5 family; Haiku has none) |
+| OpenAI Responses                                                           | `reasoning.effort` (gpt-5, o-series, gpt-6)              |
+| OpenAI-compatible Chat Completions (OpenAI, Azure, Gemini's layer, Groq …) | `reasoning_effort`                                       |
+| OpenRouter                                                                 | `reasoning: { effort }`                                  |
 
-A model that cannot take the level gets the **highest it supports** and says so in the build log: *„KI: claude-sonnet-5-5
-· Denkstufe hoch (xhigh → high, vom Modell nicht unterstützt)“*. A model without any reasoning control gets nothing sent
+A model that cannot take the level gets the **highest it supports** and says so in the build log: _„KI: claude-sonnet-5-5
+· Denkstufe hoch (xhigh → high, vom Modell nicht unterstützt)“_. A model without any reasoning control gets nothing sent
 in everyday calls. If a provider refuses the level, an everyday call is repeated once without it; the Werkstatt (which
 must not think less quietly) fails with a clear message instead. Model and Denkstufe are shown on every build, on every
 plugin version (badge row) and in the dry run. See `services/ai-effort.ts` for the model table.
@@ -199,23 +199,23 @@ The safety net around what AI agents build, from the first line to the Marktplat
 - **Before it runs:** static checks, the sandbox self-test with **one smoke run per entry point** (page, every panel with
   the context of its contact or deal, every widget, every action and job) – a panel that crashes fails the version even if
   the page works.
-- **Badge row on every version** (plugin page → *Versionen*): static ✓ · tests ✓ (with „3/3 Einstiegspunkte“) ·
+- **Badge row on every version** (plugin page → _Versionen_): static ✓ · tests ✓ (with „3/3 Einstiegspunkte“) ·
   Sicherheitsprüfung bestanden · Zweitmeinung · signiert / „ungeprüft“ · model and Denkstufe. Under the changelog a
   diff summary says what changed (new permissions, entry points, lines of UI and server code).
 - **Before the Marktplatz:** the AI security review (checklist, only with a top model), then – **Pro** – a **second opinion**
-  by a *different* allowed top model. It must differ from the model that wrote the version and from the one that did the
+  by a _different_ allowed top model. It must differ from the model that wrote the version and from the one that did the
   first review; it answers the same checklist independently, and the publish dialog shows both verdicts side by side
   with what differs. A failed second opinion blocks publishing; hints need the same explicit „gelesen“. When a second
-  model is connected (routing *Werkstatt: Zweitmeinung*) and the policy asks for it (default), publishing waits for it.
+  model is connected (routing _Werkstatt: Zweitmeinung_) and the policy asks for it (default), publishing waits for it.
 - **While it runs:** health per plugin (errors, **average response time**, usage), the [kill switch](#kill-switch) with
   notification, and one-click rollback.
-- **Core proposals never auto-deploy.** *Als Kernfeature vorschlagen* only writes a spec and opens an issue; the pull
+- **Core proposals never auto-deploy.** _Als Kernfeature vorschlagen_ only writes a spec and opens an issue; the pull
   request needs green CI (typecheck, tests, build) and a human review, and the feature starts behind a feature flag
   (`core.<slug>`, off). The issue says so.
 
 ## In the agent chat
 
-The HyperLevel Agent runs the whole lifecycle in the conversation (*Realtime Feature Lifecycle*):
+The HyperLevel Agent runs the whole lifecycle in the conversation (_Realtime Feature Lifecycle_):
 
 1. **A wish** („Ich hätte gern eine Ampel, die zeigt, welche Deals lange liegen“) – the agent checks the Marktplatz first
    (`ghl_list_plugins`), then calls `ghl_build_from_wish` (planning only: a few cents, builds nothing).
@@ -223,7 +223,7 @@ The HyperLevel Agent runs the whole lifecycle in the conversation (*Realtime Fea
    model gate's message if the connected model is too weak. The person confirms with the **card's own button** (same
    route as in the Werkstatt, same consent: the confirm must list exactly the plan's permissions). The agent itself never
    confirms a plan unless the person says „ja, bauen“ in the chat – and then the agent's confirm still asks first (class
-   *sensitive*, also in „Autonom“).
+   _sensitive_, also in „Autonom“).
 3. **Live progress:** the same card shows the step names while the build runs (polling), „Wartet auf Freigabe“ when the
    policy asks for an admin's approval.
 4. **A preview card:** the finished plugin appears inline in a sandboxed frame (`sandbox="allow-scripts"`, no
@@ -246,12 +246,12 @@ the sandbox, private/sub-account/agency-wide rollout, export/import of unsigned 
 the kill switch, rollback and the agent chat. A few things around them are **Pro** and sit behind a license check
 (`app.services.license.has('pro')`, `services/werkstatt/license.ts`):
 
-| Pro feature | Where |
-| --- | --- |
-| Publishing to and installing from the **Marktplatz** (per sub-account, with consent screens) | publish, install, update routes |
-| Installing **HyperLevel-signed plugins** (Ed25519) | import of a bundle whose signature is valid for a trusted key |
-| The **second opinion** by another top model | publish dialog |
-| The **advanced rollout**: a percentage of the sub-accounts | feature flag stage „Prozent“ |
+| Pro feature                                                                                  | Where                                                         |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Publishing to and installing from the **Marktplatz** (per sub-account, with consent screens) | publish, install, update routes                               |
+| Installing **HyperLevel-signed plugins** (Ed25519)                                           | import of a bundle whose signature is valid for a trusted key |
+| The **second opinion** by another top model                                                  | publish dialog                                                |
+| The **advanced rollout**: a percentage of the sub-accounts                                   | feature flag stage „Prozent“                                  |
 
 Browsing the Marktplatz, running installed plugins and everything above stays available without a license; a missing
 license is a plain German message („… ist eine Pro-Funktion – dafür ist eine HyperLevel-Pro-Lizenz nötig. Plugins bauen und
@@ -264,15 +264,15 @@ locked today and self-hosters change nothing. A future license module only has t
 **Signed plugins.** A bundle (`*.gohigh-plugin.json`) can carry an Ed25519 signature over its content (canonical JSON of
 `format, bundle_version, plugin, version, integrity`). On import the app checks it against the keys it trusts:
 
-| Result | Meaning | Install |
-| --- | --- | --- |
-| **signiert** | valid signature of a trusted key („von HyperLevel signiert“ for the built-in keys) | Pro |
-| **ungeprüft** (no signature, or a key this installation does not know) | warning with the reason | only after the importer ticks „ich weiß, dass das Paket ungeprüft ist“ (`accept_unverified`) |
-| **ungültig** | signature does not match the content – edited after signing or forged | refused, no way around it |
+| Result                                                                 | Meaning                                                                            | Install                                                                                      |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **signiert**                                                           | valid signature of a trusted key („von HyperLevel signiert“ for the built-in keys) | Pro                                                                                          |
+| **ungeprüft** (no signature, or a key this installation does not know) | warning with the reason                                                            | only after the importer ticks „ich weiß, dass das Paket ungeprüft ist“ (`accept_unverified`) |
+| **ungültig**                                                           | signature does not match the content – edited after signing or forged              | refused, no way around it                                                                    |
 
 Trusted keys: the built-in HyperLevel keys (`services/werkstatt/trusted-keys.ts`, public keys only; the built-in id always
-wins, nobody can claim it through the settings), `PGHL_PLUGIN_TRUSTED_KEYS` (JSON), and *Werkstatt → Richtlinien →
-Signierte Plugins*. An installation that sets `PGHL_PLUGIN_SIGNING_KEY` signs its own exports. `scripts/werkstatt-sign.mjs`
+wins, nobody can claim it through the settings), `PGHL_PLUGIN_TRUSTED_KEYS` (JSON), and _Werkstatt → Richtlinien →
+Signierte Plugins_. An installation that sets `PGHL_PLUGIN_SIGNING_KEY` signs its own exports. `scripts/werkstatt-sign.mjs`
 makes keys and signs/verifies bundles for publishers:
 
 ```bash
@@ -291,7 +291,7 @@ defences; none of them relies on the plugin behaving.
 
 **UI isolation (browser).** The plugin UI is a document served from a dedicated route (`/plugin-frame/<version>`) and
 embedded as `<iframe sandbox="allow-scripts">` – **without** `allow-same-origin`, so it has an opaque origin: no
-cookies, no localStorage, no access to the app. Its CSP (response header *and* the iframe `sandbox` directive):
+cookies, no localStorage, no access to the app. Its CSP (response header _and_ the iframe `sandbox` directive):
 `default-src 'none'`; scripts/styles only inline (plus declared and admin-allowed hosts); `connect-src 'none'`;
 no frames, workers, objects. It talks to the app only through `postMessage` with a **host page**
 (`/plugin-host/<id>`, nonce CSP, `frame-ancestors 'self'`). The host page checks every request against a fixed
@@ -306,7 +306,7 @@ member without access to conversations cannot read them through a plugin; (4) th
 pinned to the current sub-account** through the internal route caller (never a location from the request body);
 guards refuse everything outside an allow-list of routes for `via=plugin`; (5) limits: 600 calls per minute per
 plugin and user, AI 30 calls per hour per plugin and sub-account, storage 100 keys / 64 KB per value / 512 KB per
-plugin and sub-account. Records a plugin creates are tracked so *Deinstallieren → aufräumen* can remove them. There
+plugin and sub-account. Records a plugin creates are tracked so _Deinstallieren → aufräumen_ can remove them. There
 is deliberately **no scope for sending messages, deleting records or payments**.
 
 **Server logic in a child process** (jobs, workflow actions in `server_mode: "script"`): Node 22's permission
@@ -328,7 +328,7 @@ runs every handler and the UI scripts in the sandbox with sample data (nothing r
 - Node's permission model does **not** restrict the network. The runner patches every function that opens a
   connection (net/tls/http/https/http2/dgram/dns) and the sandbox probe verifies it, but the strongest guarantee is
   an own network namespace: where `unshare -rn` works (Linux with user namespaces) the child runs inside one and has
-  no network device at all. The status screen (*Richtlinien → Sandbox*) shows which of the two protects this server.
+  no network device at all. The status screen (_Richtlinien → Sandbox_) shows which of the two protects this server.
   Set `PGHL_PLUGIN_NETNS=off` to disable the namespace.
 - `vm` is not a security boundary on its own; it is one layer under the permission model, the memory cap, the
   timeout and the namespace.
@@ -353,8 +353,8 @@ one you can always trust to run anywhere.
 
 Every error of a plugin (UI error reports, failed runs, denied calls) is an event. When a plugin has `errors` events in
 `window_min` minutes and they make up at least `ratio` of its events, it is switched off in all sub-accounts, admins are
-notified and an automatic error is filed in *Fehler & Wünsche* (the existing error capture). An admin can switch it
-on again (*Plugin → Wieder einschalten*) or kill it by hand.
+notified and an automatic error is filed in _Fehler & Wünsche_ (the existing error capture). An admin can switch it
+on again (_Plugin → Wieder einschalten_) or kill it by hand.
 
 **Slowness counts too.** When the average response time of a plugin's calls, jobs and actions over the window reaches
 `latency_ms` (default 8000 ms, 0 = off) and there were at least `min_calls` of them, the plugin is switched off the
@@ -362,7 +362,7 @@ same way ("Zu langsam: im Schnitt 900 ms in 10 Minuten …"). The Werkstatt page
 average of the last 24 hours and the error rate.
 
 **Who hears about it.** Admins and the plugin's author get a note in the app (kind `alarm`), a push notification with the
-button *Zurückrollen* and an email with the same link. The link (`/app/werkstatt/plugins/<id>?action=rollback`) only
+button _Zurückrollen_ and an email with the same link. The link (`/app/werkstatt/plugins/<id>?action=rollback`) only
 **opens** the rollback confirmation – nothing is rolled back by a link or a button on the notification itself.
 
 **One-click rollback** (`POST /api/plugins/:id/rollback {version_id?}`): the version before the active one (or the one
@@ -373,8 +373,8 @@ older version ran before, so what it needs was accepted.
 
 ## Writing a plugin by hand
 
-You do not need the AI. A plugin is one JSON bundle (`*.gohigh-plugin.json`); *Werkstatt → Meine Plugins → Plugin
-importieren* takes it, shows the consent list and runs the same checks and self-test as for an AI-written one. *Exportieren*
+You do not need the AI. A plugin is one JSON bundle (`*.gohigh-plugin.json`); _Werkstatt → Meine Plugins → Plugin
+importieren_ takes it, shows the consent list and runs the same checks and self-test as for an AI-written one. _Exportieren_
 makes one from any plugin you can see – that is also how self-hosters share plugins.
 
 ```json
@@ -382,12 +382,22 @@ makes one from any plugin you can see – that is also how self-hosters share pl
   "format": "gohigh-plugin",
   "bundle_version": 1,
   "exported_at": "2026-01-01T00:00:00.000Z",
-  "plugin": { "name": "Hallo", "slug": "hallo", "description": "Zeigt eine Begrüßung.", "category": "sonstiges", "icon": "sparkles" },
+  "plugin": {
+    "name": "Hallo",
+    "slug": "hallo",
+    "description": "Zeigt eine Begrüßung.",
+    "category": "sonstiges",
+    "icon": "sparkles"
+  },
   "version": {
     "version": "1.0.0",
     "manifest": {
-      "name": "Hallo", "slug": "hallo", "icon": "sparkles", "version": "1.0.0",
-      "description": "Zeigt eine Begrüßung.", "category": "sonstiges",
+      "name": "Hallo",
+      "slug": "hallo",
+      "icon": "sparkles",
+      "version": "1.0.0",
+      "description": "Zeigt eine Begrüßung.",
+      "category": "sonstiges",
       "scopes": ["contacts:read"],
       "entries": { "page": { "title": "Hallo" } }
     },
@@ -404,59 +414,60 @@ The importer validates everything again, never trusts ids or flags, and starts t
 
 ### Manifest reference
 
-| Field | Type | Notes |
-| --- | --- | --- |
-| `name` | string, 2–60 | |
-| `slug` | `a-z0-9-`, 2–40 | Made unique per installation (suffix) |
-| `icon` | Lucide-style name, e.g. `gift`, `sparkles`, `traffic-cone`, `star` | Unknown names show a puzzle piece |
-| `version` | `x.y.z` | The server sets it for new versions |
-| `description` | string, 5–400 | |
-| `category` | `vertrieb`, `kontakte`, `kommunikation`, `berichte`, `ki`, `service`, `marketing`, `sonstiges` | |
-| `scopes` | list of scope keys (max 20) | Only what the code uses – the review flags unused ones |
-| `entries.page` | `{ title, icon? }` | A page in the menu below *Marktplatz* |
-| `entries.panels` | `[{ id, on: "contact"\|"deal", title, height? }]` (max 3) | `height` 80–600 px |
-| `entries.widgets` | `[{ id, title, size?: "s"\|"m"\|"l" }]` (max 3) | Dashboard |
-| `entries.actions` | `[{ id, label, fields?: [{ key, label, type?: "text"\|"textarea"\|"number" }] }]` (max 5) | Workflow step *Plugin-Aktion*; fields are merge-field templates |
-| `entries.jobs` | `[{ id, label, every: "hourly"\|"daily"\|"weekly", at?: "HH:MM", weekday?: 0-6 }]` (max 3) | `at` is local time of the sub-account |
-| `server` | `{ mode: "script"\|"declarative" }` | Required for actions and jobs |
-| `externalHosts` | list of host names (max 5) | Only effective when an admin allowed them; default: none |
-| `author` | string | optional |
+| Field             | Type                                                                                           | Notes                                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `name`            | string, 2–60                                                                                   |                                                                 |
+| `slug`            | `a-z0-9-`, 2–40                                                                                | Made unique per installation (suffix)                           |
+| `icon`            | Lucide-style name, e.g. `gift`, `sparkles`, `traffic-cone`, `star`                             | Unknown names show a puzzle piece                               |
+| `version`         | `x.y.z`                                                                                        | The server sets it for new versions                             |
+| `description`     | string, 5–400                                                                                  |                                                                 |
+| `category`        | `vertrieb`, `kontakte`, `kommunikation`, `berichte`, `ki`, `service`, `marketing`, `sonstiges` |                                                                 |
+| `scopes`          | list of scope keys (max 20)                                                                    | Only what the code uses – the review flags unused ones          |
+| `entries.page`    | `{ title, icon? }`                                                                             | A page in the menu below _Marktplatz_                           |
+| `entries.panels`  | `[{ id, on: "contact"\|"deal", title, height? }]` (max 3)                                      | `height` 80–600 px                                              |
+| `entries.widgets` | `[{ id, title, size?: "s"\|"m"\|"l" }]` (max 3)                                                | Dashboard                                                       |
+| `entries.actions` | `[{ id, label, fields?: [{ key, label, type?: "text"\|"textarea"\|"number" }] }]` (max 5)      | Workflow step _Plugin-Aktion_; fields are merge-field templates |
+| `entries.jobs`    | `[{ id, label, every: "hourly"\|"daily"\|"weekly", at?: "HH:MM", weekday?: 0-6 }]` (max 3)     | `at` is local time of the sub-account                           |
+| `server`          | `{ mode: "script"\|"declarative" }`                                                            | Required for actions and jobs                                   |
+| `externalHosts`   | list of host names (max 5)                                                                     | Only effective when an admin allowed them; default: none        |
+| `author`          | string                                                                                         | optional                                                        |
 
 At least one entry point is required. Unknown keys are rejected. `id`s are `a-z0-9_`, starting with a letter.
 
 **Scopes** (`services/werkstatt/manifest.ts`; the consent screen shows label, hint and risk):
 
-| Scope | Allows | Risk |
-| --- | --- | --- |
-| `contacts:read` / `contacts:write` | read contacts, notes, tasks / create, update, tag | medium / high |
-| `notes:write` | add notes to contacts | medium |
-| `tasks:read` / `tasks:write` | your tasks / create, update, complete | low / medium |
-| `conversations:read` | messages with contacts | high |
-| `opportunities:read` / `opportunities:write` | deals and pipelines / move, change status and value | low / high |
-| `calendars:read` | appointments | low |
-| `companies:read` / `companies:write` | companies | low / medium |
-| `tickets:read`, `invoices:read` | tickets, invoices and estimates | medium |
-| `objects:read` / `objects:write` | records of custom objects | low / medium |
-| `reports:read` | run report queries | medium |
-| `ai:run` | text with the sub-account's AI provider (costs tokens, 30 per hour) | medium |
+| Scope                                        | Allows                                                              | Risk          |
+| -------------------------------------------- | ------------------------------------------------------------------- | ------------- |
+| `contacts:read` / `contacts:write`           | read contacts, notes, tasks / create, update, tag                   | medium / high |
+| `notes:write`                                | add notes to contacts                                               | medium        |
+| `tasks:read` / `tasks:write`                 | your tasks / create, update, complete                               | low / medium  |
+| `conversations:read`                         | messages with contacts                                              | high          |
+| `opportunities:read` / `opportunities:write` | deals and pipelines / move, change status and value                 | low / high    |
+| `calendars:read`                             | appointments                                                        | low           |
+| `companies:read` / `companies:write`         | companies                                                           | low / medium  |
+| `tickets:read`, `invoices:read`              | tickets, invoices and estimates                                     | medium        |
+| `objects:read` / `objects:write`             | records of custom objects                                           | low / medium  |
+| `reports:read`                               | run report queries                                                  | medium        |
+| `ai:run`                                     | text with the sub-account's AI provider (costs tokens, 30 per hour) | medium        |
 
 Every operation also needs the user's own permission area. `storage.*` (plugin storage) is always allowed.
 
 **UI API** (inside `ui_html`, a body fragment with inline `<style>`/`<script>`; no `<html>`, `<head>`, `<iframe>` …):
 
 ```js
-gohigh.ready(async function (ctx) {          // ctx: { entry, entity, today, location, plugin, demo }
+gohigh.ready(async function (ctx) {
+  // ctx: { entry, entity, today, location, plugin, demo }
   const { contacts } = await gohigh.contacts.list({ limit: 20 });
-  gohigh.toast('Fertig');                     // gohigh.toast(text, 'error')
-  gohigh.navigate('contacts/' + contacts[0].id);   // internal pages only (also <a href="contacts/<id>">)
-  gohigh.resize(240);                         // pages/widgets can ask for a height
+  gohigh.toast("Fertig"); // gohigh.toast(text, 'error')
+  gohigh.navigate("contacts/" + contacts[0].id); // internal pages only (also <a href="contacts/<id>">)
+  gohigh.resize(240); // pages/widgets can ask for a height
 });
 ```
 
 Operations are `gohigh.<area>.<name>(args)` and return promises: `contacts.list/get/create/update/tag`, `notes.add`,
 `tasks.list/create/update`, `conversations.list/messages`, `opportunities.list/update`, `pipelines.list`,
 `appointments.list`, `companies.list/create`, `tickets.list`, `invoices.list`, `objects.types/list/create`,
-`reports.run`, `ai.complete`, `storage.get/set/remove/list`. Exact arguments and results: the *Funktionen* block of the
+`reports.run`, `ai.complete`, `storage.get/set/remove/list`. Exact arguments and results: the _Funktionen_ block of the
 authoring guide in [`generate.ts`](../server/services/werkstatt/generate.ts) (`AUTHORING_GUIDE`) and
 [`ops.ts`](../server/services/werkstatt/ops.ts). Ready-made CSS variables (`--bg --panel --text --muted --line --brand …`,
 light/dark) and classes (`gh-card`, `gh-row`, `gh-btn`, `gh-table`, `gh-badge` …) come with the frame. Not available:
@@ -465,13 +476,14 @@ light/dark) and classes (`gh-card`, `gh-row`, `gh-btn`, `gh-table`, `gh-badge` �
 **Server script** (`server_js`, `server.mode: "script"`): plain JavaScript, no `import`/`require`/`process`/timers.
 
 ```js
-gohigh.action('notify_owner', async function (input) {   // input: the manifest fields + contact { id, name, email }
+gohigh.action("notify_owner", async function (input) {
+  // input: the manifest fields + contact { id, name, email }
   await gohigh.notes.add({ contact_id: input.contact.id, body: input.text });
   return { ok: true };
 });
-gohigh.job('daily_check', async function () {
-  const today = gohigh.context.today;                      // { today, today_md, now, location, input }
-  gohigh.log('Heute ist ' + today);
+gohigh.job("daily_check", async function () {
+  const today = gohigh.context.today; // { today, today_md, now, location, input }
+  gohigh.log("Heute ist " + today);
 });
 ```
 
@@ -481,21 +493,53 @@ the admin who released it), at most 200 calls and 10 seconds per run.
 **Declarative steps** (`steps`, `server.mode: "declarative"`):
 
 ```json
-{ "actions": { "followup": [
-  { "op": "tasks.create", "args": { "title": "{{input.text}} – {{contact.name}}", "contact_id": "{{contact.id}}" } }
-] }, "jobs": { "daily": [
-  { "op": "contacts.list", "args": { "limit": 100 }, "as": "res" },
-  { "foreach": "res.contacts", "as": "c", "do": [
-    { "if": { "path": "c.date_of_birth", "op": "endswith", "value": "{{today_md}}" }, "then": [
-      { "op": "tasks.create", "args": { "title": "Gratulieren: {{c.first_name}}", "contact_id": "{{c.id}}" } } ] } ] }
-] } }
+{
+  "actions": {
+    "followup": [
+      {
+        "op": "tasks.create",
+        "args": {
+          "title": "{{input.text}} – {{contact.name}}",
+          "contact_id": "{{contact.id}}"
+        }
+      }
+    ]
+  },
+  "jobs": {
+    "daily": [
+      { "op": "contacts.list", "args": { "limit": 100 }, "as": "res" },
+      {
+        "foreach": "res.contacts",
+        "as": "c",
+        "do": [
+          {
+            "if": {
+              "path": "c.date_of_birth",
+              "op": "endswith",
+              "value": "{{today_md}}"
+            },
+            "then": [
+              {
+                "op": "tasks.create",
+                "args": {
+                  "title": "Gratulieren: {{c.first_name}}",
+                  "contact_id": "{{c.id}}"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
 
 Steps: `{op, args?, as?}`, `{foreach, as, do, limit?}`, `{if:{path, op: eq|ne|gt|lt|contains|endswith|empty|notempty, value?}, then, else?}`,
 `{set, value}`, `{result}`. At most 50 steps, 3 levels, 200 iterations. Templates: `{{input.field}}`, `{{contact.id}}`,
 `{{today}}`, `{{today_md}}`, `{{name.path|fallback}}`.
 
-**Examples** to start from (and to install from *Werkstatt → Meine Plugins → Beispiele*): `geburtstags-erinnerungen`
+**Examples** to start from (and to install from _Werkstatt → Meine Plugins → Beispiele_): `geburtstags-erinnerungen`
 (daily job creating tasks, plus a page), `deal-ampel` (dashboard widget and page showing deals as traffic lights),
 `notizen-zusammenfassung` (contact panel, AI summary), `followup-aufgabe` (declarative workflow action). Source:
 [`examples.ts`](../server/services/werkstatt/examples.ts).
@@ -526,11 +570,11 @@ Steps: `{op, args?, as?}`, `{foreach, as, do, limit?}`, `{if:{path, op: eq|ne|gt
 
 ## Stage 3: core features and feature flags
 
-For a popular plugin, admins choose *Als Kernfeature vorschlagen*: the AI writes a spec from the wish, the plugin's
+For a popular plugin, admins choose _Als Kernfeature vorschlagen_: the AI writes a spec from the wish, the plugin's
 code and its usage data; the **github-codex** module opens an issue in the configured repository with an
-`@codex` or `@claude` instruction (the GitHub token is the sealed one of *Einstellungen → KI-Werkzeuge → GitHub für
-Codex*; repository and agent are in the policy or typed in the dialog). Without token or repository the dialog says
-so and the spec is kept – the issue can be opened later under *Werkstatt → Kernfeatures*. The proposal is tracked:
+`@codex` or `@claude` instruction (the GitHub token is the sealed one of _Einstellungen → KI-Werkzeuge → GitHub für
+Codex_; repository and agent are in the policy or typed in the dialog). Without token or repository the dialog says
+so and the spec is kept – the issue can be opened later under _Werkstatt → Kernfeatures_. The proposal is tracked:
 issue → pull request → merged. When the core version ships (entered by hand, or automatically when the app reaches the
 target version of a merged proposal) the plugin is marked **"im Kern enthalten"** and its installs **migrate**
 (switched off, data kept) or **retire** (removed); everyone who had it is notified.
@@ -546,41 +590,41 @@ if (app.services.flags.enabled('core.deal-ampel', { locationId, userId })) { …
 ```
 
 The web app can ask `GET /api/flags/me` for the flags that are on for the signed-in user. Admin screen:
-*Werkstatt → Funktionen*.
+_Werkstatt → Funktionen_.
 
 ## MCP tools and the agent
 
-| Tool | What |
-| --- | --- |
-| `ghl_list_plugins` | Plugins visible in the sub-account (and the Marktplatz), with status and health |
-| `ghl_install_plugin` | Install a Marktplatz plugin. The first call only shows the permissions; with `accept_permissions: true` (after the user saw them) it installs (Pro) |
+| Tool                  | What                                                                                                                                                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ghl_list_plugins`    | Plugins visible in the sub-account (and the Marktplatz), with status and health                                                                                                                                                                               |
+| `ghl_install_plugin`  | Install a Marktplatz plugin. The first call only shows the permissions; with `accept_permissions: true` (after the user saw them) it installs (Pro)                                                                                                           |
 | `ghl_build_from_wish` | Start a build from a wish or a text – same policy, model gate, approval and budget as in the app; **plans only** (the chat shows the plan as a card); with `build_id`, `confirm` and `accept_permissions` it confirms the plan. `wait: false` answers at once |
-| `ghl_plugin_status` | Version, status, health, seals per version, builds of a plugin; the live state and the diff of a build |
-| `ghl_change_plugin` | „Ändern lassen“: a new version from a conversation, returns the diff summary |
-| `ghl_discard_plugin` | Delete a plugin of the user (destructive: always asks) |
-| `ghl_plugin_overview` | Admins: orders waiting for approval, plugins with health, review and Marktplatz state |
-| `ghl_plugin_admin` | Admins: `approve_build`, `reject_build`, `review`, `second_opinion`, `publish`, `unpublish`, `rollback`, `disable`, `enable`, `scope`, `core_proposal` |
+| `ghl_plugin_status`   | Version, status, health, seals per version, builds of a plugin; the live state and the diff of a build                                                                                                                                                        |
+| `ghl_change_plugin`   | „Ändern lassen“: a new version from a conversation, returns the diff summary                                                                                                                                                                                  |
+| `ghl_discard_plugin`  | Delete a plugin of the user (destructive: always asks)                                                                                                                                                                                                        |
+| `ghl_plugin_overview` | Admins: orders waiting for approval, plugins with health, review and Marktplatz state                                                                                                                                                                         |
+| `ghl_plugin_admin`    | Admins: `approve_build`, `reject_build`, `review`, `second_opinion`, `publish`, `unpublish`, `rollback`, `disable`, `enable`, `scope`, `core_proposal`                                                                                                        |
 
-They need a user identity (an agency key or a session) because installing and building are always *as somebody*. The agent
+They need a user identity (an agency key or a session) because installing and building are always _as somebody_. The agent
 class of a call follows the risk: planning is an ordinary write (a few cents), confirming a build, changing, discarding and
-the admin tool are *sensitive* (a confirmation card even in „Autonom“). The HyperLevel Agent is told this in its prompt
+the admin tool are _sensitive_ (a confirmation card even in „Autonom“). The HyperLevel Agent is told this in its prompt
 (`app.services.agentPromptExtras`), see [In the agent chat](#in-the-agent-chat).
 
 ## Configuration
 
-| Setting | Where | Notes |
-| --- | --- | --- |
-| Policy | Werkstatt → Richtlinien | see above |
-| AI connection | Einstellungen → KI-Anbieter / Agentur → KI-Werkzeuge | Anthropic, OpenAI or any OpenAI-compatible preset; routing "Text" decides who serves `aiRun` |
-| KI-Assistent on | Einstellungen → KI-Assistent | per sub-account |
-| Denkstufe | Einstellungen → KI-Anbieter → Denkstufe | default `xhigh`; per capability; the Werkstatt never below `high` |
-| Routing „Werkstatt“, „Werkstatt: Zweitmeinung“ | Einstellungen → KI-Anbieter → Wofür welches Modell? | which model builds / gives the second opinion |
-| Mindest-Modell, signierte Plugins, Zweitmeinung | Werkstatt → Richtlinien | see [Model gate](#model-gate-mindest-modell) |
-| `PGHL_PLUGIN_TRUSTED_KEYS` | environment | JSON `[{"id","label","public_key"}]`: more publishers whose signed bundles count as „signiert“ |
-| `PGHL_PLUGIN_SIGNING_KEY`, `PGHL_PLUGIN_SIGNING_KEY_ID` | environment | PKCS#8 PEM (`\n` allowed) + id: this installation signs its exports with it and trusts it |
-| `PGHL_PLUGIN_NETNS=off` | environment | Do not use `unshare -rn` for the child process |
-| `PGHL_PLUGIN_SCREENSHOTS=1`, `PGHL_CHROMIUM=/path/to/chromium` | environment | Capture Marktplatz screenshots automatically with a headless Chromium on the server (off by default: it runs a browser on plugin code) |
-| `PGHL_CHROMIUM_NO_SANDBOX=1` | environment | Needed in containers without user namespaces; removes Chromium's own sandbox – only in a disposable container |
+| Setting                                                        | Where                                                | Notes                                                                                                                                  |
+| -------------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Policy                                                         | Werkstatt → Richtlinien                              | see above                                                                                                                              |
+| AI connection                                                  | Einstellungen → KI-Anbieter / Agentur → KI-Werkzeuge | Anthropic, OpenAI or any OpenAI-compatible preset; routing "Text" decides who serves `aiRun`                                           |
+| KI-Assistent on                                                | Einstellungen → KI-Assistent                         | per sub-account                                                                                                                        |
+| Denkstufe                                                      | Einstellungen → KI-Anbieter → Denkstufe              | default `xhigh`; per capability; the Werkstatt never below `high`                                                                      |
+| Routing „Werkstatt“, „Werkstatt: Zweitmeinung“                 | Einstellungen → KI-Anbieter → Wofür welches Modell?  | which model builds / gives the second opinion                                                                                          |
+| Mindest-Modell, signierte Plugins, Zweitmeinung                | Werkstatt → Richtlinien                              | see [Model gate](#model-gate-mindest-modell)                                                                                           |
+| `PGHL_PLUGIN_TRUSTED_KEYS`                                     | environment                                          | JSON `[{"id","label","public_key"}]`: more publishers whose signed bundles count as „signiert“                                         |
+| `PGHL_PLUGIN_SIGNING_KEY`, `PGHL_PLUGIN_SIGNING_KEY_ID`        | environment                                          | PKCS#8 PEM (`\n` allowed) + id: this installation signs its exports with it and trusts it                                              |
+| `PGHL_PLUGIN_NETNS=off`                                        | environment                                          | Do not use `unshare -rn` for the child process                                                                                         |
+| `PGHL_PLUGIN_SCREENSHOTS=1`, `PGHL_CHROMIUM=/path/to/chromium` | environment                                          | Capture Marktplatz screenshots automatically with a headless Chromium on the server (off by default: it runs a browser on plugin code) |
+| `PGHL_CHROMIUM_NO_SANDBOX=1`                                   | environment                                          | Needed in containers without user namespaces; removes Chromium's own sandbox – only in a disposable container                          |
 
 Screenshots of the docs and README are made with `npm run build && node --import tsx scripts/werkstatt-screenshots.ts`
 (a scripted AI, no keys).
@@ -588,7 +632,7 @@ Screenshots of the docs and README are made with `npm run build && node --import
 ## Live smoke test
 
 `scripts/werkstatt-smoke.mjs` checks a running instance **without building or spending anything**: it lists the policy
-(who may build, approval, budget), the AI connections and routing, does a *dry run* for a sample wish (policy, AI
+(who may build, approval, budget), the AI connections and routing, does a _dry run_ for a sample wish (policy, AI
 readiness, budget, cost estimate, prompt size – no model call, nothing stored) and checks the GitHub setup for core
 proposals.
 
@@ -608,78 +652,78 @@ als Admin der Agentur.
 
 ### Vorbereitung (Admin, einmalig, ca. 5 Minuten)
 
-1. **KI anschließen.** *Agentur → KI-Werkzeuge* (oder *Einstellungen → KI-Anbieter*): eine Verbindung anlegen –
+1. **KI anschließen.** _Agentur → KI-Werkzeuge_ (oder _Einstellungen → KI-Anbieter_): eine Verbindung anlegen –
    Anthropic, OpenAI oder ein OpenAI-kompatibler Dienst wie **OpenRouter** (Schlüssel eintragen, Modell wählen) – und
-   unter *Routing* für **Text** auswählen. Tipp: ein starkes Modell nehmen; Mini-Apps sind lange JSON-Antworten.
+   unter _Routing_ für **Text** auswählen. Tipp: ein starkes Modell nehmen; Mini-Apps sind lange JSON-Antworten.
    **Wichtig:** Mini-Apps schreibt und prüft nur ein **Spitzenmodell** (GPT-6 Sol, Astra, Claude Opus 5.5 oder
    Fable 5.5; über OpenRouter z. B. `anthropic/claude-opus-5.5`). Wähle dieses Modell im selben Routing bei
    **Werkstatt** – sonst plant die Werkstatt zwar Einrichtungen, verweigert aber Mini-Apps mit einer klaren Meldung und
-   einem Link hierher. *Werkstatt → Richtlinien → Mindest-Modell* zeigt und ändert die Regel.
-   *Optional:* bei **Werkstatt: Zweitmeinung** ein **anderes** Spitzenmodell wählen (Pro) – dann prüft vor dem
+   einem Link hierher. _Werkstatt → Richtlinien → Mindest-Modell_ zeigt und ändert die Regel.
+   _Optional:_ bei **Werkstatt: Zweitmeinung** ein **anderes** Spitzenmodell wählen (Pro) – dann prüft vor dem
    Veröffentlichen ein zweites Modell unabhängig vom ersten.
-2. **KI-Assistent einschalten** in jedem Sub-Account, in dem gebaut wird (*Einstellungen → KI-Assistent*, Schalter an).
+2. **KI-Assistent einschalten** in jedem Sub-Account, in dem gebaut wird (_Einstellungen → KI-Assistent_, Schalter an).
    Auch im Sub-Account, in dem du als Admin die Sicherheitsprüfung machst.
-3. **Werkstatt freischalten.** *Werkstatt → Richtlinien*: „Wer darf bauen“ bleibt auf *Nur Admins*; unter **Zusätzlich
+3. **Werkstatt freischalten.** _Werkstatt → Richtlinien_: „Wer darf bauen“ bleibt auf _Nur Admins_; unter **Zusätzlich
    erlaubte Personen** den Tester (z. B. Mia) oder seinen Sub-Account ankreuzen. **Freigabe durch Admin** angeschaltet
    lassen, **Budget** prüfen (Standard 5 $ pro Sub-Account und Monat). Speichern.
-4. *Optional für Schritt 9:* unter *Einstellungen → KI-Werkzeuge → GitHub für Codex* ein GitHub-Token eintragen und in
-   den Richtlinien bei *Kernfeatures* das Repository (`besitzer/name`) festlegen.
-5. **Denkstufe ansehen:** *Einstellungen → KI-Anbieter → Denkstufe*. Standard ist „maximal (xhigh)“; die Werkstatt fragt nie
+4. _Optional für Schritt 9:_ unter _Einstellungen → KI-Werkzeuge → GitHub für Codex_ ein GitHub-Token eintragen und in
+   den Richtlinien bei _Kernfeatures_ das Repository (`besitzer/name`) festlegen.
+5. **Denkstufe ansehen:** _Einstellungen → KI-Anbieter → Denkstufe_. Standard ist „maximal (xhigh)“; die Werkstatt fragt nie
    unter „hoch“ an. Für Telefonagent und schnelle Texte darfst du niedriger einstellen (spart Kosten und Zeit).
 6. **Prüfen:** `node scripts/werkstatt-smoke.mjs` (siehe [Live smoke test](#live-smoke-test)) meldet, ob alles bereit
    ist – ohne Kosten – und zeigt Modell, Denkstufe, Mindest-Modell und Pro-Stand.
 
 ### Der Ablauf, Schritt für Schritt (als Mitglied)
 
-1. **Wunsch einreichen.** Oben rechts *Feedback → Wunsch einreichen*, z. B. „Ich möchte auf einen Blick sehen, welche
+1. **Wunsch einreichen.** Oben rechts _Feedback → Wunsch einreichen_, z. B. „Ich möchte auf einen Blick sehen, welche
    Deals länger nicht angefasst wurden – grün, gelb, rot.“
-2. **Bauen lassen.** Im Fenster „Danke!“ (oder später auf der Wunschseite) auf **Bauen lassen** klicken, dann *Plan
-   erstellen*. Du siehst live, was die KI gerade tut („Die KI analysiert den Wunsch …“). Es dauert meist eine halbe
-   Minute; du kannst das Fenster schließen – der Auftrag steht danach unter *Werkstatt → Aufträge*.
-3. **Plan prüfen.** Der Plan zeigt die Stufe (*Einrichtung* oder *Mini-App*), **was gebaut wird**, **welche
-   Berechtigungen** nötig sind (Lesen/Ändern, Risiko) und die **geschätzten KI-Kosten**. Haken setzen, *Zur Freigabe
-   senden* (oder *Jetzt bauen*, wenn keine Freigabe nötig ist). Darunter steht, **mit welchem Modell und welcher
+2. **Bauen lassen.** Im Fenster „Danke!“ (oder später auf der Wunschseite) auf **Bauen lassen** klicken, dann _Plan
+   erstellen_. Du siehst live, was die KI gerade tut („Die KI analysiert den Wunsch …“). Es dauert meist eine halbe
+   Minute; du kannst das Fenster schließen – der Auftrag steht danach unter _Werkstatt → Aufträge_.
+3. **Plan prüfen.** Der Plan zeigt die Stufe (_Einrichtung_ oder _Mini-App_), **was gebaut wird**, **welche
+   Berechtigungen** nötig sind (Lesen/Ändern, Risiko) und die **geschätzten KI-Kosten**. Haken setzen, _Zur Freigabe
+   senden_ (oder _Jetzt bauen_, wenn keine Freigabe nötig ist). Darunter steht, **mit welchem Modell und welcher
    Denkstufe** gebaut wird. Ist das Modell zu schwach, steht dort die Meldung „Für die Werkstatt brauchst du ein
-   Spitzenmodell …“ mit dem Knopf *Zu den KI-Anbietern* – nach der Korrektur erstellt *Plan neu erstellen* den Plan
+   Spitzenmodell …“ mit dem Knopf _Zu den KI-Anbietern_ – nach der Korrektur erstellt _Plan neu erstellen_ den Plan
    noch einmal.
-4. **Freigabe (Admin).** Der Admin bekommt einen Hinweis in der App (Menü *Werkstatt*, Streifen „Neu für dich“), eine
+4. **Freigabe (Admin).** Der Admin bekommt einen Hinweis in der App (Menü _Werkstatt_, Streifen „Neu für dich“), eine
    Push-Nachricht mit **Freigeben / Ablehnen** und eine E-Mail mit denselben Links. Die Links öffnen den Auftrag mit
    Plan und Kosten; erst im Dialog wird entschieden. Das Mitglied sieht bis dahin **„Wartet auf Freigabe“** und wird
    über die Entscheidung benachrichtigt.
 5. **Bau.** Nach der Freigabe läuft der Bau; der Fortschritt steht live im Protokoll („Die KI schreibt das Plugin“,
    „Sicherheitsprüfung und Selbsttest laufen“, bei Einrichtungen „Schritt 2 von 3 …“). Fällt die Antwort der KI
-   unbrauchbar aus, bekommt sie bis zu *Korrekturrunden* weitere Versuche – danach steht eine lesbare Fehlermeldung
+   unbrauchbar aus, bekommt sie bis zu _Korrekturrunden_ weitere Versuche – danach steht eine lesbare Fehlermeldung
    im Auftrag und das Protokoll bleibt erhalten.
 6. **Das private Plugin.** Das fertige Plugin ist **nur für das Mitglied** aktiv (erscheint unter dem Menüpunkt
-   *Marktplatz* bzw. als Panel/Widget). Andere – auch im selben Sub-Account – sehen es nicht. Unter *Werkstatt → Meine
-   Plugins* sieht man Berechtigungen, Gesundheit, Versionen.
-7. **Testen und bewerten.** Plugin ausprobieren, auf der Plugin-Seite *Testen und bewerten* (1–5 Sterne + Notiz).
+   _Marktplatz_ bzw. als Panel/Widget). Andere – auch im selben Sub-Account – sehen es nicht. Unter _Werkstatt → Meine
+   Plugins_ sieht man Berechtigungen, Gesundheit, Versionen.
+7. **Testen und bewerten.** Plugin ausprobieren, auf der Plugin-Seite _Testen und bewerten_ (1–5 Sterne + Notiz).
    Gefällt etwas nicht: **Ändern lassen** (zeigt die geschätzten Kosten) → neue Version nach (ggf.) Freigabe; die
-   alte bleibt und lässt sich unter *Versionen* wieder aktivieren. Jede Version trägt **Siegel** (statisch ✓, Tests ✓,
+   alte bleibt und lässt sich unter _Versionen_ wieder aktivieren. Jede Version trägt **Siegel** (statisch ✓, Tests ✓,
    Prüfung, Zweitmeinung, Signatur, Modell · Denkstufe) und eine Zusammenfassung, was sich geändert hat. **Zurückrollen**
-   (bei *Gesundheit*) macht mit einem Klick die Vorversion wieder zur aktuellen.
-8. **Veröffentlichen (Admin).** Am Plugin *Im Marktplatz veröffentlichen*: erst die **KI-Sicherheitsprüfung** (Checkliste
+   (bei _Gesundheit_) macht mit einem Klick die Vorversion wieder zur aktuellen.
+8. **Veröffentlichen (Admin).** Am Plugin _Im Marktplatz veröffentlichen_: erst die **KI-Sicherheitsprüfung** (Checkliste
    mit Ergebnis), mit Pro und einem zweiten Modell dann die **Zweitmeinung** – beide Urteile stehen nebeneinander, bei
    Abweichungen mit dem Punkt, in dem sie sich unterscheiden –, dann die eigene Bestätigung. Danach erscheint es im
-   *Marktplatz* für alle Sub-Accounts.
+   _Marktplatz_ für alle Sub-Accounts.
 9. **Installieren in einem anderen Sub-Account.** Ein Team-Mitglied eines anderen Sub-Accounts öffnet den
-   *Marktplatz*, schaut sich die **Live-Vorschau mit Beispieldaten** an, liest die Berechtigungen und installiert.
-10. **Kernfeature (Admin).** Am Plugin *Als Kernfeature vorschlagen*: Die KI schreibt eine Spezifikation und legt ein
+   _Marktplatz_, schaut sich die **Live-Vorschau mit Beispieldaten** an, liest die Berechtigungen und installiert.
+10. **Kernfeature (Admin).** Am Plugin _Als Kernfeature vorschlagen_: Die KI schreibt eine Spezifikation und legt ein
     GitHub-Issue an (`@codex` oder `@claude`). Fehlt der GitHub-Token, steht im Dialog genau, was zu tun ist – die
-    Spezifikation bleibt gespeichert. Der Stand (Issue → PR → gemerged) steht unter *Werkstatt → Kernfeatures*. Nichts
+    Spezifikation bleibt gespeichert. Der Stand (Issue → PR → gemerged) steht unter _Werkstatt → Kernfeatures_. Nichts
     davon wird automatisch ausgeliefert: CI, Review durch einen Menschen und ein Feature-Flag stehen davor.
-11. **Notausschalter und Zurückrollen (Admin, optional).** Unter *Richtlinien → Notausschalter* kannst du eine niedrige
+11. **Notausschalter und Zurückrollen (Admin, optional).** Unter _Richtlinien → Notausschalter_ kannst du eine niedrige
     Schwelle einstellen (z. B. Antwortzeit 300 ms) und das Plugin mehrfach aufrufen: Es schaltet sich ab, Admins und
     Autor bekommen Hinweis, Push und E-Mail mit **Zurückrollen** – ein Klick, und die Vorversion läuft wieder.
 
 ### Im Agent-Chat testen
 
-1. *Einstellungen → KI-Anbieter*: eine Verbindung für den Agenten (Routing **KI-Agent**). Der Agent braucht ein Modell mit
+1. _Einstellungen → KI-Anbieter_: eine Verbindung für den Agenten (Routing **KI-Agent**). Der Agent braucht ein Modell mit
    Werkzeug-Unterstützung; die Werkstatt selbst nutzt das Routing „Werkstatt“.
 2. Im Chat (Strg/⌘ + J) einen Wunsch äußern: „Ich hätte gern eine Ampel, die zeigt, welche Deals lange liegen.“ Der Agent
-   plant und zeigt den **Plan als Karte**. *Du* klickst *Jetzt bauen* – der Agent bestätigt nie von selbst.
-3. Die Karte zeigt **live** die Schritte und danach eine **Vorschau** in der Sandbox mit *Öffnen*, *Ändern lassen*,
-   *Version zurück* und *Verwerfen*.
+   plant und zeigt den **Plan als Karte**. _Du_ klickst _Jetzt bauen_ – der Agent bestätigt nie von selbst.
+3. Die Karte zeigt **live** die Schritte und danach eine **Vorschau** in der Sandbox mit _Öffnen_, _Ändern lassen_,
+   _Version zurück_ und _Verwerfen_.
 4. „Mach die Karten kräftiger umrandet“: Der Agent fragt kurz nach, baut **Version 2** und fasst die Änderung zusammen; die
    Karte zeigt die Unterschiede.
 5. Als Admin: „Gibt es Freigaben?“ – der Agent zeigt wartende Aufträge; „Gib den Auftrag frei“, „Prüfe das Plugin“,
@@ -687,21 +731,21 @@ als Admin der Agentur.
 
 ### Wenn etwas nicht klappt
 
-| Meldung | Bedeutung / Lösung |
-| --- | --- |
-| „In der Werkstatt bauen nur Admins …“ | Der Tester ist nicht freigeschaltet: Richtlinien → *Zusätzlich erlaubte Personen* |
-| „Der KI-Assistent ist aus.“ | Einstellungen → KI-Assistent einschalten (im Sub-Account des Testers) |
-| „Kein … API-Schlüssel hinterlegt“ | Verbindung fehlt oder ist aus: KI-Anbieter prüfen, Routing für *Text* setzen |
-| „Das Monatsbudget der Werkstatt ist aufgebraucht“ | Richtlinien → Budget erhöhen (je Sub-Account möglich) |
-| „Die KI hat auch nach … Versuchen keinen brauchbaren Plan/Plugin geliefert“ | Das Modell kann keine strukturierten (JSON-)Antworten – ein stärkeres Modell wählen, den Wunsch genauer beschreiben oder die Korrekturrunden erhöhen |
-| „Das Plugin hat die automatische Prüfung nicht bestanden“ | Die Prüfungen (verbotene Zugriffe, Selbsttest) sind im Protokoll aufgelistet; ein erneuter Versuch oder *Ändern lassen* hilft meist |
-| „Die Skript-Sandbox ist auf diesem Server nicht verfügbar“ | Nur deklarative Plugins laufen (siehe [Why two kinds of server logic](#why-two-kinds-of-server-logic)) |
-| „Es ist noch kein GitHub-Token hinterlegt“ | Einstellungen → KI-Werkzeuge → GitHub für Codex; Repository in den Richtlinien |
-| „Für die Werkstatt brauchst du ein Spitzenmodell (z. B. GPT-6 Sol, Astra, Claude Opus 5.5 oder Fable 5.5) …“ | Einstellungen → KI-Anbieter → bei **Werkstatt** ein Spitzenmodell wählen; oder unter *Richtlinien → Mindest-Modell* eigene Muster hinzufügen. Einrichtungen (Stufe 1) gehen auch ohne |
-| „… nimmt die Denkstufe „xhigh“ nicht an“ | Das Anbieter-Modell lehnt den Parameter ab: anderes Modell wählen oder – nur für alltägliche Aufrufe – die Denkstufe senken (die Werkstatt geht nie unter „hoch“) |
-| „… ist eine Pro-Funktion“ | Marktplatz-Veröffentlichung, signierte Plugins, Zweitmeinung und Prozent-Rollout brauchen die Pro-Lizenz; Bauen und Nutzen nicht |
-| „Ungeprüft: Dieses Paket ist nicht signiert …“ | Ein Paket ohne gültige Signatur: nur nach ausdrücklichem Haken installieren, Herkunft prüfen |
-| „Die Zweitmeinung muss ein anderes Modell sein …“ | Bei *Werkstatt: Zweitmeinung* ein anderes Spitzenmodell wählen als das, das gebaut und zuerst geprüft hat |
+| Meldung                                                                                                      | Bedeutung / Lösung                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| „In der Werkstatt bauen nur Admins …“                                                                        | Der Tester ist nicht freigeschaltet: Richtlinien → _Zusätzlich erlaubte Personen_                                                                                                     |
+| „Der KI-Assistent ist aus.“                                                                                  | Einstellungen → KI-Assistent einschalten (im Sub-Account des Testers)                                                                                                                 |
+| „Kein … API-Schlüssel hinterlegt“                                                                            | Verbindung fehlt oder ist aus: KI-Anbieter prüfen, Routing für _Text_ setzen                                                                                                          |
+| „Das Monatsbudget der Werkstatt ist aufgebraucht“                                                            | Richtlinien → Budget erhöhen (je Sub-Account möglich)                                                                                                                                 |
+| „Die KI hat auch nach … Versuchen keinen brauchbaren Plan/Plugin geliefert“                                  | Das Modell kann keine strukturierten (JSON-)Antworten – ein stärkeres Modell wählen, den Wunsch genauer beschreiben oder die Korrekturrunden erhöhen                                  |
+| „Das Plugin hat die automatische Prüfung nicht bestanden“                                                    | Die Prüfungen (verbotene Zugriffe, Selbsttest) sind im Protokoll aufgelistet; ein erneuter Versuch oder _Ändern lassen_ hilft meist                                                   |
+| „Die Skript-Sandbox ist auf diesem Server nicht verfügbar“                                                   | Nur deklarative Plugins laufen (siehe [Why two kinds of server logic](#why-two-kinds-of-server-logic))                                                                                |
+| „Es ist noch kein GitHub-Token hinterlegt“                                                                   | Einstellungen → KI-Werkzeuge → GitHub für Codex; Repository in den Richtlinien                                                                                                        |
+| „Für die Werkstatt brauchst du ein Spitzenmodell (z. B. GPT-6 Sol, Astra, Claude Opus 5.5 oder Fable 5.5) …“ | Einstellungen → KI-Anbieter → bei **Werkstatt** ein Spitzenmodell wählen; oder unter _Richtlinien → Mindest-Modell_ eigene Muster hinzufügen. Einrichtungen (Stufe 1) gehen auch ohne |
+| „… nimmt die Denklevel "xhigh“ nicht an“                                                                     | Das Anbieter-Modell lehnt den Parameter ab: anderes Modell wählen oder – nur für alltägliche Aufrufe – die Denkstufe senken (die Werkstatt geht nie unter „hoch“)                     |
+| „… ist eine Pro-Funktion“                                                                                    | Marktplatz-Veröffentlichung, signierte Plugins, Zweitmeinung und Prozent-Rollout brauchen die Pro-Lizenz; Bauen und Nutzen nicht                                                      |
+| „Ungeprüft: Dieses Paket ist nicht signiert …“                                                               | Ein Paket ohne gültige Signatur: nur nach ausdrücklichem Haken installieren, Herkunft prüfen                                                                                          |
+| „Die Zweitmeinung muss ein anderes Modell sein …“                                                            | Bei _Werkstatt: Zweitmeinung_ ein anderes Spitzenmodell wählen als das, das gebaut und zuerst geprüft hat                                                                             |
 
-Alles, was beim Testen entsteht, ist rückgängig zu machen: Einrichtungen per *Alles rückgängig machen* im Auftrag,
-Plugins per *Deinstallieren* (optional mit Aufräumen) oder *Löschen*.
+Alles, was beim Testen entsteht, ist rückgängig zu machen: Einrichtungen per _Alles rückgängig machen_ im Auftrag,
+Plugins per _Deinstallieren_ (optional mit Aufräumen) oder _Löschen_.

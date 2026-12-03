@@ -67,7 +67,7 @@ describe('customer portal', () => {
     expect(list.html).toContain('Meine Projekte');
     expect(list.html).toContain('Website Hell');
     expect(list.html).toContain('Marke Hell AG');
-    for (const hidden of ['Nicht geteilt', 'Für Otto', 'Altes Projekt', 'Allgemein']) expect(list.html).not.toContain(hidden);
+    for (const hidden of ['Nicht geteilt', 'Für Otto', 'Altes Projekt', 'General']) expect(list.html).not.toContain(hidden);
     expect(list.html).toContain('1 von 5 Aufgaben erledigt');
 
     const board = await get(`/portal/${p.A}/projects/${shared.id}`, cookie);
@@ -89,7 +89,7 @@ describe('customer portal', () => {
 
     // someone else's, unshared, archived and unknown projects are not found
     const other = (await api().get('/api/pm/projects?status=all')).data;
-    for (const name of ['Nicht geteilt', 'Für Otto', 'Altes Projekt', 'Allgemein']) expect((await get(`/portal/${p.A}/projects/${other.find((x: any) => x.name === name).id}`, cookie)).status).toBe(404);
+    for (const name of ['Nicht geteilt', 'Für Otto', 'Altes Projekt', 'General']) expect((await get(`/portal/${p.A}/projects/${other.find((x: any) => x.name === name).id}`, cookie)).status).toBe(404);
     expect((await get(`/portal/${p.A}/projects/unbekannt`, cookie)).status).toBe(404);
     // Otto sees his own only
     const ottos = await get(`/portal/${p.A}/projects`, memberCookie(otto));

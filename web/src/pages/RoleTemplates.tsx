@@ -71,7 +71,7 @@ export function RoleTemplatesCard() {
                   <div className="small">
                     {r.permissions.map((p: string) => (
                       <Badge key={p} tone={r.readonly.includes(p) ? 'gray' : 'blue'}>
-                        {perms[p] ?? p}
+                        {t(perms[p] ?? p)}
                         {r.readonly.includes(p) ? ` (${t('lesen')})` : ''}
                       </Badge>
                     ))}
@@ -112,7 +112,7 @@ export function RoleTemplatesCard() {
           <Field label={t('Bereiche')}>
             <div className="grid2">
               {Object.entries(perms).map(([k, label]) => (
-                <Check key={k} checked={edit.permissions.includes(k)} onChange={(on) => setEdit({ ...edit, permissions: on ? [...edit.permissions, k] : edit.permissions.filter((x) => x !== k), readonly: on ? edit.readonly : edit.readonly.filter((x) => x !== k) })} label={label} />
+                <Check key={k} checked={edit.permissions.includes(k)} onChange={(on) => setEdit({ ...edit, permissions: on ? [...edit.permissions, k] : edit.permissions.filter((x) => x !== k), readonly: on ? edit.readonly : edit.readonly.filter((x) => x !== k) })} label={t(label)} />
               ))}
             </div>
           </Field>
@@ -120,7 +120,7 @@ export function RoleTemplatesCard() {
             <Field label={t('Nur lesen (nichts anlegen, ändern oder löschen)')}>
               <div className="grid2">
                 {edit.permissions.map((k) => (
-                  <Check key={k} checked={edit.readonly.includes(k)} onChange={(on) => setEdit({ ...edit, readonly: on ? [...edit.readonly, k] : edit.readonly.filter((x) => x !== k) })} label={perms[k] ?? k} />
+                  <Check key={k} checked={edit.readonly.includes(k)} onChange={(on) => setEdit({ ...edit, readonly: on ? [...edit.readonly, k] : edit.readonly.filter((x) => x !== k) })} label={t(perms[k] ?? k)} />
                 ))}
               </div>
             </Field>

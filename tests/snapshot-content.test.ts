@@ -90,7 +90,7 @@ describe('blog posts, courses and community in snapshots and copies', () => {
     expect(JSON.parse(g.access)).toMatchObject({ mode: 'courses', course_ids: [c.id] });
     expect(JSON.parse(g.settings)).toMatchObject({ word_filter: ['spam'], level_unlocks: [{ level: 2, course_id: c.id }] });
     expect(db().all('SELECT name, category, admin_only FROM community_channels WHERE group_id = ? ORDER BY position', g.id)).toEqual([
-      { name: 'Allgemein', category: '', admin_only: 0 },
+      { name: 'General', category: '', admin_only: 0 },
       { name: 'Vorstellungsrunde', category: '', admin_only: 0 },
       { name: 'Ankündigungen', category: '', admin_only: 1 },
       { name: 'Erfolge', category: 'Austausch', admin_only: 0 },

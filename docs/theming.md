@@ -4,23 +4,23 @@ HyperLevel's look is data. A person picks it under **Einstellungen → Darstellu
 locks) under **Agentur → White-Label**, and nothing in a page component knows about any of it: everything
 goes through CSS custom properties and a handful of attributes on `<html>`.
 
-| What | Where it lives |
-| --- | --- |
-| Choices and validation (shared by server and browser) | `server/services/appearance-model.ts` |
-| Preferences API, agency defaults/locks, logo upload | `server/modules/appearance.ts`, `server/services/svg-safe.ts` |
-| Colour maths (WCAG contrast, OKLCH, accent derivation) | `web/src/theme/color.ts` |
-| Theme data | `web/src/theme/themes.ts` |
-| Department colours and the route → department map | `web/src/theme/depts.ts` |
-| CSS variable generation | `web/src/theme/css.ts` |
-| Store, cache, apply | `web/src/theme/store.ts`, `web/public/theme-boot.js` |
-| All styling that uses the variables | `web/src/theme/theme.css` |
-| Stil & Fenster (presets, cards and windows, typeface, sidebar/top bar style, background) | `web/src/theme/look.ts`, `look.css`, `LookStyle.tsx` – [Stil & Fenster](#stil--fenster) |
-| Sidebar (logo, rail, flyouts, hidden entries) | `web/src/theme/Sidebar.tsx` |
-| Pages | `web/src/theme/Appearance.tsx`, `Profiles.tsx`, `BrandingLook.tsx` |
-| Hand-made icon pack | `web/src/theme/packs/solid.ts` |
-| Raum-Modus (tokens, stylesheet, detection) | `web/src/xr/*`, [xr.md](xr.md) |
-| Own order of tiles and cards (rules, drag & drop, store) | `server/services/tile-order.ts`, `web/src/sortable/*` – [Kacheln sortieren](#kacheln-sortieren) |
-| Tests | `tests/theme.test.ts`, `tests/appearance.test.ts`, `tests/look.test.ts`, `tests/xr-spatial.test.ts`, `tests/tile-order.test.ts` |
+| What                                                                                     | Where it lives                                                                                                                  |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Choices and validation (shared by server and browser)                                    | `server/services/appearance-model.ts`                                                                                           |
+| Preferences API, agency defaults/locks, logo upload                                      | `server/modules/appearance.ts`, `server/services/svg-safe.ts`                                                                   |
+| Colour maths (WCAG contrast, OKLCH, accent derivation)                                   | `web/src/theme/color.ts`                                                                                                        |
+| Theme data                                                                               | `web/src/theme/themes.ts`                                                                                                       |
+| Department colours and the route → department map                                        | `web/src/theme/depts.ts`                                                                                                        |
+| CSS variable generation                                                                  | `web/src/theme/css.ts`                                                                                                          |
+| Store, cache, apply                                                                      | `web/src/theme/store.ts`, `web/public/theme-boot.js`                                                                            |
+| All styling that uses the variables                                                      | `web/src/theme/theme.css`                                                                                                       |
+| Stil & Fenster (presets, cards and windows, typeface, sidebar/top bar style, background) | `web/src/theme/look.ts`, `look.css`, `LookStyle.tsx` – [Stil & Fenster](#stil--fenster)                                         |
+| Sidebar (logo, rail, flyouts, hidden entries)                                            | `web/src/theme/Sidebar.tsx`                                                                                                     |
+| Pages                                                                                    | `web/src/theme/Appearance.tsx`, `Profiles.tsx`, `BrandingLook.tsx`                                                              |
+| Hand-made icon pack                                                                      | `web/src/theme/packs/solid.ts`                                                                                                  |
+| Raum-Modus (tokens, stylesheet, detection)                                               | `web/src/xr/*`, [xr.md](xr.md)                                                                                                  |
+| Own order of tiles and cards (rules, drag & drop, store)                                 | `server/services/tile-order.ts`, `web/src/sortable/*` – [Kacheln sortieren](#kacheln-sortieren)                                 |
+| Tests                                                                                    | `tests/theme.test.ts`, `tests/appearance.test.ts`, `tests/look.test.ts`, `tests/xr-spatial.test.ts`, `tests/tile-order.test.ts` |
 
 ## What people can choose
 
@@ -32,8 +32,8 @@ paint fast):
 - **Theme** (19, each with a matched light and dark variant) and **mode** (hell / dunkel / wie das System).
 - **Accent colour**: any colour (picker or preset). Hover, soft tint, link text, focus ring and the text on the
   accent (black or white) are derived automatically and stay readable.
-- **Bereichsfarben**: every area of the menu has its own hue. Intensity *Aus / Dezent / Klar / Vibrant*, three
-  palettes (*Harmonisch*, *Regenbogen*, *Gedeckt*), and an optional switch that also tints buttons, links and
+- **Bereichsfarben**: every area of the menu has its own hue. Intensity _Aus / Dezent / Klar / Vibrant_, three
+  palettes (_Harmonisch_, _Regenbogen_, _Gedeckt_), and an optional switch that also tints buttons, links and
   tabs on a department's pages.
 - **Sidebar**: full or icons only (Ctrl/⌘+B). On phones the drawer stays.
 - **Icon pack**: Linien, Fein, Kräftig, Eckig, Duotone, Gefüllt.
@@ -50,11 +50,11 @@ paint fast):
 
 Hiding an area removes it from the menu, the search box, Ctrl+K and the dashboard widgets. It does **not**
 change what the account may do: the permission areas (`server/core/permissions.ts`) are untouched, the page and
-its API stay reachable by address, and *Alle Bereiche anzeigen* at the bottom of the menu brings everything back
+its API stay reachable by address, and _Alle Bereiche anzeigen_ at the bottom of the menu brings everything back
 for the session. Never use it to keep something from a person – use the area permissions of the login for that.
 
-Starter profiles (`PROFILES` in the model): *Agentur*, *Coach & Kurse*, *Lokales Business / Handwerk*,
-*E-Commerce*, *Vertriebsteam*, *Alles*. Choosing one shows which areas stay visible before it is applied. New
+Starter profiles (`PROFILES` in the model): _Agentur_, _Coach & Kurse_, _Lokales Business / Handwerk_,
+_E-Commerce_, _Vertriebsteam_, _Alles_. Choosing one shows which areas stay visible before it is applied. New
 accounts are offered the choice once, right after their first sign-in (accounts younger than 14 days that did
 not answer yet), and it is available in the Akademie and on the Darstellung page at any time.
 
@@ -64,22 +64,22 @@ Simple by default, powerful on demand. The rules are pure data in `server/servic
 and the web app; the web side lives in `web/src/areas/`.
 
 - **Goal setup "Was willst du tun?"** – the first step of the welcome wizard (`web/src/onboarding/FirstRun.tsx`): a new
-  login picks one or more goals: *Leads & Vertrieb* (preselected), *Kurse & Community*, *Agentur*, *Rechnungen & Büro* or
-  *Alles*. Skipping that step ("Überspringen", ✕, Esc) keeps the whole menu (*Alles*). Existing logins see a
+  login picks one or more goals: _Leads & Vertrieb_ (preselected), _Kurse & Community_, _Agentur_, _Rechnungen & Büro_ or
+  _Alles_. Skipping that step ("Überspringen", ✕, Esc) keeps the whole menu (_Alles_). Existing logins see a
   dismissible banner once ("Neu: Einfach-Modus") with "Ziele wählen" and "Alles behalten". The goals can be changed at any
   time in the first card of Einstellungen → Darstellung. An agency that sets `goals` in its defaults
-  (`PATCH /api/agency/branding/look`) decides for its clients, who then skip the setup; the lock *Sichtbare Bereiche* covers
+  (`PATCH /api/agency/branding/look`) decides for its clients, who then skip the setup; the lock _Sichtbare Bereiche_ covers
   the goals too.
 - **Adaptive sidebar** – with goals chosen the menu shows at most eleven core entries: Dashboard, Konversationen, Kontakte,
   Kalender, Aufgaben, Akademie (so new logins always find the guided tours) plus the areas of the goals. Everything else is under **Mehr**, a searchable panel with a one-line
   description per area, where areas can be pinned into the menu or moved under "Mehr". Einstellungen stays pinned at the
-  bottom. *Alles* (or no goals) keeps the classic full menu. Hidden areas and permissions still apply on top.
+  bottom. _Alles_ (or no goals) keeps the classic full menu. Hidden areas and permissions still apply on top.
 - **Predictable menu (since 1.0.73)** – the menu only changes when the person pins or unpins an area. Each visit of an area is
   counted per person (not per sub-account); an area under "Mehr" opened at least three times in 14 days is only **suggested**
-  at the top of the "Mehr" panel (*Oft genutzt – anheften?*), it never moves into the menu by itself (until 1.0.72 it did, at the
+  at the top of the "Mehr" panel (_Oft genutzt – anheften?_), it never moves into the menu by itself (until 1.0.72 it did, at the
   next session start). Areas the person moved under "Mehr" themselves are never suggested. A page opened from "Mehr" shows in
   one fixed place above the "Mehr" button with a pin – the list itself does not shift any more.
-- **Favoriten** – ☆ next to any page or settings section in Strg/⌘+K (or *Diese Seite als Favorit anheften* there for the open
+- **Favoriten** – ☆ next to any page or settings section in Strg/⌘+K (or _Diese Seite als Favorit anheften_ there for the open
   page, deep links included) pins it at the top of the sidebar, in every menu mode; × next to a favourite removes it. Kept in
   this browser per login (`localStorage`).
 - **Profi-Funktionen** – `PRO_FEATURES` names expert fields (invoice details, website pro tools, team inbox views, contact
@@ -111,25 +111,25 @@ and the web app; the web side lives in `web/src/areas/`.
   Felder"; a provider's webhook steps open by themselves when its key is saved but the webhook is still missing.
 - **Daily pages** (lists and rules in `web/src/areas/easy-core.ts`, tested in `tests/easy-core.test.ts`) – what a busy admin
   sees at first glance in Einfach-Modus; Profi is unchanged:
-  - *Dashboard*: four tiles that call for action – open tasks (overdue in red), unread messages, upcoming appointments, open
+  - _Dashboard_: four tiles that call for action – open tasks (overdue in red), unread messages, upcoming appointments, open
     pipeline – and the next appointments. New contacts, won deals, bookings, forms, messages, revenue, reviews, charts,
     pipelines, lead sources, plugin widgets and the period picker sit behind one "Mehr anzeigen".
-  - *Kontakte*: columns Name, E-Mail, Telefon, Tags (Lead-Score, Quelle, Health, Angelegt via "Spalten"; an open smart list
+  - _Kontakte_: columns Name, E-Mail, Telefon, Tags (Lead-Score, Quelle, Health, Angelegt via "Spalten"; an open smart list
     brings its own columns, chosen in both modes – docs/sales.md#smart-lists); attribution,
     company, lead-score and health filters behind "Weitere Filter (n)"; workflow and "Nicht stören" in the bulk bar behind
     "Mehr". New contact: name, e-mail, phone, company (website, tags folded). Editing: name, e-mail, phone, company (address,
     birthday, source and custom fields folded). Contact page: workflows & sequences and the lead score, service, courses
     and origin panels each behind one toggle; no "Termine" card when there are none.
-  - *Firmen*: new company with name, domain, industry (the rest folded); the list starts with Name, Phase, Ort, Kontakte.
+  - _Firmen_: new company with name, domain, industry (the rest folded); the list starts with Name, Phase, Ort, Kontakte.
     Company and record pages show only filled properties; editing shows the required and the first six, the rest folded.
-  - *Opportunities*: the deal dialog shows contact, name, value and stage (currency and expected close folded; open when
+  - _Opportunities_: the deal dialog shows contact, name, value and stage (currency and expected close folded; open when
     set); line items, quotes & call notes and the deal properties fold away unless the deal has line items or properties.
     The deal list starts with Name, Kontakt, Stufe, Wert, Erwarteter Abschluss; the pipeline editor folds the loss reasons.
-  - *Eigene Objekte*: a new record shows required, primary and the first six properties; the list starts with the primary
+  - _Eigene Objekte_: a new record shows required, primary and the first six properties; the list starts with the primary
     property plus three.
-  - *Kalender*: the booking dialog shows calendar, date, time and contact search ("Neuen Kontakt anlegen", note and
-    repetition folded). The calendar settings show the tabs Allgemein, Verfügbarkeit, Bestätigung & Erinnerung, Typ & Team
-    and Sync plus every tab that already holds settings – the rest behind "+ n weitere Bereiche"; on Allgemein only name,
+  - _Kalender_: the booking dialog shows calendar, date, time and contact search ("Neuen Kontakt anlegen", note and
+    repetition folded). The calendar settings show the tabs General, Verfügbarkeit, Bestätigung & Erinnerung, Typ & Team
+    and Sync plus every tab that already holds settings – the rest behind "+ n weitere Bereiche"; on General only name,
     description, place, duration and colour (timing, URL path and booking questions folded); the custom confirmation text
     and the booking limits fold away unless set.
   - Both modes: shorter hints (pipeline stages, loss reasons, inbox subtitle), the composer's placeholder warning only
@@ -137,35 +137,35 @@ and the web app; the web side lives in `web/src/areas/`.
 - **Marketing & automation** (rules in `web/src/areas/marketing-fields.ts`, tests in `tests/easy-marketing.test.ts`) – the
   editors below keep their everyday fields in view and fold the rest; a folded part opens by itself when it differs from
   what a new item starts with:
-  - *Kampagnen*: sender name and raw HTML, segment and any/without tags, A/B test & follow-up, send time per contact & speed
-    ([email-marketing](email-marketing.md#simple-mode)); *E-Mail-Designer*: the look of blocks, sections and the mail
+  - _Kampagnen_: sender name and raw HTML, segment and any/without tags, A/B test & follow-up, send time per contact & speed
+    ([email-marketing](email-marketing.md#simple-mode)); _E-Mail-Designer_: the look of blocks, sections and the mail
     (**Darstellung**).
-  - *Workflows*: per step its name, error handling and fine-tuning; generated forms show required fields plus five
+  - _Workflows_: per step its name, error handling and fine-tuning; generated forms show required fields plus five
     ([workflow-actions](workflow-actions.md#the-editor)); the workflow's error handling.
-  - *Formulare*: placeholder, key, show-if and jumps of a field; description, button, redirect, opportunity, consent,
+  - _Formulare_: placeholder, key, show-if and jumps of a field; description, button, redirect, opportunity, consent,
     ticket and spam protection of the form.
-  - *Websites*: font, favicon, sharing details, noindex, footer, chat (the `<head>` code only in Profi unless it holds
-    code); *Blog*: address, excerpt, author, tags and **SEO & Social Media**.
-  - *Sequenzen*: description, send window and stop rules; *Quizze*: intro and rules, points and explanation per question;
-    *NPS-Umfragen*: question text and smart list.
-  - *Webinare*: photo and address, further kinds of dates/time zone/blackout days/seats, headline/button/redirect and the
-    behaviour tags; *Kurse*: hosted video, chapters, duration, drip and module of a lesson, access details, discussion &
-    reviews; *Community*: moderation and points & levels.
-  - *Ads*: in the assistant interests and own audiences, negative keywords, UTM switch, display paths; name, time window and
-    minimum spend of a rule; headline, own questions and thank-you page of a lead form. *Bewertungen*: the widget code.
+  - _Websites_: font, favicon, sharing details, noindex, footer, chat (the `<head>` code only in Profi unless it holds
+    code); _Blog_: address, excerpt, author, tags and **SEO & Social Media**.
+  - _Sequenzen_: description, send window and stop rules; _Quizze_: intro and rules, points and explanation per question;
+    _NPS-Umfragen_: question text and smart list.
+  - _Webinare_: photo and address, further kinds of dates/time zone/blackout days/seats, headline/button/redirect and the
+    behaviour tags; _Kurse_: hosted video, chapters, duration, drip and module of a lesson, access details, discussion &
+    reviews; _Community_: moderation and points & levels.
+  - _Ads_: in the assistant interests and own audiences, negative keywords, UTM switch, display paths; name, time window and
+    minimum spend of a rule; headline, own questions and thank-you page of a lead form. _Bewertungen_: the widget code.
 
 New preferences (`PATCH /api/appearance`): `goals`, `goal_asked`, `pinned`, `unpinned`, `pro`. `GET /api/appearance` adds
 `offer_goals` (the banner); `offer_profiles` now shows the goal setup.
 
-| Route | What it does |
-|---|---|
-| `GET /api/nav/usage` | Visits per area in the last 14 days: `{ usage: { contacts: 12 }, days: 14 }` |
+| Route                 | What it does                                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `GET /api/nav/usage`  | Visits per area in the last 14 days: `{ usage: { contacts: 12 }, days: 14 }`                           |
 | `POST /api/nav/usage` | `{ visits: { route: n } }` – a batch from the browser (at most 50 per area); unknown areas are ignored |
 
 ## Kacheln sortieren
 
 Every row of key figures and every grid of cards can be put into your own order: the dashboard (key figures, cards,
-plugin widgets – also in Einfach-Modus and behind *Mehr anzeigen*), Agentur → Projekte, the project's key figures, the
+plugin widgets – also in Einfach-Modus and behind _Mehr anzeigen_), Agentur → Projekte, the project's key figures, the
 key figures of the other areas (helpdesk, calls, accounting, SEPA, shop, reviews, courses, community, sales, cloud …),
 the lists of cards (courses, communities, agents, boards, objects, project planning, budgets, NPS surveys, AI Studio,
 integrations) and the Fokus-Modus tiles.
@@ -195,8 +195,8 @@ copy loaded at sign-in.
 It is **the same in every sub-account**, like the theme: an agency admin who arranges the dashboard's key figures while
 switched into one client sees that arrangement in every client. Grids of records (projects, boards, courses …) use the
 records' ids as keys, so each sub-account's records keep their own places within the one list. Tiles that are new appear at the end in their natural order, tiles that are gone drop out. When a grid shows only
-part of its tiles (a status filter, Einfach-Modus, *Mehr anzeigen*), the hidden ones keep their place behind their
-neighbour. It is personal: agency defaults never carry it, no lock applies, and *Auf Standard zurücksetzen* on the Darstellung page leaves it alone.
+part of its tiles (a status filter, Einfach-Modus, _Mehr anzeigen_), the hidden ones keep their place behind their
+neighbour. It is personal: agency defaults never carry it, no lock applies, and _Auf Standard zurücksetzen_ on the Darstellung page leaves it alone.
 
 `PATCH /api/appearance` merges it grid by grid: `{ "tile_order": { "dashboard.stats": ["won", "contacts"] } }` changes
 that grid only, `{ "dashboard.stats": null }` resets it, `"tile_order": null` resets all. The answer carries it once, in
@@ -209,12 +209,16 @@ earlier Fokus answers). A stored copy that no longer fits the rules loses only t
 For developers – a grid of direct children:
 
 ```tsx
-import { SortableGrid } from '../sortable/Sortable';
+import { SortableGrid } from "../sortable/Sortable";
 
 <SortableGrid id="invoices.stats" className="stats" data-tour="invoices-stats">
   <Stat label="Offen" value={open} />
-  {items.map((x) => <div key={x.id} className="card">…</div>)}
-</SortableGrid>
+  {items.map((x) => (
+    <div key={x.id} className="card">
+      …
+    </div>
+  ))}
+</SortableGrid>;
 ```
 
 Children are told apart by their React key (without one: their position in the code, `#0`, `#1` …); `pinned={['new']}`
@@ -232,18 +236,18 @@ and custom report dashboards keep their own arranging.
 ## Stil & Fenster
 
 How windows, cards, bars and the background look – independent of the colours (the theme). **Seven presets** set every
-style key at once (*Standard, Minimal, Klassisch, Weich, Glas, Redaktion, Kantig*); colours, density and font size stay.
+style key at once (_Standard, Minimal, Klassisch, Weich, Glas, Redaktion, Kantig_); colours, density and font size stay.
 Below them the fine-tuning:
 
-| Key | Values | |
-| --- | --- | --- |
-| `surface` | `standard` · `flat` · `classic` · `soft` · `glass` · `brutal` | the character of cards and windows; `standard` is the look before this feature |
-| `radius` · `shadow` · `border` | `auto` + fixed steps | `auto` takes what the surface suggests (`SURFACE_DEFAULTS`) |
-| `typeface` | `system` · `modern` · `humanist` · `geometric` · `rounded` · `serif` · `mono` | font stacks of fonts the systems bring – nothing is downloaded (the CSP allows no font hosts) |
-| `side_style` | `solid` · `floating` · `blend` | floating: a rounded panel with a shadow (from 600 px); blend: the page colours, only a line apart |
-| `header` | `solid` · `clear` · `glass` · `floating` | glass and floating from 600 px (below, the bar is not sticky) |
-| `backdrop` | `plain` · `gradient` · `aurora` · `dots` · `grid` · `image` | behind the pages and a floating or seamless sidebar |
-| `backdrop_image` | `''` or `/uploads/<20 chars>.jpg\|png\|webp` | the own picture; kept when another background is picked, presets leave it alone |
+| Key                            | Values                                                                        |                                                                                                   |
+| ------------------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `surface`                      | `standard` · `flat` · `classic` · `soft` · `glass` · `brutal`                 | the character of cards and windows; `standard` is the look before this feature                    |
+| `radius` · `shadow` · `border` | `auto` + fixed steps                                                          | `auto` takes what the surface suggests (`SURFACE_DEFAULTS`)                                       |
+| `typeface`                     | `system` · `modern` · `humanist` · `geometric` · `rounded` · `serif` · `mono` | font stacks of fonts the systems bring – nothing is downloaded (the CSP allows no font hosts)     |
+| `side_style`                   | `solid` · `floating` · `blend`                                                | floating: a rounded panel with a shadow (from 600 px); blend: the page colours, only a line apart |
+| `header`                       | `solid` · `clear` · `glass` · `floating`                                      | glass and floating from 600 px (below, the bar is not sticky)                                     |
+| `backdrop`                     | `plain` · `gradient` · `aurora` · `dots` · `grid` · `image`                   | behind the pages and a floating or seamless sidebar                                               |
+| `backdrop_image`               | `''` or `/uploads/<20 chars>.jpg\|png\|webp`                                  | the own picture; kept when another background is picked, presets leave it alone                   |
 
 Everything is CSS variables in the generated theme sheet (`styleVars` in `look.ts`, added by `css.ts`): `--r-card --r-ctl
 --r-btn --r-pop` (radii), `--sh-card --sh-pop --sh-side` (shadows), `--bd-w --bd-c` (card border), `--surface` (card
@@ -259,44 +263,44 @@ Rules that keep it safe:
   contrast on them is checked for every theme, mode and a set of accents (`tests/look.test.ts`).
 - **An own picture** is re-encoded in the browser (JPEG, ≤ 2400 px, photo metadata gone) and uploaded with
   `POST /api/appearance/backdrop` (JPEG/PNG/WebP ≤ 4 MB, content checked, no SVG, stored under `/uploads`, not in a
-  sub-account's media). It is drawn under a *blended* veil instead of plain transparency: on a light page with `screen`
+  sub-account's media). It is drawn under a _blended_ veil instead of plain transparency: on a light page with `screen`
   (the picture can only get lighter than the veil), on a dark page with `multiply` (only darker). The veil is the page
   colour moved as far towards black/white as text and muted text allow (`imageVeil`), so any photo stays readable.
 - **No `backdrop-filter` on cards or bars.** Dialogs render inside cards (`position: fixed`, no portal) and a filter on
   an ancestor would trap them; the frosted top bar blurs through a `::before` behind its content.
-- Agencies set all of it as a default per client and lock it as one group (*Stil & Fenster*).
+- Agencies set all of it as a default per client and lock it as one group (_Stil & Fenster_).
 
 ## Agency defaults, locks and per-client overrides
 
-*Agentur → White-Label* has the logos (see below) and **Standard-Darstellung der Logins**: a default for every
-setting above and a lock per group (*Theme und Hell/Dunkel, Akzentfarbe, Bereichsfarben, Seitenleiste,
-Icon-Pack, Dichte und Schrift, Stil & Fenster, Sichtbare Bereiche*). A locked group cannot be changed by client logins; the
+_Agentur → White-Label_ has the logos (see below) and **Standard-Darstellung der Logins**: a default for every
+setting above and a lock per group (_Theme und Hell/Dunkel, Akzentfarbe, Bereichsfarben, Seitenleiste,
+Icon-Pack, Dichte und Schrift, Stil & Fenster, Sichtbare Bereiche_). A locked group cannot be changed by client logins; the
 server answers 403 (`Von deiner Agentur festgelegt: …`). **Agency admins are never locked.** Under
-*Agentur → Kunden → Branding* each client can override the defaults and open or close locks (`Wie Agentur`
+_Agentur → Kunden → Branding_ each client can override the defaults and open or close locks (`Wie Agentur`
 inherits).
 
 What a person sees = built-in defaults ← agency defaults ← client defaults ← their own choices (for unlocked
 groups only). Only what a person changed is stored, so later changes of the defaults still reach everyone who
 did not touch that setting. The agency's brand colour (`color` of the branding) is the accent of the standard
-theme *HyperLevel Standard*; other themes keep their own accent unless a default or the person picks one.
+theme _HyperLevel Standard_; other themes keep their own accent unless a default or the person picks one.
 
 ### API
 
-| Route | Auth | |
-| --- | --- | --- |
-| `GET /api/appearance` | user | own preferences, the effective set, defaults, locks, `offer_profiles` |
-| `PATCH /api/appearance` | user | partial update; `null` resets a key; 403 for locked groups |
-| `GET /api/appearance/public` | public | defaults for the login page (by domain) |
-| `GET/PATCH /api/agency/branding/look` | admin | agency defaults and locks |
-| `GET/PATCH /api/agency/locations/:id/branding/look` | admin | client overrides |
-| `POST /api/agency/branding/logo` | admin | logo/mark/favicon upload (below) |
-| `POST /api/appearance/backdrop` | user | own background picture `{ name, data }` (data: URL) → `{ url }` for `backdrop_image` |
+| Route                                               | Auth   |                                                                                      |
+| --------------------------------------------------- | ------ | ------------------------------------------------------------------------------------ |
+| `GET /api/appearance`                               | user   | own preferences, the effective set, defaults, locks, `offer_profiles`                |
+| `PATCH /api/appearance`                             | user   | partial update; `null` resets a key; 403 for locked groups                           |
+| `GET /api/appearance/public`                        | public | defaults for the login page (by domain)                                              |
+| `GET/PATCH /api/agency/branding/look`               | admin  | agency defaults and locks                                                            |
+| `GET/PATCH /api/agency/locations/:id/branding/look` | admin  | client overrides                                                                     |
+| `POST /api/agency/branding/logo`                    | admin  | logo/mark/favicon upload (below)                                                     |
+| `POST /api/appearance/backdrop`                     | user   | own background picture `{ name, data }` (data: URL) → `{ url }` for `backdrop_image` |
 
 ## Logos, marks, favicon, app name
 
 The branding has five image slots: `logo_url`, `logo_dark_url`, `mark_url`, `mark_dark_url`, `favicon_url`, and
-`show_name` (`no` hides the app name beside the logo). The sidebar picks by *its own colour*: a dark sidebar
-takes the "for dark" logo when there is one, a light sidebar (e.g. *Papier*) the normal one. In the narrow
+`show_name` (`no` hides the app name beside the logo). The sidebar picks by _its own colour_: a dark sidebar
+takes the "for dark" logo when there is one, a light sidebar (e.g. _Papier_) the normal one. In the narrow
 sidebar the square mark is used; without a mark the wide logo is cropped to its left square, without any logo
 the HyperLevel icon (`/icon.svg`, `PRODUCT_ICON` in `web/src/theme/brand-icon.ts`) – never an initial. The login page takes the "for dark" logo when the page is dark (no wide logo: the mark, else the HyperLevel icon). The favicon falls back to the mark. Clients can have their own set; empty
 slots fall back to the agency's.
@@ -328,16 +332,16 @@ mytheme: {
    is typed `Record<ThemeId, …>`, so a missing or extra entry does not compile).
 2. Add the entry above. A light `side` gives a light sidebar.
 3. Run `npm test`: `tests/theme.test.ts` checks every theme in both modes – text and muted text on the page and
-   on cards ≥ 4.5:1 (the *Kontrast* theme ≥ 7:1), sidebar text, headings and icons, the accent as a UI element
+   on cards ≥ 4.5:1 (the _Kontrast_ theme ≥ 7:1), sidebar text, headings and icons, the accent as a UI element
    ≥ 3:1, text on the accent, link text and focus ring, the status colours as text and all department colours (see
    below). Use `ensureContrast` from `color.ts` to find a passing value.
-4. Pick an original name; palettes may be *inspired* by well-known families but are never copies of a
+4. Pick an original name; palettes may be _inspired_ by well-known families but are never copies of a
    trademarked theme.
 
 Applying a theme sets `data-theme-id` and `data-theme="light|dark"` on `<html>` and writes one generated
 `<style id="pghl-theme">` with the variables (`--bg --panel --text --muted --line --side* --brand* --d-*` and the
 status colours `--green --red --yellow`, moved in lightness until they read ≥ 4.5:1 as text on the page and on cards).
-Filled badges and buttons with white text (*Löschen*, error toasts, counters) use the fixed `--green-fill
+Filled badges and buttons with white text (_Löschen_, error toasts, counters) use the fixed `--green-fill
 --red-fill --yellow-fill` from `styles.css` instead.
 Existing rules in `styles.css` keep working because they use the same variables; `theme.css` adds the new ones.
 The generated CSS is `@media screen` only, so printing stays light.
@@ -346,7 +350,7 @@ The generated CSS is `@media screen` only, so printing stays light.
 
 `web/public/theme-boot.js` is a tiny blocking script in `<head>`. It reads `localStorage["pghl.look"]` (the
 effective preferences plus the generated CSS of both modes, written by the store) and sets the attributes and
-the `<style>` before the first paint; mode *system* is resolved with `matchMedia`. It is an external file
+the `<style>` before the first paint; mode _system_ is resolved with `matchMedia`. It is an external file
 because the app's Content-Security-Policy allows no inline scripts. The server's answer replaces the cache after
 sign-in. The old "Hell/Dunkel" choice of the account page (`pghl.theme`) is carried over once.
 
@@ -376,14 +380,14 @@ white). The intensity is pure CSS in `theme.css` keyed on `html[data-dept-mode]`
 
 `html[data-sidebar="rail"]` narrows the grid column to 68 px (desktop only, `min-width: 861px`); `Sidebar.tsx`
 renders tooltips (a fixed element, because the sidebar scrolls) and opens sub-menus (custom objects under
-*Objekte*) as a flyout on hover and focus. Ctrl/⌘+B toggles it (not inside rich-text fields); the choice is the
+_Objekte_) as a flyout on hover and focus. Ctrl/⌘+B toggles it (not inside rich-text fields); the choice is the
 preference `sidebar`.
 
 ## Icon packs
 
 `Icon` (`web/src/icons.tsx`) is the only way pages draw icons. Four packs are the same Lucide icons drawn by CSS
-(`theme.css`, `html[data-icons]`): *fine* (thin), *bold* (thick, round), *square* (miter joins, crisp edges),
-*duotone* (a soft fill in the department colour). *Gefüllt* is a hand-made set for the menu icons
+(`theme.css`, `html[data-icons]`): _fine_ (thin), _bold_ (thick, round), _square_ (miter joins, crisp edges),
+_duotone_ (a soft fill in the department colour). _Gefüllt_ is a hand-made set for the menu icons
 (`web/src/theme/packs/solid.ts`, 24×24, `currentColor`, real holes via `fill-rule="evenodd"`); it is a separate
 chunk that loads only when chosen, and icons it does not have keep their Lucide drawing.
 

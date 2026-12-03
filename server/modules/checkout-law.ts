@@ -60,8 +60,8 @@ export function cleanLaw(raw: unknown): LawSettings {
   };
 }
 
-export const termsLabel = (href: string) => `Ich habe die <a href="${escapeHtml(href)}" target="_blank" rel="noopener">Allgemeinen Geschäftsbedingungen</a> gelesen und akzeptiere sie.`;
-export const termsPlain = 'Ich habe die Allgemeinen Geschäftsbedingungen gelesen und akzeptiere sie.';
+export const termsLabel = (href: string) => `Ich habe die <a href="${escapeHtml(href)}" target="_blank" rel="noopener">Generalen Geschäftsbedingungen</a> gelesen und akzeptiere sie.`;
+export const termsPlain = 'Ich habe die Generalen Geschäftsbedingungen gelesen und akzeptiere sie.';
 
 /** The wording of the box that asks for the start before the end of the withdrawal period (§ 356 Abs. 4 / 5 BGB). */
 export function waiverText(kind: 'digital' | 'service', company: string): string {

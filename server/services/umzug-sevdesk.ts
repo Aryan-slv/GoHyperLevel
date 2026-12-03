@@ -97,7 +97,7 @@ export function sevdeskContact(c: Json, ways: Ways | undefined): { company?: RCo
     created_at: toIso(c.create),
     org: orgName ? `co:${c.id}` : parent ? `co:${parent}` : undefined,
     org_name: orgName || undefined,
-    proof: [{ basis: 'none', method: 'Kontakt in sevDesk (sevDesk kennt keine Werbeeinwilligung)', channel: 'email' }],
+    proof: [{ basis: 'none', method: 'Kontakt in sevDesk (sevDesk kennt keine Werbeconsent)', channel: 'email' }],
   };
   return { company: orgName ? { kind: 'company', ext: `co:${c.id}`, name: orgName, address: addr.street, city: addr.city, postal_code: addr.zip, phone: ways?.phones[0], website: undefined } : undefined, contact: rec };
 }
@@ -245,7 +245,7 @@ export const SEVDESK: SourceDef = {
     'Die Buchhaltung selbst: Belege der Lieferanten, Buchungen, Bankkonten und Transaktionen, Umsatzsteuer, Kassenbuch und Mahnwesen',
     'Produkte und Artikel, Vorlagen, wiederkehrende Rechnungen, Tags und eigene Kategorien; Entwürfe von Belegen',
     'Lieferanten (nur Kunden und Interessenten werden übernommen)',
-    'sevDesk kennt keine Werbeeinwilligung: Kunden sind im Einwilligungs-Nachweis „ohne Werbeeinwilligung“ vermerkt – Rechnungen und Service gehen, Newsletter erst nach einer neuen Einwilligung',
+    'sevDesk kennt keine Werbeconsent: Kunden sind im Einwilligungs-Nachweis „ohne Werbeconsent“ vermerkt – Rechnungen und Service gehen, Newsletter erst nach einer neuen Einwilligung',
   ],
   parts: [
     { key: 'contacts', label: 'Kunden und Interessenten → Kontakte und Firmen', on: true, note: 'Eine Organisation wird Firma und Kontakt, ihre Personen werden Kontakte der Firma; Interessenten bekommen den Tag „Interessent“. Kundennummer, Steuernummer und USt-IdNr. kommen als Felder mit.' },

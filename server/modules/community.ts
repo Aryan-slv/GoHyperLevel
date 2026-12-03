@@ -348,7 +348,7 @@ export const communityModule: Module = {
       db.tx(() => {
         db.insert('community_groups', g);
         // A sensible start: general chat, introductions and team-only announcements.
-        const starters: [string, string, number][] = Array.isArray(b.channels) && b.channels.length ? b.channels.map((c: any) => [String(c?.name ?? c), '', c?.admin_only ? 1 : 0]) : [['Allgemein', '💬', 0], ['Vorstellungsrunde', '👋', 0], ['Ankündigungen', '📣', 1]];
+        const starters: [string, string, number][] = Array.isArray(b.channels) && b.channels.length ? b.channels.map((c: any) => [String(c?.name ?? c), '', c?.admin_only ? 1 : 0]) : [['General', '💬', 0], ['Vorstellungsrunde', '👋', 0], ['Ankündigungen', '📣', 1]];
         starters.slice(0, 20).forEach(([cname, emoji, adminOnly], i) => {
           const n = String(cname).trim().slice(0, 60) || `Kanal ${i + 1}`;
           db.insert('community_channels', { id: id(), location_id: ctx.locationId, group_id: g.id, name: n, slug: uniqueSlug('community_channels', g.id, n), emoji, admin_only: adminOnly, position: i, created_at: now(), updated_at: now() });
@@ -725,7 +725,7 @@ export const communityModule: Module = {
             created_at: now(),
             updated_at: now(),
           });
-          const chs = Array.isArray(raw.channels) && raw.channels.length ? raw.channels : [{ name: 'Allgemein' }];
+          const chs = Array.isArray(raw.channels) && raw.channels.length ? raw.channels : [{ name: 'General' }];
           chs.slice(0, 50).forEach((c: any, i: number) => {
             const cname = String(c?.name ?? '').slice(0, 60) || `Kanal ${i + 1}`;
             db.insert('community_channels', {

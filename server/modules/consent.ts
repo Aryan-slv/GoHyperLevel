@@ -61,7 +61,7 @@ export const CONSENT_TRIGGERS: TriggerMeta[] = [
     doc: 'Startet, sobald eine Einwilligung gültig ist: sofort bei einem Formular ohne Double-Opt-in, sonst erst nach der Bestätigung. {{event.channel}}, {{event.purposes}} (Liste), {{event.source}} (form, funnel, webinar, community, doi, preferences, manual …) und {{event.doi}} (true bei Double-Opt-in) stehen zur Verfügung. Typisch: Willkommens-E-Mail-Serie erst jetzt starten, Tag „newsletter“ setzen, Lead-Magnet ausliefern.',
     fields: [CHANNEL_FIELD, PURPOSE_FIELD],
     sample,
-    keywords: 'einwilligung double opt-in doi bestätigt newsletter dsgvo',
+    keywords: 'consent double opt-in doi bestätigt newsletter dsgvo',
   },
   {
     type: 'consent.revoked',
@@ -71,7 +71,7 @@ export const CONSENT_TRIGGERS: TriggerMeta[] = [
     doc: 'Startet bei jedem Widerruf. {{event.channel}} ist ein Kanal oder „all“, {{event.purposes}} die Zwecke (leer = alle), {{event.source}} sagt wie (unsubscribe, preferences, manual …). Typisch: Team informieren, Tag „abgemeldet“ setzen. Weitere Werbe-Nachrichten werden ohnehin nicht mehr zugestellt.',
     fields: [CHANNEL_FIELD],
     sample: { channel: 'all', purposes: [], source: 'unsubscribe' },
-    keywords: 'widerruf abmeldung unsubscribe dsgvo einwilligung',
+    keywords: 'widerruf abmeldung unsubscribe dsgvo consent',
   },
 ];
 
@@ -338,7 +338,7 @@ export const consentModule: Module = {
     const download = (ctx: Ctx, kind: 'csv' | 'pdf'): RawResult => {
       const c = contactOf(ctx);
       const proof = buildProof(app, ctx.locationId, c.id);
-      const name = `einwilligung-${c.id.replace(/[^\w-]/g, '')}`;
+      const name = `consent-${c.id.replace(/[^\w-]/g, '')}`;
       if (kind === 'csv') {
         const r = text(proofCsv(proof), 'text/csv; charset=utf-8');
         r.headers['content-disposition'] = `attachment; filename="${name}.csv"`;

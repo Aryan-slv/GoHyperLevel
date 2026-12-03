@@ -343,8 +343,15 @@ function chapter(t: Tour, brand: string, lang: HandbookLang): string {
   return out.join('\n');
 }
 
-/** German stays as written; English comes from handbook.en.ts (a text without a line falls back to German). */
-const translator = (lang: HandbookLang) => (s: string) => (lang === 'en' ? (HANDBOOK_EN[s] ?? s) : s);
+let extraToursEn: Record<string, string> | null = null;
+
+/** Registers the lazy-loaded English translations for standalone tours (tours.en.ts). */
+export function setExtraToursEn(map: Record<string, string>) {
+  extraToursEn = map;
+}
+
+/** German stays as written; English comes from handbook.en.ts plus lazy-loaded tours.en.ts. */
+const translator = (lang: HandbookLang) => (s: string) => (lang === 'en' ? (HANDBOOK_EN[s] ?? extraToursEn?.[s] ?? s) : s);
 
 /** A tour text (title, summary, group, chapter step) in the UI language – what the handbook translates; the rest stays German. */
 export const tourText = (s: string, lang: HandbookLang): string => translator(lang)(s);

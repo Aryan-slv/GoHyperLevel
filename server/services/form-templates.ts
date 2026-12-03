@@ -67,7 +67,7 @@ const defs: (Omit<Template, 'fields'> & { drafts: Draft[] })[] = [
   {
     id: 'kontakt',
     name: 'Kontaktformular',
-    category: 'Allgemein',
+    category: 'General',
     description: 'Name, E-Mail, Telefon und Nachricht – der Klassiker für jede Website.',
     kind: 'form',
     mode: 'classic',
@@ -393,7 +393,7 @@ const defs: (Omit<Template, 'fields'> & { drafts: Draft[] })[] = [
       last(),
       email(),
       text('Rechnungsadresse (Straße, PLZ, Ort)', { name: 'address', key: 'adresse', required: true }),
-      consent('Ich habe die Allgemeinen Geschäftsbedingungen gelesen und akzeptiere sie.'),
+      consent('Ich habe die Generalen Geschäftsbedingungen gelesen und akzeptiere sie.'),
     ],
   },
   {
@@ -520,7 +520,7 @@ const defs: (Omit<Template, 'fields'> & { drafts: Draft[] })[] = [
   {
     id: 'vertrag-unterschrift',
     name: 'Einverständnis mit Unterschrift',
-    category: 'Allgemein',
+    category: 'General',
     description: 'Eine Einverständniserklärung, die per Finger oder Maus unterschrieben wird (zum Beispiel Foto- oder Teilnahmeerlaubnis).',
     kind: 'form',
     mode: 'classic',

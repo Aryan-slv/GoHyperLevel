@@ -48,7 +48,7 @@ describe('Impressum', () => {
     expect(text(d)).toContain('[bitte ergänzen: E-Mail-Adresse]');
     expect(d.sections.some((s) => s.heading === 'Registereintrag')).toBe(false);
     expect(d.sections.some((s) => s.heading.startsWith('Berufsbezeichnung'))).toBe(true);
-    const willing = impressum(profile({ dispute: 'willing', dispute_body: 'Allgemeine Verbraucherschlichtungsstelle, Straßburger Str. 8, 77694 Kehl' }));
+    const willing = impressum(profile({ dispute: 'willing', dispute_body: 'Generale Verbraucherschlichtungsstelle, Straßburger Str. 8, 77694 Kehl' }));
     expect(text(willing)).toContain('bereit, an einem Streitbeilegungsverfahren');
     expect(text(willing)).toContain('Kehl');
     expect(impressum(profile({ dispute: 'willing' })).missing).toContain('Schlichtungsstelle');

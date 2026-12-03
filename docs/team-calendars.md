@@ -19,7 +19,7 @@ A member counts as **free** when they have no appointment of their own at that t
 
 Appointments with a host are written only to the host's connected calendar (a collective appointment to every host's), not to every connected calendar that listens to the booking calendar.
 
-**Buffers** and **minimum notice** are per calendar (Allgemein); the team tab can override the buffers before and after. Held payment slots and class seats are respected by every calendar of the same people.
+**Buffers** and **minimum notice** are per calendar (General); the team tab can override the buffers before and after. Held payment slots and class seats are respected by every calendar of the same people.
 
 ## Booking page and API
 

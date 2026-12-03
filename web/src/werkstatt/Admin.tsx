@@ -237,7 +237,7 @@ export function PolicyTab() {
           </>
         )}
         <p className="muted small">
-          {t('Mehr Rechenzeit, bessere Ergebnisse: Die {werkstatt} fragt nie unter der Denkstufe „hoch“ an (Einstellungen → KI-Anbieter → Denkstufe). Versteht ein Modell die Stufe nicht, steht im Protokoll, was stattdessen gesendet wurde.', { werkstatt: t(NAMES.werkstatt) })}
+          {t('Mehr Rechenzeit, bessere Ergebnisse: Die {werkstatt} fragt nie unter der Denklevel "hoch“ an (Einstellungen → KI-Anbieter → Denkstufe). Versteht ein Modell die Stufe nicht, steht im Protokoll, was stattdessen gesendet wurde.', { werkstatt: t(NAMES.werkstatt) })}
         </p>
       </div>
       <div className="card">

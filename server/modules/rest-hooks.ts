@@ -368,7 +368,7 @@ export const restHooksModule: Module = {
       if (!stage) return undefined;
       const s = String(stage).trim().toLowerCase();
       const hit = p.stages.find((x: any) => x.id === stage || String(x.name).toLowerCase() === s);
-      if (!hit) throw bad(`Stufe „${stage}“ nicht gefunden – verfügbar: ${p.stages.map((x: any) => x.name).join(', ')}`);
+      if (!hit) throw bad(`level "${stage}“ nicht gefunden – verfügbar: ${p.stages.map((x: any) => x.name).join(', ')}`);
       return hit.id;
     };
 

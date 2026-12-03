@@ -486,7 +486,7 @@ describe('consent gate and Einzelkorrespondenz', () => {
     expect((await t.api.put('/api/consent/settings', { policy: 'confirmed' })).status).toBe(200);
     try {
       const marketing = await sequence([mail()]);
-      const noConsent = await contact({ email: 'ohne-einwilligung@kunde.example' });
+      const noConsent = await contact({ email: 'ohne-consent@kunde.example' });
       const r = await enroll(marketing, [noConsent]);
       expect(r.data.enrolled).toBe(0);
       expect(r.data.skipped[0].reason).toBeTruthy();
@@ -510,7 +510,7 @@ describe('consent gate and Einzelkorrespondenz', () => {
 
       // with a documented consent the advertising mode enrols
       const other = await sequence([mail()]);
-      const consented = await contact({ email: 'einwilligung@kunde.example' });
+      const consented = await contact({ email: 'consent@kunde.example' });
       expect((await t.api.post(`/api/contacts/${consented}/consent`, { action: 'granted', channel: 'email', note: 'Schriftlich am 02.03.' })).status).toBe(200);
       expect((await enroll(other, [consented])).data.enrolled).toBe(1);
       // withdrawn between two steps (gate checked again before every mail): the next mail does not leave and the enrolment ends

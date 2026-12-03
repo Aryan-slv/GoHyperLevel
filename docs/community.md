@@ -33,7 +33,7 @@ data is scoped to the sub-account and to the _Kurse & Community_ area of the use
 
 ## Quick start
 
-1. _Seiten → Community → Neue Gruppe_. A group starts with the channels _Allgemein_, _Vorstellungsrunde_ and _Ankündigungen_.
+1. _Seiten → Community → Neue Gruppe_. A group starts with the channels _General_, _Vorstellungsrunde_ and _Ankündigungen_.
 2. _Einstellungen → Zugang_: choose who gets in (see [Access modes](#access-modes)). For a Skool-style paid club pick _Beitritt über
    die Community-Seite_.
 3. _Beitritt_: write the About text, add a cover, create tiers (free or paid) and, if you want, invites and discount codes.

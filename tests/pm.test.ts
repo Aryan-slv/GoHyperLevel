@@ -36,7 +36,7 @@ beforeAll(async () => {
 afterAll(() => t.close());
 
 describe('migration of existing tasks', () => {
-  it('puts every task into a default "Allgemein" project per sub-account, with status, done flag and assignee', async () => {
+  it('puts every task into a default "General" project per sub-account, with status, done flag and assignee', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'pghl-mig-'));
     const cfg = { port: 0, host: '127.0.0.1', dataDir: dir, dbFile: join(dir, 'm.db'), baseUrl: 'http://localhost', webDir: join(dir, 'web'), behindProxy: false, tickMs: 0, secret: 's' };
     try {
@@ -56,7 +56,7 @@ describe('migration of existing tasks', () => {
       const after = createApp(cfg, MODULES);
       const q = after.app.db;
       const projects = q.all('SELECT * FROM pm_projects ORDER BY location_id');
-      expect(projects.map((x) => [x.location_id, x.name, x.is_default])).toEqual([['locA', 'Allgemein', 1], ['locB', 'Allgemein', 1], ['locC', 'Allgemein', 1]]);
+      expect(projects.map((x) => [x.location_id, x.name, x.is_default])).toEqual([['locA', 'General', 1], ['locB', 'General', 1], ['locC', 'General', 1]]);
       const row = (id: string) => q.get(`SELECT t.*, s.name AS status, s.category, p.location_id AS plocation FROM tasks t JOIN pm_statuses s ON s.id = t.status_id JOIN pm_projects p ON p.id = t.project_id WHERE t.id = ?`, id)!;
       expect(row('t1')).toMatchObject({ status: 'Offen', category: 'todo', done: 0, plocation: 'locA', parent_id: null, priority: 0, tags: '[]' });
       expect(row('t2')).toMatchObject({ status: 'Erledigt', category: 'done', done: 1, plocation: 'locA' });
@@ -82,7 +82,7 @@ describe('migration of existing tasks', () => {
     t.app.db.insert('tasks', { id: 'raw-1', location_id: A, title: 'Direkt eingetragen', done: 0, created_at: new Date().toISOString() });
     t.app.db.insert('tasks', { id: 'raw-2', location_id: A, title: 'Direkt erledigt', done: 1, completed_at: new Date().toISOString(), created_at: new Date().toISOString() });
     const list = (await api().get(`/api/pm/tasks?project_id=${before.id}`)).data.tasks;
-    expect(list.find((x: any) => x.id === 'raw-1')).toMatchObject({ project: { name: 'Allgemein' }, status: { name: 'Offen' }, done: false });
+    expect(list.find((x: any) => x.id === 'raw-1')).toMatchObject({ project: { name: 'General' }, status: { name: 'Offen' }, done: false });
     expect(list.find((x: any) => x.id === 'raw-2')).toMatchObject({ status: { name: 'Erledigt' }, done: true });
   });
 });
@@ -92,7 +92,7 @@ describe('the plain task list keeps working', () => {
     const created = (await api().post('/api/tasks', { title: 'Alt-API Aufgabe', due_at: `${day(3)}T00:00:00.000Z` })).data;
     expect(created).toMatchObject({ title: 'Alt-API Aufgabe', done: 0, assigned_to: p.chef });
     let t1 = await get(created.id);
-    expect(t1.task).toMatchObject({ project: { name: 'Allgemein' }, status: { name: 'Offen', category: 'todo' }, done: false });
+    expect(t1.task).toMatchObject({ project: { name: 'General' }, status: { name: 'Offen', category: 'todo' }, done: false });
     expect(t1.task.assignees.map((a: any) => a.id)).toEqual([p.chef]);
 
     await api().patch(`/api/tasks/${created.id}`, { done: true });
@@ -148,7 +148,7 @@ describe('projects', () => {
     expect((await api().post('/api/pm/projects', { name: 'Y', start_at: '2026-10-10', due_at: '2026-10-01' })).data.error).toContain('Start');
   });
 
-  it('shows progress and counts, updates, archives and protects "Allgemein"', async () => {
+  it('shows progress and counts, updates, archives and protects "General"', async () => {
     const proj = await project({ name: 'Zählen' });
     const a = await task({ title: 'Eins', project_id: proj.id, due_at: `${day(-2)}T00:00:00.000Z` });
     await task({ title: 'Zwei', project_id: proj.id, due_at: `${day(5)}T00:00:00.000Z` });
@@ -173,17 +173,17 @@ describe('projects', () => {
     expect((await api().del(`/api/pm/projects/${def.id}`)).status).toBe(400);
   });
 
-  it('deleting a project moves its tasks to "Allgemein" (statuses mapped) or deletes them', async () => {
+  it('deleting a project moves its tasks to "General" (statuses mapped) or deletes them', async () => {
     const proj = await project({ name: 'Wird gelöscht' });
     const done = await task({ title: 'Schon fertig', project_id: proj.id, status: 'Erledigt' });
     const open = await task({ title: 'Noch offen', project_id: proj.id, subtasks: ['Teil 1'] });
     expect((await api().del(`/api/pm/projects/${proj.id}`)).status).toBe(200);
     expect((await api().get(`/api/pm/projects/${proj.id}`)).status).toBe(404);
     const moved = (await get(open.id)).task;
-    expect(moved.project.name).toBe('Allgemein');
+    expect(moved.project.name).toBe('General');
     expect(moved.status.name).toBe('Offen');
     expect((await get(done.id)).task).toMatchObject({ done: true, status: { name: 'Erledigt' } });
-    expect((await api().get(`/api/pm/tasks?parent=${open.id}`)).data.tasks[0].project.name).toBe('Allgemein');
+    expect((await api().get(`/api/pm/tasks?parent=${open.id}`)).data.tasks[0].project.name).toBe('General');
 
     const gone = await project({ name: 'Mit Aufgaben weg' });
     const doomed = await task({ title: 'Verschwindet', project_id: gone.id });

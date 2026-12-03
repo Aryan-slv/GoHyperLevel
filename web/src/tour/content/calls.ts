@@ -55,7 +55,7 @@ export const CALLS_TOURS: Tour[] = [
     perm: 'conversations',
     minutes: 6,
     routes: ['calls/dialer'],
-    keywords: 'power dialer anrufliste telefonakquise rückruf ergebnis disposition mailbox nachricht nicht stören einwilligung anrufzeiten smart list tag auto weiter',
+    keywords: 'power dialer anrufliste telefonakquise rückruf ergebnis disposition mailbox nachricht nicht stören consent anrufzeiten smart list tag auto weiter',
     learned: ['Eine Anrufliste aus einer Smart List oder einem Tag anlegen', 'Einen Kontakt nach dem anderen anrufen und das Ergebnis eintragen', 'Rückrufe als Aufgabe vereinbaren', 'Wissen, wen der Dialer nicht anruft'],
     docs: { label: 'Telefonie: Power-Dialer', file: 'telephony', anchor: 'power-dialer' },
     steps: [

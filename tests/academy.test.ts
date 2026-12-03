@@ -139,6 +139,28 @@ describe('tour definitions', () => {
     expect(missingTranslations(), 'add these to web/src/tour/handbook.en.ts').toEqual([]);
     expect(unusedTranslations().filter((k) => !playerOnly.has(k)), 'remove these from web/src/tour/handbook.en.ts').toEqual([]);
   });
+
+  it('every standalone tour (all 11 sections) has English translations in HANDBOOK_EN or TOURS_EN', async () => {
+    const { HANDBOOK_EN } = await import('../web/src/tour/handbook.en.js');
+    const { TOURS_EN } = await import('../web/src/tour/tours.en.js');
+    const has = (s?: string) => !s || Boolean(HANDBOOK_EN[s] ?? TOURS_EN[s]);
+    const missing: string[] = [];
+    for (const tour of MODULE_TOURS) {
+      if (!has(tour.title)) missing.push(`${tour.id}:title`);
+      if (!has(tour.summary)) missing.push(`${tour.id}:summary`);
+      if (tour.docs?.label && !has(tour.docs.label)) missing.push(`${tour.id}:docs.label`);
+      for (const l of tour.learned ?? []) if (!has(l)) missing.push(`${tour.id}:learned:${l.slice(0, 40)}`);
+      for (let i = 0; i < tour.steps.length; i++) {
+        const s = tour.steps[i];
+        if (!has(s.title)) missing.push(`${tour.id}[${i}]:title`);
+        if (!has(s.text)) missing.push(`${tour.id}[${i}]:text`);
+        if (!has(s.do)) missing.push(`${tour.id}[${i}]:do`);
+        if (!has(s.missing)) missing.push(`${tour.id}[${i}]:missing`);
+        if (!has(s.demo?.label)) missing.push(`${tour.id}[${i}]:demo`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
 });
 
 describe('who sees which tour', () => {

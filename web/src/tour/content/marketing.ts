@@ -162,7 +162,7 @@ export const MARKETING_TOURS: Tour[] = [
     perm: 'dashboard',
     minutes: 6,
     routes: ['attribution'],
-    keywords: 'attribution utm quelle kampagne werbung ads meta google cpl roas tracking einwilligung',
+    keywords: 'attribution utm quelle kampagne werbung ads meta google cpl roas tracking consent',
     learned: ['Den Bericht lesen: Leads, Deals und Umsatz je Quelle', 'Erster vs. letzter Kontaktpunkt', 'Werbekosten mit Leads verknüpfen (CPL, ROAS)', 'Tracking und Werbekonten einstellen'],
     docs: { label: 'Attribution, Affiliates & Werbung', file: 'growth.de' },
     steps: [

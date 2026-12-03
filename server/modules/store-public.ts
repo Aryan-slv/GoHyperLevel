@@ -295,7 +295,7 @@ export const storePublicModule: Module = {
 <div id="pay-box"><h2>Zahlung</h2><div id="pay" role="radiogroup" aria-label="Zahlungsart"></div></div>
 <label for="note">Anmerkung zur Bestellung (optional)</label><input id="note" maxlength="500">
 <p class="muted" id="ck-note" style="font-size:14px"></p>
-<div id="terms-row" hidden><label class="check"><input type="checkbox" id="terms"> <span>Ich habe die <a id="terms-link" target="_blank" rel="noopener">Allgemeinen Geschäftsbedingungen</a> gelesen und akzeptiere sie.</span></label></div>
+<div id="terms-row" hidden><label class="check"><input type="checkbox" id="terms"> <span>Ich habe die <a id="terms-link" target="_blank" rel="noopener">Generalen Geschäftsbedingungen</a> gelesen und akzeptiere sie.</span></label></div>
 <p class="muted" id="wd" style="font-size:13px" hidden>Informationen zum <a id="wd-link" target="_blank" rel="noopener">Widerrufsrecht</a>.</p>
 <button type="submit" id="go"></button><p class="error" id="err" role="alert"></p>
 </form></div></div>

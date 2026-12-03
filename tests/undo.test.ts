@@ -132,7 +132,7 @@ describe('deals', () => {
     const [s0, s1] = pipe.stages;
     const deal = (await t.api.post('/api/opportunities', { pipeline_id: pipe.id, stage_id: s0.id, contact_id: c.id, name: 'Auftrag', value: 5000 })).data;
     const move = await t.api.patch(`/api/opportunities/${deal.id}`, { stage_id: s1.id });
-    expect(labelOf(move as any)).toBe(`Deal „Auftrag“ → Stufe „${s1.name}“`);
+    expect(labelOf(move as any)).toBe(`Deal „Auftrag“ → level "${s1.name}“`);
     expect(t.app.db.get('SELECT stage_id FROM opportunities WHERE id = ?', deal.id)!.stage_id).toBe(s1.id);
     expect((await t.api.post(`/api/undo/${undoOf(move as any)}`, {})).status).toBe(200);
     expect(t.app.db.get('SELECT stage_id FROM opportunities WHERE id = ?', deal.id)!.stage_id).toBe(s0.id);

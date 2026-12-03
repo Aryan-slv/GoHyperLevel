@@ -177,7 +177,7 @@ export function WhatsAppCard({ data, set, locked, onCategory }: { data: any; set
               <p className={`mk-note ${String(chosen.category).toUpperCase() === 'MARKETING' ? 'warn' : ''}`}>
                 {String(chosen.category).toUpperCase() === 'MARKETING'
                   ? t('Werbliche Vorlage (Marketing): Es bekommen nur Kontakte mit gültiger WhatsApp-Einwilligung die Nachricht, alle anderen werden übersprungen.')
-                  : t('Service-Vorlage (Utility): ohne Werbeeinwilligung, aber nur für Nachrichten zu einem bestehenden Vorgang – keine Werbung darin. Kontakte mit „Nicht stören“ werden trotzdem ausgelassen.')}
+                  : t('Service-Vorlage (Utility): ohne Werbeconsent, aber nur für Nachrichten zu einem bestehenden Vorgang – keine Werbung darin. Kontakte mit „Nicht stören“ werden trotzdem ausgelassen.')}
               </p>
               {chosen.slots?.map((s: any) => (
                 <Field key={s.key} label={s.label}>

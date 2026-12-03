@@ -402,7 +402,7 @@ export async function chatWithTools(req: ChatRequest, fetchImpl: FetchLike = (u,
         body = ep.kind === 'anthropic' ? anthropicBody(req, true) : openaiBody(req, ep, true);
         continue;
       }
-      throw new AgentError(`${labelOf(req.connection)}: Das Modell „${req.connection.model}“ nimmt die Denkstufe „${plan.applied}“ nicht an (${detail.slice(0, 160)}). Bitte ein anderes Modell wählen oder die Denkstufe unter Einstellungen → KI-Anbieter → Denkstufe ändern.`, 400, 'effort_rejected');
+      throw new AgentError(`${labelOf(req.connection)}: Das Modell „${req.connection.model}“ nimmt die Denklevel "${plan.applied}“ nicht an (${detail.slice(0, 160)}). Bitte ein anderes Modell wählen oder die Denkstufe unter Einstellungen → KI-Anbieter → Denkstufe ändern.`, 400, 'effort_rejected');
     }
     throw providerError(req.connection.provider, res.status, detail, labelOf(req.connection));
   }

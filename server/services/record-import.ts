@@ -298,8 +298,8 @@ export function importOpportunities(app: App, locationId: string, req: ImportReq
       // By name or ID; the GoHighLevel import keeps its stage IDs as "g" + the first 20 characters.
       stageId = (by(stages, v.stage) ?? stages.find((s) => s.id === `g${v.stage.slice(0, 20)}`))?.id;
       if (!stageId) {
-        if (!fallback) throw new Error(`Stufe „${v.stage}“ gibt es in der Pipeline „${pipeline.name}“ nicht`);
-        out.note(row, `Stufe „${v.stage}“ gibt es in der Pipeline „${pipeline.name}“ nicht – Standardstufe genommen`);
+        if (!fallback) throw new Error(`level "${v.stage}“ gibt es in der Pipeline „${pipeline.name}“ nicht`);
+        out.note(row, `level "${v.stage}“ gibt es in der Pipeline „${pipeline.name}“ nicht – Standardstufe genommen`);
         stageId = keep;
       }
     } else stageId = keep;

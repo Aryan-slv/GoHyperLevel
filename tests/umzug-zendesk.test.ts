@@ -89,7 +89,7 @@ describe('Zendesk: import', () => {
 
   it('marks support contacts as having given no advertising consent', () => {
     expect(h.ledger('anna@example.com')).toMatchObject([{ channel: 'email', action: 'declined', source_label: 'Umzug aus Zendesk' }]);
-    expect(h.ledger('anna@example.com')[0].note).toContain('keine Werbeeinwilligung');
+    expect(h.ledger('anna@example.com')[0].note).toContain('keine Werbeconsent');
     const row = h.email('anna@example.com');
     expect(h.t.app.services.consent.allowMarketing(h.loc(), { id: row.id, dnd: row.dnd }, 'email').allow).toBe(false);
     expect(row.dnd).toBe(0);

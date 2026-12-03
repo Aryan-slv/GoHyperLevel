@@ -288,7 +288,7 @@ function AgencyCard() {
       <p className="muted small">{t('Einmal einrichten, dann verbindet jeder Sub-Account nur noch per Login. Geheimnisse werden verschlüsselt gespeichert und nie angezeigt.')}</p>
       <h3>{t('Meta-App')}</h3>
       <div className="grid2">
-        <Field label={t('App-ID')} hint={t('developers.facebook.com → Deine App → Einstellungen → Allgemein')}>
+        <Field label={t('App-ID')} hint={t('developers.facebook.com → Deine App → Einstellungen → General')}>
           <Input value={f['meta.app_id'] ?? data.meta.app_id} onChange={(v) => set('meta.app_id', v)} />
         </Field>
         <Field label={t('App-Secret')}>

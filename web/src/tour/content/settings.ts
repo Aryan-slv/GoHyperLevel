@@ -101,7 +101,7 @@ export const SETTINGS_TOURS: Tour[] = [
     perm: 'settings',
     minutes: 8,
     routes: ['settings/consent', 'contacts'],
-    keywords: 'einwilligung double opt-in doi dsgvo uwg cookie banner cmp consent mode impressum datenschutz avv vvt widerruf agb abmeldung nachweis recht',
+    keywords: 'consent double opt-in doi dsgvo uwg cookie banner cmp consent mode impressum datenschutz avv vvt widerruf agb abmeldung nachweis recht',
     learned: ['Wer Werbung bekommt: die Versandregel und der Einwilligungs-Status', 'Double-Opt-in einschalten und die Bestätigungs-Mail anpassen', 'Den Nachweis pro Kontakt ansehen und exportieren', 'Cookie-Banner, Impressum, Datenschutzerklärung und Bestellseite einrichten'],
     docs: { label: 'Einwilligung & Recht', file: 'consent' },
     steps: [

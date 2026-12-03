@@ -69,7 +69,7 @@ export async function rig(): Promise<Rig> {
   await put('task_u', 'POST', '/api/tasks', { title: 'Pool Aufgabe', contact_id: rec.contact_u, assigned_to: '' });
   await admin('PATCH', `/api/tasks/${rec.task_u}`, { assigned_to: null });
   await put('deal_u', 'POST', '/api/opportunities', { pipeline_id: pipeline, contact_id: rec.contact_u, name: 'Pool Deal', value: 50 });
-  // The project planner takes over the plain task list on first use (tasks move into its "Allgemein" project): do it now.
+  // The project planner takes over the plain task list on first use (tasks move into its "General" project): do it now.
   const planner = await admin('GET', '/api/pm/projects');
   expect(planner.status).toBe(200);
   rec.project = planner.data.find((p: any) => p.is_default)?.id ?? planner.data[0]?.id;

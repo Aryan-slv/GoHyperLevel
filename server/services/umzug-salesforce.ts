@@ -283,11 +283,11 @@ export const SALESFORCE: SourceDef = {
     'E-Mails und Anhänge (Dateien, Notizen als ContentNote) sowie der Aktivitätsverlauf außer Aufgaben',
     'Produkte, Preislisten, Angebote und Verträge; mehrere Verkaufsprozesse (alle Opportunities landen in einer Pipeline „Salesforce“)',
     'Kampagnen und Kampagnenmitglieder, Fälle (Cases), Berechtigungen und Teams',
-    'Eine Werbeeinwilligung: Salesforce kennt nur das Opt-out-Feld – die Kontakte kommen ohne Einwilligung herein',
+    'Eine Werbeconsent: Salesforce kennt nur das Opt-out-Feld – die Kontakte kommen ohne Einwilligung herein',
   ],
   parts: [
     { key: 'companies', label: 'Accounts → Firmen', on: true },
-    { key: 'contacts', label: 'Kontakte und Leads (mit eigenen Feldern)', on: true, note: 'Leads bekommen das Tag „Salesforce: Lead“ (Lead-Status als Tag), schon umgewandelte werden übersprungen. Opt-out für E-Mails wird zu „Nicht stören“; alle anderen ohne Werbeeinwilligung.' },
+    { key: 'contacts', label: 'Kontakte und Leads (mit eigenen Feldern)', on: true, note: 'Leads bekommen das Tag „Salesforce: Lead“ (Lead-Status als Tag), schon umgewandelte werden übersprungen. Opt-out für E-Mails wird zu „Nicht stören“; alle anderen ohne Werbeconsent.' },
     { key: 'deals', label: 'Opportunities → Deals mit Phasen', on: true, note: 'Die Phasen stammen aus der Salesforce-Konfiguration; Kontakt des Deals ist die primäre Kontaktrolle (sonst der älteste Kontakt des Accounts). Gewonnen/verloren aus „Closed Won“ / „Closed Lost“.' },
     { key: 'tasks', label: 'Aufgaben', on: true },
   ],

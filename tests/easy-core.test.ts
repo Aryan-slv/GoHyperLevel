@@ -123,7 +123,7 @@ describe('Einfach-Modus: calendar URL path', () => {
 
 describe('Einfach-Modus: settings tabs', () => {
   const tabs: [string, string][] = [
-    ['basic', 'Allgemein'],
+    ['basic', 'General'],
     ['hours', 'Verfügbarkeit'],
     ['notify', 'Bestätigung'],
     ['after', 'Nachfassen'],

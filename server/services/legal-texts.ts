@@ -294,7 +294,7 @@ export function datenschutz(p: LegalProfile, f: Facts, now = new Date()): LegalD
 
   S.push({ heading: '1. Verantwortlicher', body: `Verantwortlich für die Datenverarbeitung auf dieser Website und in unseren Diensten ist:\n\n${controller}${p.dpo_name || p.dpo_email ? `\n\nDatenschutzbeauftragte/r: ${[p.dpo_name, p.dpo_email].filter(Boolean).join(', ')}` : ''}` });
   S.push({
-    heading: '2. Allgemeines zur Datenverarbeitung',
+    heading: '2. Generales zur Datenverarbeitung',
     body: 'Wir verarbeiten personenbezogene Daten nur, soweit das zur Bereitstellung unserer Angebote, zur Erfüllung von Verträgen, zur Beantwortung von Anfragen oder aufgrund Ihrer Einwilligung erforderlich ist. Rechtsgrundlagen sind:\n\n- Art. 6 Abs. 1 lit. a DSGVO (Einwilligung),\n- Art. 6 Abs. 1 lit. b DSGVO (Vertrag oder vorvertragliche Maßnahmen),\n- Art. 6 Abs. 1 lit. c DSGVO (rechtliche Verpflichtung, z. B. Aufbewahrungspflichten),\n- Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse, z. B. sicherer Betrieb).\n\nSoweit Informationen auf Ihrem Endgerät gespeichert oder abgerufen werden (z. B. Cookies), geschieht dies nach § 25 TDDDG nur mit Ihrer Einwilligung oder wenn es unbedingt erforderlich ist. Daten löschen wir, sobald der Zweck entfällt und keine gesetzliche Aufbewahrungsfrist entgegensteht.',
   });
   S.push({

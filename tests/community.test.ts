@@ -108,7 +108,7 @@ describe('community', () => {
     expect(r.status).toBe(200);
     gAll = r.data;
     expect(gAll).toMatchObject({ slug: 'mastermind', access: { mode: 'all' }, status: 'active' });
-    expect(gAll.channels.map((c: any) => c.name)).toEqual(['Allgemein', 'Vorstellungsrunde', 'Ankündigungen']);
+    expect(gAll.channels.map((c: any) => c.name)).toEqual(['General', 'Vorstellungsrunde', 'Ankündigungen']);
     expect(gAll.channels[2].admin_only).toBe(1);
     expect(gAll.url).toBe(`http://localhost/portal/${loc}/community/g/mastermind`);
 

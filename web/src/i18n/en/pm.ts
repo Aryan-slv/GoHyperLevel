@@ -444,7 +444,7 @@ export default {
   So: 'Sun',
 
   // PmSettings.tsx – project settings, statuses, sections, fields, automations, templates, rates
-  Allgemein: 'General',
+  General: 'General',
   Verantwortlich: 'Owner',
   Projektfarbe: 'Project colour',
   'Stundensatz ($)': 'Hourly rate ($)',
@@ -576,11 +576,11 @@ export default {
   'Projekt verwalten': 'Manage project',
   '{name} (Kopie)': '{name} (copy)',
   Archivieren: 'Archive',
-  'Projekt „{name}“ löschen?\n\nOK = Aufgaben nach „Allgemein“ verschieben.\nAbbrechen = nichts tun.': 'Delete project “{name}”?\n\nOK = move the tasks to “General”.\nCancel = do nothing.',
-  'Aufgaben ebenfalls löschen?\n\nOK = Projekt UND alle Aufgaben löschen.\nAbbrechen = Aufgaben nach „Allgemein“ verschieben.':
+  'Projekt „{name}“ löschen?\n\nOK = Aufgaben nach „General“ verschieben.\nAbbrechen = nichts tun.': 'Delete project “{name}”?\n\nOK = move the tasks to “General”.\nCancel = do nothing.',
+  'Aufgaben ebenfalls löschen?\n\nOK = Projekt UND alle Aufgaben löschen.\nAbbrechen = Aufgaben nach „General“ verschieben.':
     'Delete the tasks as well?\n\nOK = delete the project AND all its tasks.\nCancel = move the tasks to “General”.',
   'Projekt gelöscht': 'Project deleted',
-  '„Allgemein“ nimmt alle Aufgaben ohne Projekt auf und lässt sich weder löschen noch archivieren.': '“General” holds all tasks without a project and can be neither deleted nor archived.',
+  '„General“ nimmt alle Aufgaben ohne Projekt auf und lässt sich weder löschen noch archivieren.': '“General” holds all tasks without a project and can be neither deleted nor archived.',
   'Projekt duplizieren': 'Duplicate project',
   'Name der Kopie': 'Name of the copy',
   'Aufgaben mit Unteraufgaben, Abhängigkeiten und Abschnitten kopieren': 'Copy tasks with subtasks, dependencies and sections',
@@ -604,7 +604,7 @@ export default {
   'Nur wenn zugewiesen an (optional)': 'Only if assigned to (optional)',
   'jede Person': 'anyone',
   'Platzhalter wie {{contact.first_name}} sind möglich': 'Placeholders like {{contact.first_name}} are possible',
-  'Leer = Projekt „Allgemein“': 'Empty = project “General”',
+  'Leer = Projekt „General“': 'Empty = project “General”',
   'Leer = die Aufgabe aus dem Auslöser (nur bei Aufgaben-Auslösern)': 'Empty = the task from the trigger (task triggers only)',
   'Status (Name im Projekt)': 'Status (name in the project)',
   'z. B. In Prüfung': 'e.g. In review',

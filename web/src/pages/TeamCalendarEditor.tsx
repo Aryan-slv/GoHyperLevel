@@ -151,7 +151,7 @@ export function TeamEditor({ cal, tab, saveRef }: { cal: { id: string; name: str
             </>
           )}
           <h3 className="tx-h">{t('Puffer')}</h3>
-          <p className="muted small">{t('Leer = wie im Kalender unter „Allgemein“.')}</p>
+          <p className="muted small">{t('Leer = wie im Kalender unter „General“.')}</p>
           <div className="grid2">
             <Field label={t('Puffer davor (Min.)')}>
               <Input type="number" min={0} value={c.buffer_before ?? ''} placeholder={t('wie Kalender')} onChange={(v) => set({ buffer_before: v === '' ? null : Number(v) })} />
@@ -204,7 +204,7 @@ export function TeamEditor({ cal, tab, saveRef }: { cal: { id: string; name: str
       {tab === 'video' && (
         <>
           <Field label={t('Video-Link')} tour="team-video">
-            <Select value={c.video} onChange={(v) => set({ video: v })} options={[['none', 'Kein Video-Link'], ['meet', 'Google Meet'], ['zoom', 'Zoom'], ['teams', 'Microsoft Teams'], ['static', 'Fester Ort oder Link (aus „Allgemein“)']]} />
+            <Select value={c.video} onChange={(v) => set({ video: v })} options={[['none', 'Kein Video-Link'], ['meet', 'Google Meet'], ['zoom', 'Zoom'], ['teams', 'Microsoft Teams'], ['static', 'Fester Ort oder Link (aus „General“)']]} />
           </Field>
           <VideoHint video={c.video} meta={meta.data} members={draft.members} />
           <h3 className="tx-h">{t('Absagen und Verschieben')}</h3>
@@ -229,7 +229,7 @@ export function TeamEditor({ cal, tab, saveRef }: { cal: { id: string; name: str
           <Check checked={c.show_hosts} onChange={(v) => set({ show_hosts: v })} label={t('Gastgeber auf der Bestätigung nennen')} />
           {c.kind !== 'group' && (
             <MoreFields id="tc-durations" values={[(c.durations ?? []).length ? 'x' : '']} label={t('Mehrere Termindauern')}>
-              <Field label={t('Weitere Dauern zur Auswahl (Minuten)')} hint={t('Zum Beispiel 60, 90 – Besucher wählen auf der Buchungsseite. Die Dauer unter „Allgemein“ ist die erste Wahl. Nicht bei Kalendern mit Zahlung.')}>
+              <Field label={t('Weitere Dauern zur Auswahl (Minuten)')} hint={t('Zum Beispiel 60, 90 – Besucher wählen auf der Buchungsseite. Die Dauer unter „General“ ist die erste Wahl. Nicht bei Kalendern mit Zahlung.')}>
                 <DurationsInput value={c.durations ?? []} onChange={(durations) => set({ durations })} />
               </Field>
             </MoreFields>
@@ -275,7 +275,7 @@ function VideoHint({ video, meta, members }: { video: string; meta: any; members
         {t('Zoom ist noch nicht eingerichtet.')}{' '}<Link to="apps">{t('Apps → Direkt-Verbindungen')}</Link>
       </p>
     );
-  if (video === 'static') return <p className="muted small">{t('Der Kontakt bekommt den festen Ort oder Link aus dem Tab „Allgemein“ (Ort / Meeting-Link).')}</p>;
+  if (video === 'static') return <p className="muted small">{t('Der Kontakt bekommt den festen Ort oder Link aus dem Tab „General“ (Ort / Meeting-Link).')}</p>;
   return null;
 }
 

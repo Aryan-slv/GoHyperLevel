@@ -202,7 +202,7 @@ export async function callOpenAi(req: OpenAiRequest, fetchImpl: FetchLike = (u, 
           skipEffort = true;
           continue;
         }
-        throw new AiError(`OpenAI: Das Modell „${req.model}“ nimmt die Denkstufe „${plan.applied}“ nicht an (${msg.slice(0, 160)}). Bitte ein anderes Modell wählen oder die Denkstufe unter Einstellungen → KI-Anbieter → Denkstufe ändern.`, 400, 'effort_rejected', ZERO_USAGE, req.model);
+        throw new AiError(`OpenAI: Das Modell „${req.model}“ nimmt die Denklevel "${plan.applied}“ nicht an (${msg.slice(0, 160)}). Bitte ein anderes Modell wählen oder die Denkstufe unter Einstellungen → KI-Anbieter → Denkstufe ändern.`, 400, 'effort_rejected', ZERO_USAGE, req.model);
       }
       const e = apiError(r.status, msg, String(data?.error?.code ?? ''));
       e.model = req.model;

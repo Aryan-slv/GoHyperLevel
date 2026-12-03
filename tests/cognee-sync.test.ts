@@ -378,7 +378,7 @@ describe('erasure and deletion', () => {
     for (const x of [ct, other]) await at('POST', `/api/contacts/${x.id}/notes`, { body: `Notiz zu ${x.first_name}` });
     await at('POST', '/api/tickets', { subject: 'Frage von Erika', description: 'Hilfe', contact_id: ct.id });
     await at('POST', '/api/messages', { contact_id: ct.id, channel: 'email', subject: 'Hallo', body: 'Nachricht an Erika' });
-    await wikiPage(c.A, 'Wiki', 'Allgemeines Wissen');
+    await wikiPage(c.A, 'Wiki', 'Generales Wissen');
     await c.share(c.A, { notes: true, tickets: true, conversations: true, contacts: true });
     const before = (t: string) => c.fake.items(`gh_${c.A}_${t}`).length;
     expect([before('notes'), before('tickets'), before('conversations'), before('contacts'), before('wiki')]).toEqual([2, 1, 1, 2, 1]);

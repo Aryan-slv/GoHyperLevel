@@ -81,7 +81,7 @@ export function MetaSettings() {
           </Field>
         </div>
         <div className="grid2">
-          <Field label="App-Secret" hint={t('Meta-App → Einstellungen → Allgemein. Damit wird jede eingehende Nachricht geprüft – ohne Secret wird nichts angenommen.')}>
+          <Field label="App-Secret" hint={t('Meta-App → Einstellungen → General. Damit wird jede eingehende Nachricht geprüft – ohne Secret wird nichts angenommen.')}>
             <Input type="password" autoComplete="new-password" value={f.app_secret} onChange={(v) => set({ app_secret: v })} placeholder={d.app_secret_set ? '•••••• gespeichert – leer lassen zum Behalten' : t('App-Secret einfügen')} />
           </Field>
           <div className="meta-hook-state">

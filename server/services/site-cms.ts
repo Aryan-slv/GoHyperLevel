@@ -434,7 +434,7 @@ export const PRESETS: Preset[] = [
     fields: [
       { key: 'question', label: 'Frage', type: 'text', required: true },
       { key: 'answer', label: 'Antwort', type: 'longtext', required: true },
-      { key: 'topic', label: 'Thema', type: 'select', options: ['Allgemein', 'Preise', 'Ablauf'], filterable: true },
+      { key: 'topic', label: 'Thema', type: 'select', options: ['General', 'Preise', 'Ablauf'], filterable: true },
     ],
     settings: { title_field: 'question', text_field: 'answer', meta_fields: ['topic'], layout: 'list', columns: 1, per_page: 24, detail_pages: false },
     detail: () => [],

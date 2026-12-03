@@ -2260,7 +2260,7 @@ landing:assets` regenerates screenshots and cards; `npm run build` counts the te
 
 - **Project planning and time tracking** (menu _Projektplanung_ and _Zeiterfassung_, area `contacts`; billing needs `payments`):
   projects per sub-account (linked to a contact, company or deal; every existing task moved into the default project
-  "Allgemein"), custom statuses per project, sections, custom fields, tasks with nested subtasks, checklists, several
+  "General"), custom statuses per project, sections, custom fields, tasks with nested subtasks, checklists, several
   assignees, watchers, tags, start/due date, estimates, dependencies (finish-to-start, start-to-start, finish-to-finish,
   start-to-finish with lag; cycles refused), recurring tasks, attachments and comments with @mentions. Views: list
   (grouping, sorting, filters, bulk edit), board with drag and drop, calendar, **Gantt** (drag to move/resize, draw

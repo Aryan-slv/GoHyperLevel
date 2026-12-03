@@ -187,9 +187,9 @@ BEGIN
   INSERT OR IGNORE INTO pm_assignees (task_id, user_id, created_at) SELECT NEW.id, NEW.assigned_to, strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE NEW.assigned_to IS NOT NULL;
 END;
 
--- Existing tasks: one "Allgemein" project per sub-account (with the default statuses) takes them all.
+-- Existing tasks: one "General" project per sub-account (with the default statuses) takes them all.
 INSERT INTO pm_projects (id, location_id, name, description, color, status, is_default, position, created_at, updated_at)
-  SELECT lower(hex(randomblob(8))), l.id, 'Allgemein', 'Aufgaben ohne eigenes Projekt', '#64748b', 'active', 1, -1, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now') FROM locations l;
+  SELECT lower(hex(randomblob(8))), l.id, 'General', 'Aufgaben ohne eigenes Projekt', '#64748b', 'active', 1, -1, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now') FROM locations l;
 INSERT INTO pm_statuses (id, location_id, project_id, name, category, color, position)
   SELECT lower(hex(randomblob(8))), p.location_id, p.id, s.name, s.category, s.color, s.position FROM pm_projects p CROSS JOIN (${DEFAULT_STATUS_ROWS}) s;
 UPDATE tasks SET

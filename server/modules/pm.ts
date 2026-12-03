@@ -209,7 +209,7 @@ export const pmModule: Module = {
         ? p
         : {
             ...p,
-            name: p.is_default && p.name === 'Allgemein' ? 'General' : p.name,
+            name: p.is_default && p.name === 'General' ? 'General' : p.name,
             description: p.description === 'Aufgaben ohne eigenes Projekt' ? 'Tasks without a project' : p.description,
           };
     const trStatuses = (list: any[], en: boolean) => (!en ? list : list.map((s) => ({ ...s, name: STATUS_EN[s.name] ?? s.name })));
