@@ -79,9 +79,9 @@ function ScheduleDialog({ initial, meta, onClose, onSaved }: { initial: any | nu
               </span>
               {iv.map((x, i) => (
                 <span className="cr-line" key={i}>
-                  <Input type="time" value={x.from} onChange={(v) => setDay(k, iv.map((y, j) => (j === i ? { ...y, from: v } : y)))} aria-label={`${label} von`} />
-                  <span className="muted">bis</span>
-                  <Input type="time" value={x.to} onChange={(v) => setDay(k, iv.map((y, j) => (j === i ? { ...y, to: v } : y)))} aria-label={`${label} bis`} />
+                  <Input type="time" value={x.from} onChange={(v) => setDay(k, iv.map((y, j) => (j === i ? { ...y, from: v } : y)))} aria-label={`${label} ${t('von')}`} />
+                  <span className="muted">{t('bis')}</span>
+                  <Input type="time" value={x.to} onChange={(v) => setDay(k, iv.map((y, j) => (j === i ? { ...y, to: v } : y)))} aria-label={`${label} ${t('bis')}`} />
                   {iv.length > 1 && (
                     <button className="icon-btn" aria-label={t('Zeitraum entfernen')} onClick={() => setDay(k, iv.filter((_, j) => j !== i))}>
                       ✕
@@ -127,7 +127,7 @@ function ScheduleDialog({ initial, meta, onClose, onSaved }: { initial: any | nu
         <div className="tl-holi" key={i}>
           <Input value={h.date} onChange={(v) => set({ holidays: s.holidays.map((x: any, j: number) => (j === i ? { ...x, date: v } : x)) })} placeholder={t('24-12 oder 2026-12-24')} aria-label={t('Datum')} />
           <Input value={h.name} onChange={(v) => set({ holidays: s.holidays.map((x: any, j: number) => (j === i ? { ...x, name: v } : x)) })} placeholder={t('Name, z. B. Betriebsferien')} aria-label="Name" />
-          <Check checked={h.closed !== false} onChange={(on) => set({ holidays: s.holidays.map((x: any, j: number) => (j === i ? { ...x, closed: on, intervals: on ? [] : x.intervals?.length ? x.intervals : [{ from: '10:00', to: '14:00' }] } : x)) })} label="geschlossen" />
+          <Check checked={h.closed !== false} onChange={(on) => set({ holidays: s.holidays.map((x: any, j: number) => (j === i ? { ...x, closed: on, intervals: on ? [] : x.intervals?.length ? x.intervals : [{ from: '10:00', to: '14:00' }] } : x)) })} label={t('geschlossen')} />
           <button className="icon-btn" aria-label={t('Eintrag entfernen')} onClick={() => set({ holidays: s.holidays.filter((_: any, j: number) => j !== i) })}>
             ✕
           </button>
@@ -135,7 +135,7 @@ function ScheduleDialog({ initial, meta, onClose, onSaved }: { initial: any | nu
             <span className="cr-line" style={{ gridColumn: '1 / -1' }}>
               <span className="muted">{t('Sonderzeit')}</span>
               <Input type="time" value={h.intervals?.[0]?.from ?? '10:00'} onChange={(v) => set({ holidays: s.holidays.map((x: any, j: number) => (j === i ? { ...x, intervals: [{ from: v, to: x.intervals?.[0]?.to ?? '14:00' }] } : x)) })} aria-label={t('Sonderzeit von')} />
-              <span className="muted">bis</span>
+              <span className="muted">{t('bis')}</span>
               <Input type="time" value={h.intervals?.[0]?.to ?? '14:00'} onChange={(v) => set({ holidays: s.holidays.map((x: any, j: number) => (j === i ? { ...x, intervals: [{ from: x.intervals?.[0]?.from ?? '10:00', to: v }] } : x)) })} aria-label={t('Sonderzeit bis')} />
             </span>
           )}

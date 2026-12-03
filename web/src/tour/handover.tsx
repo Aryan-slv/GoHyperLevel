@@ -4,6 +4,7 @@ import { Icon } from '../icons';
 import { useSession } from '../session';
 import { useAcademy } from './progress';
 import { Badge, Link, Spinner } from '../ui';
+import { useLocale } from '../i18n';
 
 /**
  * „Übergabe-Status“: what is set up and what is still missing, who has access and what needs
@@ -26,6 +27,100 @@ interface Check {
 const ok = (detail: string) => ({ state: 'ok' as const, detail });
 const missing = (detail: string) => ({ state: 'missing' as const, detail });
 const off = (detail: string) => ({ state: 'off' as const, detail });
+
+const CHECK_LABELS_EN: Record<string, string> = {
+  email: 'Email sending',
+  sms: 'SMS sending',
+  invoices: 'Invoice details (IBAN, tax ID)',
+  channels: 'WhatsApp, Messenger, Instagram',
+  telephony: 'Telephony (Twilio)',
+  phone: 'Browser phone',
+  ai: 'AI assistant',
+  voice: 'AI phone agent',
+  stripe: 'Stripe (online payment)',
+  google: 'Google reviews / Business Profile',
+  livechat: 'Website chat',
+  social: 'Social Planner (Postiz)',
+  helpdesk: 'Service (tickets, assignment, support mailbox)',
+  hubspot: 'HubSpot migration',
+  branding: 'White-label (name, logo, app domain)',
+  domains: 'Custom domains',
+  oauth: 'Google / Microsoft sign-in (OAuth)',
+  mail: 'Mailbox sync (IMAP)',
+  supabase: 'Supabase mirror',
+  todoist: 'Todoist sync',
+  saas: 'SaaS mode (agency Stripe)',
+  backups: 'Daily backups',
+  mcp: 'Agency API / MCP keys',
+  mobile: 'Android app (phone paired)',
+};
+
+const EXACT_DETAIL_EN: Record<string, string> = {
+  'Nur speichern – es geht keine E-Mail raus': 'Save only – no emails are sent',
+  'Nur speichern': 'Save only',
+  'HTTP-Gateway': 'HTTP gateway',
+  'IBAN und Steuerangaben hinterlegt': 'IBAN and tax details configured',
+  'IBAN fehlt': 'IBAN missing',
+  'Steuernummer / USt-ID fehlt': 'Tax ID / VAT ID missing',
+  'Nicht verbunden': 'Not connected',
+  bereit: 'ready',
+  'Nicht eingerichtet': 'Not set up',
+  Aus: 'Off',
+  an: 'on',
+  'Aus oder kein Anthropic-Schlüssel': 'Off or no Anthropic key',
+  'Telefonie nicht bereit': 'Telephony not ready',
+  'Webhook-Signing-Secret fehlt – Zahlungen werden nicht verbucht': 'Webhook signing secret missing – payments will not be recorded',
+  'Unternehmensprofil neu verbinden': 'Reconnect Business Profile',
+  'Unternehmensprofil verbunden': 'Business Profile connected',
+  'Postiz verbunden, aber keine Kanäle': 'Postiz connected, but no channels',
+  'Postiz nicht verbunden': 'Postiz not connected',
+  'Nicht eingerichtet (Zuweisung manuell, kein Support-Postfach)': 'Not set up (manual assignment, no support mailbox)',
+  'Import läuft gerade': 'Import currently running',
+  'Import unterbrochen – unter Einstellungen → Import fortsetzen': 'Import interrupted – resume under Settings → Import',
+  'Verbunden, aber noch nicht importiert': 'Connected, but not imported yet',
+  'Kein Umzug aus HubSpot': 'No migration from HubSpot',
+  'Name und Logo der Agentur fehlen': 'Agency name and logo missing',
+  'Keine eingetragen': 'None entered',
+  'Keine OAuth-App': 'No OAuth app',
+  'Kein Postfach': 'No mailbox',
+  'Webhook-Signing-Secret fehlt': 'Webhook signing secret missing',
+  'Nicht genutzt': 'Not used',
+  'Automatische Backups sind aus (PGHL_BACKUPS=0)': 'Automatic backups are off (PGHL_BACKUPS=0)',
+  'Noch kein Backup vorhanden': 'No backup yet',
+  'Keiner angelegt': 'None created',
+  'Die App ist noch nicht hochgeladen': 'The app has not been uploaded yet',
+  'Konnte nicht geprüft werden': 'Could not be checked',
+};
+
+function trDetail(detail: string, en: boolean): string {
+  if (!en) return detail;
+  if (EXACT_DETAIL_EN[detail]) return EXACT_DETAIL_EN[detail];
+  let m: RegExpExecArray | null;
+  if ((m = /^Fehlt: (.+)$/.exec(detail))) return `Missing: ${m[1]}`;
+  if ((m = /^Modus: (.+)$/.exec(detail))) return `Mode: ${m[1]}`;
+  if ((m = /^(\d+) Kanäle$/.exec(detail))) return `${m[1]} channels`;
+  if ((m = /^(\d+) offene Tickets ohne Zuständige$/.exec(detail))) return `${m[1]} open tickets without an owner`;
+  if ((m = /^Importiert am (.+?)( · Token noch verbunden \(nach dem Umzug trennen\))?$/.exec(detail))) {
+    return `Imported on ${m[1]}${m[2] ? ' · Token still connected (disconnect after migration)' : ''}`;
+  }
+  if ((m = /^(\d+) von (\d+) nicht aktiv: (.+)$/.exec(detail))) return `${m[1]} of ${m[2]} inactive: ${m[3]}`;
+  if ((m = /^(\d+) aktiv$/.exec(detail))) return `${m[1]} active`;
+  if ((m = /^Letztes Backup vom (.+)$/.exec(detail))) return `Last backup from ${m[1]}`;
+  if ((m = /^Letztes Backup (.+)$/.exec(detail))) return `Last backup ${m[1]}`;
+  if ((m = /^(\d+) Schlüssel \((.+)\)$/.exec(detail))) return `${m[1]} keys (${m[2]})`;
+  if ((m = /^(\d+) Handys? gekoppelt(.*)$/.exec(detail))) return `${m[1]} ${m[1] === '1' ? 'phone' : 'phones'} paired${m[2]}`;
+  if ((m = /^Noch kein Handy gekoppelt(.*)$/.exec(detail))) return `No phone paired yet${m[1]}`;
+  return detail
+    .replace('verbunden · Live', 'connected · Live')
+    .replace('verbunden · Testmodus', 'connected · Test mode')
+    .replace(' · Live', ' · Live')
+    .replace(' · Testmodus', ' · Test mode')
+    .replace(' (noch nicht aktiv)', ' (not active yet)')
+    .replace('keine eigene Domain', 'no custom domain')
+    .replace('automatische Zuweisung', 'auto-assignment')
+    .replace('E-Mail → Ticket', 'Email → Ticket')
+    .replace('Hilfe-Center öffentlich', 'Public Help Center');
+}
 
 const CHECKS: Check[] = [
   {
@@ -325,6 +420,7 @@ type Result = { state: State; detail: string };
 const ICON: Record<State, string> = { ok: '✓', missing: '!', off: '–', unknown: '?' };
 
 export function Handover() {
+  const en = useLocale() === 'en';
   const session = useSession();
   const sandbox = useAcademy()?.sandbox?.id;
   const [res, setRes] = useState<Record<string, Result>>({});
@@ -349,12 +445,30 @@ export function Handover() {
   const unread = real.reduce((s, p) => s + (p.stats?.unread ?? 0), 0);
   const required = CHECKS.filter((c) => !c.optional);
   const crit: { text: string; to: string }[] = [
-    ...no2fa.map((u) => ({ text: `${u.name} (Admin) hat keinen Zwei-Faktor-Login`, to: 'settings/account' })),
-    ...required.filter((c) => res[c.key]?.state === 'missing').map((c) => ({ text: `${c.label}: ${res[c.key].detail}`, to: c.to })),
-    ...CHECKS.filter((c) => c.optional && res[c.key]?.state === 'missing').map((c) => ({ text: `${c.label}: ${res[c.key].detail}`, to: c.to })),
-    ...down.map((p) => ({ text: `Website von „${p.name}“ ist nicht erreichbar`, to: 'agency/projects' })),
-    ...(overdue ? [{ text: `${overdue} überfällige Aufgabe${overdue === 1 ? '' : 'n'} in allen Projekten`, to: 'agency/tasks' }] : []),
-    ...(unread > 20 ? [{ text: `${unread} ungelesene Nachrichten in allen Projekten`, to: 'agency/projects' }] : []),
+    ...no2fa.map((u) => ({
+      text: en ? `${u.name} (Admin) has no two-factor sign-in` : `${u.name} (Admin) hat keinen Zwei-Faktor-Login`,
+      to: 'settings/account',
+    })),
+    ...required
+      .filter((c) => res[c.key]?.state === 'missing')
+      .map((c) => ({
+        text: `${en ? (CHECK_LABELS_EN[c.key] ?? c.label) : c.label}: ${trDetail(res[c.key].detail, en)}`,
+        to: c.to,
+      })),
+    ...CHECKS.filter((c) => c.optional && res[c.key]?.state === 'missing').map((c) => ({
+      text: `${en ? (CHECK_LABELS_EN[c.key] ?? c.label) : c.label}: ${trDetail(res[c.key].detail, en)}`,
+      to: c.to,
+    })),
+    ...down.map((p) => ({
+      text: en ? `Website of “${p.name}” is unreachable` : `Website von „${p.name}“ ist nicht erreichbar`,
+      to: 'agency/projects',
+    })),
+    ...(overdue
+      ? [{ text: en ? `${overdue} overdue task${overdue === 1 ? '' : 's'} across all projects` : `${overdue} überfällige Aufgabe${overdue === 1 ? '' : 'n'} in allen Projekten`, to: 'agency/tasks' }]
+      : []),
+    ...(unread > 20
+      ? [{ text: en ? `${unread} unread messages across all projects` : `${unread} ungelesene Nachrichten in allen Projekten`, to: 'agency/projects' }]
+      : []),
   ];
   const loc = session.locations.find((l) => l.id === session.locationId)?.name ?? '';
   const done = CHECKS.filter((c) => res[c.key]?.state === 'ok').length;
@@ -367,11 +481,11 @@ export function Handover() {
       <li className={`ho-row ${tone}`}>
         <span className="ho-ico" aria-label={st}>{r ? ICON[st] : '…'}</span>
         <span className="grow">
-          {c.label}
-          <small>{r ? r.detail : 'wird geprüft …'}</small>
+          {en ? (CHECK_LABELS_EN[c.key] ?? c.label) : c.label}
+          <small>{r ? trDetail(r.detail, en) : en ? 'checking…' : 'wird geprüft …'}</small>
         </span>
         <Link to={c.to} className="small">
-          {st === 'ok' ? 'Ansehen' : 'Einrichten'}
+          {st === 'ok' ? (en ? 'View' : 'Ansehen') : en ? 'Set up' : 'Einrichten'}
         </Link>
       </li>
     );
@@ -381,15 +495,15 @@ export function Handover() {
     <div className="card handover" data-tour="academy-handover">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
         <h2>
-          <Icon name="shield" size={18} /> Übergabe-Status
+          <Icon name="shield" size={18} /> {en ? 'Handover status' : 'Übergabe-Status'}
         </h2>
         <span className="muted small">
-          {done} von {CHECKS.length} Punkten eingerichtet · Geheimnisse werden nie angezeigt
+          {en ? `${done} of ${CHECKS.length} items set up · Secrets are never shown` : `${done} von ${CHECKS.length} Punkten eingerichtet · Geheimnisse werden nie angezeigt`}
         </span>
       </div>
       <div className="ho-grid">
         <div>
-          <h3>Offene Punkte</h3>
+          <h3>{en ? 'Open items' : 'Offene Punkte'}</h3>
           {users === null || projects === null ? (
             <Spinner />
           ) : crit.length ? (
@@ -399,17 +513,17 @@ export function Handover() {
                   <span className="ho-ico">!</span>
                   <span className="grow">{c.text}</span>
                   <Link to={c.to} className="small">
-                    Öffnen
+                    {en ? 'Open' : 'Öffnen'}
                   </Link>
                 </li>
               ))}
             </ul>
           ) : (
             <p className="tour-ok">
-              <Icon name="ok" size={15} /> Nichts Dringendes offen.
+              <Icon name="ok" size={15} /> {en ? 'Nothing urgent open.' : 'Nichts Dringendes offen.'}
             </p>
           )}
-          <h3 style={{ marginTop: 14 }}>Wer hat Zugang?</h3>
+          <h3 style={{ marginTop: 14 }}>{en ? 'Who has access?' : 'Wer hat Zugang?'}</h3>
           {users === null ? (
             <Spinner />
           ) : (
@@ -420,20 +534,28 @@ export function Handover() {
                   <span className="grow">
                     {u.name} <span className="muted small">{u.email}</span>
                     <small>
-                      {u.role === 'admin' ? 'Agentur-Admin – sieht alles' : `Mitglied · ${u.locations?.length ?? 0} Sub-Account(s) · ${u.permissions ? `${u.permissions.length} Bereiche` : 'alle Bereiche'}`}
+                      {u.role === 'admin'
+                        ? en ? 'Agency admin – sees everything' : 'Agentur-Admin – sieht alles'
+                        : en
+                          ? `Member · ${u.locations?.length ?? 0} sub-account(s) · ${u.permissions ? `${u.permissions.length} areas` : 'all areas'}`
+                          : `Mitglied · ${u.locations?.length ?? 0} Sub-Account(s) · ${u.permissions ? `${u.permissions.length} Bereiche` : 'alle Bereiche'}`}
                     </small>
                   </span>
-                  {u.totp_enabled ? <Badge tone="green">2FA</Badge> : <Badge tone={u.role === 'admin' ? 'red' : 'gray'}>ohne 2FA</Badge>}
+                  {u.totp_enabled ? <Badge tone="green">2FA</Badge> : <Badge tone={u.role === 'admin' ? 'red' : 'gray'}>{en ? 'no 2FA' : 'ohne 2FA'}</Badge>}
                 </li>
               ))}
             </ul>
           )}
           <p className="muted small">
-            Zugänge verwaltest du unter <Link to="settings/team">Einstellungen → Team</Link>, Kunden-Logins unter <Link to="agency/clients">Agentur → Kunden</Link>.
+            {en ? (
+              <>Manage access under <Link to="settings/team">Settings → Team</Link>, client logins under <Link to="agency/clients">Agency → Clients</Link>.</>
+            ) : (
+              <>Zugänge verwaltest du unter <Link to="settings/team">Einstellungen → Team</Link>, Kunden-Logins unter <Link to="agency/clients">Agentur → Kunden</Link>.</>
+            )}
           </p>
         </div>
         <div>
-          <h3>Dieser Sub-Account{loc ? `: ${loc}` : ''}</h3>
+          <h3>{en ? `This sub-account${loc ? `: ${loc}` : ''}` : `Dieser Sub-Account${loc ? `: ${loc}` : ''}`}</h3>
           <ul className="ho-list">
             {CHECKS.filter((c) => c.scope === 'location').map((c) => (
               <Row key={c.key} c={c} />
@@ -441,7 +563,7 @@ export function Handover() {
           </ul>
         </div>
         <div>
-          <h3>Agentur & Server</h3>
+          <h3>{en ? 'Agency & server' : 'Agentur & Server'}</h3>
           <ul className="ho-list">
             {CHECKS.filter((c) => c.scope === 'agency').map((c) => (
               <Row key={c.key} c={c} />

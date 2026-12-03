@@ -431,9 +431,9 @@ export function TelephonySettings() {
             {DAYS.map(([k, l]) => (
               <div key={k} className="hours-row">
                 <Check checked={!!s.hours[k]?.open} onChange={(v) => setDay(k, { open: v })} label={l} />
-                <Input type="time" value={s.hours[k]?.from} onChange={(v) => setDay(k, { from: v })} disabled={!s.hours[k]?.open} aria-label={`${l} von`} />
-                <span className="muted">bis</span>
-                <Input type="time" value={s.hours[k]?.to} onChange={(v) => setDay(k, { to: v })} disabled={!s.hours[k]?.open} aria-label={`${l} bis`} />
+                <Input type="time" value={s.hours[k]?.from} onChange={(v) => setDay(k, { from: v })} disabled={!s.hours[k]?.open} aria-label={`${l} ${t('von')}`} />
+                <span className="muted">{t('bis')}</span>
+                <Input type="time" value={s.hours[k]?.to} onChange={(v) => setDay(k, { to: v })} disabled={!s.hours[k]?.open} aria-label={`${l} ${t('bis')}`} />
               </div>
             ))}
           </div>
@@ -443,7 +443,12 @@ export function TelephonySettings() {
           <Icon name="voicemail" size={18} />{' '}{t('Ansage & Voicemail')}
         </h2>
         <Field label={t('Ansage, wenn niemand abnimmt')} hint={t('Platzhalter: {{location.name}}. Wird mit deutscher Computerstimme vorgelesen.')}>
-          <Textarea value={s.greeting} onChange={(v) => set({ greeting: v })} rows={3} placeholder={d.default_greeting} />
+          <Textarea
+            value={s.greeting === d.default_greeting && t.locale === 'en' ? t('Hallo, Sie haben {{location.name}} erreicht. Gerade ist leider niemand erreichbar. Bitte hinterlassen Sie nach dem Signalton Ihren Namen und Ihre Nummer – wir rufen zurück.') : s.greeting}
+            onChange={(v) => set({ greeting: v })}
+            rows={3}
+            placeholder={t.locale === 'en' ? t('Hallo, Sie haben {{location.name}} erreicht. Gerade ist leider niemand erreichbar. Bitte hinterlassen Sie nach dem Signalton Ihren Namen und Ihre Nummer – wir rufen zurück.') : d.default_greeting}
+          />
         </Field>
         <Check checked={s.voicemail} onChange={(v) => set({ voicemail: v })} label={t('Nach der Ansage eine Voicemail aufnehmen')} />
         {s.voicemail && (

@@ -67,6 +67,7 @@ function StatusBadge({ mb }: { mb: any }) {
 // --- Einstellungen → E-Mail & SMS -----------------------------------------------------------------------------------
 
 export function MailboxSettings() {
+  const t = useT('panels');
   const s = useLoad(() => api.get<any>('/api/mailboxes'), []);
   const scheduled = useLoad(() => api.get<any[]>('/api/mail/scheduled'), []);
   useMailReturn(() => void s.reload());
@@ -77,8 +78,8 @@ export function MailboxSettings() {
   const importing = (s.data?.mailboxes ?? []).some((m: any) => m.status === 'importing' || m.status === 'new');
   useEffect(() => {
     if (!importing) return;
-    const t = setInterval(() => void s.reload(), 4000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => void s.reload(), 4000);
+    return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [importing]);
   if (!s.data) return s.error ? <p style={{ color: 'var(--red)' }}>{s.error}</p> : <Spinner />;
@@ -107,12 +108,12 @@ export function MailboxSettings() {
   return (
     <div className="card mbx-card" data-tour="mailbox-card" style={{ marginTop: 16 }}>
       <h2>
-        <Icon name="email" size={18} /> Postfach verbinden (Gmail / Outlook)
+        <Icon name="email" size={18} /> {t('Postfach verbinden (Gmail / Outlook)')}
       </h2>
-      <p className="muted small">Über die offiziellen Schnittstellen von Google und Microsoft – ohne IMAP/SMTP-Passwörter. Antworten, Archivieren und Labels gelten in beide Richtungen.</p>
+      <p className="muted small">{t('Über die offiziellen Schnittstellen von Google und Microsoft – ohne IMAP/SMTP-Passwörter. Antworten, Archivieren und Labels gelten in beide Richtungen.')}</p>
       {!s.data.providers.google && !s.data.providers.microsoft && (
         <p className="small" style={{ color: 'var(--red)' }}>
-          Die Agentur hat noch keine Google- oder Microsoft-App hinterlegt (<em>Agentur → Integrationen → Google & Microsoft</em>). Anleitung: <code>docs/mailbox-sync.md</code>.
+          {t('Die Agentur hat noch keine Google- oder Microsoft-App hinterlegt')} (<em>{t('Agentur → Integrationen → Google & Microsoft')}</em>). {t('Anleitung:')} <code>docs/mailbox-sync.md</code>.
         </p>
       )}
       <div className="grid2" data-tour="mailbox-connect">
@@ -130,18 +131,18 @@ export function MailboxSettings() {
           <Field label="Zugriff">
             <Select value={f.access} onChange={(v) => setF({ ...f, access: v })} options={ACCESS} />
           </Field>
-          <Field label="Name (optional)">
-            <Input value={f.name} onChange={(v) => setF({ ...f, name: v })} placeholder="z. B. Info-Postfach" />
+          <Field label={t('Name (optional)')}>
+            <Input value={f.name} onChange={(v) => setF({ ...f, name: v })} placeholder={t('z. B. Info-Postfach')} />
           </Field>
           {f.provider === 'microsoft' && (
-            <Field label="Gemeinsames Postfach (optional)" hint="Adresse eines Shared Mailbox; du meldest dich mit deinem Konto an, das Zugriff darauf hat.">
-              <Input value={f.shared} onChange={(v) => setF({ ...f, shared: v })} placeholder="team@firma.de" />
+            <Field label={t('Gemeinsames Postfach (optional)')} hint={t('Adresse eines Shared Mailbox; du meldest dich mit deinem Konto an, das Zugriff darauf hat.')}>
+              <Input value={f.shared} onChange={(v) => setF({ ...f, shared: v })} placeholder={t('team@firma.de')} />
             </Field>
           )}
         </div>
       </MoreFields>
       <button className="btn" disabled={!usable} onClick={() => connect()}>
-        Mit {PROVIDER[f.provider]} verbinden
+        {t('Mit {provider} verbinden', { provider: PROVIDER[f.provider] })}
       </button>
       {f.provider === 'google' && f.access !== 'send' && (
         <p className="muted small" style={{ marginTop: 8 }}>

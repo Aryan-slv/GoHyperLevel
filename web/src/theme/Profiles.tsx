@@ -112,10 +112,10 @@ export function ProfilesCard() {
   return (
     <div className="card" data-tour="academy-profiles" style={{ marginBottom: 14 }}>
       <h2>
-        <Icon name="eyeOff" size={18} /> Menü zuschneiden
+        <Icon name="eyeOff" size={18} /> Crop menu
       </h2>
       <p className="muted small" style={{ marginTop: 0 }}>
-        Du brauchst nicht alles? Wähle ein Starter-Profil (Agentur, Coach & Kurse, Handwerk, E-Commerce, Vertrieb) und blende ungenutzte Bereiche aus. {current ? `Aktuell: ${current.label}.` : ''}
+        Don't need everything? Choose a starter profile (agency, coach & courses, crafts, e-commerce, sales) and hide unused areas. {current ? `Aktuell: ${current.label}.` : ''}
       </p>
       <button className="btn small" onClick={() => setOpen(true)}>
         Profil wählen
