@@ -337,26 +337,26 @@ type CallRow = Record<string, any>;
 
 function describe(c: CallRow, who: string): { subject: string; body: string } {
   const inbound = c.direction === 'in';
-  const party = inbound ? `von ${c.from_number || 'unbekannter Number'}` : `an ${who || c.to_number}`;
+  const party = inbound ? `from ${c.from_number || 'unknown number'}` : `to ${who || c.to_number}`;
   switch (c.status) {
     case 'missed':
-      return { subject: 'Verpasster Anruf', body: `Verpasster Anruf ${party}${c.reason === 'closed' ? ' (außerhalb der Geschäftszeiten)' : ''}` };
+      return { subject: 'Missed call', body: `Missed call ${party}${c.reason === 'closed' ? ' (outside business hours)' : ''}` };
     case 'voicemail':
       return { subject: `Voicemail (${mmss(c.recording_duration)})`, body: c.transcription || `Voicemail ${party}` };
     case 'completed':
-      return { subject: `${inbound ? 'Eingehender' : 'Ausgehender'} Anruf (${mmss(c.duration)})`, body: c.transcription || `Anruf ${party}${c.recording_sid ? ' · aufgezeichnet' : ''}` };
+      return { subject: `${inbound ? 'Incoming' : 'Outgoing'} call (${mmss(c.duration)})`, body: c.transcription || `Call ${party}${c.recording_sid ? ' · recorded' : ''}` };
     case 'in-progress':
-      return { subject: 'Anruf läuft', body: inbound ? `Anruf ${party}` : `Verbinde ${party}` };
+      return { subject: 'Call in progress', body: inbound ? `Call ${party}` : `Connecting ${party}` };
     case 'busy':
-      return { subject: 'Besetzt', body: `Anruf ${party}: besetzt` };
+      return { subject: 'Busy', body: `Call ${party}: busy` };
     case 'no-answer':
-      return { subject: 'Nicht erreicht', body: c.reason === 'agent' ? `Anruf ${party}: du hast nicht abgenommen` : `Anruf ${party}: keine Antwort` };
+      return { subject: 'No answer', body: c.reason === 'agent' ? `Call ${party}: you did not answer` : `Call ${party}: no answer` };
     case 'failed':
-      return { subject: 'Anruf fehlgeschlagen', body: c.error || `Anruf ${party} fehlgeschlagen` };
+      return { subject: 'Call failed', body: c.error || `Call ${party} failed` };
     case 'canceled':
-      return { subject: 'Anruf abgebrochen', body: `Anruf ${party} abgebrochen` };
+      return { subject: 'Call canceled', body: `Call ${party} canceled` };
     default:
-      return inbound ? { subject: 'Eingehender Anruf', body: `Anruf ${party}` } : { subject: 'Ausgehender Anruf', body: `Anruf ${party} – dein Telefon klingelt zuerst` };
+      return inbound ? { subject: 'Incoming call', body: `Call ${party}` } : { subject: 'Outgoing call', body: `Call ${party} – your phone rings first` };
   }
 }
 
@@ -382,7 +382,7 @@ export function syncMessage(app: App, c: CallRow, opts: { unread?: boolean } = {
       body,
       status: c.status,
       error: c.error ?? '',
-      source: 'Telefon',
+      source: 'Phone',
       provider_id: c.sid ?? c.id,
       user_id: c.user_id ?? null,
       created_at: c.started_at,
@@ -428,14 +428,14 @@ export function finalizeCall(app: App, call: CallRow, status: string, patch: { d
   const missed = c.direction === 'in' && !c.answered;
   syncMessage(app, c, { unread: missed });
   const contact = c.contact_id ? getContact(app, c.location_id, c.contact_id) : undefined;
-  const who = contact ? contactName(contact) : c.from_number || 'Unbekannt';
+  const who = contact ? contactName(contact) : c.from_number || 'Unknown';
   if (missed) {
-    if (c.contact_id) logActivity(app, c.location_id, c.contact_id, 'call.missed', `Verpasster Anruf${c.reason === 'closed' ? ' (außerhalb der Geschäftszeiten)' : ''}`);
+    if (c.contact_id) logActivity(app, c.location_id, c.contact_id, 'call.missed', `Missed call${c.reason === 'closed' ? ' (outside business hours)' : ''}`);
     app.events.emit(c.location_id, 'call.missed', eventData(c));
     const cfg = telephonyConfig(app, c.location_id);
-    if (cfg.s.notify_missed && c.status === 'missed') void notifyTeam(app, c.location_id, `Verpasster Anruf: ${who}`, `${who} (${c.from_number || 'Number unterdrückt'}) hat angerufen.\n\n${app.baseUrl()}/app/calls`);
+    if (cfg.s.notify_missed && c.status === 'missed') void notifyTeam(app, c.location_id, `Missed call: ${who}`, `${who} (${c.from_number || 'withheld number'}) called.\n\n${app.baseUrl()}/app/calls`);
   } else if (c.answered) {
-    if (c.contact_id) logActivity(app, c.location_id, c.contact_id, 'call.completed', `${c.direction === 'in' ? 'Eingehender' : 'Ausgehender'} Anruf (${mmss(c.duration)})`);
+    if (c.contact_id) logActivity(app, c.location_id, c.contact_id, 'call.completed', `${c.direction === 'in' ? 'Incoming' : 'Outgoing'} call (${mmss(c.duration)})`);
     app.events.emit(c.location_id, 'call.completed', eventData(c));
   } else if (c.contact_id) {
     logActivity(app, c.location_id, c.contact_id, 'call.failed', describe(c, who).body);
@@ -479,11 +479,11 @@ function storeRecording(app: App, cfg: Config, call: CallRow, p: Record<string, 
   }
   const v = getCall(app, c.id);
   const contact = v.contact_id ? getContact(app, v.location_id, v.contact_id) : undefined;
-  const who = contact ? contactName(contact) : v.from_number || 'Unbekannt';
-  if (v.contact_id) logActivity(app, v.location_id, v.contact_id, 'call.voicemail', `Voicemail erhalten (${mmss(v.recording_duration)})`);
+  const who = contact ? contactName(contact) : v.from_number || 'Unknown';
+  if (v.contact_id) logActivity(app, v.location_id, v.contact_id, 'call.voicemail', `Voicemail received (${mmss(v.recording_duration)})`);
   app.events.emit(v.location_id, 'call.voicemail', eventData(v));
   app.events.emit(v.location_id, 'call.recorded', { contactId: v.contact_id ?? undefined, callId: v.id, voicemail: true, direction: v.direction, duration: v.recording_duration ?? 0, channels: 1 });
-  if (cfg.s.notify_voicemail) void notifyTeam(app, v.location_id, `Neue Voicemail${v.voicemail_box ? ` (${v.voicemail_box})` : ''}: ${who}`, `${who} (${v.from_number || 'Number unterdrückt'}) hat eine Voicemail hinterlassen (${mmss(v.recording_duration)}).\n\nAnhören: ${app.baseUrl()}/app/calls`);
+  if (cfg.s.notify_voicemail) void notifyTeam(app, v.location_id, `New voicemail${v.voicemail_box ? ` (${v.voicemail_box})` : ''}: ${who}`, `${who} (${v.from_number || 'withheld number'}) left a voicemail (${mmss(v.recording_duration)}).\n\nListen: ${app.baseUrl()}/app/calls`);
 }
 
 function callOut(c: CallRow) {
@@ -1000,7 +1000,7 @@ export const telephonyModule: Module = {
         finalizeCall(app, getCall(app, row.id), 'failed', { reason: 'api' });
         throw e;
       }
-      logActivity(app, ctx.locationId, contact.id, 'call.started', `Anruf gestartet${ctx.user ? ` von ${ctx.user.name}` : ''}${record ? ' (mit Aufzeichnung)' : ''}`);
+      logActivity(app, ctx.locationId, contact.id, 'call.started', `Call started${ctx.user ? ` by ${ctx.user.name}` : ''}${record ? ' (recorded)' : ''}`);
       return callOut(findCall(ctx.locationId, row.id)!);
     });
 
@@ -1093,7 +1093,7 @@ export const telephonyModule: Module = {
         let contactId: string | null = null;
         if (from) {
           const phone = normalizePhone(from);
-          contactId = db.get('SELECT id FROM contacts WHERE location_id = ? AND phone = ?', loc.id, phone)?.id ?? upsertContact(app, loc.id, { phone }, { source: 'Anruf' }).contact.id;
+          contactId = db.get('SELECT id FROM contacts WHERE location_id = ? AND phone = ?', loc.id, phone)?.id ?? upsertContact(app, loc.id, { phone }, { source: 'Phone' }).contact.id;
         }
         const t = now();
         const row: CallRow = { id: id(), location_id: loc.id, contact_id: contactId, sid, direction: 'in', from_number: from, to_number: String(p.To ?? ''), status: 'ringing', started_at: t, updated_at: t };

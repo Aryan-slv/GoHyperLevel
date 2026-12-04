@@ -286,4 +286,198 @@ describe('Phase 5: Telnyx incoming calls matrix', () => {
     expect(t.app.db.get('SELECT contact_id FROM calls WHERE sid = ?', 'telnyx:sess-p5-own')!.contact_id).toBeNull();
     expect(t.app.db.get('SELECT id FROM contacts WHERE phone = ?', OWN_NUM)).toBeUndefined();
   });
+
+  it('validates outbound call intents and executes parked -> customer -> speak -> bridge -> record flow', async () => {
+    commands.length = 0;
+    await t.api.put('/api/telephony/settings', { record_outbound: true, record_announce: true });
+
+    // Seed DND contact, unconsented contact, and valid consented contact
+    const dndId = 'c_p7_dnd';
+    const noConsentId = 'c_p7_noconsent';
+    const okId = 'c_p7_ok';
+    const nowIso = new Date().toISOString();
+    t.app.db.run(
+      'INSERT INTO contacts (id, location_id, first_name, phone, dnd, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      dndId,
+      loc,
+      'DndUser',
+      '+15550000101',
+      1,
+      nowIso,
+      nowIso,
+    );
+    t.app.db.run(
+      'INSERT INTO contacts (id, location_id, first_name, phone, dnd, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      noConsentId,
+      loc,
+      'NoConsent',
+      '+15550000102',
+      0,
+      nowIso,
+      nowIso,
+    );
+    t.app.db.run(
+      'INSERT INTO contacts (id, location_id, first_name, phone, dnd, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      okId,
+      loc,
+      'ValidUser',
+      '+15550000103',
+      0,
+      nowIso,
+      nowIso,
+    );
+    t.app.services.consent?.revoke?.({ locationId: loc, contactId: noConsentId, channel: 'phone', purposes: ['marketing'], source: { kind: 'manual', label: 'test' }, actor: 'team' });
+    t.app.services.consent?.grant?.({ locationId: loc, contactId: okId, channel: 'phone', purposes: ['marketing'], source: { kind: 'manual', label: 'test' }, actor: 'team' });
+
+    const userId = t.app.db.get<{ id: string }>('SELECT id FROM users LIMIT 1')!.id;
+    t.app.db.run(
+      'INSERT INTO telnyx_credentials (id, location_id, user_id, device_id, credential_id, sip_username, expires_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'cred_p7_1',
+      loc,
+      userId,
+      'web-default',
+      'telnyx_cred_p7_1',
+      'sip_user_p7_1',
+      new Date(Date.now() + 3600_000).toISOString(),
+      nowIso,
+      nowIso,
+    );
+
+    // 1. Refuses own number
+    const ownRes = await t.api.post('/api/phone/telnyx/intent', { to: OWN_NUM, caller_id: OWN_NUM });
+    expect(ownRes.status).toBe(400);
+
+    // 2. Refuses invalid number
+    const invRes = await t.api.post('/api/phone/telnyx/intent', { to: 'not-a-number', caller_id: OWN_NUM });
+    expect(invRes.status).toBe(400);
+
+    // 3. Refuses DND contact
+    const dndRes = await t.api.post('/api/phone/telnyx/intent', { to: '+15550000101', caller_id: OWN_NUM, contact_id: dndId });
+    expect(dndRes.status).toBe(400);
+
+    // 4. Refuses unconsented contact
+    const ncRes = await t.api.post('/api/phone/telnyx/intent', { to: '+15550000102', caller_id: OWN_NUM, contact_id: noConsentId });
+    expect(ncRes.status).toBe(400);
+
+    // 5. Allows valid consented contact
+    const okRes = await t.api.post<{ intent_id: string; to: string; caller_id: string }>('/api/phone/telnyx/intent', {
+      to: '+15550000103',
+      caller_id: OWN_NUM,
+      contact_id: okId,
+    });
+    expect(okRes.status).toBe(200);
+    const intent = okRes.data;
+    expect(intent.intent_id).toBeTruthy();
+    expect(intent.to).toBe('+15550000103');
+
+    // 6. Unknown parked call without intent hangs up immediately
+    await postHook({
+      id: 'p7-unknown-parked',
+      event_type: 'call.initiated',
+      payload: {
+        call_control_id: 'v3:p7_unknown_parked',
+        call_session_id: 'sess-p7-unknown',
+        connection_id: CONN_ID,
+        direction: 'outgoing',
+        state: 'parked',
+        sip_user: 'unknown_sip_user',
+        to: '+15550000103',
+      },
+    });
+    expect(
+      commands.some((c) => c.path.includes(encodeURIComponent('v3:p7_unknown_parked')) && c.path.endsWith('/actions/hangup')),
+    ).toBe(true);
+
+    // 7. Parked call with valid intent dials customer once; retried webhook never dials twice
+    commands.length = 0;
+    await postHook({
+      id: 'p7-parked-1',
+      event_type: 'call.initiated',
+      payload: {
+        call_control_id: 'v3:p7_parked_1',
+        call_session_id: 'sess-p7-1',
+        connection_id: CONN_ID,
+        direction: 'outgoing',
+        state: 'parked',
+        sip_user: 'sip_user_p7_1',
+        from: OWN_NUM,
+        to: '+15550000103',
+        custom_headers: [{ name: 'X-Intent-Id', value: intent.intent_id }],
+      },
+    });
+    await postHook({
+      id: 'p7-parked-1-retry',
+      event_type: 'call.initiated',
+      payload: {
+        call_control_id: 'v3:p7_parked_1',
+        call_session_id: 'sess-p7-1',
+        connection_id: CONN_ID,
+        direction: 'outgoing',
+        state: 'parked',
+        sip_user: 'sip_user_p7_1',
+        from: OWN_NUM,
+        to: '+15550000103',
+        custom_headers: [{ name: 'X-Intent-Id', value: intent.intent_id }],
+      },
+    });
+
+    const dialCmds = commands.filter((c) => c.path === '/calls' && c.method === 'POST');
+    expect(dialCmds).toHaveLength(1);
+    expect(dialCmds[0].body.to).toBe('+15550000103');
+    expect(dialCmds[0].body.from).toBe(OWN_NUM);
+
+    const callRow = t.app.db.get('SELECT * FROM calls WHERE sid = ?', 'telnyx:sess-p7-1')!;
+    expect(callRow).toBeTruthy();
+    expect(callRow.direction).toBe('out');
+    const custLeg = t.app.db.get('SELECT * FROM telnyx_call_legs WHERE call_id = ? AND role = ?', callRow.id, 'customer')!;
+    expect(custLeg).toBeTruthy();
+
+    // 8. Customer answers -> speaks recording notice -> speak.ended -> bridge customer -> parked
+    await postHook({
+      id: 'p7-cust-ans',
+      event_type: 'call.answered',
+      payload: {
+        call_control_id: custLeg.call_control_id,
+        client_state: dialCmds[0].body.client_state,
+      },
+    });
+    const speakCmd = commands.find((c) => c.path.includes(encodeURIComponent(custLeg.call_control_id)) && c.path.endsWith('/actions/speak'))!;
+    expect(speakCmd).toBeTruthy();
+
+    await postHook({
+      id: 'p7-spk-end',
+      event_type: 'call.speak.ended',
+      payload: {
+        call_control_id: custLeg.call_control_id,
+        status: 'completed',
+        client_state: speakCmd.body.client_state,
+      },
+    });
+    const bridgeCmd = commands.find((c) => c.path.includes(encodeURIComponent(custLeg.call_control_id)) && c.path.endsWith('/actions/bridge'))!;
+    expect(bridgeCmd).toBeTruthy();
+    expect(bridgeCmd.body.call_control_id).toBe('v3:p7_parked_1');
+
+    // 9. call.bridged starts dual recording -> call.hangup finalizes once
+    await postHook({
+      id: 'p7-bridged',
+      event_type: 'call.bridged',
+      payload: {
+        call_control_id: custLeg.call_control_id,
+        client_state: bridgeCmd.body.client_state,
+      },
+    });
+    const recCmd = commands.find((c) => c.path.includes(encodeURIComponent(custLeg.call_control_id)) && c.path.endsWith('/actions/record_start'))!;
+    expect(recCmd).toBeTruthy();
+    expect(recCmd.body.channels).toBe('dual');
+
+    await postHook({
+      id: 'p7-hangup',
+      event_type: 'call.hangup',
+      payload: {
+        call_control_id: custLeg.call_control_id,
+        hangup_cause: 'normal_clearing',
+      },
+    });
+    expect(t.app.db.get('SELECT status, answered FROM calls WHERE id = ?', callRow.id)).toMatchObject({ status: 'completed', answered: 1 });
+  });
 });

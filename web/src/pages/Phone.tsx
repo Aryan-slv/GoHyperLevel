@@ -90,6 +90,7 @@ let telnyxClient: any = null;
 let telnyxCall: any = null;
 let telnyxRinging: any = null;
 let telnyxAnswering = false;
+let telnyxIntentId = '';
 let releaseTabLock: (() => void) | null = null;
 let tabChannel: BroadcastChannel | null = null;
 let generation = 0;
@@ -312,22 +313,23 @@ export async function startPhone() {
           });
           return;
         }
-        if (c === telnyxRinging && (c.state === 'hangup' || c.state === 'destroy')) {
+        if ((c === telnyxRinging || (!!telnyxRinging?.id && c.id === telnyxRinging.id)) && (c.state === 'hangup' || c.state === 'destroy' || c.state === 'purge' || c.state === 'done')) {
           telnyxRinging = null;
           setState({ incoming: null });
           return;
         }
-        if (c !== telnyxCall) return;
-        const patch = (p: Partial<ActiveCall>) => telnyxCall === c && state.call && setState({ call: { ...state.call, ...p } });
+        if (c !== telnyxCall && (!telnyxCall?.id || c.id !== telnyxCall.id)) return;
+        const patch = (p: Partial<ActiveCall>) => (telnyxCall === c || (!!telnyxCall?.id && c.id === telnyxCall.id)) && state.call && setState({ call: { ...state.call, ...p } });
         if (c.state === 'ringing') patch({ state: 'ringing' });
         else if (c.state === 'active') {
           if (state.call?.state !== 'open') patch({ state: 'open', startedAt: Date.now(), holding: false });
           else patch({ holding: false });
         } else if (c.state === 'held') {
           patch({ holding: true });
-        } else if (c.state === 'hangup' || c.state === 'destroy') {
+        } else if (c.state === 'hangup' || c.state === 'destroy' || c.state === 'purge' || c.state === 'done') {
           telnyxCall = null;
           telnyxAnswering = false;
+          telnyxIntentId = '';
           setState({ call: null });
         }
       });
@@ -527,25 +529,87 @@ export function ignoreIncoming() {
 
 /** Calls a number from the browser. Returns false when the browser phone isn't ready (caller falls back). */
 export async function phoneDial(number: string, opts: { contactId?: string; name?: string; dialerItem?: string } = {}): Promise<boolean> {
-  if (!device || state.status !== 'ready') return false;
-  if (current) {
-    toast('Es läuft schon ein Anruf.');
+  if (state.status !== 'ready' || (state.provider === 'telnyx' ? !telnyxClient : !device)) return false;
+  if (current || telnyxCall) {
+    toast('Call already in progress.');
+    setState({ open: true });
+    return true;
+  }
+  if (state.tabLocked) {
+    toast('Phone is active in another tab.');
     setState({ open: true });
     return true;
   }
   const to = number.trim();
   if (!to) return true;
   setState({ open: true });
+  if (state.provider === 'telnyx' && telnyxClient) {
+    const callerId = state.callerId || state.number;
+    const intent = await act(() =>
+      api.post<{ intent_id: string; to: string; caller_id: string; contact_id?: string | null }>('/api/phone/telnyx/intent', {
+        to,
+        caller_id: callerId,
+        contact_id: opts.contactId,
+        dialer_item: opts.dialerItem,
+        device_id: getDeviceId(),
+      }),
+    );
+    if (!intent) return true;
+    try {
+      const call = telnyxClient.newCall({
+        destinationNumber: intent.to,
+        callerNumber: intent.caller_id,
+        audio: true,
+        video: false,
+        micId: store.get('input') || undefined,
+        speakerId: store.get('output') || undefined,
+        remoteElement: getTelnyxAudio(),
+        customHeaders: [{ name: 'X-Intent-Id', value: intent.intent_id }],
+      });
+      telnyxCall = call;
+      telnyxIntentId = intent.intent_id;
+      setState({
+        call: {
+          direction: 'out',
+          number: intent.to,
+          name: opts.name ?? '',
+          callId: '',
+          contactId: intent.contact_id ?? opts.contactId,
+          state: 'connecting',
+          muted: false,
+        },
+        open: true,
+      });
+    } catch (e) {
+      await api.del(`/api/phone/telnyx/intent/${encodeURIComponent(intent.intent_id)}`).catch(() => undefined);
+      toastError(`Call: ${message(e)}`);
+    }
+    return true;
+  }
   try {
-    const call = await device.connect({ params: { To: to, ...(opts.contactId ? { contactId: opts.contactId } : {}), ...(opts.dialerItem ? { dialerItem: opts.dialerItem } : {}) } });
+    const call = await device!.connect({ params: { To: to, ...(opts.contactId ? { contactId: opts.contactId } : {}), ...(opts.dialerItem ? { dialerItem: opts.dialerItem } : {}) } });
     track(call, { direction: 'out', number: to, name: opts.name ?? '', callId: '', contactId: opts.contactId, state: 'connecting' });
   } catch (e) {
-    toastError(`Anruf: ${message(e)}`);
+    toastError(`Call: ${message(e)}`);
   }
   return true;
 }
 
-export const hangUp = () => (telnyxCall ? telnyxCall.hangup?.() : current?.disconnect());
+export const hangUp = () => {
+  if (telnyxCall) {
+    const call = telnyxCall;
+    const callId = state.call?.callId ?? '';
+    const intentId = telnyxIntentId;
+    telnyxCall = null;
+    telnyxAnswering = false;
+    telnyxIntentId = '';
+    setState({ call: null });
+    void call.hangup?.()?.catch?.(() => undefined);
+    void api.post('/api/phone/telnyx/hangup', { call_id: callId, intent_id: intentId }).catch(() => undefined);
+    return;
+  }
+  current?.disconnect();
+};
 export const toggleMute = () => {
   if (telnyxCall && state.call) {
     const next = !state.call.muted;
@@ -822,7 +886,21 @@ function PhonePanel() {
             <Icon name="phone" size={16} />{' '}{t('Anrufen')}
           </button>
           {p.incomingAllowed && <Check checked={p.available} onChange={(v) => void setAvailable(v)} label={t('Für eingehende Anrufe erreichbar')} />}
-          {p.number && <div className="muted small">{t('Angezeigte Number:')}{' '}{p.number}</div>}
+          {p.numbers.length > 1 ? (
+            <div className="muted small">
+              <div style={{ marginBottom: 4 }}>Caller ID</div>
+              <Select
+                value={p.callerId || p.number}
+                onChange={(v) => {
+                  store.set('callerId', v);
+                  setState({ callerId: v });
+                }}
+                options={p.numbers.map((n): [string, string] => [n, n])}
+              />
+            </div>
+          ) : (
+            (p.callerId || p.number) && <div className="muted small">Caller ID: {p.callerId || p.number}</div>
+          )}
         </form>
       )}
       {p.held.length > 0 && (

@@ -1,9 +1,9 @@
 import type { App, Module } from '../core/app.js';
 import { parseJson } from '../core/db.js';
-import { HttpError, bad, notFound } from '../core/http.js';
+import { HttpError, bad, notFound, str } from '../core/http.js';
 import { render } from '../core/template.js';
 import { id, normalizePhone, now } from '../core/util.js';
-import { upsertContact } from '../services/contacts.js';
+import { getContact, upsertContact } from '../services/contacts.js';
 import { verifyTelnyx } from '../services/sms-providers.js';
 import {
   decodeClientState,
@@ -18,7 +18,7 @@ import {
   telnyxReject,
   telnyxSpeak,
 } from '../services/telnyx-voice.js';
-import { isOpen } from '../services/twilio.js';
+import { E164, isOpen } from '../services/twilio.js';
 import { finalizeCall, isOwnNumber, syncMessage, telephonyConfig } from './telephony.js';
 
 export const DEFAULT_TELNYX_GREETING =
@@ -330,15 +330,111 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
       return;
     }
 
-    // Outgoing parked browser call or linked leg (Phase 7 consumes intent; record leg now).
+    // Outgoing parked browser call -> consume one-time intent and dial contact.
+    if (dir === 'outgoing' && p.state === 'parked') {
+      const sipUser = String(p.sip_user ?? '').trim();
+      const dest = normalizePhone(String(p.to ?? ''), cfg.defaultCountry);
+      const existingConsumed = db.get<{ id: string }>('SELECT id FROM telnyx_call_intents WHERE consumed_by = ?', ccid);
+      if (existingConsumed) return; // Retried call.initiated for an already-consumed intent
+
+      const intent = sipUser && dest
+        ? db.get<{ id: string; user_id: string; caller_id: string; contact_id: string | null; dialer_item_id: string | null }>(
+            `SELECT id, user_id, caller_id, contact_id, dialer_item_id
+             FROM telnyx_call_intents
+             WHERE location_id = ? AND sip_username = ? AND destination = ? AND consumed_at IS NULL AND expires_at > ?
+             ORDER BY created_at DESC LIMIT 1`,
+            locationId,
+            sipUser,
+            dest,
+            at,
+          )
+        : undefined;
+      const consumed = intent
+        ? db.run('UPDATE telnyx_call_intents SET consumed_at = ?, consumed_by = ? WHERE id = ? AND consumed_at IS NULL', at, ccid, intent.id).changes
+        : 0;
+
+      if (!intent || consumed !== 1) {
+        if (cfg.telnyx.apiKey) await telnyxHangup(cfg.telnyx.apiKey, ccid, { fetch: telnyxFetch(), commandId: `${ccid}:no-intent` }).catch(() => undefined);
+        return;
+      }
+
+      const contact = intent.contact_id ? getContact(app, locationId, intent.contact_id) : upsertContact(app, locationId, { phone: dest }, { source: 'Phone' }).contact;
+      const callId = id();
+      const sid = `telnyx:${sessionId || ccid}`;
+      db.insert('calls', {
+        id: callId,
+        location_id: locationId,
+        contact_id: contact?.id ?? null,
+        sid,
+        direction: 'out',
+        from_number: intent.caller_id,
+        to_number: dest,
+        status: 'initiated',
+        user_id: intent.user_id,
+        dialer_item_id: intent.dialer_item_id ?? null,
+        consent_announced: cfg.s.record_outbound && cfg.s.record_announce ? 1 : 0,
+        answered: 0,
+        duration: 0,
+        started_at: at,
+        updated_at: at,
+      });
+      db.insert('telnyx_call_legs', {
+        id: id(),
+        call_id: callId,
+        location_id: locationId,
+        call_control_id: ccid,
+        call_session_id: sessionId,
+        role: 'agent',
+        state: 'parked',
+        target: sipUser,
+        cancelled_by_us: 0,
+        created_at: at,
+        updated_at: at,
+      });
+      const callRow = db.get<Record<string, any>>('SELECT * FROM calls WHERE id = ?', callId);
+      if (callRow) syncMessage(app, callRow);
+
+      if (cfg.telnyx.apiKey && cfg.telnyx.appId) {
+        const dialRes = await telnyxDial(
+          cfg.telnyx.apiKey,
+          {
+            connection_id: cfg.telnyx.appId,
+            to: dest,
+            from: intent.caller_id,
+            timeout_secs: Math.max(5, Math.min(60, cfg.s.ring_timeout || 30)),
+            client_state: encodeClientState({ kind: 'out_customer', callId, parkedCcid: ccid }),
+          },
+          { fetch: telnyxFetch(), commandId: `${ccid}:dial-out` },
+        ).catch(() => null);
+        const custCcid = String(dialRes?.data?.call_control_id ?? '');
+        if (custCcid) {
+          db.insert('telnyx_call_legs', {
+            id: id(),
+            call_id: callId,
+            location_id: locationId,
+            call_control_id: custCcid,
+            call_session_id: String(dialRes?.data?.call_session_id ?? ''),
+            role: 'customer',
+            state: 'ringing',
+            target: dest,
+            cancelled_by_us: 0,
+            created_at: at,
+            updated_at: at,
+          });
+        }
+      }
+      return;
+    }
+
+    // Linked child leg (if not already inserted)
     db.insert('telnyx_call_legs', {
       id: id(),
       call_id: tag?.callId ? String(tag.callId) : null,
       location_id: locationId,
       call_control_id: ccid,
       call_session_id: sessionId,
-      role: String(tag?.role ?? (p.state === 'parked' ? 'agent' : 'customer')),
-      state: p.state === 'parked' ? 'parked' : 'initiated',
+      role: String(tag?.role ?? 'customer'),
+      state: 'initiated',
       target: String(p.to ?? ''),
       cancelled_by_us: 0,
       created_at: at,
@@ -375,6 +471,26 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
         ).catch(() => undefined);
       } else {
         await claimInboundWinner(app, locationId, String(tag.callId), leg, tag.userId ? String(tag.userId) : null, telnyxFetch());
+      }
+      return;
+    }
+
+    if (tag?.kind === 'out_customer' && tag.callId && tag.parkedCcid) {
+      db.run('UPDATE calls SET answered = 1, answered_at = ?, status = ?, updated_at = ? WHERE id = ? AND ended_at IS NULL', at, 'in-progress', at, String(tag.callId));
+      if (cfg.s.record_outbound && cfg.s.record_announce) {
+        const notice = cfg.s.record_announce_text.trim() || DEFAULT_TELNYX_NOTICE;
+        await telnyxSpeak(
+          cfg.telnyx.apiKey,
+          ccid,
+          notice,
+          { clientState: encodeClientState({ kind: 'out_notice', callId: tag.callId, parkedCcid: tag.parkedCcid }) },
+          { fetch: telnyxFetch(), commandId: `${ccid}:out-notice` },
+        ).catch(() => undefined);
+      } else {
+        await telnyxBridge(cfg.telnyx.apiKey, ccid, String(tag.parkedCcid), encodeClientState({ kind: 'out_bridged', callId: tag.callId }), {
+          fetch: telnyxFetch(),
+          commandId: `${ccid}:out-bridge`,
+        }).catch(() => undefined);
       }
       return;
     }
@@ -440,6 +556,14 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
     if (leg?.state === 'ended') return;
     if (tag?.kind === 'test_call_speak' && cfg.telnyx.apiKey) {
       await telnyxHangup(cfg.telnyx.apiKey, ccid, { fetch: telnyxFetch(), commandId: `${ccid}:test-hangup` }).catch(() => undefined);
+    } else if (tag?.kind === 'out_notice' && tag.parkedCcid && cfg.telnyx.apiKey) {
+      if (String(p.status ?? '') !== 'completed') {
+        db.run('UPDATE calls SET reason = ?, consent_announced = 0, updated_at = ? WHERE id = ?', 'notice_failed', at, String(tag.callId));
+      }
+      await telnyxBridge(cfg.telnyx.apiKey, ccid, String(tag.parkedCcid), encodeClientState({ kind: 'out_bridged', callId: tag.callId }), {
+        fetch: telnyxFetch(),
+        commandId: `${ccid}:out-bridge`,
+      }).catch(() => undefined);
     } else if (tag?.kind === 'in_notice' && tag.winnerCcid && cfg.telnyx.apiKey) {
       if (String(p.status ?? '') === 'completed') {
         await telnyxBridge(cfg.telnyx.apiKey, ccid, String(tag.winnerCcid), encodeClientState({ kind: 'in_bridged', callId: tag.callId }), {
@@ -470,6 +594,8 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
         }
         if (call.direction === 'in' && cfg.s.record_inbound && cfg.telnyx.apiKey && leg.role === 'customer') {
           await telnyxRecordStart(cfg.telnyx.apiKey, ccid, { format: 'wav', channels: 'dual' }, { fetch: telnyxFetch(), commandId: `${call.id}:rec` }).catch(() => undefined);
+        } else if (call.direction === 'out' && cfg.s.record_outbound && call.reason !== 'notice_failed' && cfg.telnyx.apiKey && leg.role === 'customer') {
+          await telnyxRecordStart(cfg.telnyx.apiKey, ccid, { format: 'wav', channels: 'dual' }, { fetch: telnyxFetch(), commandId: `${call.id}:rec-out` }).catch(() => undefined);
         }
       }
     }
@@ -500,8 +626,8 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
     const call = db.get<Record<string, any>>('SELECT * FROM calls WHERE id = ?', leg.call_id);
     if (!call || call.ended_at) return;
 
-    // An unanswered agent/forward leg ended: only fall back to voicemail if NO other ringing agent legs remain.
-    if (!call.answered && (leg.role === 'agent' || leg.role === 'forward')) {
+    // An unanswered agent/forward leg ended: only fall back to voicemail on INBOUND calls.
+    if (call.direction === 'in' && !call.answered && (leg.role === 'agent' || leg.role === 'forward')) {
       const remaining = db.get<{ c: number }>(
         `SELECT COUNT(*) AS c FROM telnyx_call_legs WHERE call_id = ? AND role IN ('agent', 'forward') AND state IN ('initiated', 'ringing', 'answered')`,
         call.id,
@@ -567,11 +693,126 @@ export const telnyxVoiceModule: Module = {
       );
       `,
     ],
+    [
+      '002-telnyx-intents',
+      `
+      CREATE TABLE telnyx_call_intents (
+        id TEXT PRIMARY KEY,
+        location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        sip_username TEXT NOT NULL,
+        destination TEXT NOT NULL,
+        caller_id TEXT NOT NULL,
+        contact_id TEXT REFERENCES contacts(id) ON DELETE SET NULL,
+        dialer_item_id TEXT,
+        expires_at TEXT NOT NULL,
+        consumed_at TEXT,
+        consumed_by TEXT,
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX telnyx_intents_lookup ON telnyx_call_intents(location_id, sip_username, destination, consumed_at);
+      `,
+    ],
   ],
   register(app) {
     const { db, router } = app;
     let tail = Promise.resolve();
     (app.services as any).telnyxDrain = () => tail;
+
+    router.post('/api/phone/telnyx/intent', 'location', (ctx) => {
+      if (!ctx.user) throw new HttpError(403, 'Sign in to place calls');
+      const cfg = telephonyConfig(app, ctx.locationId);
+      if (cfg.carrier !== 'telnyx' || !cfg.ready) throw bad('Telnyx telephony is not ready');
+
+      const b = ctx.body ?? {};
+      const to = normalizePhone(str(b.to, 'Phone number', { required: true, max: 40 }), cfg.defaultCountry);
+      if (!E164.test(to)) throw bad('Invalid destination phone number');
+      if (isOwnNumber(app, ctx.locationId, to)) throw bad('Cannot call your own number');
+
+      const contactId = b.contact_id ? str(b.contact_id, 'Contact ID', { max: 60 }) : '';
+      const contact = contactId
+        ? getContact(app, ctx.locationId, contactId)
+        : db.get<Record<string, any>>('SELECT * FROM contacts WHERE location_id = ? AND phone = ? LIMIT 1', ctx.locationId, to);
+      if (contact?.dnd) throw bad('Contact has Do Not Disturb enabled');
+      if (contact) {
+        const consentStatus = app.services.consent?.status?.(ctx.locationId, contact.id) as { phone?: { status?: string } } | undefined;
+        if (consentStatus?.phone?.status === 'revoked') throw bad('Contact has not consented to phone calls');
+      }
+
+      const reqCaller = b.caller_id ? normalizePhone(String(b.caller_id), cfg.defaultCountry) : '';
+      const callerId = reqCaller && cfg.numbers.includes(reqCaller) ? reqCaller : cfg.numbers[0];
+      if (!callerId) throw bad('No Telnyx caller ID configured');
+
+      const deviceId = str(b.device_id || 'web-default', 'Device ID', { max: 80 }).replace(/[^\w-]/g, '_') || 'web-default';
+      const cred = db.get<{ sip_username: string }>(
+        'SELECT sip_username FROM telnyx_credentials WHERE location_id = ? AND user_id = ? AND device_id = ? AND expires_at > ?',
+        ctx.locationId,
+        ctx.user.id,
+        deviceId,
+        now(),
+      );
+      if (!cred?.sip_username) throw bad('Browser phone credential not registered — refresh the phone');
+
+      const at = now();
+      // One open intent per credential: cancel any older unconsumed intent.
+      db.run('UPDATE telnyx_call_intents SET consumed_at = ?, consumed_by = ? WHERE location_id = ? AND sip_username = ? AND consumed_at IS NULL', at, 'superseded', ctx.locationId, cred.sip_username);
+
+      const intentId = id();
+      db.insert('telnyx_call_intents', {
+        id: intentId,
+        location_id: ctx.locationId,
+        user_id: ctx.user.id,
+        sip_username: cred.sip_username,
+        destination: to,
+        caller_id: callerId,
+        contact_id: contact?.id ?? null,
+        dialer_item_id: b.dialer_item ? str(b.dialer_item, 'Dialer item', { max: 60 }) : null,
+        expires_at: new Date(Date.now() + 45_000).toISOString(),
+        created_at: at,
+      });
+      return { intent_id: intentId, to, caller_id: callerId, contact_id: contact?.id ?? null };
+    });
+
+    router.delete('/api/phone/telnyx/intent/:id', 'location', (ctx) => {
+      if (!ctx.user) throw new HttpError(403, 'Unauthorized');
+      db.run('UPDATE telnyx_call_intents SET consumed_at = ?, consumed_by = ? WHERE id = ? AND location_id = ? AND user_id = ? AND consumed_at IS NULL', now(), 'canceled', ctx.params.id, ctx.locationId, ctx.user.id);
+      return { ok: true };
+    });
+
+    router.post('/api/phone/telnyx/hangup', 'location', async (ctx) => {
+      if (!ctx.user) throw new HttpError(403, 'Unauthorized');
+      const cfg = telephonyConfig(app, ctx.locationId);
+      const b = ctx.body ?? {};
+      const callId = b.call_id ? str(b.call_id, 'Call ID', { max: 80 }) : '';
+      const intentId = b.intent_id ? str(b.intent_id, 'Intent ID', { max: 80 }) : '';
+      if (intentId) {
+        db.run('UPDATE telnyx_call_intents SET consumed_at = ?, consumed_by = ? WHERE id = ? AND location_id = ? AND user_id = ? AND consumed_at IS NULL', now(), 'canceled', intentId, ctx.locationId, ctx.user.id);
+      }
+
+      let call = callId
+        ? db.get<Record<string, any>>('SELECT * FROM calls WHERE id = ? AND location_id = ?', callId, ctx.locationId)
+        : undefined;
+      if (!call && intentId) {
+        const intent = db.get<{ consumed_by: string | null }>('SELECT consumed_by FROM telnyx_call_intents WHERE id = ? AND location_id = ?', intentId, ctx.locationId);
+        if (intent?.consumed_by) {
+          const leg = db.get<{ call_id: string | null }>('SELECT call_id FROM telnyx_call_legs WHERE call_control_id = ? AND location_id = ?', intent.consumed_by, ctx.locationId);
+          if (leg?.call_id) call = db.get<Record<string, any>>('SELECT * FROM calls WHERE id = ? AND location_id = ?', leg.call_id, ctx.locationId);
+        }
+      }
+      if (!call) {
+        call = db.get<Record<string, any>>(
+          "SELECT * FROM calls WHERE location_id = ? AND user_id = ? AND sid LIKE 'telnyx:%' AND ended_at IS NULL ORDER BY started_at DESC LIMIT 1",
+          ctx.locationId,
+          ctx.user.id,
+        );
+      }
+      if (call && !call.ended_at) {
+        const fetchImpl = ((app.services as any).telnyxFetch as typeof fetch | undefined) ?? fetch;
+        await cancelOtherLegs(app, call.id, '', cfg.telnyx.apiKey, fetchImpl);
+        finalizeCall(app, call, call.answered ? 'completed' : 'canceled', { duration: durationSecs(call, {}) });
+      }
+      return { ok: true };
+    });
 
     router.post('/hooks/telnyx/call-control/:loc', 'public', (ctx) => {
       const loc = app.location(ctx.params.loc);

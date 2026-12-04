@@ -1617,7 +1617,6 @@ export default {
   'Number eingeben': 'Enter number',
   'Telefonnummer': 'Phone number',
   'Für eingehende Anrufe erreichbar': 'Available for incoming calls',
-  'Angezeigte Number:': 'Displayed number:',
   'An eine Kollegin, einen Kollegen oder eine Number übergeben': 'Transfer to a colleague or a number',
   'Übergeben': 'Transfer',
   'Gehaltenen Anruf beenden': 'End held call',

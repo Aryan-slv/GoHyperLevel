@@ -221,13 +221,14 @@ export const smsProvidersModule: Module = {
 
     app.services.messageRows = [
       ...(app.services.messageRows ?? []),
-      (locId: string, rows: any[]) => {
+      (ctx: any, _conversationId: string, rows: any[]) => {
+        if (!Array.isArray(rows) || !rows.length) return rows;
         const ids = rows.map((r: any) => r.id).filter(Boolean);
-        if (!ids.length) return;
+        if (!ids.length) return rows;
         const ph = ids.map(() => '?').join(',');
         const media = db.all<{ id: string; message_id: string; content_type: string; bytes: number }>(
           `SELECT id, message_id, content_type, bytes FROM sms_media WHERE location_id = ? AND message_id IN (${ph})`,
-          locId,
+          ctx.locationId,
           ...ids,
         );
         const byMsg = new Map<string, { url: string; contentType: string; bytes: number }[]>();
@@ -240,6 +241,7 @@ export const smsProvidersModule: Module = {
           const list = byMsg.get(r.id);
           if (list?.length) r.attachments = [...(r.attachments ?? []), ...list];
         }
+        return rows;
       },
     ];
 
