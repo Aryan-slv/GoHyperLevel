@@ -83,7 +83,17 @@ const basic = (u: string, p: string) => `Basic ${Buffer.from(`${u}:${p}`).toStri
 
 // --- sending --------------------------------------------------------------------------------
 
-export async function sendSms(p: SmsProvider, c: SmsCreds, to: string, text: string, fetcher: FetchLike, statusUrl?: string): Promise<{ providerId: string }> {
+export const TELNYX_MMS_MAX_FILES = 10;
+export const TELNYX_MMS_SAFE_BYTES = 600 * 1024;
+export const TELNYX_MMS_HARD_BYTES = 5 * 1024 * 1024;
+
+export interface SmsSendOpts {
+  from?: string;
+  mediaUrls?: string[];
+  mediaSizes?: number[];
+}
+
+export async function sendSms(p: SmsProvider, c: SmsCreds, to: string, text: string, fetcher: FetchLike, statusUrl?: string, opts: SmsSendOpts = {}): Promise<{ providerId: string }> {
   const json = { 'content-type': 'application/json', accept: 'application/json' };
   if (digits(to).length < 6) throw new Error('Telefonnummer ungültig');
   switch (p) {
@@ -131,10 +141,27 @@ export async function sendSms(p: SmsProvider, c: SmsCreds, to: string, text: str
       return { providerId: String((Array.isArray(j.message_uuid) ? j.message_uuid[0] : j.message_uuid) ?? '') };
     }
     case 'telnyx': {
+      const from = opts.from || c.config.from;
+      const mediaUrls = (opts.mediaUrls ?? []).filter(Boolean);
+      if (mediaUrls.length > TELNYX_MMS_MAX_FILES) {
+        throw new Error(`Telnyx MMS: maximum ${TELNYX_MMS_MAX_FILES} media files allowed`);
+      }
+      for (const sz of opts.mediaSizes ?? []) {
+        if (sz > TELNYX_MMS_HARD_BYTES) throw new Error('Telnyx MMS: file exceeds 5 MB Telnyx limit');
+        if (sz > TELNYX_MMS_SAFE_BYTES) {
+          throw new Error('Telnyx MMS: file exceeds 600 KB safe US carrier limit (shrink image or enable mms_transcoding)');
+        }
+      }
       const r = await fetcher('https://api.telnyx.com/v2/messages', {
         method: 'POST',
         headers: { ...json, authorization: `Bearer ${c.secrets.api_key}` },
-        body: JSON.stringify({ from: c.config.from, to: `+${digits(to)}`, text, ...(c.config.messaging_profile_id ? { messaging_profile_id: c.config.messaging_profile_id } : {}) }),
+        body: JSON.stringify({
+          from,
+          to: `+${digits(to)}`,
+          text,
+          ...(c.config.messaging_profile_id ? { messaging_profile_id: c.config.messaging_profile_id } : {}),
+          ...(mediaUrls.length ? { media_urls: mediaUrls } : {}),
+        }),
         signal: T(),
       });
       const j = await readJson(r, 'Telnyx', (x) => x?.errors?.[0]?.detail || x?.errors?.[0]?.title);
@@ -240,11 +267,19 @@ export function verifyTelnyx(timestamp: string, body: string, signature: string,
 
 // --- webhook parsing ------------------------------------------------------------------------
 
+export interface InboundMedia {
+  url: string;
+  contentType?: string;
+  size?: number;
+}
+
 export interface InboundSms {
   from: string;
   to: string;
   text: string;
   id: string;
+  media?: InboundMedia[];
+  autoresponseType?: string;
 }
 export interface SmsWebhook {
   events: DeliveryEvent[];
@@ -307,14 +342,40 @@ export function parseTelnyx(b: any): SmsWebhook {
   if (!id) return none();
   if (ev === 'message.received') {
     const from = phone(p.from?.phone_number);
-    const text = String(p.text ?? '') || (p.media ?? []).map((m: any) => String(m?.url ?? '')).join('\n');
-    return from ? { events: [], inbound: [{ from, to: String(p.to?.[0]?.phone_number ?? ''), text: text.slice(0, 5000), id }] } : none();
+    const media: InboundMedia[] = Array.isArray(p.media)
+      ? p.media
+          .map((m: any) => ({
+            url: String(m?.url ?? '').trim(),
+            contentType: String(m?.content_type ?? '').trim() || undefined,
+            size: Number(m?.size) || undefined,
+          }))
+          .filter((m: InboundMedia) => !!m.url)
+      : [];
+    const text = String(p.text ?? '');
+    const autoresponseType = String(p.autoresponse_type ?? '').trim().toUpperCase() || undefined;
+    return from ? { events: [], inbound: [{ from, to: String(p.to?.[0]?.phone_number ?? ''), text: text.slice(0, 5000), id, ...(media.length ? { media } : {}), ...(autoresponseType ? { autoresponseType } : {}) }] } : none();
   }
   if (ev === 'message.sent' || ev === 'message.finalized') {
     const s = String(p.to?.[0]?.status ?? '');
-    const status: DeliveryEvent['status'] | undefined = s === 'delivered' ? 'delivered' : s === 'sending_failed' || s === 'delivery_failed' ? 'failed' : s === 'sent' ? 'sent' : undefined;
+    const status: DeliveryEvent['status'] | undefined =
+      s === 'delivered'
+        ? 'delivered'
+        : s === 'delivery_unconfirmed'
+          ? 'delivery_unconfirmed'
+          : s === 'sending_failed' || s === 'delivery_failed'
+            ? 'failed'
+            : s === 'sent'
+              ? 'sent'
+              : undefined;
+    if (!status) return none();
     const e = p.errors?.[0];
-    return status ? { events: [{ providerId: id, status, reason: status === 'failed' ? [e?.code, e?.title].filter(Boolean).join(' ') || undefined : undefined, eventId: `${id}:${s}` }], inbound: [] } : none();
+    const code = String(e?.code ?? '');
+    const reason = status === 'failed' || status === 'delivery_unconfirmed' ? [code, e?.title, e?.detail].filter(Boolean).join(' ') || undefined : undefined;
+    const events: DeliveryEvent[] = [{ providerId: id, status, reason, eventId: `${id}:${s}` }];
+    if (code === '40300') {
+      events.push({ providerId: id, status: 'unsubscribed', reason: reason || '40300 Recipient opted out', eventId: `${id}:40300` });
+    }
+    return { events, inbound: [] };
   }
   return none();
 }

@@ -214,7 +214,7 @@ export const browserPhoneModule: Module = {
     router.get('/api/phone/status', 'location', (ctx) => {
       const c = config(ctx.locationId);
       const p = ctx.user ? presenceOf(ctx.locationId, ctx.user.id) : undefined;
-      return { enabled: c.s.enabled, ready: c.ready, missing: c.missing, incoming: c.s.incoming, available: p ? !!p.available : true, number: c.tel.numbers[0] ?? '' };
+      return { enabled: c.s.enabled, ready: c.ready && c.tel.carrier === 'twilio', carrier: c.tel.carrier, missing: c.missing, incoming: c.s.incoming, available: p ? !!p.available : true, number: c.tel.numbers[0] ?? '' };
     });
     router.get('/api/phone/token', 'location', (ctx) => {
       const user = requireUser(ctx);

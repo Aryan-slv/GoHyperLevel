@@ -351,7 +351,7 @@ export function finishOutbound(app: App, msg: OutRecord, r: { ok: true; provider
 
 // --- delivery statuses (email/SMS providers) ---------------------------------------------------
 
-export type DeliveryStatus = 'sent' | 'delivered' | 'deferred' | 'failed' | 'bounced' | 'complained' | 'unsubscribed';
+export type DeliveryStatus = 'sent' | 'delivered' | 'delivery_unconfirmed' | 'deferred' | 'failed' | 'bounced' | 'complained' | 'unsubscribed';
 export interface DeliveryEvent {
   providerId: string;
   status: DeliveryStatus;
@@ -380,6 +380,15 @@ export function applyDelivery(app: App, locationId: string, channel: 'email' | '
     case 'delivered': {
       if ((RANK[m.status] ?? 9) >= RANK[e.status]) return 0;
       return app.db.run('UPDATE messages SET status = ? WHERE id = ?', e.status, m.id).changes;
+    }
+    case 'delivery_unconfirmed': {
+      if (m.status === 'delivered' || m.status === 'delivery_unconfirmed') return 0;
+      return app.db.run(
+        'UPDATE messages SET status = ?, error = ? WHERE id = ?',
+        'delivery_unconfirmed',
+        reason || 'Delivery unconfirmed by carrier',
+        m.id,
+      ).changes;
     }
     case 'deferred':
       if (m.status === 'queued' || m.status === 'sent') app.db.run('UPDATE messages SET error = ? WHERE id = ?', reason ? `Verzögert: ${reason}` : 'Zustellung verzögert – der Anbieter versucht es weiter', m.id);

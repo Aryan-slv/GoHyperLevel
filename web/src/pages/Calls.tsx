@@ -23,16 +23,16 @@ const { CallScripts } = lazyPages(() => import('./CallScripts'), 'CallScripts');
 
 type Tone = 'gray' | 'green' | 'red' | 'blue' | 'yellow';
 export const CALL_STATUS: Record<string, [string, Tone]> = {
-  initiated: ['wird aufgebaut', 'blue'],
-  ringing: ['klingelt', 'blue'],
-  'in-progress': ['läuft', 'blue'],
-  completed: ['angenommen', 'green'],
-  missed: ['verpasst', 'red'],
+  initiated: ['connecting', 'blue'],
+  ringing: ['ringing', 'blue'],
+  'in-progress': ['in progress', 'blue'],
+  completed: ['answered', 'green'],
+  missed: ['missed', 'red'],
   voicemail: ['Voicemail', 'yellow'],
-  busy: ['besetzt', 'gray'],
-  'no-answer': ['nicht erreicht', 'gray'],
-  failed: ['fehlgeschlagen', 'red'],
-  canceled: ['abgebrochen', 'gray'],
+  busy: ['busy', 'gray'],
+  'no-answer': ['not reached', 'gray'],
+  failed: ['failed', 'red'],
+  canceled: ['canceled', 'gray'],
 };
 
 export const mmss = (sec: number) => {
@@ -188,10 +188,10 @@ function CallLog() {
       )}
       {st && (
         <SortableGrid id="calls-stats" className="stats" data-tour="calls-stats">
-          <Stat label={`Anrufe (${st.days} Tage)`} value={st.total} sub={`${st.inbound} eingehend · ${st.outbound} ausgehend`} />
-          <Stat label="Verpasst" value={st.missed + st.voicemail} sub={`davon ${st.voicemail} mit Voicemail`} />
-          <Stat label="Angenommen" value={st.answered} sub={st.total ? `${Math.round((st.answered / st.total) * 100)} % aller Anrufe` : '–'} />
-          <Stat label="Gesprächszeit" value={`${Math.floor(st.talk_seconds / 3600)}:${String(Math.floor((st.talk_seconds % 3600) / 60)).padStart(2, '0')} h`} />
+          <Stat label={`Calls (${st.days} days)`} value={st.total} sub={`${st.inbound} incoming · ${st.outbound} outgoing`} />
+          <Stat label="Missed" value={st.missed + st.voicemail} sub={`of which ${st.voicemail} with voicemail`} />
+          <Stat label="Accepted" value={st.answered} sub={st.total ? `${Math.round((st.answered / st.total) * 100)}% of all calls` : '–'} />
+          <Stat label="Talk time" value={`${Math.floor(st.talk_seconds / 3600)}:${String(Math.floor((st.talk_seconds % 3600) / 60)).padStart(2, '0')} h`} />
         </SortableGrid>
       )}
       <div className="row" style={{ alignItems: 'center', marginBottom: 10 }}>
@@ -222,12 +222,12 @@ function CallLog() {
                 const number = c.direction === 'in' ? c.from_number : c.to_number;
                 return (
                   <tr key={c.id} className={c.missed ? 'missed' : ''}>
-                    <td title={c.direction === 'in' ? 'eingehend' : 'ausgehend'}>
+                    <td title={c.direction === 'in' ? 'incoming' : 'outgoing'}>
                       <Icon name={callIcon(c)} />
                     </td>
                     <td>
-                      {c.contact_id ? <Link to={`contacts/${c.contact_id}`}>{c.contact_name || name(c)}</Link> : <span className="muted">Unbekannt</span>}
-                      <div className="muted small">{number || 'Number unterdrückt'}</div>
+                      {c.contact_id ? <Link to={`contacts/${c.contact_id}`}>{c.contact_name || name(c)}</Link> : <span className="muted">Unknown</span>}
+                      <div className="muted small">{number || 'Number withheld'}</div>
                       <CallMeta c={c} />
                     </td>
                     <td>
