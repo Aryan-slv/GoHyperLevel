@@ -244,6 +244,13 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
         return;
       }
 
+      // Route: IVR or ring group / queue
+      const customHandler = (app.services as any).telnyxRouteHandlers?.[routeKind];
+      if (customHandler) {
+        const handled = await customHandler({ locationId, call: callRow, ccid, routeId, cfg, open, fetchImpl: telnyxFetch() });
+        if (handled) return;
+      }
+
       if (routeKind === 'default' && !open) {
         await startTelnyxVoicemail(app, locationId, callRow, ccid, 'closed', telnyxFetch());
         return;
@@ -455,6 +462,10 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
   }
 
   if (type === 'call.answered') {
+    if (tag?.kind && String(tag.kind).startsWith('ivr_')) {
+      await (app.services as any).telnyxIvrEvent?.(type, locationId, ccid, p, tag, telnyxFetch());
+      return;
+    }
     if (leg?.state === 'ended') return;
     if (leg) db.run('UPDATE telnyx_call_legs SET state = ?, updated_at = ? WHERE id = ?', 'answered', at, leg.id);
 
@@ -563,6 +574,10 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
   }
 
   if (type === 'call.gather.ended') {
+    if (tag?.kind && String(tag.kind).startsWith('ivr_')) {
+      await (app.services as any).telnyxIvrEvent?.(type, locationId, ccid, p, tag, telnyxFetch());
+      return;
+    }
     if (tag?.kind === 'warm_transfer_confirm' && tag.transferId && tag.customerCcid && cfg.telnyx.apiKey) {
       if (String(p.digits ?? '') === '1') {
         db.run("UPDATE call_transfers SET status = 'accepted', updated_at = ? WHERE id = ?", at, String(tag.transferId));
@@ -589,6 +604,10 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
   }
 
   if (type === 'call.playback.ended') {
+    if (tag?.kind && String(tag.kind).startsWith('ivr_')) {
+      await (app.services as any).telnyxIvrEvent?.(type, locationId, ccid, p, tag, telnyxFetch());
+      return;
+    }
     if (tag?.kind === 'hangup_after_play' && cfg.telnyx.apiKey) {
       await telnyxHangup(cfg.telnyx.apiKey, ccid, { fetch: telnyxFetch(), commandId: `${ccid}:play-hangup` }).catch(() => undefined);
     }
@@ -596,6 +615,10 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
   }
 
   if (type === 'call.speak.ended') {
+    if (tag?.kind && String(tag.kind).startsWith('ivr_')) {
+      await (app.services as any).telnyxIvrEvent?.(type, locationId, ccid, p, tag, telnyxFetch());
+      return;
+    }
     if (leg?.state === 'ended') return;
     if (tag?.kind === 'test_call_speak' && cfg.telnyx.apiKey) {
       await telnyxHangup(cfg.telnyx.apiKey, ccid, { fetch: telnyxFetch(), commandId: `${ccid}:test-hangup` }).catch(() => undefined);
@@ -979,6 +1002,8 @@ export const telnyxVoiceModule: Module = {
         syncMessage: (c) => syncMessage(app, c),
       });
 
+    (app.services as any).telnyxStartVoicemail = (locId: string, call: Record<string, any>, ccid: string, reason: string, fetchImpl: typeof fetch) =>
+      startTelnyxVoicemail(app, locId, call, ccid, reason, fetchImpl);
     (app.services as any).telnyxEnqueueRecording = enqueueRecording;
     (app.services as any).telnyxRecordingDrain = () => recQueue;
     (app.services as any).telnyxRecordingSweep = sweepNow;

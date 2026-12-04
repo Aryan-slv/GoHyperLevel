@@ -22,6 +22,7 @@ import {
 } from '../services/call-groups.js';
 import { isAway, peopleOf } from '../services/team-people.js';
 import { dialTwiml, hangup, isOpen, say, twiml } from '../services/twilio.js';
+import { encodeClientState, telnyxDial } from '../services/telnyx-voice.js';
 import { recordNotice, twilioRequest, type CallRouteInput, type Config } from './telephony.js';
 import { audioOf, audioUrl, defaultHoldUrl } from './telephony-audio.js';
 
@@ -227,6 +228,41 @@ export const telephonyQueuesModule: Module = {
 
     const kinds = (app.services.callRouteKinds ??= {} as Record<string, unknown>) as Record<string, (i: CallRouteInput & { number: { route_id: string } }) => string | undefined>;
     kinds.group = (i) => enter({ loc: i.loc, cfg: i.cfg, call: i.call, groupId: i.number.route_id });
+
+    const telnyxHandlers = ((app.services as any).telnyxRouteHandlers ??= {});
+    telnyxHandlers.group = async ({ locationId, call, ccid, routeId, cfg, fetchImpl }: any) => {
+      const g = groupRow(locationId, routeId);
+      const loc = app.location(locationId);
+      if (!g || !loc || !cfg?.telnyx?.apiKey) return false;
+      const avail = availability(locationId, call);
+      const a = nextAttempt(g.data, [], avail);
+      if (!a.members.length) {
+        await (app.services as any).telnyxStartVoicemail?.(locationId, call, ccid, 'voicemail', fetchImpl);
+        return true;
+      }
+      const from = cfg.numbers?.[0] || String(call.to_number ?? '');
+      const targetsFn = (app.services as any).telnyxBrowserTargets as ((locId: string, uid?: string) => { sipUri: string; userId: string }[]) | undefined;
+      let dialed = 0;
+      for (const m of a.members) {
+        if (m.type === 'number' && m.id) {
+          const res = await telnyxDial(cfg.telnyx.apiKey, { connection_id: cfg.telnyx.appId, to: m.id, from, timeout_secs: g.data.ring_timeout || 25, client_state: encodeClientState({ kind: 'in_agent', callId: call.id, isForward: true }) }, { fetch: fetchImpl }).catch(() => null);
+          if (res?.data?.call_control_id) {
+            db.insert('telnyx_call_legs', { id: id(), call_id: call.id, location_id: locationId, call_control_id: String(res.data.call_control_id), call_session_id: String(res.data.call_session_id ?? ''), role: 'forward', state: 'ringing', target: m.id, cancelled_by_us: 0, created_at: now(), updated_at: now() });
+            dialed++;
+          }
+        } else if (m.type === 'user' && m.id) {
+          for (const bt of targetsFn?.(locationId, m.id) ?? []) {
+            const res = await telnyxDial(cfg.telnyx.apiKey, { connection_id: cfg.telnyx.appId, to: bt.sipUri, from, timeout_secs: g.data.ring_timeout || 25, custom_headers: [{ name: 'X-Call-Id', value: call.id }], client_state: encodeClientState({ kind: 'in_agent', callId: call.id, isForward: false, userId: bt.userId }) }, { fetch: fetchImpl }).catch(() => null);
+            if (res?.data?.call_control_id) {
+              db.insert('telnyx_call_legs', { id: id(), call_id: call.id, location_id: locationId, call_control_id: String(res.data.call_control_id), call_session_id: String(res.data.call_session_id ?? ''), role: 'agent', state: 'ringing', target: bt.sipUri, cancelled_by_us: 0, created_at: now(), updated_at: now() });
+              dialed++;
+            }
+          }
+        }
+      }
+      if (!dialed) await (app.services as any).telnyxStartVoicemail?.(locationId, call, ccid, 'no_targets', fetchImpl);
+      return true;
+    };
 
     // --- webhooks ------------------------------------------------------------------------------------------------------
     const route = (name: string, fn: (loc: LocationRow, p: Record<string, string>, cfg: Config, q: URLSearchParams) => string) => kit().hookRoute(name, fn);
