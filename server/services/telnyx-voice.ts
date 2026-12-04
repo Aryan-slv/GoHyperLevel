@@ -392,14 +392,45 @@ export function telnyxSpeak(
 export function telnyxRecordStart(
   apiKey: string,
   callControlId: string,
-  recOpts: { format?: 'wav' | 'mp3'; channels?: 'dual' | 'single' } = {},
+  recOpts: { format?: 'wav' | 'mp3'; channels?: 'dual' | 'single'; play_beep?: boolean; max_length?: number; trim?: 'trim-silence' } = {},
   opts: TelnyxRequestOpts = {},
 ) {
   return telnyxRequest(
     apiKey,
     'POST',
     `/calls/${encodeURIComponent(callControlId)}/actions/record_start`,
-    { format: recOpts.format ?? 'wav', channels: recOpts.channels ?? 'dual' },
+    {
+      format: recOpts.format ?? 'wav',
+      channels: recOpts.channels ?? 'dual',
+      ...(recOpts.play_beep !== undefined ? { play_beep: recOpts.play_beep } : {}),
+      ...(recOpts.max_length !== undefined ? { max_length: recOpts.max_length } : {}),
+      ...(recOpts.trim ? { trim: recOpts.trim } : {}),
+    },
+    opts,
+  );
+}
+
+export function telnyxGatherUsingSpeak(
+  apiKey: string,
+  callControlId: string,
+  payload: string,
+  gatherOpts: { valid_digits?: string; minimum_digits?: number; maximum_digits?: number; timeout_secs?: number; voice?: string; language?: string; clientState?: string } = {},
+  opts: TelnyxRequestOpts = {},
+) {
+  return telnyxRequest(
+    apiKey,
+    'POST',
+    `/calls/${encodeURIComponent(callControlId)}/actions/gather_using_speak`,
+    {
+      payload,
+      voice: gatherOpts.voice || DEFAULT_TELNYX_VOICE,
+      language: gatherOpts.language || DEFAULT_TELNYX_LANGUAGE,
+      valid_digits: gatherOpts.valid_digits ?? '1',
+      minimum_digits: gatherOpts.minimum_digits ?? 1,
+      maximum_digits: gatherOpts.maximum_digits ?? 1,
+      timeout_secs: gatherOpts.timeout_secs ?? 10,
+      ...(gatherOpts.clientState ? { client_state: gatherOpts.clientState } : {}),
+    },
     opts,
   );
 }

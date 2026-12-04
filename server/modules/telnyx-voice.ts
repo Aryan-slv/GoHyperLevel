@@ -1,5 +1,7 @@
 import type { App, Module } from '../core/app.js';
+import { parseJson } from '../core/db.js';
 import { HttpError, bad, notFound } from '../core/http.js';
+import { render } from '../core/template.js';
 import { id, normalizePhone, now } from '../core/util.js';
 import { upsertContact } from '../services/contacts.js';
 import { verifyTelnyx } from '../services/sms-providers.js';
@@ -7,10 +9,21 @@ import {
   decodeClientState,
   encodeClientState,
   mapTelnyxHangupStatus,
+  telnyxAnswer,
+  telnyxBridge,
+  telnyxDial,
+  telnyxGatherUsingSpeak,
   telnyxHangup,
+  telnyxRecordStart,
+  telnyxReject,
   telnyxSpeak,
 } from '../services/telnyx-voice.js';
-import { finalizeCall, syncMessage, telephonyConfig } from './telephony.js';
+import { isOpen } from '../services/twilio.js';
+import { finalizeCall, isOwnNumber, syncMessage, telephonyConfig } from './telephony.js';
+
+export const DEFAULT_TELNYX_GREETING =
+  'Hello, you have reached {{location.name}}. No one is available right now. Please leave your name and number after the tone and we will call you back.';
+export const DEFAULT_TELNYX_NOTICE = 'This call is being recorded for quality assurance.';
 
 interface LegRow {
   id: string;
@@ -24,6 +37,15 @@ interface LegRow {
   cancelled_by_us: number;
   created_at: string;
   updated_at: string;
+}
+
+const ANON_RE = /^(anonymous|private|restricted|withheld|unknown|unavailable|blocked)$/i;
+
+function cleanInboundFrom(raw: unknown, defaultCountry: string): string {
+  const s = String(raw ?? '').trim();
+  if (!s || ANON_RE.test(s)) return '';
+  const n = normalizePhone(s, defaultCountry);
+  return /^\+\d{6,15}$/.test(n) ? n : '';
 }
 
 function durationSecs(call: Record<string, any>, p: Record<string, any>): number {
@@ -40,6 +62,84 @@ function durationSecs(call: Record<string, any>, p: Record<string, any>): number
   return Math.max(0, Number(call.duration) || 0);
 }
 
+async function cancelOtherLegs(app: App, callId: string, exceptLegId: string, apiKey: string, fetchImpl: typeof fetch) {
+  const at = now();
+  const others = app.db.all<LegRow>('SELECT * FROM telnyx_call_legs WHERE call_id = ? AND id != ? AND state != ?', callId, exceptLegId, 'ended');
+  for (const o of others) {
+    app.db.run('UPDATE telnyx_call_legs SET cancelled_by_us = 1, state = ?, updated_at = ? WHERE id = ?', 'ended', at, o.id);
+    if (apiKey) {
+      await telnyxHangup(apiKey, o.call_control_id, { fetch: fetchImpl, commandId: `${o.call_control_id}:cancel` }).catch(() => undefined);
+    }
+  }
+}
+
+async function startTelnyxVoicemail(
+  app: App,
+  locationId: string,
+  call: Record<string, any>,
+  customerCcid: string,
+  reason: string,
+  fetchImpl: typeof fetch,
+) {
+  const cfg = telephonyConfig(app, locationId);
+  const at = now();
+  if (!cfg.s.voicemail) {
+    if (cfg.telnyx.apiKey) {
+      await telnyxReject(cfg.telnyx.apiKey, customerCcid, 'USER_BUSY', { fetch: fetchImpl, commandId: `${customerCcid}:reject-missed` }).catch(() =>
+        telnyxHangup(cfg.telnyx.apiKey, customerCcid, { fetch: fetchImpl, commandId: `${customerCcid}:hangup-missed` }).catch(() => undefined),
+      );
+    }
+    finalizeCall(app, call, 'missed', { reason });
+    return;
+  }
+  app.db.run('UPDATE calls SET route_kind = ?, reason = ?, updated_at = ? WHERE id = ? AND ended_at IS NULL', 'voicemail', reason, at, call.id);
+  if (cfg.telnyx.apiKey) {
+    await telnyxAnswer(cfg.telnyx.apiKey, customerCcid, encodeClientState({ kind: 'in_vm_answer', callId: call.id }), {
+      fetch: fetchImpl,
+      commandId: `${customerCcid}:vm-answer`,
+    }).catch(() => undefined);
+  }
+}
+
+async function claimInboundWinner(
+  app: App,
+  locationId: string,
+  callId: string,
+  winnerLeg: LegRow,
+  userId: string | null,
+  fetchImpl: typeof fetch,
+) {
+  const at = now();
+  const claimed = app.db.run(
+    'UPDATE calls SET answered = 1, answered_at = ?, status = ?, user_id = COALESCE(user_id, ?), updated_at = ? WHERE id = ? AND answered = 0 AND ended_at IS NULL',
+    at,
+    'in-progress',
+    userId,
+    at,
+    callId,
+  ).changes;
+  const cfg = telephonyConfig(app, locationId);
+  if (!claimed) {
+    app.db.run('UPDATE telnyx_call_legs SET cancelled_by_us = 1, state = ?, updated_at = ? WHERE id = ?', 'ended', at, winnerLeg.id);
+    if (cfg.telnyx.apiKey) {
+      await telnyxHangup(cfg.telnyx.apiKey, winnerLeg.call_control_id, { fetch: fetchImpl, commandId: `${winnerLeg.call_control_id}:loser` }).catch(() => undefined);
+    }
+    return;
+  }
+  const customerLeg = app.db.get<LegRow>('SELECT * FROM telnyx_call_legs WHERE call_id = ? AND role = ?', callId, 'customer');
+  await cancelOtherLegs(app, callId, winnerLeg.id, cfg.telnyx.apiKey, fetchImpl);
+  // Ensure customer leg isn't cancelled
+  if (customerLeg && cfg.telnyx.apiKey) {
+    app.db.run('UPDATE telnyx_call_legs SET cancelled_by_us = 0, state = ?, updated_at = ? WHERE id = ?', 'ringing', at, customerLeg.id);
+    await telnyxAnswer(
+      cfg.telnyx.apiKey,
+      customerLeg.call_control_id,
+      encodeClientState({ kind: 'in_caller_answer', callId, winnerCcid: winnerLeg.call_control_id }),
+      { fetch: fetchImpl, commandId: `${customerLeg.call_control_id}:answer` },
+    ).catch(() => undefined);
+  }
+}
+
 export async function processTelnyxEvent(app: App, locationId: string, ev: any): Promise<void> {
   const { db } = app;
   const type = String(ev?.event_type ?? '');
@@ -54,7 +154,6 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
   const at = now();
 
   if (type === 'call.initiated') {
-    // Retried event or out-of-order hangup already arrived -> never create/dial twice.
     if (leg) return;
 
     const dir = String(p.direction ?? '');
@@ -80,10 +179,16 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
 
     // Incoming PSTN call on the Voice API Application (ignore Credential Connection incoming SIP legs).
     if (dir === 'incoming' && (!cfg.telnyx.appId || connId === cfg.telnyx.appId)) {
-      const from = normalizePhone(String(p.from ?? ''), cfg.defaultCountry);
+      const from = cleanInboundFrom(p.from, cfg.defaultCountry);
       const to = normalizePhone(String(p.to ?? ''), cfg.defaultCountry);
-      const isOwn = !!from && cfg.numbers.includes(from);
+      const isOwn = !!from && isOwnNumber(app, locationId, from);
       const contact = from && !isOwn ? upsertContact(app, locationId, { phone: from }, { source: 'Phone' }).contact : undefined;
+      const numRow = to
+        ? db.get<{ route_kind: string; route_id: string }>(`SELECT route_kind, route_id FROM phone_numbers WHERE location_id = ? AND number = ? AND status = 'active'`, locationId, to)
+        : undefined;
+      const routeKind = numRow?.route_kind || 'default';
+      const routeId = numRow?.route_id || '';
+
       const callId = id();
       const sid = `telnyx:${sessionId || ccid}`;
       db.insert('calls', {
@@ -95,6 +200,9 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
         from_number: from,
         to_number: to,
         status: 'ringing',
+        route_kind: routeKind,
+        route_id: routeId,
+        voicemail_box: routeKind === 'voicemail' ? routeId : '',
         answered: 0,
         duration: 0,
         started_at: at,
@@ -113,8 +221,112 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
         created_at: at,
         updated_at: at,
       });
-      const callRow = db.get<Record<string, any>>('SELECT * FROM calls WHERE id = ?', callId);
-      if (callRow) syncMessage(app, callRow);
+      const callRow = db.get<Record<string, any>>('SELECT * FROM calls WHERE id = ?', callId)!;
+      syncMessage(app, callRow);
+
+      // Route: direct to voicemail
+      if (routeKind === 'voicemail') {
+        await startTelnyxVoicemail(app, locationId, callRow, ccid, 'voicemail', telnyxFetch());
+        return;
+      }
+
+      // Check business hours for default route
+      const loc = app.location(locationId);
+      const open = isOpen(cfg.s.hours_mode, cfg.s.hours, loc?.timezone || 'America/New_York');
+      if (routeKind === 'default' && !open) {
+        await startTelnyxVoicemail(app, locationId, callRow, ccid, 'closed', telnyxFetch());
+        return;
+      }
+
+      // Build ring targets: browsers and/or forward numbers
+      const phoneCfg = parseJson(db.get('SELECT data FROM phone_settings WHERE location_id = ?', locationId), ['data']);
+      const phoneEnabled = !!phoneCfg?.data?.enabled;
+      const incomingMode = String(phoneCfg?.data?.incoming ?? 'parallel');
+      const browserTargetsProvider = (app.services as any).telnyxBrowserTargets as
+        | ((locId: string, onlyUserId?: string) => { sipUri: string; userId: string }[])
+        | undefined;
+
+      const browserTargets =
+        phoneEnabled && incomingMode !== 'off' && browserTargetsProvider
+          ? browserTargetsProvider(locationId, routeKind === 'user' ? routeId : undefined)
+          : [];
+      const forwardTargets: string[] =
+        routeKind === 'forward' && routeId
+          ? [routeId]
+          : routeKind === 'default' && incomingMode !== 'browser_only'
+            ? cfg.forward
+            : [];
+
+      if (!browserTargets.length && !forwardTargets.length) {
+        await startTelnyxVoicemail(app, locationId, callRow, ccid, 'no_targets', telnyxFetch());
+        return;
+      }
+
+      const callerIdForForward = cfg.numbers[0] || to;
+      const ringTimeout = Math.max(5, Math.min(60, cfg.s.ring_timeout || 25));
+
+      for (const bt of browserTargets) {
+        if (!cfg.telnyx.apiKey || !cfg.telnyx.appId) break;
+        const dialRes = await telnyxDial(
+          cfg.telnyx.apiKey,
+          {
+            connection_id: cfg.telnyx.appId,
+            to: bt.sipUri,
+            from: from || callerIdForForward,
+            timeout_secs: ringTimeout,
+            custom_headers: [{ name: 'X-Call-Id', value: callId }],
+            client_state: encodeClientState({ kind: 'in_agent', callId, isForward: false, userId: bt.userId }),
+          },
+          { fetch: telnyxFetch(), commandId: `${callId}:dial:${bt.userId}` },
+        ).catch(() => null);
+        const legCcid = String(dialRes?.data?.call_control_id ?? '');
+        if (legCcid) {
+          db.insert('telnyx_call_legs', {
+            id: id(),
+            call_id: callId,
+            location_id: locationId,
+            call_control_id: legCcid,
+            call_session_id: String(dialRes?.data?.call_session_id ?? ''),
+            role: 'agent',
+            state: 'ringing',
+            target: bt.sipUri,
+            cancelled_by_us: 0,
+            created_at: at,
+            updated_at: at,
+          });
+        }
+      }
+
+      for (const fwd of forwardTargets) {
+        if (!cfg.telnyx.apiKey || !cfg.telnyx.appId) break;
+        const dialRes = await telnyxDial(
+          cfg.telnyx.apiKey,
+          {
+            connection_id: cfg.telnyx.appId,
+            to: fwd,
+            from: callerIdForForward,
+            timeout_secs: ringTimeout,
+            client_state: encodeClientState({ kind: 'in_agent', callId, isForward: true }),
+          },
+          { fetch: telnyxFetch(), commandId: `${callId}:dial:${fwd}` },
+        ).catch(() => null);
+        const legCcid = String(dialRes?.data?.call_control_id ?? '');
+        if (legCcid) {
+          db.insert('telnyx_call_legs', {
+            id: id(),
+            call_id: callId,
+            location_id: locationId,
+            call_control_id: legCcid,
+            call_session_id: String(dialRes?.data?.call_session_id ?? ''),
+            role: 'forward',
+            state: 'ringing',
+            target: fwd,
+            cancelled_by_us: 0,
+            created_at: at,
+            updated_at: at,
+          });
+        }
+      }
       return;
     }
 
@@ -152,6 +364,54 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
       return;
     }
 
+    if (tag?.kind === 'in_agent' && leg && tag.callId) {
+      if (tag.isForward) {
+        await telnyxGatherUsingSpeak(
+          cfg.telnyx.apiKey,
+          ccid,
+          'Press 1 to accept this incoming call.',
+          { valid_digits: '1', minimum_digits: 1, maximum_digits: 1, timeout_secs: 10, clientState: encodeClientState({ kind: 'in_forward_confirm', callId: tag.callId }) },
+          { fetch: telnyxFetch(), commandId: `${ccid}:fwd-gather` },
+        ).catch(() => undefined);
+      } else {
+        await claimInboundWinner(app, locationId, String(tag.callId), leg, tag.userId ? String(tag.userId) : null, telnyxFetch());
+      }
+      return;
+    }
+
+    if (tag?.kind === 'in_caller_answer' && tag.callId && tag.winnerCcid) {
+      if (cfg.s.record_inbound && cfg.s.record_announce) {
+        const notice = cfg.s.record_announce_text.trim() || DEFAULT_TELNYX_NOTICE;
+        await telnyxSpeak(
+          cfg.telnyx.apiKey,
+          ccid,
+          notice,
+          { clientState: encodeClientState({ kind: 'in_notice', callId: tag.callId, winnerCcid: tag.winnerCcid }) },
+          { fetch: telnyxFetch(), commandId: `${ccid}:in-notice` },
+        ).catch(() => undefined);
+      } else {
+        await telnyxBridge(cfg.telnyx.apiKey, ccid, String(tag.winnerCcid), encodeClientState({ kind: 'in_bridged', callId: tag.callId }), {
+          fetch: telnyxFetch(),
+          commandId: `${ccid}:in-bridge`,
+        }).catch(() => undefined);
+      }
+      return;
+    }
+
+    if (tag?.kind === 'in_vm_answer' && tag.callId) {
+      const loc = app.location(locationId);
+      const tpl = cfg.s.greeting.trim() || DEFAULT_TELNYX_GREETING;
+      const greeting = render(tpl, { location: { name: loc?.name ?? '' } });
+      await telnyxSpeak(
+        cfg.telnyx.apiKey,
+        ccid,
+        greeting,
+        { clientState: encodeClientState({ kind: 'in_vm_greet', callId: tag.callId }) },
+        { fetch: telnyxFetch(), commandId: `${ccid}:vm-greet` },
+      ).catch(() => undefined);
+      return;
+    }
+
     if (leg?.call_id) {
       const call = db.get<Record<string, any>>('SELECT * FROM calls WHERE id = ?', leg.call_id);
       if (call && !call.ended_at && !call.answered) {
@@ -163,10 +423,38 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
     return;
   }
 
+  if (type === 'call.gather.ended') {
+    if (leg?.state === 'ended') return;
+    if (tag?.kind === 'in_forward_confirm' && leg && tag.callId) {
+      if (String(p.digits ?? '') === '1') {
+        await claimInboundWinner(app, locationId, String(tag.callId), leg, null, telnyxFetch());
+      } else {
+        db.run('UPDATE telnyx_call_legs SET state = ?, updated_at = ? WHERE id = ?', 'ended', at, leg.id);
+        await telnyxHangup(cfg.telnyx.apiKey, ccid, { fetch: telnyxFetch(), commandId: `${ccid}:fwd-decline` }).catch(() => undefined);
+      }
+    }
+    return;
+  }
+
   if (type === 'call.speak.ended') {
     if (leg?.state === 'ended') return;
     if (tag?.kind === 'test_call_speak' && cfg.telnyx.apiKey) {
       await telnyxHangup(cfg.telnyx.apiKey, ccid, { fetch: telnyxFetch(), commandId: `${ccid}:test-hangup` }).catch(() => undefined);
+    } else if (tag?.kind === 'in_notice' && tag.winnerCcid && cfg.telnyx.apiKey) {
+      if (String(p.status ?? '') === 'completed') {
+        await telnyxBridge(cfg.telnyx.apiKey, ccid, String(tag.winnerCcid), encodeClientState({ kind: 'in_bridged', callId: tag.callId }), {
+          fetch: telnyxFetch(),
+          commandId: `${ccid}:in-bridge`,
+        }).catch(() => undefined);
+      }
+    } else if (tag?.kind === 'in_vm_greet' && tag.callId && cfg.telnyx.apiKey) {
+      db.run('UPDATE calls SET answered_at = COALESCE(answered_at, ?), updated_at = ? WHERE id = ?', at, at, String(tag.callId));
+      await telnyxRecordStart(
+        cfg.telnyx.apiKey,
+        ccid,
+        { format: 'wav', channels: 'dual', play_beep: true, max_length: cfg.s.max_length || 120 },
+        { fetch: telnyxFetch(), commandId: `${ccid}:vm-rec` },
+      ).catch(() => undefined);
     }
     return;
   }
@@ -176,8 +464,13 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
     if (leg) db.run('UPDATE telnyx_call_legs SET state = ?, updated_at = ? WHERE id = ?', 'bridged', at, leg.id);
     if (leg?.call_id) {
       const call = db.get<Record<string, any>>('SELECT * FROM calls WHERE id = ?', leg.call_id);
-      if (call && !call.ended_at && !call.answered) {
-        db.run('UPDATE calls SET answered = 1, answered_at = ?, status = ?, updated_at = ? WHERE id = ? AND ended_at IS NULL', at, 'in-progress', at, call.id);
+      if (call && !call.ended_at) {
+        if (!call.answered) {
+          db.run('UPDATE calls SET answered = 1, answered_at = ?, status = ?, updated_at = ? WHERE id = ? AND ended_at IS NULL', at, 'in-progress', at, call.id);
+        }
+        if (call.direction === 'in' && cfg.s.record_inbound && cfg.telnyx.apiKey && leg.role === 'customer') {
+          await telnyxRecordStart(cfg.telnyx.apiKey, ccid, { format: 'wav', channels: 'dual' }, { fetch: telnyxFetch(), commandId: `${call.id}:rec` }).catch(() => undefined);
+        }
       }
     }
     return;
@@ -185,7 +478,6 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
 
   if (type === 'call.hangup') {
     if (!leg) {
-      // Out-of-order hangup before call.initiated: record ended leg so late call.initiated does nothing.
       db.insert('telnyx_call_legs', {
         id: id(),
         call_id: tag?.callId ? String(tag.callId) : null,
@@ -208,12 +500,38 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
     const call = db.get<Record<string, any>>('SELECT * FROM calls WHERE id = ?', leg.call_id);
     if (!call || call.ended_at) return;
 
-    const others = db.all<LegRow>('SELECT * FROM telnyx_call_legs WHERE call_id = ? AND id != ? AND state != ?', call.id, leg.id, 'ended');
-    for (const o of others) {
-      db.run('UPDATE telnyx_call_legs SET cancelled_by_us = 1, state = ?, updated_at = ? WHERE id = ?', 'ended', at, o.id);
-      if (cfg.telnyx.apiKey) {
-        await telnyxHangup(cfg.telnyx.apiKey, o.call_control_id, { fetch: telnyxFetch(), commandId: `${o.call_control_id}:hangup` }).catch(() => undefined);
+    // An unanswered agent/forward leg ended: only fall back to voicemail if NO other ringing agent legs remain.
+    if (!call.answered && (leg.role === 'agent' || leg.role === 'forward')) {
+      const remaining = db.get<{ c: number }>(
+        `SELECT COUNT(*) AS c FROM telnyx_call_legs WHERE call_id = ? AND role IN ('agent', 'forward') AND state IN ('initiated', 'ringing', 'answered')`,
+        call.id,
+      )?.c ?? 0;
+      if (remaining > 0) return;
+      const customerLeg = db.get<LegRow>('SELECT * FROM telnyx_call_legs WHERE call_id = ? AND role = ? AND state != ?', call.id, 'customer', 'ended');
+      if (customerLeg) {
+        await startTelnyxVoicemail(app, locationId, call, customerLeg.call_control_id, 'no-answer', telnyxFetch());
+      } else {
+        finalizeCall(app, call, 'missed', { reason: 'no-answer' });
       }
+      return;
+    }
+
+    await cancelOtherLegs(app, call.id, leg.id, cfg.telnyx.apiKey, telnyxFetch());
+
+    if (call.direction === 'in' && call.route_kind === 'voicemail' && !call.answered) {
+      finalizeCall(app, call, 'voicemail', { duration: durationSecs(call, p), reason: call.reason || 'voicemail' });
+      if (call.contact_id) {
+        db.insert('tasks', {
+          id: id(),
+          location_id: locationId,
+          contact_id: call.contact_id,
+          title: `Voicemail callback: ${call.from_number || 'Caller'}`,
+          due_at: new Date(Date.now() + 3600_000).toISOString(),
+          done: 0,
+          created_at: at,
+        });
+      }
+      return;
     }
 
     const status = mapTelnyxHangupStatus(p.hangup_cause, p.sip_hangup_cause, !!call.answered, call.direction === 'in' ? 'in' : 'out');

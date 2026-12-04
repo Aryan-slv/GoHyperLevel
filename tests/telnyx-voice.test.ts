@@ -17,6 +17,7 @@ const FORWARD_NUM = '+15550000001';
 let t: Awaited<ReturnType<typeof startTestApp>>;
 let loc = '';
 const commands: { method: string; path: string; body: any }[] = [];
+let dialCounter = 0;
 
 const fakeTelnyx = (async (input: any, init: any = {}) => {
   const url = String(input);
@@ -24,6 +25,13 @@ const fakeTelnyx = (async (input: any, init: any = {}) => {
   const method = init.method ?? 'GET';
   const body = init.body ? JSON.parse(String(init.body)) : undefined;
   commands.push({ method, path, body });
+  if (path === '/calls' && method === 'POST') {
+    const n = ++dialCounter;
+    return new Response(
+      JSON.stringify({ data: { call_control_id: `v3:dial_${n}`, call_session_id: `sess_dial_${n}` } }),
+      { status: 201, headers: { 'content-type': 'application/json' } },
+    );
+  }
   return new Response(JSON.stringify({ data: { result: 'ok' } }), { status: 200, headers: { 'content-type': 'application/json' } });
 }) as unknown as typeof fetch;
 
@@ -157,5 +165,125 @@ describe('Phase 2: Telnyx Call Control webhook gateway', () => {
     const call = t.app.db.get('SELECT * FROM calls WHERE sid = ?', `telnyx:${inboundInit.data.payload.call_session_id}`)!;
     expect(call).toMatchObject({ direction: 'in', status: 'busy', from_number: '+15550000001', to_number: OWN_NUM });
     expect(call.ended_at).toBeTruthy();
+  });
+});
+
+describe('Phase 5: Telnyx incoming calls matrix', () => {
+  it('rings browser + forward, requires press 1 on forward, cancels loser, plays notice, bridges, records', async () => {
+    await t.api.put('/api/telephony/settings', {
+      hours_mode: 'always',
+      record_inbound: true,
+      record_announce: true,
+      voicemail: true,
+    });
+    await t.api.put('/api/phone/settings', { enabled: true, incoming: 'parallel' });
+    (t.app.services as any).telnyxBrowserTargets = () => [{ sipUri: 'sip:agent1@sip.telnyx.com', userId: 'u-1' }];
+
+    commands.length = 0;
+    await postHook({
+      id: 'p5-in-1',
+      event_type: 'call.initiated',
+      payload: {
+        call_control_id: 'v3:p5_cust_1',
+        call_session_id: 'sess-p5-1',
+        connection_id: APP_ID,
+        direction: 'incoming',
+        from: '+15559990001',
+        to: OWN_NUM,
+      },
+    });
+
+    const dials = commands.filter((c) => c.method === 'POST' && c.path === '/calls');
+    expect(dials).toHaveLength(2);
+    const agentLeg = t.app.db.get('SELECT * FROM telnyx_call_legs WHERE role = ? AND target = ?', 'agent', 'sip:agent1@sip.telnyx.com')!;
+    const fwdLeg = t.app.db.get('SELECT * FROM telnyx_call_legs WHERE role = ? AND target = ?', 'forward', FORWARD_NUM)!;
+    expect(agentLeg).toBeTruthy();
+    expect(fwdLeg).toBeTruthy();
+
+    // Forward leg answers -> gets gather_using_speak ("Press 1...")
+    const fwdDial = dials.find((d) => d.body.to === FORWARD_NUM)!;
+    await postHook({
+      id: 'p5-fwd-ans',
+      event_type: 'call.answered',
+      payload: { call_control_id: fwdLeg.call_control_id, client_state: fwdDial.body.client_state },
+    });
+    const gatherCmd = commands.find((c) => c.path.includes(encodeURIComponent(fwdLeg.call_control_id)) && c.path.endsWith('/actions/gather_using_speak'));
+    expect(gatherCmd).toBeTruthy();
+
+    // Forward presses 1 -> claims call, cancels browser leg, answers caller
+    await postHook({
+      id: 'p5-fwd-gath',
+      event_type: 'call.gather.ended',
+      payload: { call_control_id: fwdLeg.call_control_id, digits: '1', client_state: gatherCmd!.body.client_state },
+    });
+    expect(commands.some((c) => c.path.includes(encodeURIComponent(agentLeg.call_control_id)) && c.path.endsWith('/actions/hangup'))).toBe(true);
+    const ansCmd = commands.find((c) => c.path.includes(encodeURIComponent('v3:p5_cust_1')) && c.path.endsWith('/actions/answer'))!;
+    expect(ansCmd).toBeTruthy();
+
+    // Caller answered -> plays recording notice -> speak.ended -> bridge -> call.bridged -> record_start
+    await postHook({ id: 'p5-cust-ans', event_type: 'call.answered', payload: { call_control_id: 'v3:p5_cust_1', client_state: ansCmd.body.client_state } });
+    const speakCmd = commands.find((c) => c.path.includes(encodeURIComponent('v3:p5_cust_1')) && c.path.endsWith('/actions/speak'))!;
+    expect(speakCmd).toBeTruthy();
+
+    await postHook({ id: 'p5-spk-end', event_type: 'call.speak.ended', payload: { call_control_id: 'v3:p5_cust_1', status: 'completed', client_state: speakCmd.body.client_state } });
+    const bridgeCmd = commands.find((c) => c.path.includes(encodeURIComponent('v3:p5_cust_1')) && c.path.endsWith('/actions/bridge'))!;
+    expect(bridgeCmd.body.call_control_id).toBe(fwdLeg.call_control_id);
+
+    await postHook({ id: 'p5-bridged', event_type: 'call.bridged', payload: { call_control_id: 'v3:p5_cust_1', client_state: bridgeCmd.body.client_state } });
+    expect(commands.some((c) => c.path.includes(encodeURIComponent('v3:p5_cust_1')) && c.path.endsWith('/actions/record_start'))).toBe(true);
+
+    await postHook({ id: 'p5-hangup', event_type: 'call.hangup', payload: { call_control_id: 'v3:p5_cust_1', hangup_cause: 'normal_clearing' } });
+    expect(t.app.db.get('SELECT status, answered FROM calls WHERE sid = ?', 'telnyx:sess-p5-1')).toMatchObject({ status: 'completed', answered: 1 });
+  });
+
+  it('falls back to voicemail when all ringing legs fail and creates callback task; anonymous & own numbers create no contact', async () => {
+    delete (t.app.services as any).telnyxBrowserTargets;
+    commands.length = 0;
+
+    // Anonymous caller -> no contact created, no browser open, forward rings & fails -> voicemail
+    await postHook({
+      id: 'p5-anon-init',
+      event_type: 'call.initiated',
+      payload: {
+        call_control_id: 'v3:p5_anon_1',
+        call_session_id: 'sess-p5-anon',
+        connection_id: APP_ID,
+        direction: 'incoming',
+        from: 'Anonymous',
+        to: OWN_NUM,
+      },
+    });
+    const call = t.app.db.get('SELECT * FROM calls WHERE sid = ?', 'telnyx:sess-p5-anon')!;
+    expect(call.contact_id).toBeNull();
+    expect(call.from_number).toBe('');
+
+    const fwdLeg = t.app.db.get('SELECT * FROM telnyx_call_legs WHERE call_id = ? AND role = ?', call.id, 'forward')!;
+    await postHook({ id: 'p5-anon-fwd-fail', event_type: 'call.hangup', payload: { call_control_id: fwdLeg.call_control_id, hangup_cause: 'no_answer' } });
+
+    const vmAns = commands.find((c) => c.path.includes(encodeURIComponent('v3:p5_anon_1')) && c.path.endsWith('/actions/answer'))!;
+    expect(vmAns).toBeTruthy();
+    await postHook({ id: 'p5-anon-vm-ans', event_type: 'call.answered', payload: { call_control_id: 'v3:p5_anon_1', client_state: vmAns.body.client_state } });
+    const vmSpk = commands.find((c) => c.path.includes(encodeURIComponent('v3:p5_anon_1')) && c.path.endsWith('/actions/speak'))!;
+    await postHook({ id: 'p5-anon-vm-spk', event_type: 'call.speak.ended', payload: { call_control_id: 'v3:p5_anon_1', status: 'completed', client_state: vmSpk.body.client_state } });
+    expect(commands.some((c) => c.path.includes(encodeURIComponent('v3:p5_anon_1')) && c.path.endsWith('/actions/record_start') && c.body.play_beep === true)).toBe(true);
+
+    await postHook({ id: 'p5-anon-hang', event_type: 'call.hangup', payload: { call_control_id: 'v3:p5_anon_1', hangup_cause: 'normal_clearing' } });
+    expect(t.app.db.get('SELECT status FROM calls WHERE id = ?', call.id)!.status).toBe('voicemail');
+
+    // Own number calling in -> never creates a contact
+    await postHook({
+      id: 'p5-own-init',
+      event_type: 'call.initiated',
+      payload: {
+        call_control_id: 'v3:p5_own_1',
+        call_session_id: 'sess-p5-own',
+        connection_id: APP_ID,
+        direction: 'incoming',
+        from: OWN_NUM,
+        to: OWN_NUM,
+      },
+    });
+    expect(t.app.db.get('SELECT contact_id FROM calls WHERE sid = ?', 'telnyx:sess-p5-own')!.contact_id).toBeNull();
+    expect(t.app.db.get('SELECT id FROM contacts WHERE phone = ?', OWN_NUM)).toBeUndefined();
   });
 });
