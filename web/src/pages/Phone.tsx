@@ -664,6 +664,11 @@ export function BrowserPhoneSettings() {
   const [s, setS] = useState<any>();
   const [busy, setBusy] = useState(false);
   useEffect(() => setS(data.data ? { ...data.data } : undefined), [data.data]);
+  useEffect(() => {
+    const onSaved = () => void data.reload();
+    window.addEventListener('pghl:telephony-saved', onSaved);
+    return () => window.removeEventListener('pghl:telephony-saved', onSaved);
+  }, []);
   if (!s || !data.data) return data.error ? <Empty>{data.error}</Empty> : <Spinner />;
   const d = data.data;
   const set = (p: any) => setS({ ...s, ...p });
@@ -684,49 +689,55 @@ export function BrowserPhoneSettings() {
         {!d.enabled ? <Badge>aus</Badge> : d.ready ? <Badge tone="green">{t('Bereit')}</Badge> : <Badge tone="yellow">{t('Es fehlt:')}{' '}{d.missing.join(', ')}</Badge>}
       </div>
       <p className="muted small">
-        {t('Telefonieren direkt im Browser über Twilio (Headset empfohlen); eingehende Anrufe klingeln bei allen, die erreichbar sind. Braucht HTTPS und Mikrofon-Freigabe.')}
+        {d.carrier === 'telnyx'
+          ? 'Call directly in the browser via Telnyx WebRTC (headset recommended). Uses the Telnyx Credential Connection configured above. Requires HTTPS and microphone permission.'
+          : t('Telefonieren direkt im Browser über Twilio (Headset empfohlen); eingehende Anrufe klingeln bei allen, die erreichbar sind. Braucht HTTPS und Mikrofon-Freigabe.')}
       </p>
       <Check checked={s.enabled} onChange={(v) => set({ enabled: v })} label={t('Browser-Telefon einschalten')} />
-      <MoreFields id="tel-browser-manual" label={t('Von Hand einrichten')} values={[s.api_key_sid, s.twiml_app_sid]}>
-      <div className="grid2">
-        <Field label="API Key SID" hint={t('Twilio-Konsole → Account → API keys & tokens → Create API key (Standard).')}>
-          <Input value={s.api_key_sid} onChange={(v) => set({ api_key_sid: v })} placeholder="SK…" autoComplete="off" />
-        </Field>
-        <Field label="API Key Secret" hint={t('Wird verschlüsselt gespeichert und nie wieder angezeigt.')}>
-          <Input type="password" value={s.api_secret} onChange={(v) => set({ api_secret: v })} autoComplete="new-password" />
-        </Field>
-        <Field label="TwiML App SID" hint={t('Twilio → Voice → TwiML Apps; Voice-URL siehe unten.')}>
-          <Input value={s.twiml_app_sid} onChange={(v) => set({ twiml_app_sid: v })} placeholder="AP…" autoComplete="off" />
-        </Field>
-        <Field label={t('Twilio-Standort')}>
-          <Select value={s.edge} onChange={(v) => set({ edge: v })} options={d.edges.map((e: string) => [e, EDGE_LABEL[e] ?? e])} />
-        </Field>
-      </div>
-      <Field label="TwiML App → Voice Request URL (POST)">
-        <CodeBox text={d.webhooks.voice} />
-      </Field>
-      <Field label="TwiML App → Status Callback URL (POST, optional)">
-        <CodeBox text={d.webhooks.status} />
-      </Field>
-      </MoreFields>
-      <div className="actions" style={{ margin: '2px 0 12px' }}>
-        <button
-          className="btn small secondary"
-          disabled={busy}
-          title={t('Legt API-Key und TwiML-App mit Account SID und Auth Token an (bzw. trägt die Adressen bei der vorhandenen App ein)')}
-          onClick={async () => {
-            setBusy(true);
-            const r = await act(() => api.post('/api/phone/setup'), t('Bei Twilio eingerichtet'));
-            setBusy(false);
-            if (r) {
-              data.setData(r);
-              void restartPhone();
-            }
-          }}
-        >
-          <Icon name="refresh" size={14} />{' '}{t('Bei Twilio automatisch einrichten')}
-        </button>
-      </div>
+      {d.carrier !== 'telnyx' && (
+        <>
+          <MoreFields id="tel-browser-manual" label={t('Von Hand einrichten')} values={[s.api_key_sid, s.twiml_app_sid]}>
+          <div className="grid2">
+            <Field label="API Key SID" hint={t('Twilio-Konsole → Account → API keys & tokens → Create API key (Standard).')}>
+              <Input value={s.api_key_sid} onChange={(v) => set({ api_key_sid: v })} placeholder="SK…" autoComplete="off" />
+            </Field>
+            <Field label="API Key Secret" hint={t('Wird verschlüsselt gespeichert und nie wieder angezeigt.')}>
+              <Input type="password" value={s.api_secret} onChange={(v) => set({ api_secret: v })} autoComplete="new-password" />
+            </Field>
+            <Field label="TwiML App SID" hint={t('Twilio → Voice → TwiML Apps; Voice-URL siehe unten.')}>
+              <Input value={s.twiml_app_sid} onChange={(v) => set({ twiml_app_sid: v })} placeholder="AP…" autoComplete="off" />
+            </Field>
+            <Field label={t('Twilio-Standort')}>
+              <Select value={s.edge} onChange={(v) => set({ edge: v })} options={d.edges.map((e: string) => [e, EDGE_LABEL[e] ?? e])} />
+            </Field>
+          </div>
+          <Field label="TwiML App → Voice Request URL (POST)">
+            <CodeBox text={d.webhooks.voice} />
+          </Field>
+          <Field label="TwiML App → Status Callback URL (POST, optional)">
+            <CodeBox text={d.webhooks.status} />
+          </Field>
+          </MoreFields>
+          <div className="actions" style={{ margin: '2px 0 12px' }}>
+            <button
+              className="btn small secondary"
+              disabled={busy}
+              title={t('Legt API-Key und TwiML-App mit Account SID und Auth Token an (bzw. trägt die Adressen bei der vorhandenen App ein)')}
+              onClick={async () => {
+                setBusy(true);
+                const r = await act(() => api.post('/api/phone/setup'), t('Bei Twilio eingerichtet'));
+                setBusy(false);
+                if (r) {
+                  data.setData(r);
+                  void restartPhone();
+                }
+              }}
+            >
+              <Icon name="refresh" size={14} />{' '}{t('Bei Twilio automatisch einrichten')}
+            </button>
+          </div>
+        </>
+      )}
       <Field label={t('Eingehende Anrufe')}>
         <Select value={s.incoming} onChange={(v) => set({ incoming: v })} options={INCOMING} />
       </Field>

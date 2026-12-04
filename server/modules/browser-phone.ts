@@ -69,6 +69,13 @@ export const browserPhoneModule: Module = {
       );
       `,
     ],
+    [
+      '002-telnyx',
+      `
+      ALTER TABLE phone_settings ADD COLUMN telnyx_secret TEXT;
+      ALTER TABLE phone_settings ADD COLUMN telnyx_sip_password TEXT;
+      `,
+    ],
   ],
   register(app) {
     const { db, router } = app;
@@ -90,14 +97,24 @@ export const browserPhoneModule: Module = {
         }
       }
       const tel = telephonyConfig(app, locId);
-      const missing = [
-        !tel.accountSid && 'Account SID',
-        !tel.token && 'Auth Token',
-        !tel.numbers.length && 'Twilio-Number',
-        !s.api_key_sid && 'API Key SID',
-        !secret && 'API Key Secret',
-        !s.twiml_app_sid && 'TwiML App SID',
-      ].filter(Boolean) as string[];
+      const missing =
+        tel.carrier === 'telnyx'
+          ? ([
+              !tel.telnyx.apiKey && 'Telnyx API Key',
+              !tel.telnyx.publicKey && 'Telnyx Public Key',
+              !tel.telnyx.appId && 'Voice API Application ID',
+              !tel.telnyx.connectionId && 'Credential Connection ID',
+              !tel.telnyx.outboundProfileId && 'Outbound Voice Profile ID',
+              !tel.telnyx.numbers.length && 'Telnyx Number',
+            ].filter(Boolean) as string[])
+          : ([
+              !tel.accountSid && 'Account SID',
+              !tel.token && 'Auth Token',
+              !tel.numbers.length && 'Twilio-Number',
+              !s.api_key_sid && 'API Key SID',
+              !secret && 'API Key Secret',
+              !s.twiml_app_sid && 'TwiML App SID',
+            ].filter(Boolean) as string[]);
       return { s, secret, secretSet: !!row?.api_secret, tel, missing, ready: s.enabled && !missing.length };
     };
     const saveSettings = (locId: string, s: PhoneSettings, secret?: string | null) => {
@@ -113,6 +130,7 @@ export const browserPhoneModule: Module = {
       const c = config(locId);
       return {
         ...c.s,
+        carrier: c.tel.carrier,
         api_secret: c.secretSet ? MASK : '',
         api_secret_set: c.secretSet,
         ready: c.ready,

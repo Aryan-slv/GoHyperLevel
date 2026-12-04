@@ -296,23 +296,89 @@ export function TelephonySettings() {
   const data = useLoad(() => api.get('/api/telephony/settings'), []);
   const [s, setS] = useState<any>();
   const [nums, setNums] = useState<any[] | null>(null);
+  const [checkRes, setCheckRes] = useState<{ ok: boolean; items: { ok: boolean; area: string; message: string }[] } | null>(null);
   const [busy, setBusy] = useState('');
   useEffect(() => {
-    if (data.data) setS({ ...data.data, numbers: data.data.numbers.join(', '), forward_to: data.data.forward_to.join(', ') });
+    if (data.data) {
+      setS({
+        ...data.data,
+        numbers: (data.data.numbers ?? []).join(', '),
+        telnyx_numbers: (data.data.telnyx_numbers ?? []).join(', '),
+        forward_to: (data.data.forward_to ?? []).join(', '),
+      });
+    }
   }, [data.data]);
   if (!s) return <Spinner />;
   const set = (p: any) => setS({ ...s, ...p });
   const setDay = (k: string, p: any) => set({ hours: { ...s.hours, [k]: { ...s.hours[k], ...p } } });
   const tz = session.locations.find((l) => l.id === session.locationId)?.timezone ?? 'Europe/Berlin';
   const save = async () => {
-    const { account_sid, auth_token, numbers, forward_to, ring_timeout, hours_mode, hours, greeting, voicemail, max_length, transcribe, record_inbound, record_outbound, record_announce, record_announce_text, retention_recordings_days, retention_voicemail_days, notify_missed, notify_voicemail } = s;
+    const {
+      carrier,
+      account_sid,
+      auth_token,
+      numbers,
+      telnyx_api_key,
+      telnyx_public_key,
+      telnyx_app_id,
+      telnyx_connection_id,
+      telnyx_outbound_profile_id,
+      messaging_profile_id,
+      telnyx_numbers,
+      forward_to,
+      ring_timeout,
+      hours_mode,
+      hours,
+      greeting,
+      voicemail,
+      max_length,
+      transcribe,
+      record_inbound,
+      record_outbound,
+      record_announce,
+      record_announce_text,
+      retention_recordings_days,
+      retention_voicemail_days,
+      notify_missed,
+      notify_voicemail,
+    } = s;
     const r = await act(
-      () => api.put('/api/telephony/settings', { account_sid, auth_token, numbers, forward_to, ring_timeout, hours_mode, hours, greeting, voicemail, max_length, transcribe, record_inbound, record_outbound, record_announce, record_announce_text, retention_recordings_days, retention_voicemail_days, notify_missed, notify_voicemail }),
+      () =>
+        api.put('/api/telephony/settings', {
+          carrier,
+          account_sid,
+          auth_token,
+          numbers,
+          telnyx_api_key,
+          telnyx_public_key,
+          telnyx_app_id,
+          telnyx_connection_id,
+          telnyx_outbound_profile_id,
+          messaging_profile_id,
+          telnyx_numbers,
+          forward_to,
+          ring_timeout,
+          hours_mode,
+          hours,
+          greeting,
+          voicemail,
+          max_length,
+          transcribe,
+          record_inbound,
+          record_outbound,
+          record_announce,
+          record_announce_text,
+          retention_recordings_days,
+          retention_voicemail_days,
+          notify_missed,
+          notify_voicemail,
+        }),
       t('Gespeichert'),
     );
     if (r) {
       data.setData(r);
       resetCallStatus();
+      window.dispatchEvent(new CustomEvent('pghl:telephony-saved'));
     }
     return r;
   };
@@ -328,76 +394,221 @@ export function TelephonySettings() {
       <div className="card" style={{ flex: '1 1 380px' }} data-tour="tel-twilio">
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <h2>
-            <Icon name="phone" size={18} />{' '}{t('Twilio-Zugang')}{' '}<SignupLink id="twilio" />
+            <Icon name="phone" size={18} />{' '}{s.carrier === 'telnyx' ? 'Telnyx Telephony' : <>{t('Twilio-Zugang')}{' '}<SignupLink id="twilio" /></>}
           </h2>
           {d.ready ? <Badge tone="green">{t('Bereit')}</Badge> : <Badge tone="yellow">{t('Es fehlt:')}{' '}{d.missing.join(', ')}</Badge>}
         </div>
-        <p className="muted small">
-          {t('Account SID und Auth Token stehen in der Twilio-Konsole auf der Startseite (deutsche Nummern brauchen einen Adressnachweis).')}
-          {d.uses_sms_credentials && ' Leer gelassen, nutzt die Telefonie die Twilio-Daten aus „E-Mail & SMS“.'}
-        </p>
-        <Field label="Account SID">
-          <Input value={s.account_sid} onChange={(v) => set({ account_sid: v })} placeholder={d.uses_sms_credentials ? t('aus den SMS-Einstellungen') : 'AC…'} autoComplete="off" />
+        <Field label="Carrier">
+          <Select
+            value={s.carrier}
+            onChange={(v) => {
+              set({ carrier: v });
+              setCheckRes(null);
+            }}
+            options={[
+              ['twilio', 'Twilio'],
+              ['telnyx', 'Telnyx (Call Control)'],
+            ]}
+          />
         </Field>
-        <Field label="Auth Token" hint={t('Wird verschlüsselt gespeichert und nie wieder angezeigt.')}>
-          <Input type="password" value={s.auth_token} onChange={(v) => set({ auth_token: v })} placeholder={d.uses_sms_credentials ? t('aus den SMS-Einstellungen') : ''} autoComplete="new-password" />
-        </Field>
-        <Field label={t('Twilio-Number(n)')} hint={d.effective_numbers.length && !s.numbers ? `Aus den SMS-Einstellungen: ${d.effective_numbers.join(', ')}` : t('Mehrere mit Komma trennen; die erste ist Absender bei Klick-Anrufen.')}>
-          <Input value={s.numbers} onChange={(v) => set({ numbers: v })} placeholder="+4930…" />
-        </Field>
-        <div className="actions">
-          <button className="btn small secondary" disabled={busy === 'numbers'} onClick={loadNumbers}>
-            <Icon name="refresh" size={14} />{' '}{t('Nummern von Twilio laden')}
-          </button>
-        </div>
-        {nums && (
-          <table className="t" style={{ marginTop: 10 }}>
-            <tbody>
-              {nums.map((n) => (
-                <tr key={n.sid}>
-                  <td>
-                    <strong>{n.phone_number}</strong>
-                    <div className="muted small">{n.friendly_name}</div>
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    {n.connected ? (
-                      <Badge tone="green">verbunden</Badge>
-                    ) : (
-                      <button
-                        className="btn small"
-                        onClick={async () => {
-                          if (n.voice_url && !confirmAsk(`Diese Number zeigt bisher auf ${n.voice_url}. Auf HyperLevel umstellen?`)) return;
-                          const r = await act(() => api.post(`/api/telephony/numbers/${n.sid}/connect`), t('Webhooks eingetragen'));
-                          if (r) {
-                            data.setData(r.settings);
-                            resetCallStatus();
-                            void loadNumbers();
-                          }
-                        }}
-                      >
-                        {t('Verbinden')}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {!nums.length && (
-                <tr>
-                  <td className="muted">{t('Keine Nummern in diesem Twilio-Konto.')}</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+        {s.carrier !== d.carrier && (
+          <p className="voice-warn small">
+            Switching carrier keeps the other carrier&apos;s settings. Numbers, menus, and caller IDs belong to one carrier. Save to apply.
+          </p>
         )}
-        <MoreFields id="tel-webhooks" label={t('Webhook-Adressen')}>
-          <p className="muted small">{t('„Verbinden“ trägt diese Adressen bei der Number ein. Von Hand: Twilio → Phone Numbers → Number → Voice Configuration.')}</p>
-          <Field label="A call comes in (Webhook, POST)">
-            <CodeBox text={d.webhooks.voice} />
-          </Field>
-          <Field label="Call status changes (POST)">
-            <CodeBox text={d.webhooks.status} />
-          </Field>
-        </MoreFields>
+        {s.carrier === 'telnyx' ? (
+          <>
+            <p className="muted small">
+              Configure Telnyx Call Control (Voice API Application + Credential Connection with Park Outbound Calls enabled).
+            </p>
+            {d.telnyx_sms_keys_available && (
+              <div className="actions" style={{ marginBottom: 10 }}>
+                <button
+                  className="btn small secondary"
+                  disabled={busy === 'sms-keys'}
+                  onClick={async () => {
+                    setBusy('sms-keys');
+                    const r = await act(() => api.post('/api/telephony/telnyx/use-sms-keys'), 'Copied keys from Telnyx SMS settings');
+                    setBusy('');
+                    if (r) {
+                      data.setData(r);
+                      resetCallStatus();
+                    }
+                  }}
+                >
+                  Copy API key &amp; public key from Telnyx SMS settings
+                </button>
+              </div>
+            )}
+            <Field label="Telnyx API Key" hint="Stored encrypted and never shown again.">
+              <Input type="password" value={s.telnyx_api_key} onChange={(v) => set({ telnyx_api_key: v })} placeholder="KEY…" autoComplete="new-password" />
+            </Field>
+            <Field label="Telnyx Public Key" hint="Ed25519 webhook verification key (Telnyx Portal → Account → Keys & Credentials → Public Key).">
+              <Input value={s.telnyx_public_key} onChange={(v) => set({ telnyx_public_key: v })} placeholder="Base64 public key…" autoComplete="off" />
+            </Field>
+            <div className="grid2">
+              <Field label="Voice API Application ID">
+                <Input value={s.telnyx_app_id} onChange={(v) => set({ telnyx_app_id: v })} placeholder="Application ID…" autoComplete="off" />
+              </Field>
+              <Field label="Credential Connection ID">
+                <Input value={s.telnyx_connection_id} onChange={(v) => set({ telnyx_connection_id: v })} placeholder="Connection ID…" autoComplete="off" />
+              </Field>
+              <Field label="Outbound Voice Profile ID">
+                <Input value={s.telnyx_outbound_profile_id} onChange={(v) => set({ telnyx_outbound_profile_id: v })} placeholder="Profile ID…" autoComplete="off" />
+              </Field>
+              <Field label="Messaging Profile ID" hint="Shared with Telnyx SMS settings.">
+                <Input value={s.messaging_profile_id} onChange={(v) => set({ messaging_profile_id: v })} placeholder="UUID (optional)…" autoComplete="off" />
+              </Field>
+            </div>
+            <Field label="Telnyx Number(s)" hint="Comma-separated E.164 numbers assigned to your Voice API Application; the first is used as default caller ID.">
+              <Input value={s.telnyx_numbers} onChange={(v) => set({ telnyx_numbers: v })} placeholder="+1252…" />
+            </Field>
+            <div className="actions">
+              <button
+                className="btn small secondary"
+                disabled={busy === 'check'}
+                onClick={async () => {
+                  setBusy('check');
+                  const saved = await save();
+                  if (!saved) {
+                    setBusy('');
+                    return;
+                  }
+                  const r = await act(() => api.post<{ ok: boolean; items: { ok: boolean; area: string; message: string }[] }>('/api/telephony/telnyx/check'));
+                  setBusy('');
+                  if (r) setCheckRes(r);
+                }}
+              >
+                <Icon name="refresh" size={14} /> Check connection
+              </button>
+              <button
+                className="btn small secondary"
+                disabled={busy === 'apply'}
+                onClick={async () => {
+                  setBusy('apply');
+                  const saved = await save();
+                  if (!saved) {
+                    setBusy('');
+                    return;
+                  }
+                  const plan = await act(() => api.post<{ applied: boolean; changes: { summary: string }[] }>('/api/telephony/telnyx/apply', { confirm: false }));
+                  setBusy('');
+                  if (!plan) return;
+                  if (!plan.changes.length) {
+                    toast('Telnyx Voice API Application and Credential Connection already match.');
+                    return;
+                  }
+                  if (!confirmAsk(`Apply these changes to Telnyx?\n\n${plan.changes.map((c) => `• ${c.summary}`).join('\n')}`)) return;
+                  setBusy('apply');
+                  const done = await act(() => api.post('/api/telephony/telnyx/apply', { confirm: true }), 'Telnyx settings applied');
+                  setBusy('');
+                  if (done) {
+                    const r = await act(() => api.post<{ ok: boolean; items: { ok: boolean; area: string; message: string }[] }>('/api/telephony/telnyx/check'));
+                    if (r) setCheckRes(r);
+                  }
+                }}
+              >
+                Apply settings to Telnyx
+              </button>
+            </div>
+            {checkRes && (
+              <div style={{ marginTop: 10 }}>
+                {checkRes.items.map((item, idx) => (
+                  <div key={idx} className="small" style={{ display: 'flex', gap: 8, alignItems: 'baseline', marginBottom: 4 }}>
+                    <Badge tone={item.ok ? 'green' : 'yellow'}>{item.ok ? 'OK' : 'Fix'}</Badge>
+                    <span>
+                      <strong>{item.area}:</strong> {item.message}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <MoreFields id="telnyx-webhooks" label="Webhook URLs">
+              {d.https_warning && (
+                <p className="voice-warn small">
+                  Your public base URL is not HTTPS. Telnyx requires an HTTPS webhook URL in production (use a Cloudflare tunnel for local testing).
+                </p>
+              )}
+              <Field label="Voice API App &amp; Credential Connection Webhook URL (POST, API v2)">
+                <CodeBox text={d.telnyx_webhooks?.call_control ?? ''} />
+              </Field>
+              {d.telnyx_webhooks?.sms && (
+                <Field label="Messaging Profile Webhook URL (POST, API v2)">
+                  <CodeBox text={d.telnyx_webhooks.sms} />
+                </Field>
+              )}
+            </MoreFields>
+          </>
+        ) : (
+          <>
+            <p className="muted small">
+              {t('Account SID und Auth Token stehen in der Twilio-Konsole auf der Startseite (deutsche Nummern brauchen einen Adressnachweis).')}
+              {d.uses_sms_credentials && ' Leer gelassen, nutzt die Telefonie die Twilio-Daten aus „E-Mail & SMS“.'}
+            </p>
+            <Field label="Account SID">
+              <Input value={s.account_sid} onChange={(v) => set({ account_sid: v })} placeholder={d.uses_sms_credentials ? t('aus den SMS-Einstellungen') : 'AC…'} autoComplete="off" />
+            </Field>
+            <Field label="Auth Token" hint={t('Wird verschlüsselt gespeichert und nie wieder angezeigt.')}>
+              <Input type="password" value={s.auth_token} onChange={(v) => set({ auth_token: v })} placeholder={d.uses_sms_credentials ? t('aus den SMS-Einstellungen') : ''} autoComplete="new-password" />
+            </Field>
+            <Field label={t('Twilio-Number(n)')} hint={d.effective_numbers.length && !s.numbers ? `Aus den SMS-Einstellungen: ${d.effective_numbers.join(', ')}` : t('Mehrere mit Komma trennen; die erste ist Absender bei Klick-Anrufen.')}>
+              <Input value={s.numbers} onChange={(v) => set({ numbers: v })} placeholder="+4930…" />
+            </Field>
+            <div className="actions">
+              <button className="btn small secondary" disabled={busy === 'numbers'} onClick={loadNumbers}>
+                <Icon name="refresh" size={14} />{' '}{t('Nummern von Twilio laden')}
+              </button>
+            </div>
+            {nums && (
+              <table className="t" style={{ marginTop: 10 }}>
+                <tbody>
+                  {nums.map((n) => (
+                    <tr key={n.sid}>
+                      <td>
+                        <strong>{n.phone_number}</strong>
+                        <div className="muted small">{n.friendly_name}</div>
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        {n.connected ? (
+                          <Badge tone="green">verbunden</Badge>
+                        ) : (
+                          <button
+                            className="btn small"
+                            onClick={async () => {
+                              if (n.voice_url && !confirmAsk(`Diese Number zeigt bisher auf ${n.voice_url}. Auf HyperLevel umstellen?`)) return;
+                              const r = await act(() => api.post(`/api/telephony/numbers/${n.sid}/connect`), t('Webhooks eingetragen'));
+                              if (r) {
+                                data.setData(r.settings);
+                                resetCallStatus();
+                                void loadNumbers();
+                              }
+                            }}
+                          >
+                            {t('Verbinden')}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {!nums.length && (
+                    <tr>
+                      <td className="muted">{t('Keine Nummern in diesem Twilio-Konto.')}</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            )}
+            <MoreFields id="tel-webhooks" label={t('Webhook-Adressen')}>
+              <p className="muted small">{t('„Verbinden“ trägt diese Adressen bei der Number ein. Von Hand: Twilio → Phone Numbers → Number → Voice Configuration.')}</p>
+              <Field label="A call comes in (Webhook, POST)">
+                <CodeBox text={d.webhooks.voice} />
+              </Field>
+              <Field label="Call status changes (POST)">
+                <CodeBox text={d.webhooks.status} />
+              </Field>
+            </MoreFields>
+          </>
+        )}
       </div>
 
       <div className="card" style={{ flex: '1 1 380px' }} data-tour="tel-incoming">

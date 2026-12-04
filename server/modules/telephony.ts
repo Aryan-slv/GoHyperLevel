@@ -25,6 +25,15 @@ import {
   type Hours,
   type HoursMode,
 } from '../services/twilio.js';
+import { getAccount, saveAccount } from '../services/channel-kit.js';
+import {
+  TELNYX_ID_RE,
+  TELNYX_PUBLIC_KEY_RE,
+  applyTelnyxSettings,
+  checkTelnyxConnection,
+  planTelnyxApply,
+  telnyxRequest,
+} from '../services/telnyx-voice.js';
 import { openSecret, sealSecret } from './mail-sync.js';
 import type { Tool } from './mcp.js';
 
@@ -38,9 +47,16 @@ import type { Tool } from './mcp.js';
 export const DEFAULT_GREETING =
   'Hallo, Sie haben {{location.name}} erreicht. Gerade ist leider niemand erreichbar. Bitte hinterlassen Sie nach dem Signalton Ihren Namen und Ihre Number – wir rufen zurück.';
 
+export type TelephonyCarrier = 'twilio' | 'telnyx';
+
 export interface TelephonySettings {
+  carrier: TelephonyCarrier;
   account_sid: string;
   numbers: string[];
+  telnyx_app_id: string;
+  telnyx_connection_id: string;
+  telnyx_outbound_profile_id: string;
+  telnyx_numbers: string[];
   forward_to: string[];
   ring_timeout: number;
   hours_mode: HoursMode;
@@ -62,8 +78,13 @@ export interface TelephonySettings {
 }
 
 const DEFAULTS: TelephonySettings = {
+  carrier: 'twilio',
   account_sid: '',
   numbers: [],
+  telnyx_app_id: '',
+  telnyx_connection_id: '',
+  telnyx_outbound_profile_id: '',
+  telnyx_numbers: [],
   forward_to: [],
   ring_timeout: 20,
   hours_mode: 'hours',
@@ -91,7 +112,20 @@ const FINAL = ['completed', 'missed', 'voicemail', 'busy', 'no-answer', 'failed'
 
 export const CALL_TRIGGERS = ['call.missed', 'call.voicemail', 'call.completed'];
 
+export interface TelnyxConfig {
+  apiKey: string;
+  apiKeySet: boolean;
+  publicKey: string;
+  publicKeySet: boolean;
+  appId: string;
+  connectionId: string;
+  outboundProfileId: string;
+  messagingProfileId: string;
+  numbers: string[];
+}
+
 export interface Config {
+  carrier: TelephonyCarrier;
   s: TelephonySettings;
   accountSid: string;
   token: string;
@@ -99,14 +133,16 @@ export interface Config {
   forward: string[];
   ownToken: boolean;
   smsFallback: boolean;
+  telnyx: TelnyxConfig;
   ready: boolean;
   missing: string[];
 }
 
-/** Settings plus credentials; account SID, token and number fall back to the Twilio SMS settings. */
+/** Settings plus credentials; Twilio account SID, token and number fall back to Twilio SMS settings. */
 export function telephonyConfig(app: App, locationId: string): Config {
   const row = parseJson(app.db.get('SELECT * FROM telephony_settings WHERE location_id = ?', locationId), ['data']);
   const s: TelephonySettings = { ...DEFAULTS, ...(row?.data ?? {}) };
+  s.carrier = s.carrier === 'telnyx' ? 'telnyx' : 'twilio';
   s.hours = { ...DEFAULT_HOURS, ...(s.hours ?? {}) };
   const sms = app.location(locationId)?.settings.sms ?? {};
   const smsTwilio = sms.provider === 'twilio' && !!sms.accountSid;
@@ -124,15 +160,102 @@ export function telephonyConfig(app: App, locationId: string): Config {
     token = String(sms.authToken);
     smsFallback = true;
   }
-  const numbers = s.numbers.length ? s.numbers : smsTwilio && E164.test(String(sms.from ?? '')) ? [String(sms.from)] : [];
+  const twilioNumbers = s.numbers.length ? s.numbers : smsTwilio && E164.test(String(sms.from ?? '')) ? [String(sms.from)] : [];
+
+  let telnyxApiKey = '';
+  if (row?.telnyx_api_key) {
+    try {
+      telnyxApiKey = openSecret(app, row.telnyx_api_key);
+    } catch {
+      telnyxApiKey = '';
+    }
+  }
+  let telnyxPublicKey = '';
+  if (row?.telnyx_public_key) {
+    try {
+      telnyxPublicKey = openSecret(app, row.telnyx_public_key);
+    } catch {
+      telnyxPublicKey = '';
+    }
+  }
+  let telnyxNumbers = Array.isArray(s.telnyx_numbers) ? s.telnyx_numbers : [];
+  // Phase 1.10 / Rule 7: migrate old-branch phone_settings Telnyx fields if telephony_settings has none yet.
+  try {
+    const oldPhone = parseJson(app.db.get('SELECT * FROM phone_settings WHERE location_id = ?', locationId), ['data']);
+    if (oldPhone) {
+      let migrated = false;
+      if (!telnyxApiKey && oldPhone.telnyx_secret) {
+        telnyxApiKey = openSecret(app, oldPhone.telnyx_secret);
+        if (telnyxApiKey) {
+          app.db.run(
+            'INSERT INTO telephony_settings (location_id, data, telnyx_api_key, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(location_id) DO UPDATE SET telnyx_api_key = excluded.telnyx_api_key',
+            locationId,
+            JSON.stringify(s),
+            oldPhone.telnyx_secret,
+            now(),
+          );
+          migrated = true;
+        }
+      }
+      const oldCaller = String(oldPhone.data?.telnyx_caller_id ?? '').trim();
+      if (!telnyxNumbers.length && E164.test(oldCaller)) {
+        telnyxNumbers = [oldCaller];
+        s.telnyx_numbers = telnyxNumbers;
+        migrated = true;
+      }
+      if (migrated && oldPhone.telnyx_sip_password) {
+        app.db.run('UPDATE phone_settings SET telnyx_sip_password = NULL WHERE location_id = ?', locationId);
+      }
+    }
+  } catch {
+    /* phone_settings may not exist in isolated unit tests */
+  }
+  const smsTelnyx = getAccount(app, locationId, 'sms:telnyx');
+  const messagingProfileId = String(smsTelnyx?.config?.messaging_profile_id ?? '');
+
   const forward = s.forward_to;
-  const missing = [
-    !accountSid && 'Account SID',
-    !token && 'Auth Token',
-    !numbers.length && 'Twilio-Number',
-    !forward.length && 'Forwarding Number (your mobile phone)',
-  ].filter(Boolean) as string[];
-  return { s, accountSid, token, numbers, forward, ownToken: !!row?.auth_token, smsFallback, ready: !missing.length, missing };
+  const numbers = s.carrier === 'telnyx' ? telnyxNumbers : twilioNumbers;
+  const missing =
+    s.carrier === 'telnyx'
+      ? ([
+          !telnyxApiKey && 'Telnyx API Key',
+          !telnyxPublicKey && 'Telnyx Public Key',
+          !s.telnyx_app_id && 'Voice API Application ID',
+          !s.telnyx_connection_id && 'Credential Connection ID',
+          !s.telnyx_outbound_profile_id && 'Outbound Voice Profile ID',
+          !telnyxNumbers.length && 'Telnyx Number',
+          !forward.length && 'Forwarding Number',
+        ].filter(Boolean) as string[])
+      : ([
+          !accountSid && 'Account SID',
+          !token && 'Auth Token',
+          !twilioNumbers.length && 'Twilio-Number',
+          !forward.length && 'Forwarding Number (your mobile phone)',
+        ].filter(Boolean) as string[]);
+
+  return {
+    carrier: s.carrier,
+    s,
+    accountSid,
+    token,
+    numbers,
+    forward,
+    ownToken: !!row?.auth_token,
+    smsFallback,
+    telnyx: {
+      apiKey: telnyxApiKey,
+      apiKeySet: !!row?.telnyx_api_key || !!telnyxApiKey,
+      publicKey: telnyxPublicKey,
+      publicKeySet: !!row?.telnyx_public_key || !!telnyxPublicKey,
+      appId: s.telnyx_app_id,
+      connectionId: s.telnyx_connection_id,
+      outboundProfileId: s.telnyx_outbound_profile_id,
+      messagingProfileId,
+      numbers: telnyxNumbers,
+    },
+    ready: !missing.length,
+    missing,
+  };
 }
 
 const phoneList = (v: unknown, field: string): string[] => {
@@ -149,12 +272,32 @@ const clamp = (v: unknown, min: number, max: number, fallback: number) => Math.m
 
 function cleanSettings(b: any, cur: TelephonySettings): TelephonySettings {
   const s: TelephonySettings = { ...cur };
+  if (b.carrier !== undefined) {
+    if (b.carrier !== 'twilio' && b.carrier !== 'telnyx') throw bad('Unknown carrier (expected twilio or telnyx)');
+    s.carrier = b.carrier;
+  }
   if (b.account_sid !== undefined) {
     const v = str(b.account_sid, 'Account SID', { max: 64 });
     if (v && !ACCOUNT_SID.test(v)) throw bad('Account SID: beginnt mit AC und hat 34 Zeichen');
     s.account_sid = v;
   }
   if (b.numbers !== undefined) s.numbers = phoneList(b.numbers, 'Twilio-Number');
+  if (b.telnyx_app_id !== undefined) {
+    const v = str(b.telnyx_app_id, 'Voice API Application ID', { max: 100 });
+    if (v && !TELNYX_ID_RE.test(v)) throw bad('Voice API Application ID looks invalid');
+    s.telnyx_app_id = v;
+  }
+  if (b.telnyx_connection_id !== undefined) {
+    const v = str(b.telnyx_connection_id, 'Credential Connection ID', { max: 100 });
+    if (v && !TELNYX_ID_RE.test(v)) throw bad('Credential Connection ID looks invalid');
+    s.telnyx_connection_id = v;
+  }
+  if (b.telnyx_outbound_profile_id !== undefined) {
+    const v = str(b.telnyx_outbound_profile_id, 'Outbound Voice Profile ID', { max: 100 });
+    if (v && !TELNYX_ID_RE.test(v)) throw bad('Outbound Voice Profile ID looks invalid');
+    s.telnyx_outbound_profile_id = v;
+  }
+  if (b.telnyx_numbers !== undefined) s.telnyx_numbers = phoneList(b.telnyx_numbers, 'Telnyx Number');
   if (b.forward_to !== undefined) s.forward_to = phoneList(b.forward_to, 'Weiterleitung');
   if (b.ring_timeout !== undefined) s.ring_timeout = clamp(b.ring_timeout, 5, 60, 20);
   if (b.hours_mode !== undefined) {
@@ -526,11 +669,20 @@ export const telephonyModule: Module = {
       CREATE INDEX calls_attr ON calls(location_id, attr_source, started_at);
       `,
     ],
+    [
+      '003-telnyx-settings',
+      `
+      ALTER TABLE telephony_settings ADD COLUMN telnyx_api_key TEXT;
+      ALTER TABLE telephony_settings ADD COLUMN telnyx_public_key TEXT;
+      `,
+    ],
   ],
   register(app) {
     const { db, router } = app;
     const fetcher = (): typeof fetch => app.services.twilioFetch ?? fetch;
+    const telnyxFetcher = (): typeof fetch => (app.services as any).telnyxFetch ?? fetch;
     const hook = (name: string, loc: string) => `${app.baseUrl()}/hooks/twilio/${name}/${loc}`;
+    const telnyxHook = (loc: string) => `${app.baseUrl()}/hooks/telnyx/call-control/${loc}`;
 
     app.services.mcpTools = [...(app.services.mcpTools ?? []), ...TOOLS];
     app.services.workflowTriggers = [...(app.services.workflowTriggers ?? []), ...CALL_TRIGGERS];
@@ -552,24 +704,48 @@ export const telephonyModule: Module = {
     // --- settings -----------------------------------------------------------------
     const settingsOut = (locationId: string) => {
       const cfg = telephonyConfig(app, locationId);
+      const smsTelnyx = getAccount(app, locationId, 'sms:telnyx');
       return {
         ...cfg.s,
+        carrier: cfg.carrier,
         auth_token: cfg.ownToken ? MASK : '',
         auth_token_set: cfg.ownToken,
+        telnyx_api_key: cfg.telnyx.apiKeySet ? MASK : '',
+        telnyx_api_key_set: cfg.telnyx.apiKeySet,
+        telnyx_public_key: cfg.telnyx.publicKey,
+        telnyx_public_key_set: cfg.telnyx.publicKeySet,
+        messaging_profile_id: cfg.telnyx.messagingProfileId,
+        telnyx_sms_keys_available: Boolean(smsTelnyx?.secrets?.api_key || smsTelnyx?.secrets?.public_key),
         uses_sms_credentials: cfg.smsFallback,
         effective_numbers: cfg.numbers,
         ready: cfg.ready,
         missing: cfg.missing,
         default_greeting: DEFAULT_GREETING,
         default_record_notice: DEFAULT_RECORD_NOTICE,
+        https_warning: !app.baseUrl().startsWith('https://'),
         webhooks: { voice: hook('voice', locationId), status: hook('voice-status', locationId) },
+        telnyx_webhooks: {
+          call_control: telnyxHook(locationId),
+          sms: smsTelnyx ? `${app.baseUrl()}/hooks/sms/telnyx/${locationId}/${smsTelnyx.hook_key}` : '',
+        },
       };
     };
-    const saveSettings = (locationId: string, s: TelephonySettings, token?: string | null) => {
+    const saveSettings = (
+      locationId: string,
+      s: TelephonySettings,
+      token?: string | null,
+      telnyxSecrets?: { apiKey?: string | null; publicKey?: string | null },
+    ) => {
       const cur = db.get('SELECT location_id FROM telephony_settings WHERE location_id = ?', locationId);
       if (!cur) db.insert('telephony_settings', { location_id: locationId, data: s, updated_at: now() });
       else db.run('UPDATE telephony_settings SET data = ?, updated_at = ? WHERE location_id = ?', JSON.stringify(s), now(), locationId);
       if (token !== undefined) db.run('UPDATE telephony_settings SET auth_token = ? WHERE location_id = ?', token ? sealSecret(app, token) : null, locationId);
+      if (telnyxSecrets?.apiKey !== undefined) {
+        db.run('UPDATE telephony_settings SET telnyx_api_key = ? WHERE location_id = ?', telnyxSecrets.apiKey ? sealSecret(app, telnyxSecrets.apiKey) : null, locationId);
+      }
+      if (telnyxSecrets?.publicKey !== undefined) {
+        db.run('UPDATE telephony_settings SET telnyx_public_key = ? WHERE location_id = ?', telnyxSecrets.publicKey ? sealSecret(app, telnyxSecrets.publicKey) : null, locationId);
+      }
     };
 
     router.get('/api/telephony/settings', 'location', (ctx) => settingsOut(ctx.locationId));
@@ -577,8 +753,10 @@ export const telephonyModule: Module = {
       const b = ctx.body ?? {};
       const cur = telephonyConfig(app, ctx.locationId);
       const s = cleanSettings(b, cur.s);
-      const numbers = s.numbers.length ? s.numbers : cur.numbers;
-      if (s.forward_to.some((n) => numbers.includes(n))) throw bad('Die Weiterleitung darf nicht auf die Twilio-Number selbst zeigen');
+      const activeNums = s.carrier === 'telnyx' ? s.telnyx_numbers : s.numbers.length ? s.numbers : cur.numbers;
+      if (s.forward_to.some((n) => activeNums.includes(n))) {
+        throw bad(s.carrier === 'telnyx' ? 'Forwarding number cannot be the same as your Telnyx number' : 'Die Weiterleitung darf nicht auf die Twilio-Number selbst zeigen');
+      }
       let token: string | null | undefined;
       if (b.auth_token === null) token = null;
       else if (typeof b.auth_token === 'string' && b.auth_token && b.auth_token !== MASK) {
@@ -586,8 +764,68 @@ export const telephonyModule: Module = {
         if (!/^\S{16,128}$/.test(t)) throw bad('Auth Token ungültig');
         token = t;
       }
-      saveSettings(ctx.locationId, s, token);
+      let telnyxApiKey: string | null | undefined;
+      if (b.telnyx_api_key === null) telnyxApiKey = null;
+      else if (typeof b.telnyx_api_key === 'string' && b.telnyx_api_key && b.telnyx_api_key !== MASK) {
+        const k = b.telnyx_api_key.trim();
+        if (!/^KEY[\w-]{10,200}$/.test(k)) throw bad('Telnyx API Key looks invalid (expected KEY...)');
+        telnyxApiKey = k;
+      }
+      let telnyxPublicKey: string | null | undefined;
+      if (b.telnyx_public_key === null) telnyxPublicKey = null;
+      else if (typeof b.telnyx_public_key === 'string' && b.telnyx_public_key.trim() !== cur.telnyx.publicKey) {
+        const p = b.telnyx_public_key.trim();
+        if (!p) telnyxPublicKey = null;
+        else {
+          if (!TELNYX_PUBLIC_KEY_RE.test(p)) throw bad('Telnyx Public Key looks invalid (expected base64 Ed25519 key)');
+          telnyxPublicKey = p;
+        }
+      }
+      if (b.messaging_profile_id !== undefined) {
+        const mp = str(b.messaging_profile_id, 'Messaging Profile ID', { max: 100 });
+        if (mp && !TELNYX_ID_RE.test(mp)) throw bad('Messaging Profile ID looks invalid');
+        const smsAcc = getAccount(app, ctx.locationId, 'sms:telnyx');
+        saveAccount(app, ctx.locationId, 'sms:telnyx', {
+          config: { ...(smsAcc?.config ?? {}), messaging_profile_id: mp },
+          secrets: {},
+        });
+      }
+      saveSettings(ctx.locationId, s, token, { apiKey: telnyxApiKey, publicKey: telnyxPublicKey });
       return settingsOut(ctx.locationId);
+    });
+    router.post('/api/telephony/telnyx/use-sms-keys', 'location', (ctx) => {
+      const smsAcc = getAccount(app, ctx.locationId, 'sms:telnyx');
+      if (!smsAcc?.secrets?.api_key && !smsAcc?.secrets?.public_key) {
+        throw bad('No Telnyx API key or public key found in SMS settings');
+      }
+      const cur = telephonyConfig(app, ctx.locationId);
+      saveSettings(ctx.locationId, cur.s, undefined, {
+        ...(smsAcc.secrets.api_key ? { apiKey: smsAcc.secrets.api_key } : {}),
+        ...(smsAcc.secrets.public_key ? { publicKey: smsAcc.secrets.public_key } : {}),
+      });
+      return settingsOut(ctx.locationId);
+    });
+    const telnyxCfgInput = (locId: string) => {
+      const cfg = telephonyConfig(app, locId);
+      return {
+        apiKey: cfg.telnyx.apiKey,
+        publicKey: cfg.telnyx.publicKey,
+        appId: cfg.telnyx.appId,
+        connectionId: cfg.telnyx.connectionId,
+        outboundProfileId: cfg.telnyx.outboundProfileId,
+        messagingProfileId: cfg.telnyx.messagingProfileId,
+        numbers: cfg.telnyx.numbers,
+        webhookUrl: telnyxHook(locId),
+      };
+    };
+    router.post('/api/telephony/telnyx/check', 'location', async (ctx) => {
+      return checkTelnyxConnection(telnyxCfgInput(ctx.locationId), telnyxFetcher());
+    });
+    router.post('/api/telephony/telnyx/apply', 'location', async (ctx) => {
+      const input = telnyxCfgInput(ctx.locationId);
+      if (ctx.body?.confirm === true) return applyTelnyxSettings(input, telnyxFetcher());
+      const plan = await planTelnyxApply(input, telnyxFetcher());
+      return { applied: false, changes: plan.changes };
     });
     /** Twilio numbers of the account, to pick one and point its webhooks here. */
     router.get('/api/telephony/numbers', 'location', async (ctx) => {
@@ -619,8 +857,24 @@ export const telephonyModule: Module = {
     });
     router.post('/api/telephony/test-call', 'location', async (ctx) => {
       const cfg = telephonyConfig(app, ctx.locationId);
-      if (!cfg.ready) throw bad(`Es fehlt noch: ${cfg.missing.join(', ')}`);
+      if (!cfg.ready) throw bad(cfg.carrier === 'telnyx' ? `Missing: ${cfg.missing.join(', ')}` : `Es fehlt noch: ${cfg.missing.join(', ')}`);
       const loc = app.location(ctx.locationId)!;
+      if (cfg.carrier === 'telnyx') {
+        const res = await telnyxRequest(
+          cfg.telnyx.apiKey,
+          'POST',
+          '/calls',
+          {
+            connection_id: cfg.telnyx.appId,
+            to: cfg.forward[0],
+            from: cfg.numbers[0],
+            timeout_secs: Math.max(5, Math.min(60, cfg.s.ring_timeout || 30)),
+            client_state: Buffer.from(JSON.stringify({ kind: 'test_call', locationId: ctx.locationId, locationName: loc.name })).toString('base64'),
+          },
+          { fetch: telnyxFetcher() },
+        );
+        return { ok: true, call_control_id: res?.data?.call_control_id ?? '' };
+      }
       const j = await twilioApi(cfg, 'POST', '/Calls.json', [
         ['To', cfg.forward[0]],
         ['From', cfg.numbers[0]],
