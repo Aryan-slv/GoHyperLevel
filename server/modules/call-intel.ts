@@ -225,7 +225,12 @@ export const callIntelModule: Module = {
       }
       return s;
     };
-    const aiProblem = (locationId: string): string | null => (app.services.aiReady ? (app.services.aiReady(locationId) as string | null) : 'Das Modul KI-Assistent fehlt.');
+    const aiProblem = (locationId: string): string | null => {
+      if (!app.services.aiReady) return 'The AI assistant module is missing.';
+      const p = app.services.aiReady(locationId) as string | null;
+      if (!p) return null;
+      return p === 'Der KI-Assistent ist aus.' ? 'The AI assistant is off (Settings → AI Assistant).' : p;
+    };
     router.get('/api/call-intel/settings', 'location', (ctx) => {
       const s = settingsOf(ctx.locationId);
       const stt = app.services.aiConnections?.list?.(ctx.locationId, 'stt');
@@ -379,15 +384,13 @@ export const callIntelModule: Module = {
     /** Audio -> text. Stereo WAV: each side on its own (speakers exact, talk time from the audio); anything else: one transcript. */
     async function hear(locationId: string, r: Pick<IntelRow, 'language'>, audio: Buffer, direction: string, s: IntelSettings): Promise<Heard> {
       const cfg = telephonyConfig(app, locationId);
-      const sttList = app.services.aiConnections?.list?.(locationId, 'stt');
-      const hasAiStt = Array.isArray(sttList) && sttList.length > 0;
-      const useTelnyxStt = s.stt_connection_id === 'telnyx' || (!s.stt_connection_id && cfg.carrier === 'telnyx' && !hasAiStt && !!cfg.telnyx.apiKey);
+      const useTelnyxStt = s.stt_connection_id === 'telnyx' || (!s.stt_connection_id && cfg.carrier === 'telnyx' && !!cfg.telnyx.apiKey);
       const common = { locationId, language: r.language || s.language, vocabulary: s.glossary || undefined, connectionId: s.stt_connection_id || null };
       const wav = sniff(audio, 'audio/') === 'audio/wav' ? splitChannels(audio) : null;
       if (wav && wav.pcm.length === 2) {
         const roles = channelRoles(direction, s.channel_swap);
         const isEn = useTelnyxStt || !(r.language || s.language || 'de').startsWith('de');
-        const label = (sp: string) => (isEn ? (sp === 'customer' ? 'Caller' : 'Agent') : sp === 'customer' ? 'Kunde' : 'Mitarbeiter');
+        const label = (sp: string) => (isEn ? (sp === 'customer' ? 'Speaker 1' : 'Speaker 2') : sp === 'customer' ? 'Kunde' : 'Mitarbeiter');
         let provider = '';
         const segs: { speaker: string; start: number; end: number; text: string }[] = [];
 
@@ -588,7 +591,7 @@ export const callIntelModule: Module = {
         let utterances = r.utterances;
         let separated = !!r.separated;
         let heard: Heard | null = null;
-        if (r.source !== 'text') {
+        if (r.source !== 'text' && !r.transcript.trim()) {
           setRow(r.id, { status: 'transcribing', error: '' });
           let audio: Buffer;
           let direction = 'in';
@@ -853,8 +856,8 @@ export const callIntelModule: Module = {
       if (!r) throw notFound('Auswertung nicht gefunden');
       if (['queued', 'transcribing', 'analyzing'].includes(r.status)) throw bad('Die Auswertung läuft noch');
       if (r.source === 'upload' && !r.audio_file && !r.transcript) throw bad('Die Aufnahme wurde nach der Auswertung gelöscht – bitte neu hochladen');
-      // With a transcript at hand only the analysis is repeated.
-      setRow(r.id, { status: 'queued', error: '', ai_error: '', ...(r.transcript && r.source !== 'call' ? {} : { transcript: '', utterances: [] }) });
+      // With a transcript at hand only the analysis is repeated (unless retranscribe is requested).
+      setRow(r.id, { status: 'queued', language: settingsOf(ctx.locationId).language, error: '', ai_error: '', ...(r.transcript.trim() && !ctx.body?.retranscribe ? {} : { transcript: '', utterances: [] }) });
       kick(r.id);
       return out(row(ctx.locationId, r.id)!);
     });

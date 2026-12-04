@@ -12,8 +12,8 @@ import { SortableGrid } from '../sortable/Sortable';
  */
 
 const SCALE: [string, string][] = [
-  ['five', 'Skala 1 bis 5'],
-  ['yesno', 'Ja / Nein'],
+  ['five', 'Scale 1 to 5'],
+  ['yesno', 'Yes / No'],
 ];
 
 // --- the scores of one conversation ---------------------------------------------------------------------------------------------
@@ -182,12 +182,12 @@ function CardDialog({ initial, onClose, onSaved }: { initial: any | null; onClos
   };
   return (
     <Modal
-      title={initial ? `Scorecard: ${initial.name}` : 'Neue Scorecard'}
+      title={initial ? `Scorecard: ${initial.name}` : 'New scorecard'}
       wide
       onClose={onClose}
       footer={
         <button className="btn" disabled={!c.name.trim() || !c.criteria.length} onClick={save}>
-          Speichern
+          Save
         </button>
       }
     >
@@ -195,45 +195,45 @@ function CardDialog({ initial, onClose, onSaved }: { initial: any | null; onClos
         <div className="cr-chips">
           {tpl.data!.map((t) => (
             <button key={t.key} type="button" className="cr-chip" onClick={() => setC({ name: t.name, description: t.description, criteria: JSON.parse(JSON.stringify(t.criteria)) })}>
-              Vorlage: {t.name}
+              Template: {t.name}
             </button>
           ))}
         </div>
       )}
       <div className="cr-form-row">
         <Field label="Name">
-          <Input value={c.name} onChange={(v) => set({ name: v })} maxLength={80} placeholder="z. B. Vertriebsgespräch" />
+          <Input value={c.name} onChange={(v) => set({ name: v })} maxLength={80} placeholder="e.g. Sales call" />
         </Field>
-        <Field label="Beschreibung (optional)">
+        <Field label="Description (optional)">
           <Input value={c.description} onChange={(v) => set({ description: v })} maxLength={400} />
         </Field>
       </div>
-      <h4 style={{ margin: '8px 0' }}>Kriterien</h4>
-      <p className="muted small">Das Gewicht bestimmt, wie stark ein Kriterium in die Gesamtnote (0 bis 100) eingeht. Die Beschreibung liest auch die KI: je genauer, desto besser ihre Vorbewertung.</p>
+      <h4 style={{ margin: '8px 0' }}>Criteria</h4>
+      <p className="muted small">The weight determines how strongly a criterion counts toward the overall score (0 to 100). The AI also reads the description: the more specific, the better its pre-score.</p>
       {c.criteria.map((k: any, i: number) => (
         <div key={i} className="tl-score">
           <div className="cr-form-row">
-            <Field label="Kriterium">
-              <Input value={k.label} onChange={(v) => setK(i, { label: v })} maxLength={80} placeholder="z. B. Bedarf erfragt" />
+            <Field label="Criterion">
+              <Input value={k.label} onChange={(v) => setK(i, { label: v })} maxLength={80} placeholder="e.g. Asked about needs" />
             </Field>
-            <Field label="Bewertung">
+            <Field label="Rating">
               <Select value={k.scale} onChange={(v) => setK(i, { scale: v })} options={SCALE} />
             </Field>
-            <Field label="Gewicht (1 bis 10)">
+            <Field label="Weight (1 to 10)">
               <Input type="number" min={1} max={10} value={k.weight} onChange={(v) => setK(i, { weight: Number(v) })} />
             </Field>
           </div>
-          <Field label="Woran erkennt man es?">
-            <Input value={k.description} onChange={(v) => setK(i, { description: v })} maxLength={400} placeholder="Stellt offene Fragen und hört zu, bevor er anbietet." />
+          <Field label="How do you recognize it?">
+            <Input value={k.description} onChange={(v) => setK(i, { description: v })} maxLength={400} placeholder="Asks open-ended questions and listens before pitching." />
           </Field>
           <button className="btn small secondary" onClick={() => set({ criteria: c.criteria.filter((_: any, j: number) => j !== i) })} disabled={c.criteria.length < 2}>
-            <Icon name="trash" size={14} /> Kriterium entfernen
+            <Icon name="trash" size={14} /> Remove criterion
           </button>
         </div>
       ))}
       {c.criteria.length < 20 && (
         <button className="btn secondary" onClick={() => set({ criteria: [...c.criteria, { id: '', label: '', description: '', weight: 1, scale: 'five' }] })}>
-          <Icon name="plus" size={14} /> Kriterium
+          <Icon name="plus" size={14} /> Criterion
         </button>
       )}
     </Modal>
@@ -245,9 +245,9 @@ function Report({ card, onClose }: { card: any; onClose: () => void }) {
   const rep = useLoad(() => api.get(`/api/call-scorecards/${card.id}/report?days=${days}`), [card.id, days]);
   const r = rep.data;
   return (
-    <Modal title={`Auswertung: ${card.name}`} wide onClose={onClose}>
-      <Field label="Zeitraum">
-        <Select value={days} onChange={setDays} options={[['7', '7 Tage'], ['30', '30 Tage'], ['90', '90 Tage'], ['365', '1 Jahr']]} />
+    <Modal title={`Report: ${card.name}`} wide onClose={onClose}>
+      <Field label="Period">
+        <Select value={days} onChange={setDays} options={[['7', '7 days'], ['30', '30 days'], ['90', '90 days'], ['365', '1 year']]} />
       </Field>
       {!r ? (
         <Spinner />

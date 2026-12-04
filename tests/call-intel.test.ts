@@ -384,7 +384,6 @@ describe('analysing conversations', () => {
     await idle();
     expect(intelOf(call.id)!.ai_error).toContain('Ungültige KI-Antwort');
     claudeMode = 'ok';
-    stt.push('Das war super.', 'Gerne.');
     await t.api.post(`/api/call-intel/${r.id}/retry`);
     await idle();
     expect(intelOf(call.id)).toMatchObject({ status: 'done', ai_error: '', summary: ANALYSIS.summary });

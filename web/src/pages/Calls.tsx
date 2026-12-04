@@ -168,15 +168,28 @@ function CallLog() {
   const session = useSession();
   const [tab, setTab] = useState('all');
   const [q, setQ] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [page, setPage] = useState(0);
+  const pageSize = 50;
   const status = useLoad(() => api.get('/api/calls/status').catch(() => null), []);
-  const params = new URLSearchParams({ limit: '200', ...(q ? { q } : {}), ...(tab === 'missed' ? { status: 'missed,voicemail', direction: 'in' } : tab === 'voicemail' ? { status: 'voicemail' } : tab === 'out' ? { direction: 'out' } : {}) });
-  const list = useLoad(() => api.get(`/api/calls?${params}`), [tab, q]);
+  const params = new URLSearchParams({
+    limit: String(pageSize),
+    offset: String(page * pageSize),
+    ...(q ? { q } : {}),
+    ...(fromDate ? { from: fromDate } : {}),
+    ...(toDate ? { to: toDate } : {}),
+    ...(tab === 'missed' ? { status: 'missed,voicemail', direction: 'in' } : tab === 'voicemail' ? { status: 'voicemail' } : tab === 'out' ? { direction: 'out' } : {}),
+  });
+  const list = useLoad(() => api.get(`/api/calls?${params}`), [tab, q, fromDate, toDate, page]);
   useEffect(() => {
     const t = setInterval(() => void list.reload(), 20000);
     return () => clearInterval(t);
-  }, [tab, q]);
+  }, [tab, q, fromDate, toDate, page]);
   const canSettings = session.user.role === 'admin' || !session.user.permissions || session.user.permissions.includes('settings');
   const st = list.data?.stats;
+  const totalRows = Number(list.data?.total ?? list.data?.calls?.length ?? 0);
+  const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
   return (
     <>
       {status.data && !status.data.ready && (
@@ -189,21 +202,30 @@ function CallLog() {
       )}
       {st && (
         <SortableGrid id="calls-stats" className="stats" data-tour="calls-stats">
-          <Stat label={`Calls (${st.days} days)`} value={st.total} sub={`${st.inbound} incoming · ${st.outbound} outgoing`} />
-          <Stat label="Missed" value={st.missed + st.voicemail} sub={`of which ${st.voicemail} with voicemail`} />
-          <Stat label="Accepted" value={st.answered} sub={st.total ? `${Math.round((st.answered / st.total) * 100)}% of all calls` : '–'} />
-          <Stat label="Talk time" value={`${Math.floor(st.talk_seconds / 3600)}:${String(Math.floor((st.talk_seconds % 3600) / 60)).padStart(2, '0')} h`} />
+          <Stat label="Total calls" value={st.total_calls ?? st.total} sub="All-time calls logged" />
+          <Stat label="Recordings saved" value={st.total_recordings ?? 0} sub="All-time recordings stored" />
         </SortableGrid>
       )}
-      <div className="row" style={{ alignItems: 'center', marginBottom: 10 }}>
-        <Tabs tabs={TABS} value={tab} onChange={setTab} />
-        <div style={{ width: 260, marginLeft: 'auto' }} data-tour="calls-search">
-          <Input value={q} onChange={setQ} placeholder="Number, name, transcript…" />
+      <div className="row" style={{ alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+        <Tabs tabs={TABS} value={tab} onChange={(v) => { setTab(v); setPage(0); }} />
+        <div className="row" style={{ gap: 6, alignItems: 'center', marginLeft: 'auto', flexWrap: 'wrap' }}>
+          <input type="date" className="input" value={fromDate} onChange={(e) => { setFromDate(e.target.value); setPage(0); }} aria-label="From date" title="From date" style={{ width: 'auto' }} />
+          <span className="muted small">to</span>
+          <input type="date" className="input" value={toDate} onChange={(e) => { setToDate(e.target.value); setPage(0); }} aria-label="To date" title="To date" style={{ width: 'auto' }} />
+          {(fromDate || toDate) && (
+            <button type="button" className="btn small secondary" onClick={() => { setFromDate(''); setToDate(''); setPage(0); }}>
+              Clear
+            </button>
+          )}
+          <div style={{ width: 220 }} data-tour="calls-search">
+            <Input value={q} onChange={(v) => { setQ(v); setPage(0); }} placeholder="Number, name, transcript…" />
+          </div>
         </div>
       </div>
       {!list.data ? (
         <Spinner />
       ) : list.data.calls.length ? (
+        <>
         <div className="table-wrap" data-tour="calls-list">
           <table className="t calls">
             <thead>
@@ -272,6 +294,25 @@ function CallLog() {
             </tbody>
           </table>
         </div>
+        {totalRows > pageSize && (
+          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
+            <span className="muted small">
+              Showing {page * pageSize + 1}–{Math.min((page + 1) * pageSize, totalRows)} of {totalRows} calls
+            </span>
+            <div className="actions">
+              <button className="btn small secondary" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
+                Previous
+              </button>
+              <span className="muted small">
+                Page {page + 1} of {totalPages}
+              </span>
+              <button className="btn small secondary" disabled={page + 1 >= totalPages} onClick={() => setPage((p) => p + 1)}>
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+        </>
       ) : (
         <Empty>{tab === 'all' && !q ? 'No calls yet. Calls to your configured number and clicks on “Call” on a contact appear here.' : 'No calls in this view.'}</Empty>
       )}

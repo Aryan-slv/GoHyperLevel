@@ -177,12 +177,12 @@ describe('Phase 9: Dual-channel Telnyx transcription, pre-compression hook, voic
       { speaker: 'customer', start: 0.5, end: 2.1, text: 'Hello from caller' },
       { speaker: 'agent', start: 2.5, end: 4, text: 'Hi there from agent' },
     ]);
-    expect(intel.transcript).toContain('Caller: Hello from caller');
-    expect(intel.transcript).toContain('Agent: Hi there from agent');
+    expect(intel.transcript).toContain('Speaker 1: Hello from caller');
+    expect(intel.transcript).toContain('Speaker 2: Hi there from agent');
 
     const callRow = t.app.db.get<any>('SELECT * FROM calls WHERE id = ?', callId)!;
     expect(callRow.recording_format).toBe('webm');
-    expect(callRow.transcription).toContain('Caller: Hello from caller');
+    expect(callRow.transcription).toContain('Speaker 1: Hello from caller');
 
     // Re-transcribing later decodes the Opus .webm file via ffmpeg
     t.app.db.run('DELETE FROM call_intel WHERE call_id = ?', callId);

@@ -713,12 +713,12 @@ export const telephonyModule: Module = {
     app.services.workflowRecipes = {
       ...(app.services.workflowRecipes ?? {}),
       missed_call: {
-        name: 'Verpasster Anruf: SMS zurück + Rückruf-Aufgabe',
+        name: 'Missed call: SMS back + callback task',
         trigger: { type: 'call.missed', config: {} },
         settings: { allow_reentry: true },
         steps: [
-          { type: 'send_sms', body: 'Hallo {{contact.first_name|}}, sorry, wir haben deinen Anruf gerade verpasst. Wir rufen so schnell wie möglich zurück – oder antworte einfach hier per SMS. {{location.name}}' },
-          { type: 'create_task', title: 'Rückruf: {{contact.name}} ({{contact.phone}})', due_in_days: 0 },
+          { type: 'send_sms', body: 'Hi {{contact.first_name|}}, sorry we missed your call. We will call you back as soon as possible — or just reply here by SMS. {{location.name}}' },
+          { type: 'create_task', title: 'Callback: {{contact.name}} ({{contact.phone}})', due_in_days: 0 },
         ],
       },
     };
@@ -930,8 +930,15 @@ export const telephonyModule: Module = {
       if (statuses.length) (where.push(`c.status IN (${statuses.map(() => '?').join(',')})`), params.push(...statuses));
       const q = (ctx.query.get('q') ?? '').trim();
       if (q) (where.push(`(c.from_number || ' ' || c.to_number || ' ' || COALESCE(k.first_name, '') || ' ' || COALESCE(k.last_name, '') || ' ' || c.transcription) LIKE ?`), params.push(`%${q}%`));
-      const limit = Math.min(Math.max(1, num(ctx.query.get('limit'), 100)), 500);
-      const calls: Record<string, any>[] = db.all<CallRow>(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY c.started_at DESC LIMIT ?`, ...params, limit).map(callOut);
+      const from = (ctx.query.get('from') ?? '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(from)) (where.push('c.started_at >= ?'), params.push(`${from}T00:00:00.000Z`));
+      const to = (ctx.query.get('to') ?? '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(to)) (where.push('c.started_at <= ?'), params.push(`${to}T23:59:59.999Z`));
+      const limit = Math.min(Math.max(1, num(ctx.query.get('limit'), 50)), 500);
+      const offset = Math.max(0, num(ctx.query.get('offset'), 0));
+      const whereSql = where.join(' AND ');
+      const total = db.get<{ n: number }>(`SELECT COUNT(*) n FROM calls c LEFT JOIN contacts k ON k.id = c.contact_id WHERE ${whereSql}`, ...params)?.n ?? 0;
+      const calls: Record<string, any>[] = db.all<CallRow>(`${SELECT} WHERE ${whereSql} ORDER BY c.started_at DESC LIMIT ? OFFSET ?`, ...params, limit, offset).map(callOut);
       // Notes written during the call and the analysis (call intelligence) belong to other modules' tables – best effort.
       if (calls.length) {
         const marks = calls.map(() => '?').join(',');
@@ -951,8 +958,12 @@ export const telephonyModule: Module = {
         ctx.locationId,
         since,
       )!;
-      const stats = Object.fromEntries(Object.entries(s).map(([k, v]) => [k, Number(v ?? 0)]));
-      return { calls, stats: { ...stats, days: 30 } };
+      const allTotals = db.get<any>(
+        `SELECT COUNT(*) total_calls, COALESCE(SUM(CASE WHEN recording_sid IS NOT NULL OR recording_file != '' THEN 1 ELSE 0 END), 0) total_recordings FROM calls WHERE location_id = ?`,
+        ctx.locationId,
+      )!;
+      const stats = Object.fromEntries(Object.entries({ ...s, ...allTotals }).map(([k, v]) => [k, Number(v ?? 0)]));
+      return { calls, total, limit, offset, stats: { ...stats, days: 30 } };
     });
     router.get('/api/calls/:id', 'location', (ctx) => {
       const c = findCall(ctx.locationId, ctx.params.id);
