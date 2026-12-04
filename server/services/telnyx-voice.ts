@@ -326,6 +326,7 @@ export function telnyxDial(
     to: string;
     from: string;
     timeout_secs?: number;
+    answering_machine_detection?: 'disabled' | 'detect' | 'detect_beep' | 'detect_words' | 'greeting_end';
     client_state?: string;
     custom_headers?: { name: string; value: string }[];
   },
@@ -350,6 +351,21 @@ export function telnyxReject(apiKey: string, callControlId: string, cause: 'USER
     'POST',
     `/calls/${encodeURIComponent(callControlId)}/actions/reject`,
     { cause },
+    opts,
+  );
+}
+
+export function telnyxTranscriptionStart(
+  apiKey: string,
+  callControlId: string,
+  params: { language?: string; transcription_tracks?: 'inbound' | 'outbound' | 'both' } = {},
+  opts: TelnyxRequestOpts = {},
+) {
+  return telnyxRequest(
+    apiKey,
+    'POST',
+    `/calls/${encodeURIComponent(callControlId)}/actions/transcription_start`,
+    { language: 'en', transcription_tracks: 'inbound', ...params },
     opts,
   );
 }

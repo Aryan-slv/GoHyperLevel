@@ -251,6 +251,18 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
         if (handled) return;
       }
 
+      if (routeKind === 'default') {
+        const aiHandled = await (app.services as any).telnyxVoiceAgent?.({
+          stage: 'inbound',
+          loc: app.location(locationId),
+          call: callRow,
+          ccid,
+          open,
+          fetchImpl: telnyxFetch(),
+        });
+        if (aiHandled) return;
+      }
+
       if (routeKind === 'default' && !open) {
         await startTelnyxVoicemail(app, locationId, callRow, ccid, 'closed', telnyxFetch());
         return;
@@ -466,6 +478,11 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
       await (app.services as any).telnyxIvrEvent?.(type, locationId, ccid, p, tag, telnyxFetch());
       return;
     }
+    if (tag?.kind === 'vai_answer') {
+      await (app.services as any).telnyxVoiceAiEvent?.(type, locationId, ccid, p, tag, telnyxFetch());
+      return;
+    }
+    if (tag?.kind === 'vai_outbound') return;
     if (leg?.state === 'ended') return;
     if (leg) db.run('UPDATE telnyx_call_legs SET state = ?, updated_at = ? WHERE id = ?', 'answered', at, leg.id);
 
@@ -619,6 +636,10 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
       await (app.services as any).telnyxIvrEvent?.(type, locationId, ccid, p, tag, telnyxFetch());
       return;
     }
+    if (tag?.kind === 'vai_speak') {
+      await (app.services as any).telnyxVoiceAiEvent?.(type, locationId, ccid, p, tag, telnyxFetch());
+      return;
+    }
     if (leg?.state === 'ended') return;
     if (tag?.kind === 'test_call_speak' && cfg.telnyx.apiKey) {
       await telnyxHangup(cfg.telnyx.apiKey, ccid, { fetch: telnyxFetch(), commandId: `${ccid}:test-hangup` }).catch(() => undefined);
@@ -706,7 +727,22 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
     return;
   }
 
+  if (type === 'call.transcription') {
+    await (app.services as any).telnyxVoiceAiEvent?.(type, locationId, ccid, p, tag ?? {}, telnyxFetch());
+    return;
+  }
+
+  if (type === 'call.machine.detection.ended') {
+    if (tag?.kind === 'vai_outbound') {
+      await (app.services as any).telnyxVoiceOutboundEvent?.(type, locationId, ccid, p, tag, telnyxFetch());
+    }
+    return;
+  }
+
   if (type === 'call.hangup') {
+    if (tag?.kind === 'vai_outbound') {
+      await (app.services as any).telnyxVoiceOutboundEvent?.(type, locationId, ccid, p, tag, telnyxFetch());
+    }
     if (!leg) {
       db.insert('telnyx_call_legs', {
         id: id(),

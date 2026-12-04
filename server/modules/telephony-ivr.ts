@@ -452,10 +452,13 @@ export const telephonyIvrModule: Module = {
           note(r, node, `Voicemail ${node.box}`);
           await startVm?.(r.loc.id, r.call, ccid, 'ivr_voicemail', fetchImpl);
           return;
-        case 'ai':
+        case 'ai': {
           note(r, node);
-          await telnyxExec(r, ccid, node.on_fail || '', hops + 1, fetchImpl);
+          const open = isOpen(r.cfg.s.hours_mode, r.cfg.s.hours, r.loc.timezone);
+          const handled = await (app.services as any).telnyxVoiceAgent?.({ stage: 'inbound', loc: r.loc, call: r.call, ccid, open, force: true, fetchImpl });
+          if (!handled) await telnyxExec(r, ccid, node.on_fail || '', hops + 1, fetchImpl);
           return;
+        }
         case 'hangup':
           note(r, node);
           if (node.say) {

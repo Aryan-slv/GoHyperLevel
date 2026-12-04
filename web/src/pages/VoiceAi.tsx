@@ -72,7 +72,18 @@ export function VoiceAiSettings() {
           <Icon name="ai" size={14} /> {d.ai_problem}{' '}{t('Solange nimmt der Agent keine Anrufe an –')}{' '}<Link to="settings/ai">{t('KI-Assistent einrichten')}</Link>.
         </p>
       )}
-      {!d.telephony_ready && <p className="voice-warn small">{t('Erst oben Twilio-Zugang und Number eintragen.')}</p>}
+      {!d.telephony_ready && (
+        <p className="voice-warn small">
+          {d.carrier === 'telnyx'
+            ? 'Configure Telnyx credentials and at least one phone number in Settings -> Telephony first.'
+            : t('Erst oben Twilio-Zugang und Number eintragen.')}
+        </p>
+      )}
+      {d.carrier === 'telnyx' && (
+        <p className="muted small">
+          Telnyx Voice AI uses Call Control speech and live transcription. Custom Twilio media-stream voices are hidden on Telnyx.
+        </p>
+      )}
 
       <div className="grid2">
         <Field label={t('Wann nimmt der Agent ab?')} tour="voice-mode">
