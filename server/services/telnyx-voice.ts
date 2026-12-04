@@ -3,7 +3,7 @@
  * Pure functions + fetch injection so unit tests run without network access.
  */
 
-export const TELNYX_PUBLIC_KEY_RE = /^[A-Za-z0-9+/]{42,44}={0,2}$/;
+export const TELNYX_PUBLIC_KEY_RE = /^[A-Za-z0-9+/]{42,64}={0,2}$/;
 export const TELNYX_ID_RE = /^[\w-]{6,100}$/;
 
 export interface TelnyxRequestOpts {
@@ -283,4 +283,123 @@ export async function applyTelnyxSettings(
     await telnyxRequest(cfg.apiKey, 'PATCH', `/credential_connections/${encodeURIComponent(cfg.connectionId)}`, connPatch, { fetch: fetchImpl });
   }
   return { applied: changes.length > 0, changes };
+}
+
+// --- Phase 2: Call Control commands, client_state, and status mapping ---------------------
+
+export const DEFAULT_TELNYX_VOICE = 'AWS.Polly.Joanna-Neural';
+export const DEFAULT_TELNYX_LANGUAGE = 'en-US';
+
+export function encodeClientState(data: Record<string, unknown>): string {
+  return Buffer.from(JSON.stringify(data), 'utf8').toString('base64');
+}
+
+export function decodeClientState<T = Record<string, unknown>>(raw: unknown): T | null {
+  if (typeof raw !== 'string' || !raw.trim()) return null;
+  try {
+    return JSON.parse(Buffer.from(raw, 'base64').toString('utf8')) as T;
+  } catch {
+    return null;
+  }
+}
+
+export function mapTelnyxHangupStatus(
+  hangupCause: unknown,
+  sipCause: unknown,
+  wasAnswered: boolean,
+  direction: 'in' | 'out',
+): string {
+  if (wasAnswered) return 'completed';
+  const cause = String(hangupCause ?? '').toLowerCase();
+  const sip = String(sipCause ?? '').trim();
+  if (cause === 'user_busy' || cause === 'call_rejected' || sip === '486' || sip === '603') return 'busy';
+  if (cause === 'originator_cancel' || sip === '487') return direction === 'in' ? 'missed' : 'canceled';
+  if (cause === 'no_answer' || cause === 'timeout' || sip === '408' || sip === '480') return direction === 'in' ? 'missed' : 'no-answer';
+  if (cause === 'normal_clearing') return direction === 'in' ? 'missed' : 'no-answer';
+  return 'failed';
+}
+
+export function telnyxDial(
+  apiKey: string,
+  params: {
+    connection_id: string;
+    to: string;
+    from: string;
+    timeout_secs?: number;
+    client_state?: string;
+    custom_headers?: { name: string; value: string }[];
+  },
+  opts: TelnyxRequestOpts = {},
+) {
+  return telnyxRequest(apiKey, 'POST', '/calls', { timeout_secs: 30, ...params }, opts);
+}
+
+export function telnyxAnswer(apiKey: string, callControlId: string, clientState?: string, opts: TelnyxRequestOpts = {}) {
+  return telnyxRequest(
+    apiKey,
+    'POST',
+    `/calls/${encodeURIComponent(callControlId)}/actions/answer`,
+    clientState ? { client_state: clientState } : {},
+    opts,
+  );
+}
+
+export function telnyxReject(apiKey: string, callControlId: string, cause: 'USER_BUSY' | 'CALL_REJECTED' = 'USER_BUSY', opts: TelnyxRequestOpts = {}) {
+  return telnyxRequest(
+    apiKey,
+    'POST',
+    `/calls/${encodeURIComponent(callControlId)}/actions/reject`,
+    { cause },
+    opts,
+  );
+}
+
+export function telnyxHangup(apiKey: string, callControlId: string, opts: TelnyxRequestOpts = {}) {
+  return telnyxRequest(apiKey, 'POST', `/calls/${encodeURIComponent(callControlId)}/actions/hangup`, {}, opts);
+}
+
+export function telnyxBridge(apiKey: string, callControlId: string, targetCallControlId: string, clientState?: string, opts: TelnyxRequestOpts = {}) {
+  return telnyxRequest(
+    apiKey,
+    'POST',
+    `/calls/${encodeURIComponent(callControlId)}/actions/bridge`,
+    { call_control_id: targetCallControlId, ...(clientState ? { client_state: clientState } : {}) },
+    opts,
+  );
+}
+
+export function telnyxSpeak(
+  apiKey: string,
+  callControlId: string,
+  payload: string,
+  speakOpts: { voice?: string; language?: string; clientState?: string } = {},
+  opts: TelnyxRequestOpts = {},
+) {
+  return telnyxRequest(
+    apiKey,
+    'POST',
+    `/calls/${encodeURIComponent(callControlId)}/actions/speak`,
+    {
+      payload,
+      voice: speakOpts.voice || DEFAULT_TELNYX_VOICE,
+      language: speakOpts.language || DEFAULT_TELNYX_LANGUAGE,
+      ...(speakOpts.clientState ? { client_state: speakOpts.clientState } : {}),
+    },
+    opts,
+  );
+}
+
+export function telnyxRecordStart(
+  apiKey: string,
+  callControlId: string,
+  recOpts: { format?: 'wav' | 'mp3'; channels?: 'dual' | 'single' } = {},
+  opts: TelnyxRequestOpts = {},
+) {
+  return telnyxRequest(
+    apiKey,
+    'POST',
+    `/calls/${encodeURIComponent(callControlId)}/actions/record_start`,
+    { format: recOpts.format ?? 'wav', channels: recOpts.channels ?? 'dual' },
+    opts,
+  );
 }

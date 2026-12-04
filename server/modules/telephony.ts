@@ -51,6 +51,7 @@ export type TelephonyCarrier = 'twilio' | 'telnyx';
 
 export interface TelephonySettings {
   carrier: TelephonyCarrier;
+  default_country: string;
   account_sid: string;
   numbers: string[];
   telnyx_app_id: string;
@@ -79,6 +80,7 @@ export interface TelephonySettings {
 
 const DEFAULTS: TelephonySettings = {
   carrier: 'twilio',
+  default_country: '',
   account_sid: '',
   numbers: [],
   telnyx_app_id: '',
@@ -126,6 +128,7 @@ export interface TelnyxConfig {
 
 export interface Config {
   carrier: TelephonyCarrier;
+  defaultCountry: string;
   s: TelephonySettings;
   accountSid: string;
   token: string;
@@ -235,6 +238,7 @@ export function telephonyConfig(app: App, locationId: string): Config {
 
   return {
     carrier: s.carrier,
+    defaultCountry: s.default_country || (s.carrier === 'telnyx' ? '+1' : '+49'),
     s,
     accountSid,
     token,
@@ -275,6 +279,11 @@ function cleanSettings(b: any, cur: TelephonySettings): TelephonySettings {
   if (b.carrier !== undefined) {
     if (b.carrier !== 'twilio' && b.carrier !== 'telnyx') throw bad('Unknown carrier (expected twilio or telnyx)');
     s.carrier = b.carrier;
+  }
+  if (b.default_country !== undefined) {
+    const cc = str(b.default_country, 'Default Country', { max: 8 });
+    if (cc && !/^\+\d{1,4}$/.test(cc)) throw bad('Default country code must look like +1 or +49');
+    s.default_country = cc;
   }
   if (b.account_sid !== undefined) {
     const v = str(b.account_sid, 'Account SID', { max: 64 });
