@@ -522,8 +522,9 @@ export async function twilioRequest(app: App, cfg: Pick<Config, 'accountSid' | '
 export function updateConfiguredNumbers(app: App, locationId: string, fn: (numbers: string[]) => string[]): void {
   const row = parseJson(app.db.get('SELECT * FROM telephony_settings WHERE location_id = ?', locationId), ['data']);
   const data = { ...(row?.data ?? {}) } as Partial<TelephonySettings>;
-  const next = uniq(fn(Array.isArray(data.numbers) ? data.numbers : []));
-  data.numbers = next;
+  const key = data.carrier === 'telnyx' ? 'telnyx_numbers' : 'numbers';
+  const next = uniq(fn(Array.isArray(data[key]) ? (data[key] as string[]) : []));
+  data[key] = next;
   if (!row) app.db.insert('telephony_settings', { location_id: locationId, data, updated_at: now() });
   else app.db.run('UPDATE telephony_settings SET data = ?, updated_at = ? WHERE location_id = ?', JSON.stringify(data), now(), locationId);
 }
