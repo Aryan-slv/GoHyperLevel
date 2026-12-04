@@ -113,7 +113,19 @@ const store = {
     }
   },
 };
-const message = (e: unknown) => (e instanceof Error ? e.message : String((e as any)?.message ?? e));
+const message = (e: unknown): string => {
+  if (e instanceof Error) return e.message;
+  if (e && typeof e === 'object') {
+    const o = e as any;
+    if (typeof o.message === 'string') return o.message;
+    if (typeof o.error?.message === 'string') return o.error.message;
+    if (typeof o.error === 'string') return o.error;
+    try {
+      return JSON.stringify(o);
+    } catch { /* fallback */ }
+  }
+  return String(e);
+};
 /** The SDK repeats connection errors while it retries: show each message once a minute at most. */
 const shown = new Map<string, number>();
 function phoneError(text: string) {
@@ -270,7 +282,7 @@ export async function startPhone() {
       });
       client.on('telnyx.error', async (e: any) => {
         if (telnyxClient !== client) return;
-        const code = Number(e?.code ?? 0);
+        const code = Number(e?.code ?? e?.error?.code ?? 0);
         const msg = message(e);
         if (code === 34001 || /TOKEN_EXPIRING_SOON/i.test(msg)) {
           const fresh = await api.get(`/api/phone/token?device_id=${encodeURIComponent(devId)}`).catch(() => null);
