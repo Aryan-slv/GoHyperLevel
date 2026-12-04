@@ -24,6 +24,9 @@ import {
 } from '../services/call-intel.js';
 import { sniff } from '../services/genmedia/media.js';
 import { contactName, getContact, logActivity } from '../services/contacts.js';
+import { runTool } from '../services/course-media.js';
+import { isFfmpegInstalled, recordingAbsPath } from '../services/telnyx-recordings.js';
+import { telnyxGetRecording, telnyxTranscribeSegments } from '../services/telnyx-voice.js';
 import { MAX_STT_BYTES, asHttp, transcribe } from '../services/voice-engine.js';
 import { registerTriggers, type TriggerMeta } from '../services/wfx-kit.js';
 import { PURPOSES } from './ai-assistant.js';
@@ -97,7 +100,7 @@ interface IntelRow {
   duration_s: number;
   separated: number;
   transcript: string;
-  utterances: { speaker: string; text: string }[];
+  utterances: { speaker: string; text: string; start?: number; end?: number }[];
   summary: string;
   next_step: string;
   action_items: ActionItem[];
@@ -226,7 +229,11 @@ export const callIntelModule: Module = {
     router.get('/api/call-intel/settings', 'location', (ctx) => {
       const s = settingsOf(ctx.locationId);
       const stt = app.services.aiConnections?.list?.(ctx.locationId, 'stt');
-      return { settings: s, ai_problem: aiProblem(ctx.locationId), stt_ready: Array.isArray(stt) ? stt.length > 0 : false, stt_connections: Array.isArray(stt) ? stt.map((c: any) => ({ id: c.id, label: c.label, provider: c.provider })) : [], scorecards: db.all('SELECT id, name FROM call_scorecards WHERE location_id = ? ORDER BY name', ctx.locationId), fillers: FILLERS };
+      const conns = Array.isArray(stt) ? stt.map((c: any) => ({ id: c.id, label: c.label, provider: c.provider })) : [];
+      if (telephonyConfig(app, ctx.locationId).telnyx.apiKey) {
+        conns.push({ id: 'telnyx', label: 'Telnyx STT (whisper-large-v3-turbo)', provider: 'telnyx' });
+      }
+      return { settings: s, ai_problem: aiProblem(ctx.locationId), stt_ready: conns.length > 0, stt_connections: conns, scorecards: db.all('SELECT id, name FROM call_scorecards WHERE location_id = ? ORDER BY name', ctx.locationId), fillers: FILLERS };
     });
     router.put('/api/call-intel/settings', 'location', (ctx) => {
       const next = cleanSettings(ctx.body ?? {}, settingsOf(ctx.locationId), ctx.locationId);
@@ -302,24 +309,66 @@ export const callIntelModule: Module = {
       return swap ? [a[1], a[0]] : a;
     };
 
+    const preloadedWav = new Map<string, string>();
+
     async function recordingOf(locationId: string, call: Record<string, any>): Promise<Buffer> {
+      const pre = preloadedWav.get(call.id);
+      if (pre && existsSync(pre)) return readFileSync(pre);
+
+      const localAbs = recordingAbsPath(app, String(call.recording_file ?? ''));
+      if (localAbs && existsSync(localAbs)) {
+        if (localAbs.endsWith('.wav')) return readFileSync(localAbs);
+        if (!(await isFfmpegInstalled(app))) {
+          throw new HttpError(409, 'ffmpeg is required to decode Opus recordings for re-transcription.');
+        }
+        const tmpWav = `${localAbs}.decode.${id()}.wav`;
+        const ch = Number(call.recording_channels) >= 2 ? 2 : 1;
+        const customFfmpeg = (app.services as any).telnyxFfmpeg as ((args: string[]) => Promise<{ code: number }>) | undefined;
+        const args = ['-y', '-i', localAbs, '-ac', String(ch), '-ar', '16000', '-f', 'wav', tmpWav];
+        const r = customFfmpeg ? await customFfmpeg(args) : await runTool('ffmpeg', args, { timeoutMs: 300_000 });
+        try {
+          if (r.code !== 0 || !existsSync(tmpWav)) throw new HttpError(502, 'Failed to decode recording with ffmpeg.');
+          const buf = readFileSync(tmpWav);
+          if (!buf.length) throw new HttpError(502, 'Decoded recording is empty.');
+          return buf;
+        } finally {
+          rmSync(tmpWav, { force: true });
+        }
+      }
+
       const cfg = telephonyConfig(app, locationId);
-      if (!call.recording_sid || !cfg.accountSid || !cfg.token) throw new HttpError(409, 'Zu diesem Anruf gibt es keine abrufbare Aufnahme');
+      if (String(call.sid ?? '').startsWith('telnyx:') && call.recording_sid) {
+        if (!cfg.telnyx.apiKey) throw new HttpError(409, 'Telnyx API key is not configured.');
+        const fetcher: typeof fetch = (app.services as any).telnyxFetch ?? fetch;
+        let dlUrl = String(call.recording_url ?? '');
+        if (!dlUrl) {
+          const fresh = await telnyxGetRecording(cfg.telnyx.apiKey, call.recording_sid, { fetch: fetcher }).catch(() => null);
+          dlUrl = String(fresh?.download_urls?.wav || fresh?.download_urls?.mp3 || '');
+        }
+        if (!dlUrl) throw new HttpError(409, 'No downloadable recording URL available from Telnyx.');
+        const r = await fetcher(dlUrl, { signal: AbortSignal.timeout(60_000) });
+        if (!r.ok) throw new HttpError(502, `Telnyx recording download failed (HTTP ${r.status}).`);
+        const buf = Buffer.from(await r.arrayBuffer());
+        if (!buf.length) throw new HttpError(502, 'Downloaded recording is empty.');
+        return buf;
+      }
+
+      if (!call.recording_sid || !cfg.accountSid || !cfg.token) throw new HttpError(409, 'No recording available for this call.');
       const fetcher: typeof fetch = app.services.twilioFetch ?? fetch;
       const stereo = Number(call.recording_channels) >= 2;
       const r = await fetcher(`https://api.twilio.com/2010-04-01/Accounts/${cfg.accountSid}/Recordings/${call.recording_sid}.${stereo ? 'wav?RequestedChannels=2' : 'mp3'}`, {
         headers: { authorization: `Basic ${Buffer.from(`${cfg.accountSid}:${cfg.token}`).toString('base64')}` },
         signal: AbortSignal.timeout(60_000),
       });
-      if (!r.ok) throw new HttpError(502, `Aufnahme bei Twilio nicht abrufbar (HTTP ${r.status})`);
+      if (!r.ok) throw new HttpError(502, `Recording unavailable at Twilio (HTTP ${r.status}).`);
       const buf = Buffer.from(await r.arrayBuffer());
-      if (!buf.length) throw new HttpError(502, 'Die Aufnahme ist leer');
+      if (!buf.length) throw new HttpError(502, 'The recording is empty.');
       return buf;
     }
 
     interface Heard {
       text: string;
-      utterances: { speaker: string; text: string }[];
+      utterances: { speaker: string; text: string; start?: number; end?: number }[];
       separated: boolean;
       talk: ReturnType<typeof talkStats> | null;
       roles: ['agent' | 'customer', 'agent' | 'customer'] | null;
@@ -327,30 +376,90 @@ export const callIntelModule: Module = {
       seconds: number;
     }
 
-    /** Audio → text. Stereo WAV: each side on its own (speakers exact, talk time from the audio); anything else: one transcript. */
-    async function hear(locationId: string, r: IntelRow, audio: Buffer, direction: string, s: IntelSettings): Promise<Heard> {
+    /** Audio -> text. Stereo WAV: each side on its own (speakers exact, talk time from the audio); anything else: one transcript. */
+    async function hear(locationId: string, r: Pick<IntelRow, 'language'>, audio: Buffer, direction: string, s: IntelSettings): Promise<Heard> {
+      const cfg = telephonyConfig(app, locationId);
+      const sttList = app.services.aiConnections?.list?.(locationId, 'stt');
+      const hasAiStt = Array.isArray(sttList) && sttList.length > 0;
+      const useTelnyxStt = s.stt_connection_id === 'telnyx' || (!s.stt_connection_id && cfg.carrier === 'telnyx' && !hasAiStt && !!cfg.telnyx.apiKey);
       const common = { locationId, language: r.language || s.language, vocabulary: s.glossary || undefined, connectionId: s.stt_connection_id || null };
       const wav = sniff(audio, 'audio/') === 'audio/wav' ? splitChannels(audio) : null;
       if (wav && wav.pcm.length === 2) {
         const roles = channelRoles(direction, s.channel_swap);
-        const texts: string[] = [];
+        const label = (sp: string) => (sp === 'customer' ? 'Caller' : 'Agent');
         let provider = '';
-        for (const pcm of wav.pcm) {
-          const parts: string[] = [];
-          for (const chunk of wavChunks(pcm, wav.rate)) {
-            const t = await transcribe(app, { ...common, audio: chunk, hint: 'audio/wav' });
-            provider = t.provider;
-            if (t.text) parts.push(t.text);
+        const segs: { speaker: string; start: number; end: number; text: string }[] = [];
+
+        if (useTelnyxStt) {
+          if (!cfg.telnyx.apiKey) throw new HttpError(409, 'Telnyx API key is not configured for Telnyx STT.');
+          const fetcher: typeof fetch = (app.services as any).telnyxFetch ?? fetch;
+          provider = 'telnyx';
+          for (let i = 0; i < 2; i++) {
+            const role = roles[i];
+            let offsetSec = 0;
+            for (const chunk of wavChunks(wav.pcm[i], wav.rate)) {
+              const res = await telnyxTranscribeSegments(cfg.telnyx.apiKey, chunk, `${role}.wav`, 'audio/wav', fetcher);
+              if (res.segments.length) {
+                for (const seg of res.segments) {
+                  segs.push({ speaker: role, start: Math.round((seg.start + offsetSec) * 10) / 10, end: Math.round((seg.end + offsetSec) * 10) / 10, text: seg.text });
+                }
+              } else if (res.text) {
+                segs.push({ speaker: role, start: Math.round(offsetSec * 10) / 10, end: Math.round(offsetSec * 10) / 10, text: res.text });
+              }
+              offsetSec += Math.max(0, (chunk.length - 44) / (wav.rate * 2));
+            }
           }
-          texts.push(parts.join(' ').trim());
+          segs.sort((a, b) => a.start - b.start);
+        } else {
+          for (let i = 0; i < 2; i++) {
+            const role = roles[i];
+            let offsetSec = 0;
+            for (const chunk of wavChunks(wav.pcm[i], wav.rate)) {
+              const t = await transcribe(app, { ...common, audio: chunk, hint: 'audio/wav' });
+              provider = t.provider;
+              if (t.text) segs.push({ speaker: role, start: Math.round(offsetSec * 10) / 10, end: Math.round(offsetSec * 10) / 10, text: t.text });
+              offsetSec += Math.max(0, (chunk.length - 44) / (wav.rate * 2));
+            }
+          }
         }
-        const utterances: { speaker: string; text: string }[] = roles.map((role, i) => ({ speaker: role as string, text: texts[i] })).filter((u) => u.text);
-        const label = (sp: string) => (sp === 'customer' ? 'Kunde' : 'Mitarbeiter');
+
+        const merged: { speaker: string; start: number; end: number; text: string }[] = [];
+        for (const u of segs) {
+          const prev = merged[merged.length - 1];
+          if (prev && prev.speaker === u.speaker && Math.abs(u.start - prev.end) < 2) {
+            prev.text = `${prev.text} ${u.text}`.trim();
+            prev.end = Math.max(prev.end, u.end);
+          } else {
+            merged.push({ ...u });
+          }
+        }
         const talk = talkStats(wav.pcm, wav.rate);
-        const ordered = ['customer', 'agent'].flatMap((sp) => utterances.filter((u) => u.speaker === sp));
-        return { text: ordered.map((u) => `${label(u.speaker)}: ${u.text}`).join('\n'), utterances, separated: true, talk, roles, provider, seconds: Math.round(talk.total_ms / 1000) };
+        return {
+          text: merged.map((u) => `${label(u.speaker)}: ${u.text}`).join('\n'),
+          utterances: merged,
+          separated: true,
+          talk,
+          roles,
+          provider,
+          seconds: Math.round(talk.total_ms / 1000),
+        };
       }
-      if (audio.length > MAX_STT_BYTES) throw new HttpError(413, `Die Aufnahme ist größer als ${Math.round(MAX_STT_BYTES / 1024 / 1024)} MB – bitte in kleinere Teile aufSplit oder als WAV hochladen`);
+      if (audio.length > MAX_STT_BYTES) throw new HttpError(413, `Recording exceeds ${Math.round(MAX_STT_BYTES / 1024 / 1024)} MB — split it into smaller parts or upload WAV.`);
+      if (useTelnyxStt) {
+        if (!cfg.telnyx.apiKey) throw new HttpError(409, 'Telnyx API key is not configured for Telnyx STT.');
+        const fetcher: typeof fetch = (app.services as any).telnyxFetch ?? fetch;
+        const mime = sniff(audio, 'audio/');
+        const res = await telnyxTranscribeSegments(cfg.telnyx.apiKey, audio, 'call.wav', mime || 'audio/wav', fetcher);
+        return {
+          text: res.text,
+          utterances: res.segments.map((seg) => ({ speaker: 'customer', start: seg.start, end: seg.end, text: seg.text })),
+          separated: false,
+          talk: null,
+          roles: null,
+          provider: 'telnyx',
+          seconds: 0,
+        };
+      }
       const t = await transcribe(app, { ...common, audio, hint: sniff(audio, 'audio/') });
       return { text: t.text, utterances: [], separated: false, talk: null, roles: null, provider: t.provider, seconds: 0 };
     }
@@ -424,11 +533,12 @@ export const callIntelModule: Module = {
       const loc = app.location(r.location_id)!;
       if (fresh.contact_id && s.timeline && fresh.summary) logActivity(app, r.location_id, fresh.contact_id, 'call.summary', `Gesprächsauswertung: ${fresh.title || 'Gespräch'} – ${fresh.summary.slice(0, 220)}`, { intelId: fresh.id, callId: fresh.call_id, sentiment: fresh.sentiment?.overall ?? '' });
       if (s.auto_tasks) fresh.action_items.forEach((a, i) => a.owner === 'agent' && makeTask(fresh, i, loc.timezone));
-      // The call log and the conversation show the summary where nothing else was transcribed.
-      if (fresh.call_id && fresh.summary) {
+      // The call log and the conversation show the transcript or summary.
+      if (fresh.call_id && (fresh.transcript || fresh.summary)) {
         const call = db.get<any>('SELECT * FROM calls WHERE id = ?', fresh.call_id);
         if (call && !call.transcription && call.status !== 'voicemail') {
-          db.run('UPDATE calls SET transcription = ?, updated_at = ? WHERE id = ?', `Zusammenfassung: ${fresh.summary}`.slice(0, 1000), now(), call.id);
+          const val = fresh.transcript ? fresh.transcript : `Summary: ${fresh.summary}`;
+          db.run('UPDATE calls SET transcription = ?, updated_at = ? WHERE id = ?', val.slice(0, 1000), now(), call.id);
           syncMessage(app, db.get('SELECT * FROM calls WHERE id = ?', call.id)!);
         }
       }
@@ -490,7 +600,7 @@ export const callIntelModule: Module = {
             audio = readFileSync(path);
           }
           heard = await hear(r.location_id, r, audio, direction, s);
-          if (!heard.text.trim()) throw new HttpError(422, 'In der Aufnahme wurde keine Sprache erkannt');
+          if (!heard.text.trim()) throw new HttpError(422, 'No speech detected in the recording');
           text = heard.text;
           utterances = heard.utterances;
           separated = heard.separated;
@@ -550,6 +660,34 @@ export const callIntelModule: Module = {
       enqueueCall(e.locationId, e.data.callId);
     });
     app.services.callIntel = { enqueueCall, idle: async () => { while (running.size) await Promise.allSettled([...running]); } };
+    (app.services as any).telnyxBeforeCompress = async (call: Record<string, any>, wavPath: string) => {
+      if (!existsSync(wavPath)) return;
+      const tCfg = telephonyConfig(app, call.location_id);
+      const s = settingsOf(call.location_id);
+      if (call.status === 'voicemail') {
+        if (!tCfg.s.transcribe) return;
+        try {
+          const buf = readFileSync(wavPath);
+          const heard = await hear(call.location_id, { language: s.language }, buf, call.direction || 'in', s);
+          if (heard.text.trim()) {
+            db.run('UPDATE calls SET transcription = ?, updated_at = ? WHERE id = ?', heard.text.slice(0, 1000), now(), call.id);
+            const updated = db.get<Record<string, any>>('SELECT * FROM calls WHERE id = ?', call.id);
+            if (updated) syncMessage(app, updated);
+          }
+        } catch (e) {
+          db.run('UPDATE calls SET recording_error = ?, updated_at = ? WHERE id = ?', String((e as Error).message ?? 'Voicemail transcription failed').slice(0, 300), now(), call.id);
+        }
+        return;
+      }
+      if (!s.auto_calls || (call.recording_duration ?? 0) < s.min_seconds) return;
+      preloadedWav.set(call.id, wavPath);
+      try {
+        const rid = enqueueCall(call.location_id, call.id, { force: true });
+        if (rid) await app.services.callIntel?.idle();
+      } finally {
+        preloadedWav.delete(call.id);
+      }
+    };
 
     // --- API: analyses ------------------------------------------------------------------------------------------------------
     router.get('/api/call-intel', 'location', (ctx) => {

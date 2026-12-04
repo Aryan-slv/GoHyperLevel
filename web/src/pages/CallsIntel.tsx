@@ -1,7 +1,7 @@
 import { useT } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../icons';
-import { api, dt } from '../api';
+import { api, currentLocation, dt } from '../api';
 import { Badge, Check, Empty, Field, Input, Link, Modal, Select, Spinner, Stat, TagInput, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
 import { Callout, Item, Panel } from './CreatorKit';
 import { Tl, dur, pct, uploadRaw, useCanSettings } from './CallsKit';
@@ -15,11 +15,11 @@ import { SortableGrid } from '../sortable/Sortable';
  * Docs: docs/telephony.md.
  */
 
-const SOURCE: Record<string, string> = { call: 'Anruf', upload: 'Aufnahme', text: 'Transkript' };
+const SOURCE: Record<string, string> = { call: 'Call', upload: 'Recording', text: 'Transcript' };
 const RUNNING = ['queued', 'transcribing', 'analyzing'];
 const STATUS_TEXT: Record<string, string> = { queued: 'queued', transcribing: 'transcribing…', analyzing: 'analyzing…', failed: 'failed' };
 const TONE: Record<string, 'green' | 'red' | 'gray' | 'yellow'> = { positiv: 'green', negativ: 'red', neutral: 'gray', gemischt: 'yellow' };
-const SPEAKER: Record<string, string> = { agent: 'Mitarbeiter', customer: 'Gegenüber' };
+const SPEAKER: Record<string, string> = { agent: 'Agent', customer: 'Caller' };
 
 const sentimentBadge = (s: any) => (s?.overall ? <Badge tone={TONE[s.overall] ?? 'gray'}>{s.overall}</Badge> : null);
 
@@ -153,6 +153,7 @@ function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: s
 function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready: boolean }) {
   const data = useLoad(() => api.get(`/api/call-intel/${id}`), [id]);
   const d = data.data;
+  const audioRef = useRef<HTMLAudioElement>(null);
   const running = !!d && RUNNING.includes(d.status);
   useEffect(() => {
     if (!running) return;
@@ -324,17 +325,42 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
           <Panel title="Bewertung (Scorecard)" wide sub="Die KI schlägt je Kriterium eine Note vor, eine Führungskraft prüft." tour="intel-scores">
             <Scores intelId={id} ready={ready} />
           </Panel>
-          <Panel title="Transkript" wide>
+          <Panel title="Transcript" wide>
+            {d.call_id && (
+              <audio
+                ref={audioRef}
+                className="call-audio"
+                controls
+                preload="metadata"
+                src={`/api/calls/${d.call_id}/recording?locationId=${encodeURIComponent(currentLocation())}`}
+                style={{ width: '100%', marginBottom: 10 }}
+              />
+            )}
             {d.utterances?.length ? (
               <div className="tl-transcript">
                 {d.utterances.map((u: any, i: number) => (
-                  <div key={i}>
+                  <div key={i} style={{ marginBottom: 4 }}>
+                    {typeof u.start === 'number' && d.call_id && (
+                      <button
+                        type="button"
+                        className="btn small secondary"
+                        style={{ marginRight: 6, padding: '1px 6px', fontSize: 11 }}
+                        onClick={() => {
+                          if (!audioRef.current) return;
+                          audioRef.current.currentTime = u.start;
+                          void audioRef.current.play().catch(() => undefined);
+                        }}
+                        title="Jump to this point in the recording"
+                      >
+                        {dur(u.start)}
+                      </button>
+                    )}
                     <strong>{SPEAKER[u.speaker] ?? u.speaker}:</strong> {u.text}
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="tl-transcript">{d.transcript || 'Kein Transkript.'}</div>
+              <div className="tl-transcript">{d.transcript || 'No transcript.'}</div>
             )}
             {d.consent_note && <p className="muted small">{d.consent_note}</p>}
           </Panel>

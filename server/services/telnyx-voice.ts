@@ -483,3 +483,58 @@ export async function telnyxListRecordings(
 export function telnyxDeleteRecording(apiKey: string, recordingId: string, opts: TelnyxRequestOpts = {}) {
   return telnyxRequest(apiKey, 'DELETE', `/recordings/${encodeURIComponent(recordingId)}`, undefined, opts);
 }
+
+export interface TelnyxSegment {
+  start: number;
+  end: number;
+  text: string;
+}
+
+/** Transcribe one audio track with timestamps (`verbose_json`) so Agent and Contact tracks can be interleaved. */
+export async function telnyxTranscribeSegments(
+  apiKey: string,
+  audio: Buffer,
+  filename: string,
+  mime: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ text: string; segments: TelnyxSegment[] }> {
+  const form = new FormData();
+  form.append('model', 'openai/whisper-large-v3-turbo');
+  form.append('response_format', 'verbose_json');
+  form.append('file', new Blob([new Uint8Array(audio)], { type: mime }), filename);
+  const res = await fetchImpl('https://api.telnyx.com/v2/ai/audio/transcriptions', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${apiKey}` },
+    body: form,
+    signal: AbortSignal.timeout(120_000),
+  });
+  const raw = await res.text();
+  if (!res.ok) throw new Error(`Telnyx STT HTTP ${res.status}: ${raw.slice(0, 200)}`);
+  const j = JSON.parse(raw);
+  const text = String(j?.text ?? '').trim();
+  const rawSegs = Array.isArray(j?.segments) ? j.segments : [];
+  const segments: TelnyxSegment[] = rawSegs
+    .map((s: any) => ({ start: Number(s?.start) || 0, end: Number(s?.end) || 0, text: String(s?.text ?? '').trim() }))
+    .filter((s: TelnyxSegment) => s.text.length > 0);
+  return { text, segments };
+}
+
+/** Interleave Agent (local) and Contact (remote) transcript segments chronologically with speaker labels. */
+export function mergeSpeakerTranscripts(
+  agent: { text: string; segments: TelnyxSegment[] },
+  contact: { text: string; segments: TelnyxSegment[] },
+  labels: { agent: string; contact: string } = { agent: 'Agent', contact: 'Caller' },
+): string {
+  const tagged = [
+    ...(agent.segments.length ? agent.segments : agent.text ? [{ start: 0, end: 0, text: agent.text }] : []).map((s) => ({ ...s, who: labels.agent })),
+    ...(contact.segments.length ? contact.segments : contact.text ? [{ start: 0, end: 0, text: contact.text }] : []).map((s) => ({ ...s, who: labels.contact })),
+  ].sort((a, b) => a.start - b.start);
+  if (!tagged.length) return '';
+  const merged: { who: string; text: string }[] = [];
+  for (const s of tagged) {
+    const prev = merged[merged.length - 1];
+    if (prev && prev.who === s.who) prev.text = `${prev.text} ${s.text}`.trim();
+    else merged.push({ who: s.who, text: s.text });
+  }
+  return merged.map((m) => `${m.who}: ${m.text}`).join('\n');
+}
