@@ -745,7 +745,6 @@ export default {
   'Dein Telefon klingelt gleich – nimm ab, dann wird verbunden.': 'Your phone will ring in a moment – answer, then you are connected.',
   'Wählt…': 'Dialling…',
   'Anrufe': 'Calls',
-  'Ein- und ausgehende Anrufe über Twilio – verpasste Anrufe, Telefonmenüs, Nummern, Power-Dialer und Gesprächsauswertung': 'Incoming and outgoing calls via Twilio – missed calls, phone menus, numbers, power dialler and conversation analysis',
   'Einstellungen': 'Settings',
   'Twilio-Zugang': 'Twilio credentials',
   'Bereit': 'Ready',

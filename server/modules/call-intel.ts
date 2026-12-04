@@ -386,7 +386,8 @@ export const callIntelModule: Module = {
       const wav = sniff(audio, 'audio/') === 'audio/wav' ? splitChannels(audio) : null;
       if (wav && wav.pcm.length === 2) {
         const roles = channelRoles(direction, s.channel_swap);
-        const label = (sp: string) => (sp === 'customer' ? 'Caller' : 'Agent');
+        const isEn = useTelnyxStt || !(r.language || s.language || 'de').startsWith('de');
+        const label = (sp: string) => (isEn ? (sp === 'customer' ? 'Caller' : 'Agent') : sp === 'customer' ? 'Kunde' : 'Mitarbeiter');
         let provider = '';
         const segs: { speaker: string; start: number; end: number; text: string }[] = [];
 
@@ -434,9 +435,10 @@ export const callIntelModule: Module = {
           }
         }
         const talk = talkStats(wav.pcm, wav.rate);
+        const ordered = useTelnyxStt ? merged : ['customer', 'agent'].flatMap((sp) => merged.filter((u) => u.speaker === sp));
         return {
-          text: merged.map((u) => `${label(u.speaker)}: ${u.text}`).join('\n'),
-          utterances: merged,
+          text: ordered.map((u) => `${label(u.speaker)}: ${u.text}`).join('\n'),
+          utterances: ordered,
           separated: true,
           talk,
           roles,
@@ -533,11 +535,12 @@ export const callIntelModule: Module = {
       const loc = app.location(r.location_id)!;
       if (fresh.contact_id && s.timeline && fresh.summary) logActivity(app, r.location_id, fresh.contact_id, 'call.summary', `Gesprächsauswertung: ${fresh.title || 'Gespräch'} – ${fresh.summary.slice(0, 220)}`, { intelId: fresh.id, callId: fresh.call_id, sentiment: fresh.sentiment?.overall ?? '' });
       if (s.auto_tasks) fresh.action_items.forEach((a, i) => a.owner === 'agent' && makeTask(fresh, i, loc.timezone));
-      // The call log and the conversation show the transcript or summary.
-      if (fresh.call_id && (fresh.transcript || fresh.summary)) {
+      // The call log and the conversation show the summary (or Telnyx transcript) where nothing else was transcribed.
+      if (fresh.call_id && (fresh.summary || (fresh.transcript && String(db.get<any>('SELECT sid FROM calls WHERE id = ?', fresh.call_id)?.sid ?? '').startsWith('telnyx:')))) {
         const call = db.get<any>('SELECT * FROM calls WHERE id = ?', fresh.call_id);
         if (call && !call.transcription && call.status !== 'voicemail') {
-          const val = fresh.transcript ? fresh.transcript : `Summary: ${fresh.summary}`;
+          const isTelnyx = String(call.sid ?? '').startsWith('telnyx:');
+          const val = isTelnyx ? (fresh.transcript || `Summary: ${fresh.summary}`) : `Zusammenfassung: ${fresh.summary}`;
           db.run('UPDATE calls SET transcription = ?, updated_at = ? WHERE id = ?', val.slice(0, 1000), now(), call.id);
           syncMessage(app, db.get('SELECT * FROM calls WHERE id = ?', call.id)!);
         }
