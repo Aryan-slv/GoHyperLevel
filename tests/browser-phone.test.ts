@@ -269,3 +269,65 @@ describe('Browser-Telefon', () => {
     expect(requests[0].body.get('Status')).toBe('completed');
   });
 });
+
+describe('Phase 6: Telnyx browser phone credentials, tokens, and presence targets', () => {
+  it('mints/reuses per-device Telnyx credentials, exposes browser targets, and revokes on delete', async () => {
+    const telnyxCalls: { method: string; path: string; body: any }[] = [];
+    (t.app.services as any).telnyxFetch = async (input: any, init: any = {}) => {
+      const path = String(input).replace('https://api.telnyx.com/v2', '');
+      const method = init.method ?? 'GET';
+      const body = init.body ? JSON.parse(String(init.body)) : undefined;
+      telnyxCalls.push({ method, path, body });
+      if (path === '/telephony_credentials' && method === 'POST') {
+        return new Response(JSON.stringify({ data: { id: 'tc_123', sip_username: 'gencred_u1', expires_at: '2099-01-01T00:00:00Z' } }), { status: 201 });
+      }
+      if (path === '/telephony_credentials/tc_123/token' && method === 'POST') {
+        return new Response('jwt.telnyx.login_token', { status: 201 });
+      }
+      if (path === '/telephony_credentials/tc_123' && method === 'DELETE') {
+        return new Response(JSON.stringify({ data: { id: 'tc_123' } }), { status: 200 });
+      }
+      return new Response('{}', { status: 404 });
+    };
+
+    const putTel = await t.api.put('/api/telephony/settings', {
+      carrier: 'telnyx',
+      telnyx_api_key: 'KEY_test_telnyx_1234567890123456',
+      telnyx_public_key: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
+      telnyx_app_id: 'app_test_1',
+      telnyx_connection_id: 'conn_test_1',
+      telnyx_outbound_profile_id: 'ovp_test_1',
+      telnyx_numbers: '+15550000002',
+      forward_to: '+15550000001',
+    });
+    expect(putTel.status).toBe(200);
+    expect((await t.api.put('/api/phone/settings', { enabled: true, incoming: 'parallel' })).status).toBe(200);
+
+    const st = await t.api.get('/api/phone/status');
+    expect(st.data).toMatchObject({ enabled: true, ready: true, provider: 'telnyx', number: '+15550000002' });
+
+    const tok1 = await t.api.get('/api/phone/token?device_id=tab_a');
+    expect(tok1.status).toBe(200);
+    expect(tok1.data).toMatchObject({ provider: 'telnyx', login_token: 'jwt.telnyx.login_token', sip_username: 'gencred_u1', is_new: true });
+    expect((tok1.data as any).password).toBeUndefined();
+
+    // Second request reuses existing credential (is_new: false)
+    const tok2 = await t.api.get('/api/phone/token?device_id=tab_a');
+    expect(tok2.data).toMatchObject({ is_new: false, login_token: 'jwt.telnyx.login_token' });
+    expect(telnyxCalls.filter((c) => c.path === '/telephony_credentials')).toHaveLength(1);
+
+    // Online presence exposes sip:gencred_u1@sip.telnyx.com
+    await t.api.post('/api/phone/presence', { available: true });
+    const targets = (t.app.services as any).telnyxBrowserTargets(t.api.location);
+    expect(targets).toEqual([{ sipUri: 'sip:gencred_u1@sip.telnyx.com', userId }]);
+
+    // Unavailable stops ringing browser
+    await t.api.post('/api/phone/presence', { available: false });
+    expect((t.app.services as any).telnyxBrowserTargets(t.api.location)).toEqual([]);
+
+    // Delete revokes credential
+    const del = await t.api.del('/api/phone/credentials');
+    expect(del.data).toMatchObject({ ok: true, deleted: 1 });
+    expect(telnyxCalls.some((c) => c.method === 'DELETE' && c.path === '/telephony_credentials/tc_123')).toBe(true);
+  });
+});

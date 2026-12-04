@@ -143,3 +143,11 @@ The exact addresses with key are shown in the settings. Saving a provider with `
 
 New channels plug in through registries instead of core edits (module `channels.ts`, helpers in `services/channel-kit.ts`):
 `app.services.messageChannels[channel]` (send via `POST /api/messages`), `channelStatus[channel]` (composer), `channelMedia[channel]` (files of inbound messages), `channelSend(locationId, {contactId, channel, body})` (send on any channel – Slack replies use it), `emailTransports[provider]` / `smsTransports[provider]` (senders behind `deliverEmail`/`deliverSms`), plus `workflowActions`, `workflowTriggers`, `catalogExtra` and `mcpTools`. Tests swap the network with `app.services.channelFetch` (and `discordSocket` for the Discord Gateway).
+
+## Telnyx SMS & MMS
+
+Under **Settings → Email & SMS** (and linked via `messaging_profile_id` in **Settings → Telephony**), Telnyx supports:
+- Signed Ed25519 webhooks (`/hooks/sms/telnyx/:locationId`) with event de-duplication and `delivery_unconfirmed` status mapping.
+- Inbound MMS media download (allow-listed Telnyx/S3 hosts, stored locally and attached to Conversations).
+- Outbound MMS (up to 10 attachments, automatic image resizing under 600 KB for US carrier limits, configurable `mms_transcoding`).
+- Automatic `STOP` / `START` opt-out handling (including Telnyx error `40300` do-not-text) and reply-from-the-same-number routing.

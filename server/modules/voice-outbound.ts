@@ -6,6 +6,7 @@ import { formatInTz, ymdInTz, zonedToUtc } from '../core/time.js';
 import { id, normalizePhone, now } from '../core/util.js';
 import { contactVars, getContact, logActivity } from '../services/contacts.js';
 import { E164, hangup, say, twiml } from '../services/twilio.js';
+import { encodeClientState, telnyxDial, telnyxHangup, telnyxSpeak } from '../services/telnyx-voice.js';
 import { registerActions, registerTriggers, type TriggerMeta } from '../services/wfx-kit.js';
 import type { Tool } from './mcp.js';
 import { finalizeCall, syncMessage, telephonyConfig, twilioRequest, verifyTwilio, type VoiceAgentInput } from './telephony.js';
@@ -201,8 +202,11 @@ export const voiceOutboundModule: Module = {
       if (!contact) throw notFound('Kontakt nicht gefunden');
       const goal = input.goal && GOALS[input.goal] ? input.goal : 'qualify';
       const cfg = telephonyConfig(app, loc);
-      if (!cfg.accountSid || !cfg.token || !cfg.numbers.length) throw bad('Telefonie ist nicht eingerichtet (Einstellungen → Telefonie: Account SID, Auth Token, Twilio-Number)');
-      if (!app.services.voiceAgent) throw new HttpError(409, 'Der KI-Telefonagent ist nicht verfügbar');
+      const isTelnyx = cfg.carrier === 'telnyx';
+      if (isTelnyx ? !cfg.telnyx?.apiKey || !cfg.telnyx?.appId || !cfg.numbers.length : !cfg.accountSid || !cfg.token || !cfg.numbers.length) {
+        throw bad('Telephony is not configured (Settings -> Telephony)');
+      }
+      if (isTelnyx ? !(app.services as any).telnyxVoiceAgent : !app.services.voiceAgent) throw new HttpError(409, 'AI voice agent is unavailable');
       const aiProblem: string | null = app.services.aiReady ? app.services.aiReady(loc) : 'Der KI-Assistent fehlt';
       if (aiProblem) throw new HttpError(409, aiProblem);
       const dialer = app.services.dialer;
@@ -246,19 +250,36 @@ export const voiceOutboundModule: Module = {
       };
       db.insert('voice_ai_outbound', row);
       try {
-        const j = await twilioRequest(app, cfg, 'POST', '/Calls.json', [
-          ['To', to],
-          ['From', from],
-          ['Url', `${hook('voice-ai-out', loc)}?o=${row.id}`],
-          ['Method', 'POST'],
-          ['StatusCallback', `${hook('voice-ai-out-status', loc)}?o=${row.id}`],
-          ['StatusCallbackMethod', 'POST'],
-          ...['initiated', 'ringing', 'answered', 'completed'].map((e): [string, string] => ['StatusCallbackEvent', e]),
-          // Answering machine detection: DetectMessageEnd waits for the beep when there is a message to leave.
-          ['MachineDetection', row.voicemail_text ? 'DetectMessageEnd' : 'Enable'],
-          ['Timeout', '25'],
-        ]);
-        const sid = String(j.sid ?? '') || null;
+        let sid: string | null = null;
+        if (isTelnyx) {
+          const dialRes = await telnyxDial(
+            cfg.telnyx.apiKey,
+            {
+              connection_id: cfg.telnyx.appId,
+              to,
+              from,
+              timeout_secs: 25,
+              answering_machine_detection: row.voicemail_text ? 'detect_beep' : 'detect',
+              client_state: encodeClientState({ kind: 'vai_outbound', outboundId: row.id, callId }),
+            },
+            { commandId: `${row.id}:vai-out` },
+          );
+          sid = String(dialRes?.data?.call_control_id ?? '') || null;
+        } else {
+          const j = await twilioRequest(app, cfg, 'POST', '/Calls.json', [
+            ['To', to],
+            ['From', from],
+            ['Url', `${hook('voice-ai-out', loc)}?o=${row.id}`],
+            ['Method', 'POST'],
+            ['StatusCallback', `${hook('voice-ai-out-status', loc)}?o=${row.id}`],
+            ['StatusCallbackMethod', 'POST'],
+            ...['initiated', 'ringing', 'answered', 'completed'].map((e): [string, string] => ['StatusCallbackEvent', e]),
+            // Answering machine detection: DetectMessageEnd waits for the beep when there is a message to leave.
+            ['MachineDetection', row.voicemail_text ? 'DetectMessageEnd' : 'Enable'],
+            ['Timeout', '25'],
+          ]);
+          sid = String(j.sid ?? '') || null;
+        }
         db.run('UPDATE calls SET sid = ?, updated_at = ? WHERE id = ?', sid, now(), callId);
         db.run(`UPDATE voice_ai_outbound SET call_sid = ?, status = 'ringing' WHERE id = ?`, sid, row.id);
       } catch (e) {
@@ -290,6 +311,42 @@ export const voiceOutboundModule: Module = {
       const booked = e.data.outcome === 'booked' || (Array.isArray(e.data.outcomes) && e.data.outcomes.includes('booked'));
       finish(o, booked ? 'booked' : 'answered', { summary: String(e.data.summary ?? ''), outcome: String(e.data.outcome ?? ''), appointmentId: e.data.appointmentId ?? null, sessionId: e.data.sessionId ?? null });
     });
+
+    (app.services as any).telnyxVoiceOutboundEvent = async (
+      type: string,
+      locationId: string,
+      ccid: string,
+      p: Record<string, any>,
+      tag: Record<string, any>,
+      fetchImpl: typeof fetch,
+    ) => {
+      const o = tag.outboundId ? rowOf(String(tag.outboundId)) : undefined;
+      if (!o || o.location_id !== locationId) return;
+      const cfg = telephonyConfig(app, locationId);
+      const loc = app.location(locationId);
+      if (!loc || !cfg.telnyx?.apiKey) return;
+      if (type === 'call.machine.detection.ended') {
+        const res = String(p.result ?? '');
+        const isMachine = res === 'machine' || res.startsWith('fax');
+        db.run(`UPDATE voice_ai_outbound SET answered_by = ?, status = ? WHERE id = ? AND ended_at IS NULL`, res || 'unknown', isMachine ? 'voicemail' : 'in-progress', o.id);
+        if (isMachine) {
+          finalizeCall(app, callOf(o.call_id), 'no-answer', { reason: 'voicemail' });
+          finish(o, 'voicemail');
+          if (o.voicemail_text) {
+            await telnyxSpeak(cfg.telnyx.apiKey, ccid, o.voicemail_text, { clientState: encodeClientState({ kind: 'vai_speak', then: 'hangup' }) }, { fetch: fetchImpl, commandId: `${ccid}:vai-vm` }).catch(() => undefined);
+          } else {
+            await telnyxHangup(cfg.telnyx.apiKey, ccid, { fetch: fetchImpl, commandId: `${ccid}:vai-vm-hup` }).catch(() => undefined);
+          }
+          return;
+        }
+        await (app.services as any).telnyxVoiceAgent?.({ stage: 'outbound', loc, call: callOf(o.call_id), ccid, open: true, force: true, greeting: o.greeting, party: o.to_number, alreadyAnswered: true, fetchImpl });
+        return;
+      }
+      if (type === 'call.hangup' && !o.ended_at) {
+        finalizeCall(app, callOf(o.call_id), 'no-answer', { reason: 'no_answer' });
+        finish(o, 'no_answer');
+      }
+    };
 
     // --- Twilio webhooks (signed) ----------------------------------------------------------------------------------------
     const route = (name: string, fn: (loc: LocationRow, p: Record<string, string>, q: URLSearchParams) => string) =>
@@ -428,7 +485,7 @@ export const voiceOutboundModule: Module = {
       const rows = db.all<any>('SELECT o.*, k.first_name, k.last_name FROM voice_ai_outbound o LEFT JOIN contacts k ON k.id = o.contact_id WHERE o.location_id = ? ORDER BY o.created_at DESC LIMIT ?', ctx.locationId, clampLimit(ctx.query.get('limit'), 50, 200));
       const since = new Date(Date.now() - 30 * 864e5).toISOString();
       const stats = db.all<{ k: string; n: number }>(`SELECT CASE WHEN status = 'blocked' THEN 'blocked' ELSE result END k, COUNT(*) n FROM voice_ai_outbound WHERE location_id = ? AND created_at >= ? GROUP BY k`, ctx.locationId, since);
-      return { calls: rows.map(out), settings: settingsOf(ctx.locationId), goals: Object.fromEntries(Object.entries(GOALS).map(([k, g]) => [k, g.label])), results: RESULTS, today: placedToday(ctx.locationId), stats: Object.fromEntries(stats.map((r) => [r.k || 'running', r.n])) };
+      return { carrier: telephonyConfig(app, ctx.locationId).carrier, calls: rows.map(out), settings: settingsOf(ctx.locationId), goals: Object.fromEntries(Object.entries(GOALS).map(([k, g]) => [k, g.label])), results: RESULTS, today: placedToday(ctx.locationId), stats: Object.fromEntries(stats.map((r) => [r.k || 'running', r.n])) };
     });
     router.post('/api/voice-ai/outbound', 'location', async (ctx) => {
       const r = await start(ctx.locationId, {

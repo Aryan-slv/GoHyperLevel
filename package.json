@@ -54,6 +54,7 @@
     "backup:restore": "node --no-warnings --import tsx server/cli/backup-restore.ts"
   },
   "dependencies": {
+    "@telnyx/webrtc": "^2.28.3",
     "@twilio/voice-sdk": "^2.18.5",
     "esbuild-wasm": "^0.28.2",
     "imapflow": "^1.7.8",

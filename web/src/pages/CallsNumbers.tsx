@@ -2,7 +2,7 @@ import { useT } from '../i18n';
 import { useState } from 'react';
 import { Icon } from '../icons';
 import { api } from '../api';
-import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, Stat, Tabs, TagInput, act, confirmAsk, useLoad } from '../ui';
+import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, Stat, Tabs, TagInput, act, confirmAsk, toast, useLoad } from '../ui';
 import { Callout, Item, Panel, openAuthed } from './CreatorKit';
 import { Tl, dur, phoneText, useCanSettings } from './CallsKit';
 import { SortableGrid } from '../sortable/Sortable';
@@ -14,7 +14,7 @@ import { SortableGrid } from '../sortable/Sortable';
  * with the snippet and the report "Anrufe nach Quelle". Docs: docs/telephony.md.
  */
 
-const KIND: Record<string, string> = { main: 'Hauptnummer', tracking: 'Tracking-Number', pool: 'Pool-Number' };
+const KIND: Record<string, string> = { main: 'Main number', tracking: 'Tracking number', pool: 'Pool number' };
 const TYPES: [string, string][] = [
   ['local', 'Ortsnummer'],
   ['mobile', 'Mobilnummer'],
@@ -404,7 +404,7 @@ function Report() {
   return (
     <Panel
       title={t('Anrufe nach Quelle')}
-      sub={d ? `${d.from} bis ${d.to}` : t('Letzte 30 Tage')}
+      sub={d ? `${d.from} – ${d.to}` : t('Letzte 30 Tage')}
       wide
       tour="tracking-report"
       actions={
@@ -464,6 +464,74 @@ function Report() {
   );
 }
 
+// --- Telnyx import & connect ---------------------------------------------------------------------------------------------------
+
+function TelnyxImportDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const list = useLoad(() => api.get<any[]>('/api/telephony/telnyx/numbers'), []);
+  const [busy, setBusy] = useState('');
+  const connect = async (n: any) => {
+    setBusy(n.id);
+    const plan = await act(() => api.post<{ applied: boolean; changes: string[] }>(`/api/telephony/telnyx/numbers/${n.id}/connect`, { confirm: false }));
+    setBusy('');
+    if (!plan) return;
+    if (!plan.changes.length) {
+      toast('Number is already connected to Voice API Application and Messaging Profile.');
+      return;
+    }
+    if (!confirmAsk(`Connect ${phoneText(n.phone_number)}?\n\n${plan.changes.map((c) => `• ${c}`).join('\n')}`)) return;
+    setBusy(n.id);
+    const done = await act(() => api.post(`/api/telephony/telnyx/numbers/${n.id}/connect`, { confirm: true }), 'Number connected');
+    setBusy('');
+    if (done) void list.reload();
+  };
+  const importOne = async (n: any) => {
+    setBusy(`imp-${n.id}`);
+    const ok = await act(() => api.post('/api/telephony/telnyx/numbers/import', { numbers: [{ id: n.id, phone_number: n.phone_number, kind: 'main', route_kind: 'default' }] }), 'Number imported');
+    setBusy('');
+    if (ok) {
+      onDone();
+      void list.reload();
+    }
+  };
+  return (
+    <Modal title="Telnyx Numbers" onClose={onClose}>
+      {!list.data ? (
+        list.error ? <Empty>{list.error}</Empty> : <Spinner />
+      ) : list.data.length ? (
+        <div className="cr-list">
+          {list.data.map((n) => (
+            <Item
+              key={n.id}
+              side={
+                <div className="actions" style={{ gap: 6 }}>
+                  <Badge tone={n.voice_connected ? 'green' : 'yellow'}>Voice: {n.voice_connected ? 'Connected' : 'Not on app'}</Badge>
+                  <Badge tone={n.sms_connected ? 'green' : 'yellow'}>SMS: {n.sms_connected ? 'Connected' : 'Unassigned'}</Badge>
+                  {(!n.voice_connected || !n.sms_connected) && (
+                    <button className="btn small secondary" disabled={busy === n.id} onClick={() => void connect(n)}>
+                      Connect
+                    </button>
+                  )}
+                  {n.imported ? (
+                    <Badge tone="blue">Imported</Badge>
+                  ) : (
+                    <button className="btn small" disabled={busy === `imp-${n.id}`} onClick={() => void importOne(n)}>
+                      Import
+                    </button>
+                  )}
+                </div>
+              }
+            >
+              <strong>{phoneText(n.phone_number)}</strong>
+            </Item>
+          ))}
+        </div>
+      ) : (
+        <Empty>No numbers found on this Telnyx account.</Empty>
+      )}
+    </Modal>
+  );
+}
+
 // --- page ----------------------------------------------------------------------------------------------------------------------
 
 export function CallsNumbers() {
@@ -472,18 +540,22 @@ export function CallsNumbers() {
   const reg = useLoad(() => api.get('/api/telephony/registry'), []);
   const [edit, setEdit] = useState<any>(null);
   const [buy, setBuy] = useState(false);
+  const [telnyxModal, setTelnyxModal] = useState(false);
   if (!can) return <Empty>{t('Nummern verwalten die Agentur oder Mitglieder mit Zugriff auf die Einstellungen.')}</Empty>;
   if (!reg.data) return reg.error ? <Empty>{reg.error}</Empty> : <Spinner />;
   const r = reg.data;
+  const isTelnyx = r.carrier === 'telnyx';
   const release = async (n: any) => {
-    if (!confirmAsk(`${phoneText(n.number)} an Twilio zurückgeben? Die Number lässt sich danach nicht zurückholen.`)) return;
-    if (await act(() => api.post(`/api/telephony/numbers/${n.id}/release`, { confirm: true }), t('Number freigegeben'))) void reg.reload();
+    if (!confirmAsk(`Release ${phoneText(n.number)} back to ${isTelnyx ? 'Telnyx' : 'Twilio'}? It cannot be recovered afterwards.`)) return;
+    if (await act(() => api.post(`/api/telephony/numbers/${n.id}/release`, { confirm: true }), 'Number released')) void reg.reload();
   };
   return (
     <Tl name="numbers">
       {!r.ready && (
         <Callout tone="warn">
-          {t('Die Telefonie ist noch nicht eingerichtet. Trage zuerst Account SID und Auth Token ein (Einstellungen → Telefonie), dann kannst du Nummern kaufen und zuordnen.')}
+          {isTelnyx
+            ? 'Telnyx telephony is not set up yet. Enter your Telnyx keys and IDs under Settings → Telephony.'
+            : t('Die Telefonie ist noch nicht eingerichtet. Trage zuerst Account SID und Auth Token ein (Einstellungen → Telefonie), dann kannst du Nummern kaufen und zuordnen.')}
         </Callout>
       )}
       <div className="cr-panels">
@@ -493,9 +565,16 @@ export function CallsNumbers() {
           wide
           tour="number-list"
           actions={
-            <button className="btn" onClick={() => setBuy(true)} disabled={!r.ready}>
-              <Icon name="plus" size={14} />{' '}{t('Number kaufen')}
-            </button>
+            <div className="actions">
+              {isTelnyx && (
+                <button className="btn secondary" onClick={() => setTelnyxModal(true)}>
+                  <Icon name="refresh" size={14} /> Import from Telnyx
+                </button>
+              )}
+              <button className="btn" onClick={() => setBuy(true)} disabled={!r.ready}>
+                <Icon name="plus" size={14} />{' '}{t('Number kaufen')}
+              </button>
+            </div>
           }
         >
           {r.numbers.length ? (
@@ -506,9 +585,10 @@ export function CallsNumbers() {
                   onClick={() => setEdit(n)}
                   side={
                     <>
+                      {r.default_number === n.number && <Badge tone="green">Default caller ID</Badge>}
                       <Badge tone={n.kind === 'main' ? 'blue' : 'purple'}>{KIND[n.kind] ?? n.kind}</Badge>
                       {n.calls_30d > 0 && <Badge>{n.calls_30d}{' '}{t('Anrufe / 30 Tage')}</Badge>}
-                      {n.managed && (
+                      {!isTelnyx && n.managed && (
                         <button className="icon-btn" aria-label={`${n.number} freigeben`} title={t('An Twilio zurückgeben')} onClick={(e) => (e.stopPropagation(), void release(n))}>
                           <Icon name="trash" size={16} />
                         </button>
@@ -519,14 +599,18 @@ export function CallsNumbers() {
                   <span className="tl-num">{phoneText(n.number)}</span> {n.label && <span className="muted">{n.label}</span>}
                   <div className="cr-sub">
                     {n.route_kind === 'default' ? t('Normaler Ablauf') : `${r.route_kinds.find((k: any) => k.key === n.route_kind)?.label ?? n.route_kind}${n.route_label ? `: ${n.route_label}` : ''}`}
-                    {n.kind === 'tracking' && (n.source || n.campaign) && ` · Kampagne ${[n.source, n.medium, n.campaign].filter(Boolean).join(' / ')}`}
+                    {n.kind === 'tracking' && (n.source || n.campaign) && ` · Campaign ${[n.source, n.medium, n.campaign].filter(Boolean).join(' / ')}`}
                     {n.price && ` · ${n.price}`}
                   </div>
                 </Item>
               ))}
             </div>
           ) : (
-            <Empty>{t('Noch keine Number. Trage deine Twilio-Nummern in den Telefonie-Einstellungen ein oder kaufe hier eine.')}</Empty>
+            <Empty>
+              {isTelnyx
+                ? 'No numbers imported yet. Click "Import from Telnyx" or add your Telnyx number in Settings → Telephony.'
+                : t('Noch keine Number. Trage deine Twilio-Nummern in den Telefonie-Einstellungen ein oder kaufe hier eine.')}
+            </Empty>
           )}
           {r.released.length > 0 && (
             <p className="muted small" style={{ marginTop: 10 }}>
@@ -539,6 +623,7 @@ export function CallsNumbers() {
       </div>
       {edit && <NumberDialog n={edit} reg={r} onClose={() => setEdit(null)} onSaved={() => void reg.reload()} />}
       {buy && <BuyDialog reg={r} onClose={() => setBuy(false)} onBought={() => void reg.reload()} />}
+      {telnyxModal && <TelnyxImportDialog onClose={() => setTelnyxModal(false)} onDone={() => void reg.reload()} />}
     </Tl>
   );
 }

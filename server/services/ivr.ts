@@ -298,6 +298,7 @@ export interface Schedule {
   hours: Record<DayKey, Interval[]>;
   holidays: Holiday[];
   german_holidays: { enabled: boolean; state: string };
+  us_holidays?: { enabled: boolean };
 }
 export const DAY_KEYS: DayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 export const STATES: [string, string][] = [
@@ -358,6 +359,38 @@ export function cleanSchedule(raw: any, cur: Schedule = defaultSchedule()): Sche
     if (state && !STATES.some(([c]) => c === state)) throw bad('Bundesland unbekannt');
     out.german_holidays = { enabled: g?.enabled !== false, state };
   }
+  if (raw?.us_holidays !== undefined) {
+    out.us_holidays = { enabled: !!raw.us_holidays?.enabled };
+  }
+  return out;
+}
+
+/** US federal holidays for a given year as YYYY-MM-DD -> name. */
+export function usHolidays(year: number): Map<string, string> {
+  const out = new Map<string, string>();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const nthWeekday = (month: number, weekday: number, nth: number) => {
+    const first = new Date(Date.UTC(year, month, 1, 12));
+    const delta = (weekday - first.getUTCDay() + 7) % 7;
+    const day = 1 + delta + (nth - 1) * 7;
+    return `${year}-${pad(month + 1)}-${pad(day)}`;
+  };
+  const lastWeekday = (month: number, weekday: number) => {
+    const last = new Date(Date.UTC(year, month + 1, 0, 12));
+    const back = (last.getUTCDay() - weekday + 7) % 7;
+    return `${year}-${pad(month + 1)}-${pad(last.getUTCDate() - back)}`;
+  };
+  out.set(`${year}-01-01`, "New Year's Day");
+  out.set(nthWeekday(0, 1, 3), 'Martin Luther King Jr. Day');
+  out.set(nthWeekday(1, 1, 3), "Presidents' Day");
+  out.set(lastWeekday(4, 1), 'Memorial Day');
+  out.set(`${year}-06-19`, 'Juneteenth');
+  out.set(`${year}-07-04`, 'Independence Day');
+  out.set(nthWeekday(8, 1, 1), 'Labor Day');
+  out.set(nthWeekday(9, 1, 2), 'Columbus Day');
+  out.set(`${year}-11-11`, 'Veterans Day');
+  out.set(nthWeekday(10, 4, 4), 'Thanksgiving Day');
+  out.set(`${year}-12-25`, 'Christmas Day');
   return out;
 }
 
@@ -440,12 +473,18 @@ export function scheduleState(s: Schedule, tz: string, at = new Date()): Schedul
     const name = germanHolidays(year, s.german_holidays.state).get(day);
     if (name) holiday = { name, closed: true, intervals: [] };
   }
+  if (!holiday && s.us_holidays?.enabled) {
+    const name = usHolidays(year).get(day);
+    if (name) holiday = { name, closed: true, intervals: [] };
+  }
   const prevDay = addDaysYmd(day, -1);
   const prevIntervals = s.hours[weekdayKey(prevDay)] ?? [];
   const intervals = holiday ? (holiday.closed ? [] : holiday.intervals) : (s.hours[weekdayKey(day)] ?? []);
   // Last night's overnight interval still runs (unless yesterday was a closed holiday).
   const prevOwn = s.holidays.find((h) => h.date === prevDay || h.date === prevDay.slice(5));
-  const prevHoliday = prevOwn ?? (s.german_holidays.enabled && germanHolidays(Number(prevDay.slice(0, 4)), s.german_holidays.state).has(prevDay) ? { closed: true, intervals: [] as Interval[] } : undefined);
+  const prevDe = s.german_holidays.enabled && germanHolidays(Number(prevDay.slice(0, 4)), s.german_holidays.state).has(prevDay);
+  const prevUs = !!s.us_holidays?.enabled && usHolidays(Number(prevDay.slice(0, 4))).has(prevDay);
+  const prevHoliday = prevOwn ?? (prevDe || prevUs ? { closed: true, intervals: [] as Interval[] } : undefined);
   const carry = (prevHoliday ? (prevHoliday.closed ? [] : prevHoliday.intervals) : prevIntervals).some((iv) => tail(iv, hm));
   if (carry || intervals.some((iv) => covers(iv, hm))) return { state: 'open', reason: holiday ? `Feiertag mit Sonderzeiten: ${holiday.name}` : '' };
   if (holiday?.closed) return { state: 'holiday', reason: `Feiertag: ${holiday.name}` };

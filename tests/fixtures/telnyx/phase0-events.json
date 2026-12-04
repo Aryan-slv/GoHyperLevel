@@ -1,0 +1,294 @@
+[
+  {
+    "eventType": "call.initiated",
+    "verified": true,
+    "data": {
+      "event_type": "call.initiated",
+      "id": "0e77c9b8-b70b-436e-9aac-506a082ec554",
+      "occurred_at": "2026-12-04T10:28:08.146023Z",
+      "payload": {
+        "call_control_id": "v3:GX0SVpDuSzA9gKFG1pwDg2DV6J4BppIKlKCJFKBaE96mZ-QO8agkGA",
+        "call_leg_id": "65d97f18-efcd-11f1-8d76-7e21c335a86f",
+        "call_session_id": "65d979c8-efcd-11f1-8d05-7e21c335a86f",
+        "calling_party_type": "sip",
+        "client_state": null,
+        "connection_id": "conn_cred_test",
+        "custom_headers": [
+          {
+            "name": "X-RTC-CALLID",
+            "value": "1eb772f5-2384-4191-a1f1-b1892e6bbe25"
+          },
+          {
+            "name": "X-RTC-SESSID",
+            "value": "9fd17971-b879-4fc5-876a-0d2182b51ecd"
+          },
+          {
+            "name": "X-rtc_leg_uuid",
+            "value": "a10c8682-789b-4f0f-af12-bd03bd92806c"
+          }
+        ],
+        "direction": "outgoing",
+        "flow_destination": "non_telnyx_pstn_number",
+        "from": "agent_user@sip.telnyx.com.au",
+        "from_sip_uri": "agent_user@sip.telnyx.com.au",
+        "sip_user": "agent_user",
+        "state": "parked",
+        "to": "+15550000001",
+        "to_sip_uri": "+15550000001@sip.telnyx.com.au"
+      },
+      "record_type": "event"
+    }
+  },
+  {
+    "eventType": "call.initiated",
+    "verified": true,
+    "data": {
+      "event_type": "call.initiated",
+      "id": "051ae6f9-1cbe-413a-93fe-7a789a174746",
+      "occurred_at": "2026-12-04T10:28:10.012831Z",
+      "payload": {
+        "call_control_id": "v3:RtEQ0P7OcpvGhdPWjRZpgoVZWeT1a174Upa6Ju3Q3hAkXSq1HvRqHQ",
+        "call_leg_id": "66bd79d4-efcd-11f1-bf65-02420a0de81f",
+        "call_session_id": "66bb2a08-efcd-11f1-b9c0-02420a0de81f",
+        "client_state": "czJfb3V0Ym91bmQ=",
+        "connection_id": "conn_app_test",
+        "direction": "outgoing",
+        "flow_destination": "non_telnyx_pstn_number",
+        "from": "+15550000002",
+        "state": "bridging",
+        "to": "+15550000001"
+      },
+      "record_type": "event"
+    }
+  },
+  {
+    "eventType": "call.answered",
+    "verified": true,
+    "data": {
+      "event_type": "call.answered",
+      "id": "47b38d4c-edc1-467f-a264-3c57fa60e966",
+      "occurred_at": "2026-12-04T10:28:13.852839Z",
+      "payload": {
+        "call_control_id": "v3:RtEQ0P7OcpvGhdPWjRZpgoVZWeT1a174Upa6Ju3Q3hAkXSq1HvRqHQ",
+        "call_leg_id": "66bd79d4-efcd-11f1-bf65-02420a0de81f",
+        "call_session_id": "66bb2a08-efcd-11f1-b9c0-02420a0de81f",
+        "client_state": "czJfb3V0Ym91bmQ=",
+        "codec": "PCMA",
+        "connection_id": "conn_app_test",
+        "flow_destination": "non_telnyx_pstn_number",
+        "from": "+15550000002",
+        "sampling_rate": 8000,
+        "start_time": "2026-12-04T10:28:10.012831Z",
+        "to": "+15550000001"
+      },
+      "record_type": "event"
+    }
+  },
+  {
+    "eventType": "call.speak.ended",
+    "verified": true,
+    "data": {
+      "event_type": "call.speak.ended",
+      "id": "37c4da49-2561-4c7e-bea2-ba4a5908e655",
+      "occurred_at": "2026-12-04T10:28:18.872836Z",
+      "payload": {
+        "call_control_id": "v3:RtEQ0P7OcpvGhdPWjRZpgoVZWeT1a174Upa6Ju3Q3hAkXSq1HvRqHQ",
+        "call_leg_id": "66bd79d4-efcd-11f1-bf65-02420a0de81f",
+        "call_session_id": "66bb2a08-efcd-11f1-b9c0-02420a0de81f",
+        "client_state": "czJfbm90aWNl",
+        "connection_id": "conn_app_test",
+        "flow_destination": "non_telnyx_pstn_number",
+        "speak_id": "m7g7aHlUPA",
+        "status": "completed"
+      },
+      "record_type": "event"
+    }
+  },
+  {
+    "eventType": "call.bridged",
+    "verified": true,
+    "data": {
+      "event_type": "call.bridged",
+      "id": "d120b4b9-436b-40a2-b437-e0cb108ef62e",
+      "occurred_at": "2026-12-04T10:28:20.806018Z",
+      "payload": {
+        "call_control_id": "v3:GX0SVpDuSzA9gKFG1pwDg2DV6J4BppIKlKCJFKBaE96mZ-QO8agkGA",
+        "call_leg_id": "65d97f18-efcd-11f1-8d76-7e21c335a86f",
+        "call_session_id": "65d979c8-efcd-11f1-8d05-7e21c335a86f",
+        "calling_party_type": "sip",
+        "client_state": null,
+        "connection_id": "conn_cred_test",
+        "flow_destination": "non_telnyx_pstn_number",
+        "from": "agent_user@sip.telnyx.com.au",
+        "start_time": "2026-12-04T10:28:20.746193Z",
+        "to": "+15550000001"
+      },
+      "record_type": "event"
+    }
+  },
+  {
+    "eventType": "call.hangup",
+    "verified": true,
+    "data": {
+      "event_type": "call.hangup",
+      "id": "8270e088-7deb-4189-9572-2972b76c5d5f",
+      "occurred_at": "2026-12-04T10:28:59.032851Z",
+      "payload": {
+        "call_control_id": "v3:RtEQ0P7OcpvGhdPWjRZpgoVZWeT1a174Upa6Ju3Q3hAkXSq1HvRqHQ",
+        "call_leg_id": "66bd79d4-efcd-11f1-bf65-02420a0de81f",
+        "call_quality_stats": {
+          "inbound": {
+            "jitter_max_variance": "0.36",
+            "jitter_packet_count": "0",
+            "mos": "4.50",
+            "packet_count": "2351",
+            "skip_packet_count": "9"
+          },
+          "outbound": {
+            "packet_count": "2033",
+            "skip_packet_count": "0"
+          }
+        },
+        "call_session_id": "66bb2a08-efcd-11f1-b9c0-02420a0de81f",
+        "client_state": "czJfYnJpZGdlZA==",
+        "connection_id": "conn_app_test",
+        "end_time": "2026-12-04T10:28:59.032851Z",
+        "flow_destination": "non_telnyx_pstn_number",
+        "from": "+15550000002",
+        "hangup_cause": "normal_clearing",
+        "hangup_source": "caller",
+        "sip_hangup_cause": "200",
+        "start_time": "2026-12-04T10:28:10.012831Z",
+        "telnyx_error": null,
+        "to": "+15550000001"
+      },
+      "record_type": "event"
+    }
+  },
+  {
+    "eventType": "call.recording.saved",
+    "verified": true,
+    "data": {
+      "event_type": "call.recording.saved",
+      "id": "6b254c8a-1482-4721-a8b4-dec3e3c07abd",
+      "occurred_at": "2026-12-04T10:29:04.938281Z",
+      "payload": {
+        "call_control_id": "v3:GX0SVpDuSzA9gKFG1pwDg2DV6J4BppIKlKCJFKBaE96mZ-QO8agkGA",
+        "call_leg_id": "65d97f18-efcd-11f1-8d76-7e21c335a86f",
+        "call_session_id": "65d979c8-efcd-11f1-8d05-7e21c335a86f",
+        "calling_party_type": "sip",
+        "channels": "dual",
+        "client_state": null,
+        "connection_id": "conn_cred_test",
+        "end_time": "2026-12-04T10:28:58.866015Z",
+        "flow_destination": "non_telnyx_pstn_number",
+        "format": "wav",
+        "public_recording_urls": {},
+        "recording_ended_at": "2026-12-04T10:28:58.866015Z",
+        "recording_id": "3b4d14af-e59c-425d-9fa6-3d2ca36c60ad",
+        "recording_started_at": "2026-12-04T10:28:22.086017Z",
+        "recording_urls": {
+          "wav": "https://s3.amazonaws.com/telephony-recorder-prod/org_test_id/2026-12-04/65d97f18-efcd-11f1-8d76-7e21c335a86f-1796380102064320.wav?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=REDACTED&X-Amz-Date=20261204T102904Z&X-Amz-Expires=600&X-Amz-SignedHeaders=host&X-Amz-Signature=REDACTED"
+        },
+        "start_time": "2026-12-04T10:28:22.086017Z"
+      },
+      "record_type": "event"
+    }
+  },
+  {
+    "eventType": "call.initiated",
+    "verified": true,
+    "data": {
+      "event_type": "call.initiated",
+      "id": "494adb54-f870-48e0-9104-86c509cda8dc",
+      "occurred_at": "2026-12-04T10:57:19.907574Z",
+      "payload": {
+        "call_control_id": "v3:8ANrY0jqGIgutckUV13Dpe2L2k46HpyjqBZGFYPqsZoDDarGUfCnQw",
+        "call_leg_id": "7a0117d6-efd1-11f1-8095-9a805ff78da9",
+        "call_screening_result": {
+          "action": "flag_calls",
+          "reputation": 0,
+          "shaken_stir_attestation": "C"
+        },
+        "call_session_id": "7a010d22-efd1-11f1-b9ae-9a805ff78da9",
+        "caller_id_name": "+15550000001",
+        "calling_party_type": "pstn",
+        "client_state": null,
+        "connection_codecs": "G722,PCMA,PCMU,VP8,H264",
+        "connection_id": "conn_app_test",
+        "direction": "incoming",
+        "flow_destination": "telnyx_number_cc_app",
+        "from": "+15550000001",
+        "from_sip_uri": "+15550000001",
+        "offered_codecs": "PCMU,PCMA",
+        "start_time": "2026-12-04T10:57:19.907574Z",
+        "state": "parked",
+        "to": "+15550000002",
+        "to_sip_uri": "+15550000002"
+      },
+      "record_type": "event"
+    }
+  },
+  {
+    "eventType": "call.hangup",
+    "verified": true,
+    "data": {
+      "event_type": "call.hangup",
+      "id": "0b7b6977-badb-47b1-bbba-b67ab51f9c48",
+      "occurred_at": "2026-12-04T10:57:24.653324Z",
+      "payload": {
+        "call_control_id": "v3:fI6xoj2qdduj-ZLuTTf385Hzb_pSGcA1arETfKub4RynQSdRe-1AqQ",
+        "call_leg_id": "7b07492a-efd1-11f1-b193-02420aef8da0",
+        "call_quality_stats": null,
+        "call_session_id": "7b03b6a2-efd1-11f1-ac0f-02420aef8da0",
+        "client_state": "czNfYWdlbnQ=",
+        "connection_id": "conn_app_test",
+        "custom_headers": [
+          {
+            "name": "X-Call-Id",
+            "value": "s4-test-123"
+          }
+        ],
+        "end_time": "2026-12-04T10:57:24.653324Z",
+        "flow_destination": "telnyx_sip_uri_cred_connection",
+        "from": "+15550000001",
+        "hangup_cause": "user_busy",
+        "hangup_source": "unknown",
+        "sip_hangup_cause": "486",
+        "sip_hangup_reason_header": "Q.850;cause=17;text=\"USER_BUSY\"",
+        "start_time": "2026-12-04T10:57:21.693292Z",
+        "telnyx_error": null,
+        "to": "sip:agent_user@sip.telnyx.com"
+      },
+      "record_type": "event"
+    }
+  },
+  {
+    "eventType": "call.hangup",
+    "verified": true,
+    "data": {
+      "event_type": "call.hangup",
+      "id": "15762f97-7ec0-456f-b529-15154e0f2efa",
+      "occurred_at": "2026-12-04T10:57:25.187550Z",
+      "payload": {
+        "call_control_id": "v3:8ANrY0jqGIgutckUV13Dpe2L2k46HpyjqBZGFYPqsZoDDarGUfCnQw",
+        "call_leg_id": "7a0117d6-efd1-11f1-8095-9a805ff78da9",
+        "call_quality_stats": null,
+        "call_session_id": "7a010d22-efd1-11f1-b9ae-9a805ff78da9",
+        "calling_party_type": "pstn",
+        "client_state": null,
+        "connection_id": "conn_app_test",
+        "end_time": "2026-12-04T10:57:25.187550Z",
+        "flow_destination": "telnyx_number_cc_app",
+        "from": "+15550000001",
+        "hangup_cause": "user_busy",
+        "hangup_source": "callee",
+        "sip_hangup_cause": "unspecified",
+        "start_time": "2026-12-04T10:57:19.907574Z",
+        "telnyx_error": null,
+        "to": "+15550000002"
+      },
+      "record_type": "event"
+    }
+  }
+]

@@ -282,8 +282,16 @@ export function composeEmail(o: { body: string; isHtml?: boolean; text?: string;
   return { html, text };
 }
 
+const OPT_OUT_RE = /^\s*(stop|stopp|unsubscribe|cancel|end|quit|abmelden)\s*$/i;
+const OPT_IN_RE = /^\s*(start|unstop|subscribe)\s*$/i;
+const AUTO_IGNORE_RE = /^\s*(stop|stopp|unsubscribe|cancel|end|quit|abmelden|start|unstop|subscribe|help|info)\s*$/i;
+
 /** Records an inbound message (from a webhook or IMAP bridge) and fires message.inbound. */
-export function receiveMessage(app: App, locationId: string, input: { channel: Channel; from: string; subject?: string; body: string; name?: string; to?: string }) {
+export function receiveMessage(
+  app: App,
+  locationId: string,
+  input: { channel: Channel; from: string; subject?: string; body: string; name?: string; to?: string; autoresponseType?: string },
+) {
   const isEmail = input.channel === 'email';
   const { contact } = upsertContact(app, locationId, { [isEmail ? 'email' : 'phone']: input.from, name: input.name }, { source: isEmail ? 'E-Mail' : 'SMS' });
   const conversationId = getOrCreateConversation(app, locationId, contact.id);
@@ -303,13 +311,34 @@ export function receiveMessage(app: App, locationId: string, input: { channel: C
   };
   app.db.insert('messages', msg);
   app.db.run('UPDATE conversations SET last_message_at = ?, last_message = ?, unread = unread + 1 WHERE id = ?', msg.created_at, preview(msg.body), conversationId);
-  if (!isEmail && /^\s*(stop|stopp|abmelden)\s*$/i.test(input.body)) app.db.run('UPDATE contacts SET dnd = 1 WHERE id = ?', contact.id);
+  const autoType = String(input.autoresponseType ?? '').toUpperCase();
+  if (!isEmail && (autoType === 'STOP' || OPT_OUT_RE.test(input.body))) {
+    app.db.run('UPDATE contacts SET dnd = 1 WHERE id = ?', contact.id);
+  } else if (!isEmail && (autoType === 'START' || OPT_IN_RE.test(input.body))) {
+    app.db.run('UPDATE contacts SET dnd = 0 WHERE id = ?', contact.id);
+    logActivity(app, locationId, contact.id, 'contact.dnd.cleared', 'Contact opted back in (START)');
+  }
   // Receive hook (services/inbound-gate.ts): a blocked sender's message is archived silently – no event, no workflow.
   const claim = inboundGate(app, { locationId, contactId: contact.id, channel: input.channel });
   if (claim) return (claim.archive(conversationId, msg.id), msg);
   logActivity(app, locationId, contact.id, `${input.channel}.received`, `${isEmail ? 'E-Mail' : 'SMS'} empfangen`);
+  const recentBurst = !isEmail
+    ? (app.db.get<{ c: number }>(
+        "SELECT COUNT(*) AS c FROM messages WHERE location_id = ? AND contact_id = ? AND channel = 'sms' AND direction = 'in' AND created_at >= ?",
+        locationId,
+        contact.id,
+        new Date(Date.now() - 60_000).toISOString(),
+      )?.c ?? 0) >= 3
+    : false;
+  const skipAutoReply = !isEmail && (!!autoType || AUTO_IGNORE_RE.test(input.body) || recentBurst);
   // `to`: the address the mail was sent to (helpdesk: support address → ticket).
-  app.events.emit(locationId, 'message.inbound', { contactId: contact.id, contact, message: msg, ...(input.to ? { to: input.to } : {}) });
+  app.events.emit(locationId, 'message.inbound', {
+    contactId: contact.id,
+    contact,
+    message: msg,
+    ...(input.to ? { to: input.to } : {}),
+    ...(skipAutoReply ? { skipAutoReply: true } : {}),
+  });
   return msg;
 }
 

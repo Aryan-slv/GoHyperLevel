@@ -1,7 +1,7 @@
 import { useT } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../icons';
-import { api, dt } from '../api';
+import { api, currentLocation, dt } from '../api';
 import { Badge, Check, Empty, Field, Input, Link, Modal, Select, Spinner, Stat, TagInput, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
 import { Callout, Item, Panel } from './CreatorKit';
 import { Tl, dur, pct, uploadRaw, useCanSettings } from './CallsKit';
@@ -15,11 +15,15 @@ import { SortableGrid } from '../sortable/Sortable';
  * Docs: docs/telephony.md.
  */
 
-const SOURCE: Record<string, string> = { call: 'Anruf', upload: 'Aufnahme', text: 'Transkript' };
+const SOURCE: Record<string, string> = { call: 'Call', upload: 'Recording', text: 'Transcript' };
 const RUNNING = ['queued', 'transcribing', 'analyzing'];
-const STATUS_TEXT: Record<string, string> = { queued: 'wartet', transcribing: 'wird transkribiert …', analyzing: 'wird ausgewertet …', failed: 'fehlgeschlagen' };
+const STATUS_TEXT: Record<string, string> = { queued: 'queued', transcribing: 'transcribing…', analyzing: 'analyzing…', failed: 'failed' };
 const TONE: Record<string, 'green' | 'red' | 'gray' | 'yellow'> = { positiv: 'green', negativ: 'red', neutral: 'gray', gemischt: 'yellow' };
-const SPEAKER: Record<string, string> = { agent: 'Mitarbeiter', customer: 'Gegenüber' };
+const SPEAKER: Record<string, string> = { agent: 'Speaker 2', customer: 'Speaker 1' };
+const SPEAKER_STYLE: Record<string, { color: string; bg: string; border: string }> = {
+  customer: { color: '#1d4ed8', bg: 'rgba(37, 99, 235, 0.08)', border: '#2563eb' },
+  agent: { color: '#047857', bg: 'rgba(5, 150, 105, 0.08)', border: '#059669' },
+};
 
 const sentimentBadge = (s: any) => (s?.overall ? <Badge tone={TONE[s.overall] ?? 'gray'}>{s.overall}</Badge> : null);
 
@@ -126,7 +130,7 @@ function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: s
       }
     >
       <Field label={t('Was hast du?')}>
-        <Select value={mode} onChange={setMode} options={[['audio', 'Eine Aufnahme (MP3, WAV, M4A, WebM …)'], ['text', 'Ein fertiges Transkript (Teams, Zoom, Meet)']]} />
+        <Select value={mode} onChange={setMode} options={[['audio', 'Audio recording (MP3, WAV, M4A, WebM …)'], ['text', 'Existing transcript (Teams, Zoom, Meet)']]} />
       </Field>
       <Field label={t('Titel (optional)')}>
         <Input value={title} onChange={setTitle} maxLength={120} placeholder={t('z. B. Erstgespräch Müller GmbH')} />
@@ -153,6 +157,7 @@ function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: s
 function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready: boolean }) {
   const data = useLoad(() => api.get(`/api/call-intel/${id}`), [id]);
   const d = data.data;
+  const audioRef = useRef<HTMLAudioElement>(null);
   const running = !!d && RUNNING.includes(d.status);
   useEffect(() => {
     if (!running) return;
@@ -199,7 +204,7 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
       )}
       {d.status === 'failed' && (
         <Callout tone="bad">
-          <p>{d.error || 'Die Auswertung ist fehlgeschlagen.'}</p>
+          <p>{d.error || 'Analysis failed.'}</p>
           <button
             className="btn small"
             onClick={async () => {
@@ -258,10 +263,10 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
                 </div>
                 <div className="tl-legend">
                   <span>
-                    Mitarbeiter <b>{m.talk.agent_pct} %</b>
+                    Speaker 2 <b>{m.talk.agent_pct} %</b>
                   </span>
                   <span>
-                    Gegenüber <b>{m.talk.customer_pct} %</b>
+                    Speaker 1 <b>{m.talk.customer_pct} %</b>
                   </span>
                   <span>
                     Längster Monolog <b>{dur(m.talk.longest_agent_s)}</b> / <b>{dur(m.talk.longest_customer_s)}</b>
@@ -277,8 +282,8 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
             <SortableGrid id="calls-intel.stats" className="stats" style={{ marginTop: 12 }}>
               <Stat label="Wörter" value={m.words?.total ?? 0} sub={m.words?.agent !== undefined ? `${m.words.agent} / ${m.words.customer}` : undefined} />
               <Stat label="Fragen" value={m.questions?.total ?? 0} sub={m.questions?.agent !== undefined ? `${m.questions.agent} / ${m.questions.customer}` : undefined} />
-              <Stat label="Füllwörter je 100 Wörter" value={m.fillers?.per_100 ?? 0} sub={m.fillers?.agent ? `Mitarbeiter ${m.fillers.agent.per_100}` : undefined} />
-              {m.wpm && <Stat label="Wörter pro Minute" value={m.wpm.agent} sub={`Gegenüber ${m.wpm.customer}`} />}
+              <Stat label="Filler words per 100 words" value={m.fillers?.per_100 ?? 0} sub={m.fillers?.agent ? `Speaker 2 ${m.fillers.agent.per_100}` : undefined} />
+              {m.wpm && <Stat label="Words per minute" value={m.wpm.agent} sub={`Speaker 1 ${m.wpm.customer}`} />}
             </SortableGrid>
             {m.fillers?.by && Object.keys(m.fillers.by).length > 0 && (
               <div className="tl-tags" style={{ marginTop: 8 }}>
@@ -294,19 +299,19 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
             )}
             {d.sentiment?.score !== undefined && (
               <p className="muted small">
-                Stimmung: {d.sentiment.overall} ({d.sentiment.score > 0 ? '+' : ''}
-                {Math.round(d.sentiment.score * 100) / 100}){d.sentiment.customer ? ` · Gegenüber ${d.sentiment.customer}` : ''}
-                {d.sentiment.agent ? ` · Mitarbeiter ${d.sentiment.agent}` : ''}
+                Mood: {d.sentiment.overall} ({d.sentiment.score > 0 ? '+' : ''}
+                {Math.round(d.sentiment.score * 100) / 100}){d.sentiment.customer ? ` · Speaker 1 ${d.sentiment.customer}` : ''}
+                {d.sentiment.agent ? ` · Speaker 2 ${d.sentiment.agent}` : ''}
               </p>
             )}
           </Panel>
-          <Panel title="Aufgaben aus dem Gespräch" wide tour="intel-actions">
+          <Panel title="Tasks from the conversation" wide tour="intel-actions">
             {d.action_items.length ? (
               d.action_items.map((a: any, i: number) => (
                 <div className="tl-action" key={i}>
                   <Check checked={a.done} onChange={(on) => done(i, on)} label="" />
                   <span className="grow" style={a.done ? { textDecoration: 'line-through' } : undefined}>
-                    {a.title} <span className="muted small">· {a.owner === 'agent' ? 'wir' : a.owner === 'customer' ? 'Gegenüber' : 'andere'}{a.due ? ` · bis ${a.due.slice(8)}.${a.due.slice(5, 7)}.` : ''}</span>
+                    {a.title} <span className="muted small">· {a.owner === 'agent' ? 'us' : a.owner === 'customer' ? 'Speaker 1' : 'other'}{a.due ? ` · due ${a.due}` : ''}</span>
                   </span>
                   {a.task_id ? (
                     <Badge tone="green">als Aufgabe angelegt</Badge>
@@ -324,17 +329,54 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
           <Panel title="Bewertung (Scorecard)" wide sub="Die KI schlägt je Kriterium eine Note vor, eine Führungskraft prüft." tour="intel-scores">
             <Scores intelId={id} ready={ready} />
           </Panel>
-          <Panel title="Transkript" wide>
+          <Panel title="Transcript" wide>
+            {d.call_id && (
+              <audio
+                ref={audioRef}
+                className="call-audio"
+                controls
+                preload="metadata"
+                src={`/api/calls/${d.call_id}/recording?locationId=${encodeURIComponent(currentLocation())}`}
+                style={{ width: '100%', marginBottom: 10 }}
+              />
+            )}
             {d.utterances?.length ? (
               <div className="tl-transcript">
-                {d.utterances.map((u: any, i: number) => (
-                  <div key={i}>
-                    <strong>{SPEAKER[u.speaker] ?? u.speaker}:</strong> {u.text}
-                  </div>
-                ))}
+                {d.utterances.map((u: any, i: number) => {
+                  const st = SPEAKER_STYLE[u.speaker] ?? { color: '#4b5563', bg: 'rgba(107, 114, 128, 0.08)', border: '#6b7280' };
+                  return (
+                    <div
+                      key={i}
+                      style={{
+                        marginBottom: 6,
+                        padding: '6px 10px',
+                        borderRadius: 6,
+                        background: st.bg,
+                        borderLeft: `3px solid ${st.border}`,
+                      }}
+                    >
+                      {typeof u.start === 'number' && d.call_id && (
+                        <button
+                          type="button"
+                          className="btn small secondary"
+                          style={{ marginRight: 6, padding: '1px 6px', fontSize: 11 }}
+                          onClick={() => {
+                            if (!audioRef.current) return;
+                            audioRef.current.currentTime = u.start;
+                            void audioRef.current.play().catch(() => undefined);
+                          }}
+                          title="Jump to this point in the recording"
+                        >
+                          {dur(u.start)}
+                        </button>
+                      )}
+                      <strong style={{ color: st.color }}>{SPEAKER[u.speaker] ?? u.speaker}:</strong> {u.text}
+                    </div>
+                  );
+                })}
               </div>
             ) : (
-              <div className="tl-transcript">{d.transcript || 'Kein Transkript.'}</div>
+              <div className="tl-transcript">{d.transcript || 'No transcript.'}</div>
             )}
             {d.consent_note && <p className="muted small">{d.consent_note}</p>}
           </Panel>
@@ -390,7 +432,7 @@ export function CallsIntel({ open }: { open?: string }) {
       )}
       {st && (
         <SortableGrid id="intel-stats" className="stats" style={{ marginBottom: 14 }} data-tour="intel-stats">
-          <Stat label="Ausgewertet (30 Tage)" value={st.analysed} sub={st.open ? `${st.open} laufen` : st.failed ? `${st.failed} fehlgeschlagen` : undefined} />
+          <Stat label="Analysed (30 days)" value={st.analysed} sub={st.open ? `${st.open} running` : st.failed ? `${st.failed} failed` : undefined} />
           <Stat label="Redeanteil Mitarbeiter" value={st.avg_agent_talk_pct === null ? '–' : `${Math.round(st.avg_agent_talk_pct)} %`} sub="Richtwert: unter 50 %" />
           <Stat label="Füllwörter je 100 Wörter" value={st.avg_fillers_per_100 ?? '–'} />
           <Stat label="Stimmung" value={Object.entries(st.sentiment as Record<string, number>).map(([k, n]) => `${n} ${k}`).join(' · ') || '–'} />

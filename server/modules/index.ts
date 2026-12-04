@@ -102,6 +102,7 @@ import { stripeModule } from './stripe.js';
 import { pushModule } from './push.js';
 import { pwaIosModule } from './pwa-ios.js';
 import { telephonyModule } from './telephony.js';
+import { telnyxVoiceModule } from './telnyx-voice.js';
 import { voiceAiModule } from './voice-ai.js';
 import { browserPhoneModule } from './browser-phone.js';
 import { telephonyAudioModule } from './telephony-audio.js';
@@ -412,6 +413,7 @@ export const MODULES: Module[] = [
   stripeModule,
   pushModule,
   telephonyModule,
+  telnyxVoiceModule,
   voiceAiModule,
   browserPhoneModule,
   // Telefonie & Gesprächs-Intelligenz: audio files, numbers (buy, route, track), telephone menu, ring groups and queues.

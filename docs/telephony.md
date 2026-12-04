@@ -212,3 +212,14 @@ The webhooks created here are `ivr`, `ivr-dial`, `group-dial`, `group-wait`, `ph
 - Dynamic number insertion replaces text of the page and `tel:` links; a number inside an image or a PDF cannot be swapped (use `data-pghl-phone` on text elements).
 - Buying and releasing numbers costs or saves money at Twilio; prices shown are Twilio's list prices and may differ from your invoice.
 - Predictive dialling and answering-machine detection are not included: a person dials and decides.
+
+## Telnyx Call Control & Browser Phone (Release 1)
+
+Sub-accounts can switch between **Twilio** and **Telnyx** in **Settings → Telephony**:
+
+- **Setup & Webhooks:** Configure Telnyx API Key, Ed25519 Public Key, Voice API Application ID, Credential Connection ID, Outbound Voice Profile ID, Messaging Profile ID, and numbers. Use **Check connection** and **Apply settings** to verify/configure webhooks (`POST /hooks/telnyx/call-control/:loc`).
+- **Browser Phone (`@telnyx/webrtc`):** Ephemeral `login_token` per `(location, user, device)`, single-tab registration via Web Locks API ("Use here" takeover), incoming call popup, outgoing parked-call intents (`POST /api/phone/telnyx/intent`), Caller ID switching, and immediate server-backed hangup (`POST /api/phone/telnyx/hangup`).
+- **Recordings & Storage (`data/call-recordings/`):** `call.recording.saved` downloads the stereo WAV (refreshing expired URLs via `GET /v2/recordings/{id}`), compresses to 24 kbit/s stereo Opus WebM via `ffmpeg` (falling back to WAV if `ffmpeg` is missing), and serves local `Range` (`206 Partial Content`) audio on `GET /api/calls/:id/recording`. Back up `data/call-recordings/` separately from database snapshots.
+- **Retention & Repair:** Supports `telnyx_delete_after_days` (deletes Telnyx copy after local copy is verified), `retention_audio_only_days` (deletes audio while keeping transcript), `retention_recordings_days` (deletes audio and transcript), dual deletion on manual delete / `contact.deleted` with retry, and scheduled missing-recording repair (`GET /v2/recordings`).
+- **Dual-Channel Telnyx STT & Call Log:** Splits stereo WAV before compression and transcribes with Telnyx STT (`whisper-large-v3-turbo`) into timestamped `Speaker 1` / `Speaker 2` utterances (with clickable seek-to-timestamp playback in **Calls → Conversations**). Re-transcribing later decodes `.webm` back to WAV with `ffmpeg`. Call Log supports custom `from`/`to` date filters, 50-per-page pagination, and all-time `Total calls` / `Recordings saved` counters.
+- **Rollback:** Switch carrier back to `twilio` in **Settings → Telephony** or redeploy the previous release commit.

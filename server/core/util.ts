@@ -122,6 +122,7 @@ export function normalizePhone(p: unknown, defaultCc = '+49'): string {
     .replace(/[^\d+]/g, '');
   if (s.startsWith('00')) s = '+' + s.slice(2);
   else if (s.startsWith('0') && defaultCc) s = defaultCc + s.slice(1);
+  else if (!s.startsWith('+') && defaultCc === '+1' && s.length === 10) s = '+1' + s;
   else if (!s.startsWith('+') && s.length > 6) s = '+' + s;
   // Germany, Austria and Switzerland never keep the trunk 0 in the international form (Italy does, so this is not general).
   return s.replace(/^\+(49|43|41)0+(?=\d)/, '+$1');

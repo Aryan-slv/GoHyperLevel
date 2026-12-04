@@ -14,6 +14,7 @@ import {
   emptyFlow,
   flowIssues,
   germanHolidays,
+  usHolidays,
   innerOf,
   menuDecision,
   menuTwiml,
@@ -28,6 +29,15 @@ import {
   type Schedule,
 } from '../services/ivr.js';
 import { dialTwiml, hangup, isOpen, say, twiml } from '../services/twilio.js';
+import {
+  encodeClientState,
+  telnyxAnswer,
+  telnyxDial,
+  telnyxGatherUsingSpeak,
+  telnyxHangup,
+  telnyxPlaybackStart,
+  telnyxSpeak,
+} from '../services/telnyx-voice.js';
 import { recordNotice, telephonyConfig, type CallRouteInput, type Config } from './telephony.js';
 import { audioOf, audioUrl, type AudioRow } from './telephony-audio.js';
 import { peopleOf } from '../services/team-people.js';
@@ -169,6 +179,10 @@ export const telephonyIvrModule: Module = {
     });
     router.get('/api/telephony/schedules/holidays', 'location', (ctx) => {
       const year = Math.min(2100, Math.max(2000, Math.round(Number(ctx.query.get('year') ?? new Date().getFullYear()))));
+      const country = String(ctx.query.get('country') ?? '').toUpperCase();
+      if (country === 'US') {
+        return { year, country: 'US', holidays: [...usHolidays(year)].sort().map(([date, name]) => ({ date, name })) };
+      }
       const state = String(ctx.query.get('state') ?? '').toUpperCase();
       if (state && !STATES.some(([c]) => c === state)) throw bad('Bundesland unbekannt');
       return { year, state, holidays: [...germanHolidays(year, state)].sort().map(([date, name]) => ({ date, name })) };
@@ -289,6 +303,249 @@ export const telephonyIvrModule: Module = {
       if (!row) return undefined;
       const run: Run = { loc: i.loc, cfg: i.cfg, call: i.call, flowId: row.id, flow: row.flow, depth: 0 };
       return twiml(exec(run, row.flow.start));
+    };
+
+    // --- Telnyx IVR execution -----------------------------------------------------------------------------------------------
+    const telnyxHandlers = ((app.services as any).telnyxRouteHandlers ??= {});
+    const telnyxMenu = async (r: Run, ccid: string, node: MenuNode, attempt: number, prefix: string, fetchImpl: typeof fetch) => {
+      const apiKey = r.cfg.telnyx?.apiKey;
+      if (!apiKey) return;
+      const prompt = [prefix, node.say].filter(Boolean).join(' ').trim() || 'Please select an option.';
+      await telnyxGatherUsingSpeak(
+        apiKey,
+        ccid,
+        prompt,
+        {
+          minimum_digits: 1,
+          maximum_digits: 1,
+          timeout_secs: Math.max(1, node.timeout || 5),
+          clientState: encodeClientState({ kind: 'ivr_menu', callId: r.call.id, flowId: r.flowId, nodeId: node.id, depth: r.depth, attempt }),
+        },
+        { fetch: fetchImpl, commandId: `${ccid}:ivr-menu:${node.id}:${attempt}` },
+      ).catch(() => undefined);
+    };
+
+    const telnyxExec = async (r: Run, ccid: string, nodeId: string, hops: number, fetchImpl: typeof fetch): Promise<void> => {
+      const apiKey = r.cfg.telnyx?.apiKey;
+      const startVm = (app.services as any).telnyxStartVoicemail as
+        | ((locId: string, call: CallRow, ccid: string, reason: string, f: typeof fetch) => Promise<void>)
+        | undefined;
+      const node = r.flow.nodes[nodeId];
+      if (!node || hops > MAX_HOPS || !apiKey) {
+        await startVm?.(r.loc.id, r.call, ccid, 'ivr_end', fetchImpl);
+        return;
+      }
+      switch (node.type) {
+        case 'menu':
+          r.depth += 1;
+          note(r, node);
+          await telnyxMenu(r, ccid, node, 0, '', fetchImpl);
+          return;
+        case 'say': {
+          note(r, node);
+          const url = node.audio_id ? audio(r.loc.id, node.audio_id) : undefined;
+          const cs = encodeClientState({ kind: 'ivr_say', callId: r.call.id, flowId: r.flowId, nextNodeId: node.next || '', depth: r.depth, hops });
+          if (url) {
+            await telnyxPlaybackStart(apiKey, ccid, { audio_url: url, client_state: cs }, { fetch: fetchImpl, commandId: `${ccid}:ivr-play:${node.id}` }).catch(() => undefined);
+            return;
+          }
+          if (node.say) {
+            await telnyxSpeak(apiKey, ccid, node.say, { clientState: cs }, { fetch: fetchImpl, commandId: `${ccid}:ivr-speak:${node.id}` }).catch(() => undefined);
+            return;
+          }
+          if (node.next) {
+            await telnyxExec(r, ccid, node.next, hops + 1, fetchImpl);
+            return;
+          }
+          await telnyxHangup(apiKey, ccid, { fetch: fetchImpl, commandId: `${ccid}:ivr-say-hup` }).catch(() => undefined);
+          return;
+        }
+        case 'schedule': {
+          const s = node.schedule_id ? schedules(r.loc.id)[node.schedule_id] : undefined;
+          const state = s ? scheduleState(s, r.loc.timezone) : { state: isOpen(r.cfg.s.hours_mode, r.cfg.s.hours, r.loc.timezone) ? ('open' as const) : ('closed' as const), reason: '' };
+          note(r, node, `${node.label}: ${state.state === 'open' ? 'open' : state.reason || 'closed'}`);
+          const nextId = state.state === 'open' ? node.open : state.state === 'holiday' ? node.holiday || node.closed : node.closed;
+          await telnyxExec(r, ccid, nextId, hops + 1, fetchImpl);
+          return;
+        }
+        case 'forward': {
+          note(r, node);
+          const btProvider = (app.services as any).telnyxBrowserTargets as ((locId: string, onlyUserId?: string) => { sipUri: string; userId: string }[]) | undefined;
+          const bTargets = node.users.flatMap((u) => btProvider?.(r.loc.id, u) ?? []);
+          if (!node.numbers.length && !bTargets.length) {
+            await telnyxExec(r, ccid, node.on_fail || '', hops + 1, fetchImpl);
+            return;
+          }
+          const callerId = r.cfg.numbers[0] || r.call.from_number || '';
+          const timeoutSecs = Math.max(5, Math.min(60, node.timeout || r.cfg.s.ring_timeout || 25));
+          const ts = now();
+          for (const bt of bTargets) {
+            if (!r.cfg.telnyx?.appId) break;
+            const res = await telnyxDial(
+              apiKey,
+              {
+                connection_id: r.cfg.telnyx.appId,
+                to: bt.sipUri,
+                from: r.call.from_number || callerId,
+                timeout_secs: timeoutSecs,
+                custom_headers: [{ name: 'X-Call-Id', value: r.call.id }],
+                client_state: encodeClientState({ kind: 'in_agent', callId: r.call.id, isForward: false, userId: bt.userId }),
+              },
+              { fetch: fetchImpl, commandId: `${r.call.id}:ivr-fwd:${bt.userId}` },
+            ).catch(() => null);
+            const legCcid = String(res?.data?.call_control_id ?? '');
+            if (legCcid) {
+              db.insert('telnyx_call_legs', {
+                id: id(),
+                call_id: r.call.id,
+                location_id: r.loc.id,
+                call_control_id: legCcid,
+                call_session_id: String(res?.data?.call_session_id ?? ''),
+                role: 'agent',
+                state: 'ringing',
+                target: bt.sipUri,
+                cancelled_by_us: 0,
+                created_at: ts,
+                updated_at: ts,
+              });
+            }
+          }
+          for (const num of node.numbers) {
+            if (!r.cfg.telnyx?.appId) break;
+            const res = await telnyxDial(
+              apiKey,
+              {
+                connection_id: r.cfg.telnyx.appId,
+                to: num,
+                from: callerId,
+                timeout_secs: timeoutSecs,
+                client_state: encodeClientState({ kind: 'in_agent', callId: r.call.id, isForward: true }),
+              },
+              { fetch: fetchImpl, commandId: `${r.call.id}:ivr-fwd:${num}` },
+            ).catch(() => null);
+            const legCcid = String(res?.data?.call_control_id ?? '');
+            if (legCcid) {
+              db.insert('telnyx_call_legs', {
+                id: id(),
+                call_id: r.call.id,
+                location_id: r.loc.id,
+                call_control_id: legCcid,
+                call_session_id: String(res?.data?.call_session_id ?? ''),
+                role: 'forward',
+                state: 'ringing',
+                target: num,
+                cancelled_by_us: 0,
+                created_at: ts,
+                updated_at: ts,
+              });
+            }
+          }
+          return;
+        }
+        case 'group': {
+          note(r, node);
+          const handled = await telnyxHandlers.group?.({ locationId: r.loc.id, call: r.call, ccid, routeId: node.group_id, cfg: r.cfg, open: true, fetchImpl });
+          if (!handled) await telnyxExec(r, ccid, node.on_fail || '', hops + 1, fetchImpl);
+          return;
+        }
+        case 'voicemail':
+          note(r, node, `Voicemail ${node.box}`);
+          await startVm?.(r.loc.id, r.call, ccid, 'ivr_voicemail', fetchImpl);
+          return;
+        case 'ai': {
+          note(r, node);
+          const open = isOpen(r.cfg.s.hours_mode, r.cfg.s.hours, r.loc.timezone);
+          const handled = await (app.services as any).telnyxVoiceAgent?.({ stage: 'inbound', loc: r.loc, call: r.call, ccid, open, force: true, fetchImpl });
+          if (!handled) await telnyxExec(r, ccid, node.on_fail || '', hops + 1, fetchImpl);
+          return;
+        }
+        case 'hangup':
+          note(r, node);
+          if (node.say) {
+            await telnyxSpeak(apiKey, ccid, node.say, { clientState: encodeClientState({ kind: 'ivr_hangup', callId: r.call.id }) }, { fetch: fetchImpl, commandId: `${ccid}:ivr-hup-speak` }).catch(() => undefined);
+          } else {
+            await telnyxHangup(apiKey, ccid, { fetch: fetchImpl, commandId: `${ccid}:ivr-hup` }).catch(() => undefined);
+          }
+          return;
+      }
+    };
+
+    telnyxHandlers.ivr = async ({ locationId, call, ccid, routeId, cfg, fetchImpl }: any) => {
+      const row = flowRow(locationId, routeId);
+      if (!row || !cfg.telnyx?.apiKey) return false;
+      await telnyxAnswer(
+        cfg.telnyx.apiKey,
+        ccid,
+        encodeClientState({ kind: 'ivr_answer', callId: call.id, flowId: row.id, nodeId: row.flow.start, depth: 0 }),
+        { fetch: fetchImpl, commandId: `${ccid}:ivr-ans` },
+      ).catch(() => undefined);
+      return true;
+    };
+
+    (app.services as any).telnyxIvrEvent = async (
+      type: string,
+      locationId: string,
+      ccid: string,
+      p: Record<string, any>,
+      tag: Record<string, any>,
+      fetchImpl: typeof fetch,
+    ) => {
+      const loc = app.location(locationId);
+      const cfg = telephonyConfig(app, locationId);
+      const call = tag.callId ? db.get<CallRow>('SELECT * FROM calls WHERE id = ? AND location_id = ?', String(tag.callId), locationId) : undefined;
+      if (!loc || !call || !cfg.telnyx?.apiKey) return;
+      const startVm = (app.services as any).telnyxStartVoicemail as
+        | ((locId: string, c: CallRow, id: string, reason: string, f: typeof fetch) => Promise<void>)
+        | undefined;
+      if (type === 'call.hangup' || tag.kind === 'ivr_hangup') {
+        if (type === 'call.speak.ended' || type === 'call.playback.ended') {
+          await telnyxHangup(cfg.telnyx.apiKey, ccid, { fetch: fetchImpl, commandId: `${ccid}:ivr-hup-done` }).catch(() => undefined);
+        }
+        return;
+      }
+      const row = tag.flowId ? flowRow(locationId, String(tag.flowId)) : undefined;
+      if (!row) {
+        await startVm?.(locationId, call, ccid, 'ivr_missing', fetchImpl);
+        return;
+      }
+      const run: Run = { loc, cfg, call, flowId: row.id, flow: row.flow, depth: Math.max(0, Number(tag.depth ?? 0)) };
+      if (type === 'call.answered' && tag.kind === 'ivr_answer') {
+        await telnyxExec(run, ccid, String(tag.nodeId || row.flow.start), 0, fetchImpl);
+        return;
+      }
+      if (type === 'call.gather.ended' && tag.kind === 'ivr_menu') {
+        const node = row.flow.nodes[String(tag.nodeId ?? '')];
+        if (!node || node.type !== 'menu' || run.depth > MAX_HOPS) {
+          await startVm?.(locationId, call, ccid, 'ivr_invalid_node', fetchImpl);
+          return;
+        }
+        const m = node as MenuNode;
+        const digits = String(p.digits ?? '');
+        const d = menuDecision(m, digits, Math.max(0, Number(tag.attempt ?? 0)));
+        if (d.kind === 'go') {
+          note(run, m, `${d.key}${m.option_labels[d.key] ? ` ${m.option_labels[d.key]}` : ''}`);
+          await telnyxExec(run, ccid, d.node, 0, fetchImpl);
+          return;
+        }
+        if (d.kind === 'repeat') {
+          await telnyxMenu(run, ccid, m, d.attempt, d.reason === 'invalid' ? 'Invalid selection.' : '', fetchImpl);
+          return;
+        }
+        note(run, m, d.reason === 'invalid' ? 'invalid input' : 'no input');
+        if (d.node) {
+          await telnyxExec(run, ccid, d.node, 0, fetchImpl);
+        } else {
+          await startVm?.(locationId, call, ccid, 'ivr_menu_fail', fetchImpl);
+        }
+        return;
+      }
+      if ((type === 'call.playback.ended' || type === 'call.speak.ended') && tag.kind === 'ivr_say') {
+        if (tag.nextNodeId) {
+          await telnyxExec(run, ccid, String(tag.nextNodeId), Number(tag.hops ?? 0) + 1, fetchImpl);
+        } else {
+          await telnyxHangup(cfg.telnyx.apiKey, ccid, { fetch: fetchImpl, commandId: `${ccid}:ivr-say-done` }).catch(() => undefined);
+        }
+      }
     };
 
     /** Loads the run of a webhook from the signed URL; null when the flow or step is gone (the caller then gets the normal flow). */

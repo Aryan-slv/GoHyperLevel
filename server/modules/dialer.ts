@@ -4,6 +4,7 @@ import { parseJson } from '../core/db.js';
 import { HttpError, bad, notFound, num, str, type Ctx } from '../core/http.js';
 import { id, now } from '../core/util.js';
 import { CALL_SID } from '../services/browser-phone.js';
+import { encodeClientState, telnyxHangup, telnyxPlaybackStart } from '../services/telnyx-voice.js';
 import { gateDecision } from '../services/consent-model.js';
 import { addTags, contactName, findContacts, getContact, logActivity } from '../services/contacts.js';
 import {
@@ -495,14 +496,38 @@ export const dialerModule: Module = {
       const audio = audioOf(app, ctx.locationId, String(ctx.body?.drop_id ?? list?.drop_id ?? ''));
       if (!audio || audio.kind !== 'drop') throw bad('Bitte eine Voicemail-Nachricht wählen (Anrufe → Audio, Art „Voicemail-Drop“)');
       const cfg = telephonyConfig(app, ctx.locationId);
-      // The other party's leg: known from the browser phone, else the child of the call that rang the person's own phone.
-      let remote: string | null = db.get<{ remote_sid: string | null }>('SELECT remote_sid FROM phone_calls WHERE call_id = ?', call.id)?.remote_sid ?? null;
-      if (!remote && call.sid && CALL_SID.test(call.sid)) {
-        const j = await twilioRequest(app, cfg, 'GET', `/Calls.json?ParentCallSid=${call.sid}&Status=in-progress&PageSize=5`);
-        remote = j.calls?.[0]?.sid ?? null;
+      if (cfg.carrier === 'telnyx' || String(call.sid ?? '').startsWith('telnyx:')) {
+        if (!cfg.telnyx.apiKey) throw bad('Telnyx API Key is not configured');
+        const custLeg = db.get<{ call_control_id: string }>(
+          "SELECT call_control_id FROM telnyx_call_legs WHERE call_id = ? AND role = 'customer' AND state != 'ended' LIMIT 1",
+          call.id,
+        );
+        if (!custLeg?.call_control_id) throw bad('Remote party is not connected yet');
+        const agentLegs = db.all<{ id: string; call_control_id: string }>(
+          "SELECT id, call_control_id FROM telnyx_call_legs WHERE call_id = ? AND role = 'agent' AND state != 'ended'",
+          call.id,
+        );
+        const fetchImpl = ((app.services as any).telnyxFetch as typeof fetch | undefined) ?? fetch;
+        for (const al of agentLegs) {
+          db.run("UPDATE telnyx_call_legs SET cancelled_by_us = 1, state = 'ended', updated_at = ? WHERE id = ?", now(), al.id);
+          await telnyxHangup(cfg.telnyx.apiKey, al.call_control_id, { fetch: fetchImpl }).catch(() => undefined);
+        }
+        await telnyxPlaybackStart(
+          cfg.telnyx.apiKey,
+          custLeg.call_control_id,
+          { audio_url: audioUrl(app, audio), client_state: encodeClientState({ kind: 'hangup_after_play', callId: call.id }) },
+          { fetch: fetchImpl },
+        );
+      } else {
+        // The other party's leg: known from the browser phone, else the child of the call that rang the person's own phone.
+        let remote: string | null = db.get<{ remote_sid: string | null }>('SELECT remote_sid FROM phone_calls WHERE call_id = ?', call.id)?.remote_sid ?? null;
+        if (!remote && call.sid && CALL_SID.test(call.sid)) {
+          const j = await twilioRequest(app, cfg, 'GET', `/Calls.json?ParentCallSid=${call.sid}&Status=in-progress&PageSize=5`);
+          remote = j.calls?.[0]?.sid ?? null;
+        }
+        if (!remote || !CALL_SID.test(remote)) throw bad('Die Gegenstelle ist (noch) nicht verbunden');
+        await twilioRequest(app, cfg, 'POST', `/Calls/${remote}.json`, [['Twiml', twiml(`<Play>${xml(audioUrl(app, audio))}</Play><Hangup/>`)]]);
       }
-      if (!remote || !CALL_SID.test(remote)) throw bad('Die Gegenstelle ist (noch) nicht verbunden');
-      await twilioRequest(app, cfg, 'POST', `/Calls/${remote}.json`, [['Twiml', twiml(`<Play>${xml(audioUrl(app, audio))}</Play><Hangup/>`)]]);
       db.run('UPDATE calls SET disposition = ?, updated_at = ? WHERE id = ?', 'voicemail_drop', now(), call.id);
       if (call.contact_id) logActivity(app, ctx.locationId, call.contact_id, 'call.voicemail_drop', `Nachricht auf der Mailbox hinterlassen („${audio.name}“)`);
       app.events.emit(ctx.locationId, 'dialer.voicemail_drop', { contactId: call.contact_id ?? undefined, callId: call.id, audioId: audio.id });

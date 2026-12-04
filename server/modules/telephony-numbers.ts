@@ -18,6 +18,7 @@ import {
   twilioHostRequest,
   type NumberType,
 } from '../services/twilio-numbers.js';
+import { telnyxRequest } from '../services/telnyx-voice.js';
 import { E164, NUMBER_SID, dialTwiml } from '../services/twilio.js';
 import { recordNotice, telephonyConfig, twilioRequest, updateConfiguredNumbers, type CallRouteInput } from './telephony.js';
 
@@ -70,7 +71,18 @@ export interface NumberRow {
 /** What a number route does with a call: the module that owns the kind registers a handler in `app.services.callRouteKinds`. */
 export type RouteHandler = (input: CallRouteInput & { number: NumberRow }) => string | undefined;
 
-const COUNTRY_BY_PREFIX: [string, string][] = [['+49', 'DE'], ['+43', 'AT'], ['+41', 'CH']];
+const TELNYX_RELEASE1_ROUTES: RouteKind[] = ['default', 'voicemail', 'forward', 'user'];
+const ROUTE_LABEL_EN: Record<RouteKind, string> = {
+  default: 'Normal flow (forwarding, voicemail)',
+  ivr: 'Phone menu (IVR)',
+  group: 'Ring group or queue',
+  ai: 'Voice AI agent',
+  voicemail: 'Direct to voicemail',
+  forward: 'Forward to a fixed number',
+  user: 'To a person (browser phone)',
+};
+
+const COUNTRY_BY_PREFIX: [string, string][] = [['+1', 'US'], ['+49', 'DE'], ['+43', 'AT'], ['+41', 'CH']];
 const countryOf = (n: string) => COUNTRY_BY_PREFIX.find(([p]) => n.startsWith(p))?.[1] ?? '';
 
 export const telephonyNumbersModule: Module = {
@@ -150,18 +162,22 @@ export const telephonyNumbersModule: Module = {
 
     router.get('/api/telephony/registry', 'location', (ctx) => {
       syncRegistry(ctx.locationId);
+      const cfg = telephonyConfig(app, ctx.locationId);
       const since = new Date(Date.now() - 30 * 864e5).toISOString();
       const calls = new Map(db.all<{ to_number: string; n: number }>(`SELECT to_number, COUNT(*) n FROM calls WHERE location_id = ? AND direction = 'in' AND started_at >= ? GROUP BY to_number`, ctx.locationId, since).map((r) => [r.to_number, r.n]));
       const rows = db.all<NumberRow>(`SELECT * FROM phone_numbers WHERE location_id = ? AND status = 'active' ORDER BY kind, created_at`, ctx.locationId);
       const released = db.all<NumberRow>(`SELECT * FROM phone_numbers WHERE location_id = ? AND status = 'released' ORDER BY released_at DESC LIMIT 20`, ctx.locationId);
+      const allowedKinds = cfg.carrier === 'telnyx' ? TELNYX_RELEASE1_ROUTES : ROUTE_KINDS;
       return {
+        carrier: cfg.carrier,
+        default_number: cfg.numbers[0] ?? '',
         numbers: rows.map((r) => out(ctx.locationId, r, calls)),
         released: released.map((r) => out(ctx.locationId, r, calls)),
-        route_kinds: ROUTE_KINDS.map((k) => ({ key: k, label: ROUTE_LABEL[k] })),
+        route_kinds: allowedKinds.map((k) => ({ key: k, label: cfg.carrier === 'telnyx' ? ROUTE_LABEL_EN[k] : ROUTE_LABEL[k] })),
         flows: db.all('SELECT id, name FROM ivr_flows WHERE location_id = ? ORDER BY name', ctx.locationId),
         groups: db.all('SELECT id, name, kind FROM call_groups WHERE location_id = ? ORDER BY name', ctx.locationId),
         pools: db.all('SELECT id, name FROM dni_pools WHERE location_id = ? ORDER BY name', ctx.locationId),
-        ready: telephonyConfig(app, ctx.locationId).ready,
+        ready: cfg.ready,
       };
     });
 
@@ -190,9 +206,10 @@ export const telephonyNumbersModule: Module = {
         if (kind === 'ivr' && !db.get('SELECT 1 FROM ivr_flows WHERE id = ? AND location_id = ?', rid, ctx.locationId)) throw bad('Telefonmenü nicht gefunden');
         if (kind === 'group' && !db.get('SELECT 1 FROM call_groups WHERE id = ? AND location_id = ?', rid, ctx.locationId)) throw bad('Ruf-Gruppe nicht gefunden');
         if (kind === 'forward') {
-          rid = normalizePhone(rid);
-          if (!E164.test(rid)) throw bad('Weiterleitung: keine gültige Number (Format +49…)');
-          if (db.get('SELECT 1 FROM phone_numbers WHERE location_id = ? AND number = ? AND status = ?', ctx.locationId, rid, 'active')) throw bad('Die Weiterleitung darf nicht auf eine eigene Number zeigen');
+          const cfg = telephonyConfig(app, ctx.locationId);
+          rid = normalizePhone(rid, cfg.defaultCountry);
+          if (!E164.test(rid)) throw bad('Forwarding: invalid phone number');
+          if (db.get('SELECT 1 FROM phone_numbers WHERE location_id = ? AND number = ? AND status = ?', ctx.locationId, rid, 'active')) throw bad('Forwarding cannot point to your own number');
         }
         if (kind === 'user') {
           const u = db.get<{ locations: string; role: string }>('SELECT locations, role FROM users WHERE id = ?', rid);
@@ -207,6 +224,117 @@ export const telephonyNumbersModule: Module = {
         db.update('phone_numbers', r.id, patch, ctx.locationId);
       }
       return out(ctx.locationId, rowOf(ctx.locationId, r.id)!, new Map());
+    });
+
+    // --- Telnyx numbers: paged list, import, and connect (Phase 4) -------------------------------------------------
+    const telnyxFetcher = (): typeof fetch => (app.services as any).telnyxFetch ?? fetch;
+    const needTelnyx = (locationId: string) => {
+      const cfg = telephonyConfig(app, locationId);
+      if (!cfg.telnyx.apiKey) throw bad('Telnyx API Key is not configured (Settings → Telephony)');
+      return cfg;
+    };
+
+    router.get('/api/telephony/telnyx/numbers', 'location', async (ctx) => {
+      const cfg = needTelnyx(ctx.locationId);
+      const list: any[] = [];
+      for (let page = 1; page <= 5; page++) {
+        const res = await telnyxRequest(cfg.telnyx.apiKey, 'GET', `/phone_numbers?page[number]=${page}&page[size]=100`, undefined, { fetch: telnyxFetcher() });
+        const rows = Array.isArray(res?.data) ? res.data : [];
+        list.push(...rows);
+        if (rows.length < 100) break;
+      }
+      const existing = new Set(
+        db.all<{ number: string }>(`SELECT number FROM phone_numbers WHERE location_id = ? AND status = 'active'`, ctx.locationId).map((r) => r.number),
+      );
+      const outNums = await Promise.all(
+        list.map(async (n) => {
+          let mpId = String(n.messaging_profile_id ?? '');
+          try {
+            const m = await telnyxRequest(cfg.telnyx.apiKey, 'GET', `/phone_numbers/${encodeURIComponent(n.id)}/messaging`, undefined, { fetch: telnyxFetcher() });
+            mpId = String(m?.data?.messaging_profile_id ?? mpId);
+          } catch {
+            /* keep fallback */
+          }
+          const connId = String(n.connection_id ?? '');
+          return {
+            id: String(n.id),
+            phone_number: String(n.phone_number),
+            connection_id: connId,
+            voice_connected: !!cfg.telnyx.appId && connId === cfg.telnyx.appId,
+            messaging_profile_id: mpId,
+            sms_connected: cfg.telnyx.messagingProfileId ? mpId === cfg.telnyx.messagingProfileId : !!mpId,
+            imported: existing.has(String(n.phone_number)),
+            status: String(n.status ?? 'active'),
+          };
+        }),
+      );
+      return outNums;
+    });
+
+    router.post('/api/telephony/telnyx/numbers/import', 'location', (ctx) => {
+      const cfg = needTelnyx(ctx.locationId);
+      const items = Array.isArray(ctx.body?.numbers) ? ctx.body.numbers : [];
+      if (!items.length) throw bad('Select at least one number to import');
+      const imported: string[] = [];
+      for (const item of items) {
+        const num = normalizePhone(String(item?.phone_number ?? item), cfg.defaultCountry);
+        if (!E164.test(num)) continue;
+        const label = str(item?.label ?? '', 'Label', { max: 80 });
+        const kind = (KINDS as readonly string[]).includes(item?.kind) ? item.kind : 'main';
+        const routeKind: RouteKind = TELNYX_RELEASE1_ROUTES.includes(item?.route_kind) ? item.route_kind : 'default';
+        const sid = str(item?.id ?? '', 'Telnyx Number ID', { max: 100 });
+        const cur = db.get<NumberRow>('SELECT * FROM phone_numbers WHERE location_id = ? AND number = ?', ctx.locationId, num);
+        if (!cur) {
+          db.insert('phone_numbers', {
+            id: id(),
+            location_id: ctx.locationId,
+            number: num,
+            sid,
+            label,
+            kind,
+            country: countryOf(num),
+            route_kind: routeKind,
+            status: 'active',
+            created_at: now(),
+            updated_at: now(),
+          });
+        } else {
+          db.update('phone_numbers', cur.id, { status: 'active', ...(sid ? { sid } : {}), ...(label ? { label } : {}), kind, route_kind: routeKind, updated_at: now() }, ctx.locationId);
+        }
+        imported.push(num);
+      }
+      if (imported.length) updateConfiguredNumbers(app, ctx.locationId, (cur) => [...cur, ...imported]);
+      return { ok: true, imported };
+    });
+
+    router.post('/api/telephony/telnyx/numbers/:id/connect', 'location', async (ctx) => {
+      const cfg = needTelnyx(ctx.locationId);
+      const numId = str(ctx.params.id, 'Number ID', { required: true, max: 100 });
+      const info = await telnyxRequest(cfg.telnyx.apiKey, 'GET', `/phone_numbers/${encodeURIComponent(numId)}`, undefined, { fetch: telnyxFetcher() });
+      const d = info?.data ?? {};
+      let curMp = '';
+      try {
+        const m = await telnyxRequest(cfg.telnyx.apiKey, 'GET', `/phone_numbers/${encodeURIComponent(numId)}/messaging`, undefined, { fetch: telnyxFetcher() });
+        curMp = String(m?.data?.messaging_profile_id ?? '');
+      } catch {
+        /* optional */
+      }
+      const changes: string[] = [];
+      if (cfg.telnyx.appId && String(d.connection_id ?? '') !== cfg.telnyx.appId) {
+        changes.push(`Voice connection → ${cfg.telnyx.appId}`);
+      }
+      if (cfg.telnyx.messagingProfileId && curMp !== cfg.telnyx.messagingProfileId) {
+        changes.push(`Messaging profile → ${cfg.telnyx.messagingProfileId}`);
+      }
+      if (ctx.body?.confirm !== true) return { applied: false, phone_number: d.phone_number, changes };
+
+      if (cfg.telnyx.appId && String(d.connection_id ?? '') !== cfg.telnyx.appId) {
+        await telnyxRequest(cfg.telnyx.apiKey, 'PATCH', `/phone_numbers/${encodeURIComponent(numId)}`, { connection_id: cfg.telnyx.appId }, { fetch: telnyxFetcher() });
+      }
+      if (cfg.telnyx.messagingProfileId && curMp !== cfg.telnyx.messagingProfileId) {
+        await telnyxRequest(cfg.telnyx.apiKey, 'PATCH', `/phone_numbers/${encodeURIComponent(numId)}/messaging`, { messaging_profile_id: cfg.telnyx.messagingProfileId }, { fetch: telnyxFetcher() });
+      }
+      return { applied: true, phone_number: d.phone_number, changes };
     });
 
     // --- buy, search, release (Twilio) -----------------------------------------------------------------------------
@@ -229,9 +357,35 @@ export const telephonyNumbersModule: Module = {
 
     /** Numbers Twilio has in stock for a country, type and area code. */
     router.get('/api/telephony/numbers/search', 'location', async (ctx) => {
-      const cfg = needTwilio(ctx.locationId);
+      const baseCfg = telephonyConfig(app, ctx.locationId);
       const country = asCountry(ctx.query.get('country'));
       const type = asType(ctx.query.get('type'));
+      if (baseCfg.carrier === 'telnyx') {
+        if (!baseCfg.telnyx.apiKey) throw bad('Telnyx API Key is not configured');
+        const qs = new URLSearchParams({
+          'filter[country_code]': country,
+          'filter[phone_number_type]': type,
+          'filter[limit]': String(Math.min(50, Math.max(1, Number(ctx.query.get('limit') ?? 20)))),
+        });
+        const area = (ctx.query.get('area_code') ?? '').trim();
+        const contains = (ctx.query.get('contains') ?? '').trim();
+        if (area) qs.set('filter[national_destination_code]', area);
+        if (contains) qs.set('filter[phone_number][contains]', contains);
+        const j = await telnyxRequest(baseCfg.telnyx.apiKey, 'GET', `/available_phone_numbers?${qs.toString()}`, undefined, { fetch: telnyxFetcher() });
+        const numbers = (Array.isArray(j?.data) ? j.data : []).map((n: any) => ({
+          phone_number: String(n.phone_number ?? ''),
+          friendly_name: String(n.phone_number ?? ''),
+          locality: String(n.region_information?.find((r: any) => r.region_type === 'rate_center')?.region_name ?? ''),
+          region: String(n.region_information?.find((r: any) => r.region_type === 'state')?.region_name ?? ''),
+          capabilities: {
+            voice: Array.isArray(n.features) ? n.features.some((f: any) => f.name === 'voice') : true,
+            sms: Array.isArray(n.features) ? n.features.some((f: any) => f.name === 'sms') : true,
+          },
+          cost: n.cost_information?.monthly_cost ? `$${n.cost_information.monthly_cost}/mo` : '',
+        }));
+        return { carrier: 'telnyx', country, type, numbers, rule: regulatoryRule(country), types: Object.entries(NUMBER_TYPE_LABEL).map(([key, label]) => ({ key, label })) };
+      }
+      const cfg = needTwilio(ctx.locationId);
       const params = searchParams({ area_code: ctx.query.get('area_code') ?? '', contains: ctx.query.get('contains') ?? '', limit: Number(ctx.query.get('limit') ?? 20) });
       let numbers: ReturnType<typeof mapAvailable> = [];
       try {
@@ -246,8 +400,20 @@ export const telephonyNumbersModule: Module = {
 
     /** Monthly prices of a country (best effort: the pricing API may be closed to the account). */
     router.get('/api/telephony/numbers/pricing', 'location', async (ctx) => {
-      const cfg = needTwilio(ctx.locationId);
+      const baseCfg = telephonyConfig(app, ctx.locationId);
       const country = asCountry(ctx.query.get('country'));
+      if (baseCfg.carrier === 'telnyx') {
+        return {
+          carrier: 'telnyx',
+          country,
+          pricing: {
+            currency: 'USD',
+            prices: { local: '1.00', toll_free: '2.00' },
+            note: 'Exact monthly cost per number is shown in search results. E911 emergency address is required for US/CA numbers.',
+          },
+        };
+      }
+      const cfg = needTwilio(ctx.locationId);
       try {
         return { country, pricing: mapPricing(await twilioHostRequest(app, cfg, 'pricing', 'GET', `/v1/PhoneNumbers/Countries/${country}`)) };
       } catch {
@@ -257,9 +423,24 @@ export const telephonyNumbersModule: Module = {
 
     /** Addresses and regulatory bundles of the Twilio account – what a number in a regulated country needs. */
     router.get('/api/telephony/regulatory', 'location', async (ctx) => {
-      const cfg = needTwilio(ctx.locationId);
+      const baseCfg = telephonyConfig(app, ctx.locationId);
       const country = asCountry(ctx.query.get('country'));
       const type = asType(ctx.query.get('type'));
+      if (baseCfg.carrier === 'telnyx') {
+        return {
+          carrier: 'telnyx',
+          country,
+          type,
+          rule: regulatoryRule(country),
+          addresses: [],
+          bundles: [],
+          console: CONSOLE,
+          ready: true,
+          problems: [],
+          note: 'US/CA numbers may require an E911 emergency address in Telnyx Portal; non-US countries may require a regulatory requirement group.',
+        };
+      }
+      const cfg = needTwilio(ctx.locationId);
       const rule = regulatoryRule(country);
       const problems: string[] = [];
       let addresses: ReturnType<typeof mapAddresses> = [];
@@ -282,25 +463,77 @@ export const telephonyNumbersModule: Module = {
     /** Buys a number and points its webhooks here. Costs money at Twilio, hence the explicit `confirm`. */
     router.post('/api/telephony/numbers/buy', 'location', async (ctx) => {
       const b = ctx.body ?? {};
-      if (b.confirm !== true) throw bad('Bitte den Kauf bestätigen – die Number kostet bei Twilio eine monatliche Gebühr.');
+      if (b.confirm !== true) throw bad('Please confirm the purchase — monthly carrier fees apply.');
       const number = String(b.phone_number ?? '').trim();
-      if (!E164.test(number)) throw bad('Number ungültig (Format +49…)');
-      const cfg = needTwilio(ctx.locationId);
+      if (!E164.test(number)) throw bad('Invalid phone number (expected E.164 format)');
+      const baseCfg = telephonyConfig(app, ctx.locationId);
       const kind = (b.kind ?? 'main') as (typeof KINDS)[number];
-      if (!KINDS.includes(kind)) throw bad('Art: Hauptnummer, Tracking-Number oder Pool');
+      if (!KINDS.includes(kind)) throw bad('Kind must be main, tracking, or pool');
       let poolId: string | null = null;
       if (kind === 'pool') {
         poolId = str(b.pool_id, 'Pool', { required: true, max: 40 });
-        if (!db.get('SELECT 1 FROM dni_pools WHERE id = ? AND location_id = ?', poolId, ctx.locationId)) throw bad('Pool nicht gefunden');
+        if (!db.get('SELECT 1 FROM dni_pools WHERE id = ? AND location_id = ?', poolId, ctx.locationId)) throw bad('Pool not found');
       }
+      const existing = rowOf2(ctx.locationId, number);
+      if (existing?.status === 'active') throw new HttpError(409, 'This number already belongs to this sub-account');
+      const loc = app.location(ctx.locationId)!;
+      const label = str(b.label, 'Label', { max: 80 }) || `${loc.name} ${number}`.slice(0, 80);
+      const country = COUNTRY.test(String(b.country ?? '').toUpperCase()) ? String(b.country).toUpperCase() : countryOf(number);
+
+      if (baseCfg.carrier === 'telnyx') {
+        if (!baseCfg.telnyx.apiKey) throw bad('Telnyx API Key is not configured');
+        const order = await telnyxRequest(
+          baseCfg.telnyx.apiKey,
+          'POST',
+          '/number_orders',
+          {
+            phone_numbers: [{ phone_number: number }],
+            ...(baseCfg.telnyx.appId ? { connection_id: baseCfg.telnyx.appId } : {}),
+            ...(baseCfg.telnyx.messagingProfileId ? { messaging_profile_id: baseCfg.telnyx.messagingProfileId } : {}),
+          },
+          { fetch: telnyxFetcher() },
+        );
+        const orderedNum = order?.data?.phone_numbers?.[0];
+        let telnyxId = String(orderedNum?.id ?? '');
+        if (!telnyxId) {
+          const list = await telnyxRequest(baseCfg.telnyx.apiKey, 'GET', `/phone_numbers?filter[phone_number]=${encodeURIComponent(number)}`, undefined, { fetch: telnyxFetcher() }).catch(() => null);
+          telnyxId = String(list?.data?.[0]?.id ?? number);
+        }
+        const row = {
+          id: existing?.id ?? id(),
+          location_id: ctx.locationId,
+          number,
+          sid: telnyxId,
+          label,
+          kind,
+          country,
+          number_type: asType(String(b.type ?? 'local')),
+          pool_id: poolId,
+          source: str(b.source, 'Source', { max: 100 }).toLowerCase(),
+          medium: str(b.medium, 'Medium', { max: 100 }).toLowerCase(),
+          campaign: str(b.campaign, 'Campaign', { max: 100 }).toLowerCase(),
+          status: 'active',
+          address_sid: '',
+          bundle_sid: '',
+          price: str(b.price, 'Price', { max: 40 }),
+          purchased_at: now(),
+          released_at: null,
+          route_kind: 'default',
+          route_id: '',
+          updated_at: now(),
+        };
+        if (existing) db.update('phone_numbers', existing.id, row, ctx.locationId);
+        else db.insert('phone_numbers', { ...row, created_at: now() });
+        if (kind === 'main') updateConfiguredNumbers(app, ctx.locationId, (list) => [...list, number]);
+        app.events.emit(ctx.locationId, 'phone_number.bought', { number, kind });
+        return out(ctx.locationId, rowOf(ctx.locationId, row.id)!, new Map());
+      }
+
+      const cfg = needTwilio(ctx.locationId);
       const addressSid = str(b.address_sid, 'Adresse', { max: 40 });
       const bundleSid = str(b.bundle_sid, 'Bundle', { max: 40 });
       if (addressSid && !ADDRESS_SID.test(addressSid)) throw bad('Adress-SID ungültig (beginnt mit AD)');
       if (bundleSid && !BUNDLE_SID.test(bundleSid)) throw bad('Bundle-SID ungültig (beginnt mit BU)');
-      const existing = rowOf2(ctx.locationId, number);
-      if (existing?.status === 'active') throw new HttpError(409, 'Diese Number gehört schon zu diesem Sub-Account');
-      const loc = app.location(ctx.locationId)!;
-      const label = str(b.label, 'Bezeichnung', { max: 80 }) || `${loc.name} ${number}`.slice(0, 80);
       const params: [string, string][] = [
         ['PhoneNumber', number],
         ['FriendlyName', label.slice(0, 64)],
@@ -311,7 +544,6 @@ export const telephonyNumbersModule: Module = {
         ...(addressSid ? [['AddressSid', addressSid] as [string, string]] : []),
         ...(bundleSid ? [['BundleSid', bundleSid] as [string, string]] : []),
       ];
-      const country = COUNTRY.test(String(b.country ?? '').toUpperCase()) ? String(b.country).toUpperCase() : countryOf(number);
       let j: any;
       try {
         j = await twilioRequest(app, cfg, 'POST', '/IncomingPhoneNumbers.json', params);
@@ -356,9 +588,22 @@ export const telephonyNumbersModule: Module = {
 
     /** Gives the number back to Twilio (it stops costing money and can ring nowhere). */
     router.post('/api/telephony/numbers/:id/release', 'location', async (ctx) => {
-      if (ctx.body?.confirm !== true) throw bad('Bitte bestätigen – die Number geht an Twilio zurück und lässt sich nicht zurückholen.');
+      if (ctx.body?.confirm !== true) throw bad('Please confirm — releasing returns the number to your carrier and cannot be undone.');
       const r = rowOf(ctx.locationId, ctx.params.id);
-      if (!r || r.status !== 'active') throw notFound('Number nicht gefunden');
+      if (!r || r.status !== 'active') throw notFound('Number not found');
+      const baseCfg = telephonyConfig(app, ctx.locationId);
+      if (baseCfg.carrier === 'telnyx' && !NUMBER_SID.test(r.sid)) {
+        if (!baseCfg.telnyx.apiKey) throw bad('Telnyx API Key is not configured');
+        try {
+          await telnyxRequest(baseCfg.telnyx.apiKey, 'DELETE', `/phone_numbers/${encodeURIComponent(r.sid)}`, undefined, { fetch: telnyxFetcher() });
+        } catch (e) {
+          if (!String((e as Error).message).includes('404')) throw e;
+        }
+        db.run(`UPDATE phone_numbers SET status = 'released', released_at = ?, pool_id = NULL, route_kind = 'default', route_id = '', updated_at = ? WHERE id = ?`, now(), now(), r.id);
+        updateConfiguredNumbers(app, ctx.locationId, (list) => list.filter((n) => n !== r.number));
+        app.events.emit(ctx.locationId, 'phone_number.released', { number: r.number });
+        return { ok: true };
+      }
       if (!NUMBER_SID.test(r.sid)) throw bad('Diese Number wurde nicht hier gekauft – bitte in der Twilio-Konsole freigeben');
       const cfg = needTwilio(ctx.locationId);
       try {

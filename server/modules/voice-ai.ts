@@ -9,6 +9,7 @@ import { contactName, contactVars, getContact, logActivity, upsertContact, type 
 import { notifyTeam, sendToContact } from '../services/messaging.js';
 import { createOpportunity, getPipeline } from '../services/opportunities.js';
 import { isOpen, twiml, usableNumber, voicemailTwiml } from '../services/twilio.js';
+import { encodeClientState, telnyxAnswer, telnyxHangup, telnyxSpeak, telnyxTranscriptionStart } from '../services/telnyx-voice.js';
 import {
   OUTCOMES,
   SUMMARY_TASK_VOICE,
@@ -631,6 +632,123 @@ export const voiceAiModule: Module = {
     };
     app.services.voiceBrain = brain;
 
+    // --- Telnyx Call Control Voice AI (speak + live transcription) --------------------------------------------------
+    const startTelnyxAgent = async (input: {
+      stage: 'inbound' | 'unanswered' | 'outbound';
+      loc: LocationRow;
+      call: any;
+      ccid: string;
+      open: boolean;
+      force?: boolean;
+      greeting?: string;
+      party?: string;
+      alreadyAnswered?: boolean;
+      fetchImpl: typeof fetch;
+    }): Promise<boolean> => {
+      const { loc, call, ccid, stage, open } = input;
+      const cfg = telephonyConfig(app, loc.id);
+      if (!cfg.telnyx?.apiKey) return false;
+      const s = load(loc.id);
+      if (!input.force && (stage === 'outbound' || !shouldAnswer(s.mode, stage, open))) return false;
+      if (db.get('SELECT id FROM voice_ai_sessions WHERE location_id = ? AND call_sid = ?', loc.id, ccid)) return false;
+      const problem: string | null = app.services.aiReady ? app.services.aiReady(loc.id) : 'AI assistant not configured';
+      if (problem) return false;
+      const lastHour = db.get<{ n: number }>('SELECT COUNT(*) n FROM voice_ai_sessions WHERE location_id = ? AND started_at > ?', loc.id, new Date(Date.now() - 3600_000).toISOString())!.n;
+      if (lastHour >= HOURLY_CALL_CAP) return false;
+      const t = now();
+      const contact = call.contact_id ? getContact(app, loc.id, call.contact_id) : undefined;
+      const greeting = speakable(render(input.greeting || s.greeting, { location: loc, contact: contactVars(contact) }), 500);
+      const ses: Session = {
+        id: id(),
+        location_id: loc.id,
+        call_id: call.id,
+        call_sid: ccid,
+        contact_id: call.contact_id ?? null,
+        from_number: input.party ?? call.from_number ?? '',
+        stage,
+        status: 'active',
+        transcript: [{ role: 'agent', text: greeting, at: t }],
+        actions: [],
+        outcomes: [],
+        started_at: t,
+        last_at: t,
+      };
+      db.insert('voice_ai_sessions', ses);
+      db.run(`UPDATE calls SET sid = COALESCE(NULLIF(sid, ''), ?), answered = 1, answered_at = ?, status = 'in-progress', reason = 'ai', updated_at = ? WHERE id = ?`, ccid, t, t, call.id);
+      syncMessage(app, getCall(call.id)!);
+      if (call.contact_id) logActivity(app, loc.id, call.contact_id, 'call.ai_started', stage === 'outbound' ? 'AI voice agent started outbound call' : 'AI voice agent answered call');
+      if (input.alreadyAnswered) {
+        await telnyxTranscriptionStart(cfg.telnyx.apiKey, ccid, { language: 'en', transcription_tracks: 'inbound' }, { fetch: input.fetchImpl, commandId: `${ccid}:vai-stt` }).catch(() => undefined);
+        await telnyxSpeak(cfg.telnyx.apiKey, ccid, greeting, { clientState: encodeClientState({ kind: 'vai_speak', callId: call.id, sessionId: ses.id, then: 'listen' }) }, { fetch: input.fetchImpl, commandId: `${ccid}:vai-greet` }).catch(() => undefined);
+      } else {
+        await telnyxAnswer(
+          cfg.telnyx.apiKey,
+          ccid,
+          encodeClientState({ kind: 'vai_answer', callId: call.id, sessionId: ses.id, greeting }),
+          { fetch: input.fetchImpl, commandId: `${ccid}:vai-ans` },
+        ).catch(() => undefined);
+      }
+      return true;
+    };
+    (app.services as any).telnyxVoiceAgent = startTelnyxAgent;
+    const telnyxHandlers = ((app.services as any).telnyxRouteHandlers ??= {});
+    telnyxHandlers.ai = async ({ locationId, call, ccid, open, fetchImpl }: any) => {
+      const loc = app.location(locationId);
+      if (!loc) return false;
+      return startTelnyxAgent({ stage: 'inbound', loc, call, ccid, open: !!open, force: true, fetchImpl });
+    };
+    (app.services as any).telnyxVoiceAiEvent = async (
+      type: string,
+      locationId: string,
+      ccid: string,
+      p: Record<string, any>,
+      tag: Record<string, any>,
+      fetchImpl: typeof fetch,
+    ) => {
+      const loc = app.location(locationId);
+      const cfg = telephonyConfig(app, locationId);
+      if (!loc || !cfg.telnyx?.apiKey) return;
+      const apiKey = cfg.telnyx.apiKey;
+      if (type === 'call.answered' && tag.kind === 'vai_answer') {
+        const greeting = String(tag.greeting ?? '');
+        await telnyxTranscriptionStart(apiKey, ccid, { language: 'en', transcription_tracks: 'inbound' }, { fetch: fetchImpl, commandId: `${ccid}:vai-stt` }).catch(() => undefined);
+        if (greeting) {
+          await telnyxSpeak(apiKey, ccid, greeting, { clientState: encodeClientState({ kind: 'vai_speak', callId: tag.callId, sessionId: tag.sessionId, then: 'listen' }) }, { fetch: fetchImpl, commandId: `${ccid}:vai-greet` }).catch(() => undefined);
+        }
+        return;
+      }
+      if (type === 'call.speak.ended' && tag.kind === 'vai_speak') {
+        if (tag.then === 'hangup') {
+          await telnyxHangup(apiKey, ccid, { fetch: fetchImpl, commandId: `${ccid}:vai-hup` }).catch(() => undefined);
+        } else if (tag.then === 'voicemail' && tag.callId) {
+          const call = getCall(String(tag.callId));
+          if (call) await (app.services as any).telnyxStartVoicemail?.(locationId, call, ccid, 'ai_error', fetchImpl);
+        }
+        return;
+      }
+      if (type === 'call.transcription') {
+        const td = p.transcription_data ?? p;
+        const transcript = String(td?.transcript ?? '').trim();
+        if (!transcript || td?.is_final === false) return;
+        const ses = sessionBySid(locationId, ccid);
+        if (!ses || ses.status !== 'active' || ses.ended_at) return;
+        const s = load(locationId);
+        const started = startTurn(loc, s, ses, transcript);
+        const reply = started.reply ?? (await started.job!.promise);
+        if (reply.say) {
+          await telnyxSpeak(
+            apiKey,
+            ccid,
+            reply.say,
+            { clientState: encodeClientState({ kind: 'vai_speak', callId: ses.call_id, sessionId: ses.id, then: reply.then }) },
+            { fetch: fetchImpl, commandId: `${ccid}:vai-t${ses.turns}` },
+          ).catch(() => undefined);
+        } else if (reply.then === 'hangup') {
+          await telnyxHangup(apiKey, ccid, { fetch: fetchImpl, commandId: `${ccid}:vai-hup-empty` }).catch(() => undefined);
+        }
+      }
+    };
+
     /** After a transfer <Dial>: someone took it → done; nobody → back to the agent (message instead). */
     route('voice-ai-transfer', (loc, p) => {
       const ses = sessionBySid(loc.id, p.CallSid);
@@ -788,7 +906,8 @@ export const voiceAiModule: Module = {
         pipelines: parseRows(db.all('SELECT id, name, stages FROM pipelines WHERE location_id = ? ORDER BY name', locId), ['stages']),
         ai_ready: !problem,
         ai_problem: problem,
-        telephony_ready: !!(cfg.accountSid && cfg.token && cfg.numbers.length),
+        carrier: cfg.carrier,
+        telephony_ready: cfg.carrier === 'telnyx' ? !!(cfg.telnyx?.apiKey && cfg.telnyx?.appId && cfg.numbers.length) : !!(cfg.accountSid && cfg.token && cfg.numbers.length),
         forward: cfg.forward,
         active_now: s.mode !== 'off' && !problem,
         stats: Object.fromEntries(stats.map((r) => [r.outcome, r.n])),

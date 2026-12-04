@@ -420,7 +420,7 @@ export function CallsDialer() {
     <Tl name="dialer">
       {st && (
         <SortableGrid id="calls-dialer.stats-2" className="stats" style={{ marginBottom: 14 }}>
-          <Stat label={`Anrufe (${st.days} Tage)`} value={st.calls} sub={`${st.answered} erreicht`} />
+          <Stat label={`Calls (${st.days} days)`} value={st.calls} sub={`${st.answered} reached`} />
           <Stat label={t('Erfolge')} value={st.positive} sub={st.dispositions.map((d: any) => `${d.label} ${d.n}`).slice(0, 3).join(' · ') || undefined} />
           <Stat label={t('Gesprächszeit')} value={dur(st.talk_seconds)} />
         </SortableGrid>

@@ -1,8 +1,12 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { App, LocationRow, Module } from '../core/app.js';
 import { HttpError, bad, notFound, str, text, type Ctx } from '../core/http.js';
+import { id, normalizePhone, now } from '../core/util.js';
 import { applyDelivery, channelFetch, deleteAccount, firstSeen, getAccount, header, noteError, noteWebhook, publicUrl, safeEqual, saveAccount, secretsSet, type ChannelAccount } from '../services/channel-kit.js';
 import { receiveMessage } from '../services/messaging.js';
-import { SMS_PROVIDERS, isSmsProvider, parseBird, parsePlivo, parseSeven, parseTelnyx, parseVonage, sendSms, testSms, verifyBird, verifyPlivo, verifySeven, verifyTelnyx, verifyVonageJwt, type SmsProvider, type SmsWebhook } from '../services/sms-providers.js';
+import { safeFetch } from '../services/net.js';
+import { SMS_PROVIDERS, TELNYX_MMS_HARD_BYTES, isSmsProvider, parseBird, parsePlivo, parseSeven, parseTelnyx, parseVonage, sendSms, testSms, verifyBird, verifyPlivo, verifySeven, verifyTelnyx, verifyVonageJwt, type InboundMedia, type SmsProvider, type SmsWebhook } from '../services/sms-providers.js';
 
 /**
  * SMS APIs besides Twilio, chosen per sub-account (Einstellungen → E-Mail & SMS → Anbieter):
@@ -12,6 +16,62 @@ import { SMS_PROVIDERS, isSmsProvider, parseBird, parsePlivo, parseSeven, parseT
  */
 
 const chan = (p: SmsProvider) => `sms:${p}`;
+const MMS_HOST_RE = /(?:^|\.)(telnyx\.com|amazonaws\.com|cloudfront\.net)$/i;
+
+function mmsExt(contentType?: string, url?: string): string {
+  const ct = String(contentType ?? '').toLowerCase();
+  if (ct.includes('png')) return 'png';
+  if (ct.includes('gif')) return 'gif';
+  if (ct.includes('webp')) return 'webp';
+  if (ct.includes('jpeg') || ct.includes('jpg')) return 'jpg';
+  if (ct.includes('pdf')) return 'pdf';
+  if (ct.includes('mp4')) return 'mp4';
+  const m = String(url ?? '').match(/\.([a-z0-9]{2,5})(?:[?#]|$)/i);
+  return m ? m[1].toLowerCase() : 'bin';
+}
+
+async function downloadInboundMms(
+  app: App,
+  loc: string,
+  msgId: string,
+  contactId: string,
+  media: InboundMedia[],
+  apiKey?: string,
+) {
+  const fetcher = app.services.smsFetch ?? ((u: string, init: any) => safeFetch(u, init));
+  const dir = join(app.config.dataDir, 'mms-media', loc);
+  mkdirSync(dir, { recursive: true });
+  for (let i = 0; i < media.length; i++) {
+    const m = media[i];
+    try {
+      const host = new URL(m.url).hostname;
+      if (!MMS_HOST_RE.test(host)) continue;
+      const headers: Record<string, string> = {};
+      if (apiKey && /(?:^|\.)telnyx\.com$/i.test(host)) headers.authorization = `Bearer ${apiKey}`;
+      const res = await fetcher(m.url, { headers, timeoutMs: 15_000, maxBytes: TELNYX_MMS_HARD_BYTES } as any);
+      if (!res.ok) continue;
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (!buf.length || buf.length > TELNYX_MMS_HARD_BYTES) continue;
+      const mid = id();
+      const ct = res.headers.get('content-type') || m.contentType || 'application/octet-stream';
+      const file = `${msgId}-${i}.${mmsExt(ct, m.url)}`;
+      const filePath = join(dir, file);
+      writeFileSync(filePath, buf);
+      app.db.insert('sms_media', {
+        id: mid,
+        location_id: loc,
+        message_id: msgId,
+        contact_id: contactId,
+        content_type: ct,
+        file_path: filePath,
+        bytes: buf.length,
+        created_at: now(),
+      });
+    } catch {
+      /* media download best-effort */
+    }
+  }
+}
 
 export function smsConfigured(p: SmsProvider, a: ChannelAccount | undefined): a is ChannelAccount {
   if (!a?.enabled) return false;
@@ -21,9 +81,36 @@ export function smsConfigured(p: SmsProvider, a: ChannelAccount | undefined): a 
 
 export const smsProvidersModule: Module = {
   name: 'sms-providers',
+  migrations: [
+    [
+      '001-mms-media',
+      `
+      CREATE TABLE sms_media (
+        id TEXT PRIMARY KEY,
+        location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+        message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+        contact_id TEXT NOT NULL REFERENCES contacts(id) ON DELETE CASCADE,
+        content_type TEXT NOT NULL DEFAULT 'application/octet-stream',
+        file_path TEXT NOT NULL,
+        bytes INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX sms_media_msg ON sms_media(message_id);
+      CREATE TABLE sms_reply_routes (
+        location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+        phone TEXT NOT NULL,
+        from_number TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (location_id, phone)
+      );
+      `,
+    ],
+  ],
   register(app) {
     const { db, router } = app;
     const fetcher = () => channelFetch(app);
+    let mmsTail = Promise.resolve();
+    (app.services as any).smsMediaDrain = () => mmsTail;
     const providerOf = (ctx: Ctx): SmsProvider => {
       if (!isSmsProvider(ctx.params.provider)) throw notFound('Unbekannter Anbieter');
       return ctx.params.provider;
@@ -109,10 +196,54 @@ export const smsProvidersModule: Module = {
     const transport = (p: SmsProvider) => async (loc: LocationRow, to: string, body: string) => {
       const a = getAccount(app, loc.id, chan(p));
       if (!smsConfigured(p, a)) throw new Error(`${SMS_PROVIDERS[p].label} ist nicht eingerichtet (Einstellungen → E-Mail & SMS)`);
-      const r = await sendSms(p, { secrets: a.secrets, config: a.config }, to, body, fetcher(), `${app.baseUrl()}${path(p, loc.id, a)}`);
+      const route =
+        p === 'telnyx'
+          ? db.get<{ from_number: string }>('SELECT from_number FROM sms_reply_routes WHERE location_id = ? AND phone = ?', loc.id, normalizePhone(to))
+          : undefined;
+      const r = await sendSms(p, { secrets: a.secrets, config: a.config }, to, body, fetcher(), `${app.baseUrl()}${path(p, loc.id, a)}`, {
+        ...(route?.from_number ? { from: route.from_number } : {}),
+      });
       return { status: 'sent' as const, providerId: r.providerId || undefined };
     };
     app.services.smsTransports = { ...(app.services.smsTransports ?? {}), ...Object.fromEntries((Object.keys(SMS_PROVIDERS) as SmsProvider[]).map((p) => [p, transport(p)])) };
+
+    router.get('/api/sms/media/:id', 'location', (ctx) => {
+      const row = db.get<{ location_id: string; content_type: string; file_path: string }>('SELECT * FROM sms_media WHERE id = ? AND location_id = ?', ctx.params.id, ctx.locationId);
+      if (!row || !existsSync(row.file_path)) throw notFound('Media not found');
+      const buf = readFileSync(row.file_path);
+      return {
+        __raw: true,
+        status: 200,
+        headers: { 'content-type': row.content_type, 'content-length': String(buf.length), 'cache-control': 'private, max-age=3600' },
+        body: buf,
+      };
+    });
+
+    app.services.messageRows = [
+      ...(app.services.messageRows ?? []),
+      (ctx: any, _conversationId: string, rows: any[]) => {
+        if (!Array.isArray(rows) || !rows.length) return rows;
+        const ids = rows.map((r: any) => r.id).filter(Boolean);
+        if (!ids.length) return rows;
+        const ph = ids.map(() => '?').join(',');
+        const media = db.all<{ id: string; message_id: string; content_type: string; bytes: number }>(
+          `SELECT id, message_id, content_type, bytes FROM sms_media WHERE location_id = ? AND message_id IN (${ph})`,
+          ctx.locationId,
+          ...ids,
+        );
+        const byMsg = new Map<string, { url: string; contentType: string; bytes: number }[]>();
+        for (const m of media) {
+          const list = byMsg.get(m.message_id) ?? [];
+          list.push({ url: `/api/sms/media/${m.id}`, contentType: m.content_type, bytes: m.bytes });
+          byMsg.set(m.message_id, list);
+        }
+        for (const r of rows) {
+          const list = byMsg.get(r.id);
+          if (list?.length) r.attachments = [...(r.attachments ?? []), ...list];
+        }
+        return rows;
+      },
+    ];
 
     // --- webhooks: delivery reports + inbound SMS ---------------------------------------------------
     router.post('/hooks/sms/:provider/:loc/:key', 'public', (ctx) => {
@@ -155,7 +286,29 @@ export const smsProvidersModule: Module = {
       }
       for (const m of w.inbound) {
         if (m.id && !firstSeen(app, loc, chan(p), `in:${m.id}`)) continue;
-        receiveMessage(app, loc, { channel: 'sms', from: m.from, body: m.text || '(leer)', to: m.to });
+        const bodyText = m.text || (m.media?.length ? `[MMS: ${m.media.length} attachment(s)]` : '(empty)');
+        const msg = receiveMessage(app, loc, {
+          channel: 'sms',
+          from: m.from,
+          body: bodyText,
+          to: m.to,
+          ...(m.autoresponseType ? { autoresponseType: m.autoresponseType } : {}),
+        });
+        if (p === 'telnyx' && m.to) {
+          const toNorm = normalizePhone(m.to);
+          if (toNorm) {
+            db.run(
+              'INSERT INTO sms_reply_routes (location_id, phone, from_number, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(location_id, phone) DO UPDATE SET from_number = excluded.from_number, updated_at = excluded.updated_at',
+              loc,
+              normalizePhone(m.from),
+              toNorm,
+              now(),
+            );
+          }
+        }
+        if (p === 'telnyx' && m.media?.length) {
+          mmsTail = mmsTail.then(() => downloadInboundMms(app, loc, msg.id, msg.contact_id, m.media!, a.secrets.api_key));
+        }
         inbound++;
       }
       // Plivo's message URL may expect XML; an empty <Response/> sends no auto-reply.

@@ -132,7 +132,7 @@ describe('telephony (Twilio Voice)', () => {
     const call = callBySid(callSid(11));
     expect(call).toMatchObject({ direction: 'in', status: 'ringing', from_number: '+4917011111' });
     const contact = t.app.db.get('SELECT * FROM contacts WHERE id = ?', call.contact_id)!;
-    expect(contact).toMatchObject({ phone: '+4917011111', source: 'Anruf' });
+    expect(contact).toMatchObject({ phone: '+4917011111', source: 'Phone' });
     const msg = t.app.db.get('SELECT * FROM messages WHERE id = ?', call.message_id)!;
     expect(msg).toMatchObject({ channel: 'call', direction: 'in', status: 'ringing' });
 
@@ -210,8 +210,8 @@ describe('telephony (Twilio Voice)', () => {
     expect(missed).toHaveLength(1);
     expect(missed[0].data).toMatchObject({ contactId: call.contact_id, direction: 'in', status: 'missed', from: '+4917033333' });
     const sms = t.app.db.get(`SELECT * FROM messages WHERE contact_id = ? AND channel = 'sms'`, call.contact_id);
-    expect(sms?.body).toContain('Anruf gerade verpasst');
-    expect(t.app.db.get('SELECT title FROM tasks WHERE contact_id = ?', call.contact_id)?.title).toBe('Rückruf: +4917033333 (+4917033333)');
+    expect(sms?.body).toContain('missed your call');
+    expect(t.app.db.get('SELECT title FROM tasks WHERE contact_id = ?', call.contact_id)?.title).toBe('Callback: +4917033333 (+4917033333)');
     expect((await t.api.get('/api/workflows/meta')).data.triggers).toEqual(expect.arrayContaining(['call.missed', 'call.voicemail', 'call.completed']));
   });
 
@@ -252,7 +252,7 @@ describe('telephony (Twilio Voice)', () => {
     expect(done).toHaveLength(1);
     expect(done[0].data).toMatchObject({ contactId: contact.id, direction: 'out', duration: 95 });
     const msgs = (await t.api.get(`/api/contacts/${contact.id}/messages`)).data;
-    expect(msgs.find((m: any) => m.channel === 'call')).toMatchObject({ direction: 'out', status: 'completed', subject: 'Ausgehender Anruf (1:35)' });
+    expect(msgs.find((m: any) => m.channel === 'call')).toMatchObject({ direction: 'out', status: 'completed', subject: 'Outgoing call (1:35)' });
   });
 
   it('records a failed Twilio request as a failed call', async () => {
