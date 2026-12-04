@@ -67,6 +67,7 @@ beforeAll(async () => {
     telnyx_outbound_profile_id: OVP_ID,
     telnyx_numbers: OWN_NUM,
     forward_to: FORWARD_NUM,
+    hours_mode: 'always',
   });
 });
 

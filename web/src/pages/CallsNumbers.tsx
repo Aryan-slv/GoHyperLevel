@@ -546,8 +546,8 @@ export function CallsNumbers() {
   const r = reg.data;
   const isTelnyx = r.carrier === 'telnyx';
   const release = async (n: any) => {
-    if (!confirmAsk(`${phoneText(n.number)} an Twilio zurückgeben? Die Number lässt sich danach nicht zurückholen.`)) return;
-    if (await act(() => api.post(`/api/telephony/numbers/${n.id}/release`, { confirm: true }), t('Number freigegeben'))) void reg.reload();
+    if (!confirmAsk(`Release ${phoneText(n.number)} back to ${isTelnyx ? 'Telnyx' : 'Twilio'}? It cannot be recovered afterwards.`)) return;
+    if (await act(() => api.post(`/api/telephony/numbers/${n.id}/release`, { confirm: true }), 'Number released')) void reg.reload();
   };
   return (
     <Tl name="numbers">
@@ -565,15 +565,16 @@ export function CallsNumbers() {
           wide
           tour="number-list"
           actions={
-            isTelnyx ? (
-              <button className="btn" onClick={() => setTelnyxModal(true)}>
-                <Icon name="refresh" size={14} /> Import from Telnyx
-              </button>
-            ) : (
+            <div className="actions">
+              {isTelnyx && (
+                <button className="btn secondary" onClick={() => setTelnyxModal(true)}>
+                  <Icon name="refresh" size={14} /> Import from Telnyx
+                </button>
+              )}
               <button className="btn" onClick={() => setBuy(true)} disabled={!r.ready}>
                 <Icon name="plus" size={14} />{' '}{t('Number kaufen')}
               </button>
-            )
+            </div>
           }
         >
           {r.numbers.length ? (

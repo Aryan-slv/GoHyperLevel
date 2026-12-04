@@ -225,15 +225,25 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
       const callRow = db.get<Record<string, any>>('SELECT * FROM calls WHERE id = ?', callId)!;
       syncMessage(app, callRow);
 
+      // Check business hours & run inbound attribution hooks (DNI / tracking numbers)
+      const loc = app.location(locationId);
+      const open = isOpen(cfg.s.hours_mode, cfg.s.hours, loc?.timezone || 'America/New_York');
+      if (loc) {
+        for (const fn of (app.services.callInbound ?? []) as ((i: any) => void)[]) {
+          try {
+            fn({ loc, call: callRow, cfg, open, params: p });
+          } catch {
+            /* best effort */
+          }
+        }
+      }
+
       // Route: direct to voicemail
       if (routeKind === 'voicemail') {
         await startTelnyxVoicemail(app, locationId, callRow, ccid, 'voicemail', telnyxFetch());
         return;
       }
 
-      // Check business hours for default route
-      const loc = app.location(locationId);
-      const open = isOpen(cfg.s.hours_mode, cfg.s.hours, loc?.timezone || 'America/New_York');
       if (routeKind === 'default' && !open) {
         await startTelnyxVoicemail(app, locationId, callRow, ccid, 'closed', telnyxFetch());
         return;

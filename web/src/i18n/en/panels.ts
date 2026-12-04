@@ -1062,7 +1062,6 @@ export default {
   'Anrufer': 'Callers',
   'Noch keine Anrufe mit bekannter Herkunft. Sie erscheinen, sobald jemand eine Tracking- oder Pool-Number anruft.': 'No calls with a known origin yet. They appear as soon as someone calls a tracking or pool number.',
   'Nummern verwalten die Agentur oder Mitglieder mit Zugriff auf die Einstellungen.': 'The agency or members with access to settings manage numbers.',
-  'Number freigegeben': 'Number released',
   'Die Telefonie ist noch nicht eingerichtet. Trage zuerst Account SID und Auth Token ein (Einstellungen → Telefonie), dann kannst du Nummern kaufen und zuordnen.': 'Telephony is not set up yet. First enter Account SID and Auth Token (Settings → Telephony), then you can buy and assign numbers.',
   'Rufnummern': 'Phone numbers',
   'Jede Number führt in ein Telefonmenü, zu einer Gruppe, einer Person oder ans Handy – oder in den normalen Ablauf.': 'Each number leads to a phone menu, a group, a person or your mobile – or to the normal flow.',
