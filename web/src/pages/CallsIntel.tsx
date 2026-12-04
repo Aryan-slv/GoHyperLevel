@@ -17,7 +17,7 @@ import { SortableGrid } from '../sortable/Sortable';
 
 const SOURCE: Record<string, string> = { call: 'Anruf', upload: 'Aufnahme', text: 'Transkript' };
 const RUNNING = ['queued', 'transcribing', 'analyzing'];
-const STATUS_TEXT: Record<string, string> = { queued: 'wartet', transcribing: 'wird transkribiert …', analyzing: 'wird ausgewertet …', failed: 'fehlgeschlagen' };
+const STATUS_TEXT: Record<string, string> = { queued: 'queued', transcribing: 'transcribing…', analyzing: 'analyzing…', failed: 'failed' };
 const TONE: Record<string, 'green' | 'red' | 'gray' | 'yellow'> = { positiv: 'green', negativ: 'red', neutral: 'gray', gemischt: 'yellow' };
 const SPEAKER: Record<string, string> = { agent: 'Mitarbeiter', customer: 'Gegenüber' };
 
@@ -199,7 +199,7 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
       )}
       {d.status === 'failed' && (
         <Callout tone="bad">
-          <p>{d.error || 'Die Auswertung ist fehlgeschlagen.'}</p>
+          <p>{d.error || 'Analysis failed.'}</p>
           <button
             className="btn small"
             onClick={async () => {
@@ -390,7 +390,7 @@ export function CallsIntel({ open }: { open?: string }) {
       )}
       {st && (
         <SortableGrid id="intel-stats" className="stats" style={{ marginBottom: 14 }} data-tour="intel-stats">
-          <Stat label="Ausgewertet (30 Tage)" value={st.analysed} sub={st.open ? `${st.open} laufen` : st.failed ? `${st.failed} fehlgeschlagen` : undefined} />
+          <Stat label="Analysed (30 days)" value={st.analysed} sub={st.open ? `${st.open} running` : st.failed ? `${st.failed} failed` : undefined} />
           <Stat label="Redeanteil Mitarbeiter" value={st.avg_agent_talk_pct === null ? '–' : `${Math.round(st.avg_agent_talk_pct)} %`} sub="Richtwert: unter 50 %" />
           <Stat label="Füllwörter je 100 Wörter" value={st.avg_fillers_per_100 ?? '–'} />
           <Stat label="Stimmung" value={Object.entries(st.sentiment as Record<string, number>).map(([k, n]) => `${n} ${k}`).join(' · ') || '–'} />

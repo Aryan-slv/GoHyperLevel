@@ -7,6 +7,7 @@ import {
   APP_SID,
   EDGES,
   PHONE_MODES,
+  TELNYX_CSP_CONNECT,
   TWILIO_CSP_CONNECT,
   holdRoom,
   holdTwiml,
@@ -17,6 +18,7 @@ import {
   voiceAccessToken,
   type PhoneMode,
 } from '../services/browser-phone.js';
+import { telnyxCreateCredential, telnyxDeleteCredential, telnyxMintToken } from '../services/telnyx-voice.js';
 import { contactName, getContact, logActivity, upsertContact } from '../services/contacts.js';
 import { E164, hangup, twiml } from '../services/twilio.js';
 import { openSecret, sealSecret } from './mail-sync.js';
@@ -76,13 +78,36 @@ export const browserPhoneModule: Module = {
       ALTER TABLE phone_settings ADD COLUMN telnyx_sip_password TEXT;
       `,
     ],
+    [
+      '003-telnyx-credentials',
+      `
+      CREATE TABLE telnyx_credentials (
+        id TEXT PRIMARY KEY,
+        location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        device_id TEXT NOT NULL,
+        credential_id TEXT NOT NULL,
+        sip_username TEXT NOT NULL,
+        tag TEXT NOT NULL DEFAULT '',
+        expires_at TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE(location_id, user_id, device_id)
+      );
+      `,
+    ],
   ],
   register(app) {
     const { db, router } = app;
+    const telnyxFetcher = (): typeof fetch => (app.services as any).telnyxFetch ?? fetch;
     const hook = (name: string, loc: string) => `${app.baseUrl()}/hooks/twilio/${name}/${loc}`;
-    // The SDK talks to Twilio from the browser: allow exactly its hosts in the app's CSP.
+    // The SDK talks to Twilio / Telnyx from the browser: allow only active carrier hosts in CSP.
     const csp = app.services.cspExtra ?? {};
-    app.services.cspExtra = { ...csp, connect: [...(csp.connect ?? []), ...TWILIO_CSP_CONNECT] };
+    const hasTelnyx = !!db.get(`SELECT 1 FROM telephony_settings WHERE json_extract(data, '$.carrier') = 'telnyx' LIMIT 1`);
+    app.services.cspExtra = {
+      ...csp,
+      connect: [...(csp.connect ?? []), ...TWILIO_CSP_CONNECT, ...(hasTelnyx ? TELNYX_CSP_CONNECT : [])],
+    };
 
     // --- settings -----------------------------------------------------------------
     const config = (locId: string) => {
@@ -214,15 +239,97 @@ export const browserPhoneModule: Module = {
     router.get('/api/phone/status', 'location', (ctx) => {
       const c = config(ctx.locationId);
       const p = ctx.user ? presenceOf(ctx.locationId, ctx.user.id) : undefined;
-      return { enabled: c.s.enabled, ready: c.ready && c.tel.carrier === 'twilio', carrier: c.tel.carrier, missing: c.missing, incoming: c.s.incoming, available: p ? !!p.available : true, number: c.tel.numbers[0] ?? '' };
+      return {
+        enabled: c.s.enabled,
+        ready: c.ready,
+        provider: c.tel.carrier,
+        missing: c.missing,
+        incoming: c.s.incoming,
+        available: p ? !!p.available : true,
+        number: c.tel.numbers[0] ?? '',
+        numbers: c.tel.numbers,
+      };
     });
-    router.get('/api/phone/token', 'location', (ctx) => {
+    router.get('/api/phone/token', 'location', async (ctx) => {
       const user = requireUser(ctx);
+      if (!mayTakeCalls(user, ctx.locationId)) throw new HttpError(403, 'You do not have permission to use the browser phone');
       const c = config(ctx.locationId);
-      if (!c.ready) throw bad(c.s.enabled ? `Browser-Telefon ist nicht fertig eingerichtet – es fehlt: ${c.missing.join(', ')}` : 'Das Browser-Telefon ist aus');
+      if (!c.ready) {
+        throw bad(
+          c.tel.carrier === 'telnyx'
+            ? c.s.enabled
+              ? `Browser phone is not ready — missing: ${c.missing.join(', ')}`
+              : 'Browser phone is switched off'
+            : c.s.enabled
+              ? `Browser-Telefon ist nicht fertig eingerichtet – es fehlt: ${c.missing.join(', ')}`
+              : 'Das Browser-Telefon ist aus',
+        );
+      }
+      if (c.tel.carrier === 'telnyx') {
+        const deviceId = str(ctx.url.searchParams.get('device_id') || 'web-default', 'Device ID', { max: 80 }).replace(/[^\w-]/g, '_') || 'web-default';
+        const minExpiry = new Date(Date.now() + 3600_000).toISOString();
+        let cred = db.get<{ id: string; credential_id: string; sip_username: string; expires_at: string }>(
+          'SELECT id, credential_id, sip_username, expires_at FROM telnyx_credentials WHERE location_id = ? AND user_id = ? AND device_id = ?',
+          ctx.locationId,
+          user.id,
+          deviceId,
+        );
+        let isNew = false;
+        if (!cred || cred.expires_at <= minExpiry) {
+          if (cred?.credential_id) {
+            await telnyxDeleteCredential(c.tel.telnyx.apiKey, cred.credential_id, { fetch: telnyxFetcher() }).catch(() => undefined);
+          }
+          const tag = `pghl:${ctx.locationId}:${user.id}`;
+          const expiresAt = new Date(Date.now() + 7 * 864e5).toISOString();
+          const created = await telnyxCreateCredential(
+            c.tel.telnyx.apiKey,
+            { connection_id: c.tel.telnyx.connectionId, name: `${tag}:${deviceId}`, tag, expires_at: expiresAt },
+            { fetch: telnyxFetcher() },
+          );
+          const at = now();
+          db.run(
+            `INSERT INTO telnyx_credentials (id, location_id, user_id, device_id, credential_id, sip_username, tag, expires_at, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(location_id, user_id, device_id) DO UPDATE SET credential_id = excluded.credential_id, sip_username = excluded.sip_username, tag = excluded.tag, expires_at = excluded.expires_at, updated_at = excluded.updated_at`,
+            id(),
+            ctx.locationId,
+            user.id,
+            deviceId,
+            created.id,
+            created.sip_username,
+            tag,
+            created.expires_at || expiresAt,
+            at,
+            at,
+          );
+          cred = { id: '', credential_id: created.id, sip_username: created.sip_username, expires_at: created.expires_at || expiresAt };
+          isNew = true;
+        }
+        const loginToken = await telnyxMintToken(c.tel.telnyx.apiKey, cred.credential_id, { fetch: telnyxFetcher() });
+        return {
+          provider: 'telnyx',
+          login_token: loginToken,
+          sip_username: cred.sip_username,
+          is_new: isNew,
+          ttl: 86_400,
+          incoming: c.s.incoming !== 'off',
+          number: c.tel.numbers[0] ?? '',
+          numbers: c.tel.numbers,
+        };
+      }
       const identity = identityFor(user.id, ctx.locationId);
       const token = voiceAccessToken({ accountSid: c.tel.accountSid, apiKeySid: c.s.api_key_sid, apiSecret: c.secret, identity, appSid: c.s.twiml_app_sid, incoming: c.s.incoming !== 'off', ttl: TOKEN_TTL });
-      return { token, identity, edge: c.s.edge, ttl: TOKEN_TTL, incoming: c.s.incoming !== 'off', number: c.tel.numbers[0] ?? '' };
+      return { provider: 'twilio', token, identity, edge: c.s.edge, ttl: TOKEN_TTL, incoming: c.s.incoming !== 'off', number: c.tel.numbers[0] ?? '' };
+    });
+    router.delete('/api/phone/credentials', 'location', async (ctx) => {
+      const user = requireUser(ctx);
+      const c = config(ctx.locationId);
+      const creds = db.all<{ id: string; credential_id: string }>('SELECT id, credential_id FROM telnyx_credentials WHERE location_id = ? AND user_id = ?', ctx.locationId, user.id);
+      for (const cr of creds) {
+        if (c.tel.telnyx.apiKey) await telnyxDeleteCredential(c.tel.telnyx.apiKey, cr.credential_id, { fetch: telnyxFetcher() }).catch(() => undefined);
+        db.run('DELETE FROM telnyx_credentials WHERE id = ?', cr.id);
+      }
+      return { ok: true, deleted: creds.length };
     });
     router.post('/api/phone/presence', 'location', (ctx) => {
       const user = requireUser(ctx);
@@ -241,6 +348,34 @@ export const browserPhoneModule: Module = {
       db.run('DELETE FROM phone_presence WHERE location_id = ? AND user_id = ?', ctx.locationId, user.id);
       return { ok: true };
     });
+
+    /** Telnyx inbound browser targets: online users with calls permission and an active Telephony Credential. */
+    (app.services as any).telnyxBrowserTargets = (locId: string, onlyUserId?: string): { sipUri: string; userId: string }[] => {
+      const c = config(locId);
+      if (!c.ready || c.tel.carrier !== 'telnyx' || c.s.incoming === 'off') return [];
+      const users = db
+        .all(
+          `SELECT u.id, u.role, u.locations, u.permissions
+           FROM phone_presence p
+           JOIN users u ON u.id = p.user_id
+           WHERE p.location_id = ? AND p.available = 1 AND p.seen_at > ?${onlyUserId ? ' AND u.id = ?' : ''}
+           ORDER BY p.seen_at DESC LIMIT 10`,
+          ...(onlyUserId ? [locId, new Date(Date.now() - PRESENCE_MS).toISOString(), onlyUserId] : [locId, new Date(Date.now() - PRESENCE_MS).toISOString()]),
+        )
+        .filter((u) => mayTakeCalls(u, locId));
+      const targets: { sipUri: string; userId: string }[] = [];
+      const curIso = now();
+      for (const u of users) {
+        const cr = db.get<{ sip_username: string }>(
+          'SELECT sip_username FROM telnyx_credentials WHERE location_id = ? AND user_id = ? AND expires_at > ? ORDER BY updated_at DESC LIMIT 1',
+          locId,
+          u.id,
+          curIso,
+        );
+        if (cr?.sip_username) targets.push({ sipUri: `sip:${cr.sip_username}@sip.telnyx.com`, userId: u.id });
+      }
+      return targets;
+    };
 
     /** Users who may take calls of this sub-account (admin, or member with access to Konversationen). */
     const mayTakeCalls = (u: any, locId: string) => {

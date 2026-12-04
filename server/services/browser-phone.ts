@@ -17,6 +17,7 @@ export const EDGES = ['roaming', 'frankfurt', 'dublin', 'ashburn', 'umatilla', '
 
 /** Origins the SDK needs in the admin app's CSP: signalling per edge and the ringtones. Insights are switched off. */
 export const TWILIO_CSP_CONNECT = [...EDGES.map((e) => `wss://voice-js.${e}.twilio.com`), 'https://sdk.twilio.com'];
+export const TELNYX_CSP_CONNECT = ['wss://rtc.telnyx.com', 'wss://rtc.telnyx.com:443'];
 
 const b64url = (s: string | Buffer) => Buffer.from(s).toString('base64url');
 

@@ -666,7 +666,7 @@ export function CallsFlows({ sub }: { sub?: string }) {
         tabs={[
           ['menus', 'Menüs'],
           ['schedules', 'Zeitpläne'],
-          ['groups', 'Gruppen & Warteschlangen'],
+          ['groups', 'Groups & queues'],
           ['audio', 'Audio'],
         ]}
         value={tab}

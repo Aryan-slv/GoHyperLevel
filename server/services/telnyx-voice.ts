@@ -434,3 +434,31 @@ export function telnyxGatherUsingSpeak(
     opts,
   );
 }
+
+export async function telnyxCreateCredential(
+  apiKey: string,
+  params: { connection_id: string; name: string; tag?: string; expires_at?: string },
+  opts: TelnyxRequestOpts = {},
+): Promise<{ id: string; sip_username: string; expires_at: string }> {
+  const res = await telnyxRequest(apiKey, 'POST', '/telephony_credentials', params, opts);
+  const d = res?.data ?? {};
+  if (!d.id || !d.sip_username) throw new Error('Telnyx: failed to create telephony credential');
+  return { id: String(d.id), sip_username: String(d.sip_username), expires_at: String(d.expires_at ?? params.expires_at ?? '') };
+}
+
+export async function telnyxMintToken(apiKey: string, credentialId: string, opts: TelnyxRequestOpts = {}): Promise<string> {
+  if (!apiKey) throw new Error('Telnyx: API Key is not configured');
+  const fetchImpl = opts.fetch ?? fetch;
+  const res = await fetchImpl(`https://api.telnyx.com/v2/telephony_credentials/${encodeURIComponent(credentialId)}/token`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${apiKey}` },
+    signal: AbortSignal.timeout(opts.timeoutMs ?? 15_000),
+  });
+  const text = (await res.text()).trim();
+  if (!res.ok) throw new Error(`Telnyx: token mint failed (HTTP ${res.status}): ${text.slice(0, 160)}`);
+  return text;
+}
+
+export function telnyxDeleteCredential(apiKey: string, credentialId: string, opts: TelnyxRequestOpts = {}) {
+  return telnyxRequest(apiKey, 'DELETE', `/telephony_credentials/${encodeURIComponent(credentialId)}`, undefined, opts);
+}
