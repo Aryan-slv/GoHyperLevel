@@ -201,7 +201,11 @@ export const callIntelModule: Module = {
     app.services.workflowTriggerFilters = { ...(app.services.workflowTriggerFilters ?? {}), 'call.analyzed': (c: any, d: any) => !c.sentiment || c.sentiment === d.sentiment };
 
     // --- settings -------------------------------------------------------------------------------------------------------
-    const settingsOf = (locationId: string): IntelSettings => ({ ...DEFAULT_INTEL, ...(parseJson(db.get<any>('SELECT data FROM call_intel_settings WHERE location_id = ?', locationId), ['data'])?.data ?? {}) });
+    const settingsOf = (locationId: string): IntelSettings => {
+      const saved = parseJson(db.get<any>('SELECT data FROM call_intel_settings WHERE location_id = ?', locationId), ['data'])?.data;
+      const base = !saved && telephonyConfig(app, locationId).carrier === 'telnyx' ? { ...DEFAULT_INTEL, language: 'en' } : DEFAULT_INTEL;
+      return { ...base, ...(saved ?? {}) };
+    };
     const cleanSettings = (b: any, cur: IntelSettings, locationId: string): IntelSettings => {
       const s: IntelSettings = { ...cur };
       for (const k of ['auto_calls', 'auto_tasks', 'ai', 'timeline', 'channel_swap'] as const) if (b[k] !== undefined) s[k] = !!b[k];

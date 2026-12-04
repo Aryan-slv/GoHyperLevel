@@ -473,7 +473,7 @@ export function suggestTask(channel: string, locationName: string, hint: string)
 }
 
 export const SUMMARY_TASK =
-  'Aufgabe: Fasse das Gespräch für das Team zusammen. "summary": 2–4 Sätze (Anliegen, Stand, offene Punkte). "next_step": der sinnvollste nächste Schritt für das Team in einem Satz (leer, wenn nichts zu tun ist).';
+  'Task: Summarize this conversation for the team in English. "summary": 2-4 sentences (request, current status, open points). "next_step": the most sensible next step for the team in one sentence (empty if nothing needs to be done).';
 
 export function botTask(s: AiSettings, missing: string[]): string {
   const lead = s.lead_capture && missing.length ? `\nFehlende Kontaktdaten: ${missing.join(', ')}. Wenn die Frage beantwortet ist (oder die Person ein Angebot, einen Termin oder einen Rückruf möchte), frag freundlich danach – höchstens einmal pro Antwort.` : '';
