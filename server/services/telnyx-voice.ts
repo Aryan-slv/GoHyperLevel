@@ -484,6 +484,24 @@ export function telnyxDeleteRecording(apiKey: string, recordingId: string, opts:
   return telnyxRequest(apiKey, 'DELETE', `/recordings/${encodeURIComponent(recordingId)}`, undefined, opts);
 }
 
+export function telnyxTransfer(
+  apiKey: string,
+  callControlId: string,
+  params: { to: string; from?: string; timeout_secs?: number; client_state?: string },
+  opts: TelnyxRequestOpts = {},
+) {
+  return telnyxRequest(apiKey, 'POST', `/calls/${encodeURIComponent(callControlId)}/actions/transfer`, params, opts);
+}
+
+export function telnyxPlaybackStart(
+  apiKey: string,
+  callControlId: string,
+  params: { audio_url: string; overlay?: boolean; client_state?: string },
+  opts: TelnyxRequestOpts = {},
+) {
+  return telnyxRequest(apiKey, 'POST', `/calls/${encodeURIComponent(callControlId)}/actions/playback_start`, params, opts);
+}
+
 export interface TelnyxSegment {
   start: number;
   end: number;

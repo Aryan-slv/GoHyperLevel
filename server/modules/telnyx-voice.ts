@@ -525,6 +525,18 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
       return;
     }
 
+    if (tag?.kind === 'warm_transfer' && tag.transferId && tag.customerCcid && cfg.telnyx.apiKey) {
+      const prompt = `Incoming call transfer from ${String(tag.who ?? 'a caller')}.${tag.note ? ` ${String(tag.note)}.` : ''} Press 1 to accept.`;
+      await telnyxGatherUsingSpeak(
+        cfg.telnyx.apiKey,
+        ccid,
+        prompt,
+        { clientState: encodeClientState({ kind: 'warm_transfer_confirm', transferId: tag.transferId, callId: tag.callId, customerCcid: tag.customerCcid }) },
+        { fetch: telnyxFetch(), commandId: `${ccid}:warm-gather` },
+      ).catch(() => undefined);
+      return;
+    }
+
     if (tag?.kind === 'in_vm_answer' && tag.callId) {
       const loc = app.location(locationId);
       const tpl = cfg.s.greeting.trim() || DEFAULT_TELNYX_GREETING;
@@ -551,6 +563,19 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
   }
 
   if (type === 'call.gather.ended') {
+    if (tag?.kind === 'warm_transfer_confirm' && tag.transferId && tag.customerCcid && cfg.telnyx.apiKey) {
+      if (String(p.digits ?? '') === '1') {
+        db.run("UPDATE call_transfers SET status = 'accepted', updated_at = ? WHERE id = ?", at, String(tag.transferId));
+        await telnyxBridge(cfg.telnyx.apiKey, ccid, String(tag.customerCcid), encodeClientState({ kind: 'in_bridged', callId: tag.callId }), {
+          fetch: telnyxFetch(),
+          commandId: `${ccid}:warm-bridge`,
+        }).catch(() => undefined);
+      } else {
+        db.run("UPDATE call_transfers SET status = 'failed', error = 'Colleague declined', updated_at = ? WHERE id = ?", at, String(tag.transferId));
+        await telnyxHangup(cfg.telnyx.apiKey, ccid, { fetch: telnyxFetch(), commandId: `${ccid}:warm-decline` }).catch(() => undefined);
+      }
+      return;
+    }
     if (leg?.state === 'ended') return;
     if (tag?.kind === 'in_forward_confirm' && leg && tag.callId) {
       if (String(p.digits ?? '') === '1') {
@@ -559,6 +584,13 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
         db.run('UPDATE telnyx_call_legs SET state = ?, updated_at = ? WHERE id = ?', 'ended', at, leg.id);
         await telnyxHangup(cfg.telnyx.apiKey, ccid, { fetch: telnyxFetch(), commandId: `${ccid}:fwd-decline` }).catch(() => undefined);
       }
+    }
+    return;
+  }
+
+  if (type === 'call.playback.ended') {
+    if (tag?.kind === 'hangup_after_play' && cfg.telnyx.apiKey) {
+      await telnyxHangup(cfg.telnyx.apiKey, ccid, { fetch: telnyxFetch(), commandId: `${ccid}:play-hangup` }).catch(() => undefined);
     }
     return;
   }

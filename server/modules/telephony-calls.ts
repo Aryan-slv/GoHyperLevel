@@ -5,6 +5,7 @@ import { CALL_SID, holdRoom, resumeTwiml } from '../services/browser-phone.js';
 import { contactName, getContact, logActivity } from '../services/contacts.js';
 import { peopleOf } from '../services/team-people.js';
 import { E164, RECORDING_SID, attrs, hangup, say, twiml, xml } from '../services/twilio.js';
+import { encodeClientState, telnyxDial, telnyxHangup, telnyxTransfer } from '../services/telnyx-voice.js';
 import { finalizeCall, isOwnNumber, syncMessage, telephonyConfig, twilioRequest, type Config } from './telephony.js';
 
 /**
@@ -157,7 +158,9 @@ export const telephonyCallsModule: Module = {
       const note = str(b.note, 'Notiz', { max: 300 });
       const to = b.to ?? {};
       const cfg = telephonyConfig(app, ctx.locationId);
-      if (!cfg.accountSid || !cfg.token) throw bad('Telefonie ist nicht eingerichtet');
+      const isTelnyx = cfg.carrier === 'telnyx' || String(call.sid ?? '').startsWith('telnyx:');
+      if (!isTelnyx && (!cfg.accountSid || !cfg.token)) throw bad('Telefonie ist nicht eingerichtet');
+      if (isTelnyx && !cfg.telnyx.apiKey) throw bad('Telnyx API Key is not configured');
       if (mode === 'warm' && !pc.hold) throw bad('Für die Übergabe mit Ansage erst das Gespräch halten – die Person am Telefon wartet dann mit Musik');
       if (db.get(`SELECT 1 FROM call_transfers WHERE call_id = ? AND status = 'ringing' AND created_at > ?`, call.id, new Date(Date.now() - RING_MS).toISOString())) throw bad('Eine Übergabe läuft bereits');
       // Who gets the call: a colleague's browser (only while it is open and free) or any phone number.
@@ -181,6 +184,52 @@ export const telephonyCallsModule: Module = {
         label = n;
         targetId = n;
       } else throw bad('Ziel: Person oder Number');
+      if (isTelnyx) {
+        const custLeg = db.get<{ call_control_id: string }>(
+          "SELECT call_control_id FROM telnyx_call_legs WHERE call_id = ? AND role = 'customer' AND state != 'ended' LIMIT 1",
+          call.id,
+        );
+        if (!custLeg?.call_control_id) throw bad('Remote party is not connected');
+        const t: TransferRow = { id: id(), location_id: ctx.locationId, call_id: call.id, user_id: ctx.user?.id ?? null, mode, target_type: to.type, target_id: targetId, target_label: label, note, status: 'ringing', error: '', created_at: now(), updated_at: now() };
+        const fetchImpl = ((app.services as any).telnyxFetch as typeof fetch | undefined) ?? fetch;
+        let dest = numbers[0] ?? '';
+        if (to.type === 'user') {
+          const targetsFn = (app.services as any).telnyxBrowserTargets as ((locId: string, uid?: string) => { sipUri: string; userId: string }[]) | undefined;
+          const sipTarget = targetsFn?.(ctx.locationId, targetId)?.[0]?.sipUri;
+          if (!sipTarget) throw bad(`${label} is not available in the browser phone`);
+          dest = sipTarget;
+        }
+        db.insert('call_transfers', t);
+        if (mode === 'cold') {
+          await telnyxTransfer(cfg.telnyx.apiKey, custLeg.call_control_id, { to: dest, from: cfg.numbers[0], timeout_secs: 25 }, { fetch: fetchImpl });
+          const agentLegs = db.all<{ id: string; call_control_id: string }>(
+            "SELECT id, call_control_id FROM telnyx_call_legs WHERE call_id = ? AND role = 'agent' AND state != 'ended'",
+            call.id,
+          );
+          for (const al of agentLegs) {
+            db.run("UPDATE telnyx_call_legs SET cancelled_by_us = 1, state = 'ended', updated_at = ? WHERE id = ?", now(), al.id);
+            await telnyxHangup(cfg.telnyx.apiKey, al.call_control_id, { fetch: fetchImpl }).catch(() => undefined);
+          }
+          setStatus(t, 'accepted');
+        } else {
+          const contact = call.contact_id ? getContact(app, ctx.locationId, call.contact_id) : undefined;
+          const who = contact && (contact.first_name || contact.last_name) ? contactName(contact) : (call.direction === 'in' ? call.from_number : call.to_number) || 'unknown caller';
+          await telnyxDial(
+            cfg.telnyx.apiKey,
+            {
+              connection_id: cfg.telnyx.appId,
+              to: dest,
+              from: cfg.numbers[0],
+              timeout_secs: 25,
+              client_state: encodeClientState({ kind: 'warm_transfer', transferId: t.id, callId: call.id, customerCcid: custLeg.call_control_id, who, note }),
+            },
+            { fetch: fetchImpl },
+          );
+        }
+        if (call.contact_id) logActivity(app, ctx.locationId, call.contact_id, 'call.transfer', `Call ${mode === 'cold' ? 'transferred' : 'warm-transferred'} to ${label}${note ? ` – ${note}` : ''}`);
+        app.events.emit(ctx.locationId, 'call.transferred', { contactId: call.contact_id ?? undefined, callId: call.id, mode, to: label, by: ctx.user?.id ?? null });
+        return transferOut(transferRow(ctx.locationId, t.id)!);
+      }
       const remote = await remoteLeg(cfg, pc);
       const t: TransferRow = { id: id(), location_id: ctx.locationId, call_id: call.id, user_id: ctx.user?.id ?? null, mode, target_type: to.type, target_id: targetId, target_label: label, note, status: 'ringing', error: '', created_at: now(), updated_at: now() };
       const q = (step: string) => `${hook('phone-transfer', ctx.locationId)}?${new URLSearchParams({ t: t.id, step })}`;
