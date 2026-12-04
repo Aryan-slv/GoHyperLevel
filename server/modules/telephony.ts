@@ -27,6 +27,12 @@ import {
 } from '../services/twilio.js';
 import { getAccount, saveAccount } from '../services/channel-kit.js';
 import {
+  deleteLocalAndRemoteRecording,
+  isFfmpegInstalled,
+  recordingDiskUsage,
+  serveLocalRecording,
+} from '../services/telnyx-recordings.js';
+import {
   TELNYX_ID_RE,
   TELNYX_PUBLIC_KEY_RE,
   applyTelnyxSettings,
@@ -76,6 +82,10 @@ export interface TelephonySettings {
   /** Delete recordings (at Twilio too) after this many days; 0 = keep. */
   retention_recordings_days: number;
   retention_voicemail_days: number;
+  /** Delete Telnyx remote copy after N days once local copy is verified; 0 = keep. */
+  telnyx_delete_after_days: number;
+  /** Delete local/remote audio after N days while keeping transcript; 0 = keep. */
+  retention_audio_only_days: number;
 }
 
 const DEFAULTS: TelephonySettings = {
@@ -103,6 +113,8 @@ const DEFAULTS: TelephonySettings = {
   record_announce_text: '',
   retention_recordings_days: 0,
   retention_voicemail_days: 0,
+  telnyx_delete_after_days: 30,
+  retention_audio_only_days: 0,
 };
 
 export const DEFAULT_RECORD_NOTICE = 'Dieses Gespräch wird zur Qualitätssicherung aufgezeichnet. Wenn Sie damit nicht einverstanden sind, beenden Sie bitte jetzt das Gespräch.';
@@ -328,6 +340,8 @@ function cleanSettings(b: any, cur: TelephonySettings): TelephonySettings {
   if (b.record_announce_text !== undefined) s.record_announce_text = str(b.record_announce_text, 'Aufzeichnungs-Hinweis', { max: 500 });
   if (b.retention_recordings_days !== undefined) s.retention_recordings_days = clamp(b.retention_recordings_days, 0, 3650, 0);
   if (b.retention_voicemail_days !== undefined) s.retention_voicemail_days = clamp(b.retention_voicemail_days, 0, 3650, 0);
+  if (b.telnyx_delete_after_days !== undefined) s.telnyx_delete_after_days = clamp(b.telnyx_delete_after_days, 0, 3650, 30);
+  if (b.retention_audio_only_days !== undefined) s.retention_audio_only_days = clamp(b.retention_audio_only_days, 0, 3650, 0);
   return s;
 }
 
@@ -758,7 +772,11 @@ export const telephonyModule: Module = {
       }
     };
 
-    router.get('/api/telephony/settings', 'location', (ctx) => settingsOut(ctx.locationId));
+    router.get('/api/telephony/settings', 'location', async (ctx) => ({
+      ...settingsOut(ctx.locationId),
+      ffmpeg_installed: await isFfmpegInstalled(app),
+      recording_disk_bytes: recordingDiskUsage(app, ctx.locationId),
+    }));
     router.put('/api/telephony/settings', 'location', (ctx) => {
       const b = ctx.body ?? {};
       const cur = telephonyConfig(app, ctx.locationId);
@@ -1004,10 +1022,14 @@ export const telephonyModule: Module = {
       return callOut(findCall(ctx.locationId, row.id)!);
     });
 
-    /** Twilio recording URLs need the account's credentials, so audio is streamed through here. */
+    /** Serves local Telnyx recordings with Range support, or proxies Twilio recording URLs. */
     router.get('/api/calls/:id/recording', 'location', async (ctx) => {
       const c = findCall(ctx.locationId, ctx.params.id);
-      if (!c?.recording_sid) throw notFound('Keine Aufnahme');
+      if (!c) throw notFound('Recording not found');
+      if (c.recording_file || c.recording_format === 'processing') {
+        return serveLocalRecording(app, c, String(ctx.req.headers.range ?? ''));
+      }
+      if (!c.recording_sid) throw notFound('Keine Aufnahme');
       const cfg = telephonyConfig(app, ctx.locationId);
       if (!RECORDING_SID.test(c.recording_sid) || !ACCOUNT_SID.test(cfg.accountSid) || !cfg.token) throw notFound('Keine Aufnahme');
       const range = String(ctx.req.headers.range ?? '');
@@ -1028,11 +1050,19 @@ export const telephonyModule: Module = {
       if (cr) headers['content-range'] = cr;
       return { __raw: true, status: r.status === 206 ? 206 : 200, headers, body };
     });
-    /** Deletes the recording at Twilio as well (privacy). */
+    /** Deletes the recording locally and at the carrier (Twilio/Telnyx). */
     router.delete('/api/calls/:id/recording', 'location', async (ctx) => {
       const c = findCall(ctx.locationId, ctx.params.id);
-      if (!c?.recording_sid) throw notFound('Keine Aufnahme');
+      if (!c || (!c.recording_sid && !c.recording_file)) throw notFound('Keine Aufnahme');
       const cfg = telephonyConfig(app, ctx.locationId);
+      if (String(c.sid ?? '').startsWith('telnyx:') || c.recording_file) {
+        await deleteLocalAndRemoteRecording(app, c, {
+          apiKey: cfg.telnyx.apiKey,
+          keepTranscript: false,
+          syncMessage: (u) => syncMessage(app, u),
+        });
+        return { ok: true };
+      }
       try {
         await twilioApi(cfg, 'DELETE', `/Recordings/${c.recording_sid}.json`);
       } catch (e) {
@@ -1041,6 +1071,21 @@ export const telephonyModule: Module = {
       db.run(`UPDATE calls SET recording_sid = NULL, recording_url = NULL, transcription = '', updated_at = ? WHERE id = ?`, now(), c.id);
       syncMessage(app, getCall(app, c.id));
       return { ok: true };
+    });
+
+    app.events.on('contact.deleted', (e) => {
+      const contactId = String(e.data?.contactId ?? e.data?.id ?? '');
+      if (!contactId) return;
+      const rows = db.all<CallRow>(
+        "SELECT * FROM calls WHERE location_id = ? AND contact_id = ? AND (recording_file != '' OR recording_sid IS NOT NULL)",
+        e.locationId,
+        contactId,
+      );
+      if (!rows.length) return;
+      const cfg = telephonyConfig(app, e.locationId);
+      for (const c of rows) {
+        void deleteLocalAndRemoteRecording(app, c, { apiKey: cfg.telnyx.apiKey, keepTranscript: false }).catch(() => undefined);
+      }
     });
 
     // --- Twilio webhooks (signed) ------------------------------------------------------

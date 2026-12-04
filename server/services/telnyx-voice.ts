@@ -462,3 +462,24 @@ export async function telnyxMintToken(apiKey: string, credentialId: string, opts
 export function telnyxDeleteCredential(apiKey: string, credentialId: string, opts: TelnyxRequestOpts = {}) {
   return telnyxRequest(apiKey, 'DELETE', `/telephony_credentials/${encodeURIComponent(credentialId)}`, undefined, opts);
 }
+
+export async function telnyxGetRecording(apiKey: string, recordingId: string, opts: TelnyxRequestOpts = {}) {
+  const res = await telnyxRequest(apiKey, 'GET', `/recordings/${encodeURIComponent(recordingId)}`, undefined, opts);
+  return res?.data ?? null;
+}
+
+export async function telnyxListRecordings(
+  apiKey: string,
+  filter: { callSessionId?: string; callControlId?: string },
+  opts: TelnyxRequestOpts = {},
+): Promise<any[]> {
+  const qs = new URLSearchParams();
+  if (filter.callSessionId) qs.set('filter[call_session_id]', filter.callSessionId);
+  if (filter.callControlId) qs.set('filter[call_control_id]', filter.callControlId);
+  const res = await telnyxRequest(apiKey, 'GET', `/recordings?${qs.toString()}`, undefined, opts);
+  return Array.isArray(res?.data) ? res.data : [];
+}
+
+export function telnyxDeleteRecording(apiKey: string, recordingId: string, opts: TelnyxRequestOpts = {}) {
+  return telnyxRequest(apiKey, 'DELETE', `/recordings/${encodeURIComponent(recordingId)}`, undefined, opts);
+}

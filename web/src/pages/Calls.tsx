@@ -114,6 +114,7 @@ export function CallInfo({ m }: { m: any }) {
 }
 
 function Recording({ call }: { call: any }) {
+  if (call.recording_format === 'processing') return <span className="muted small">Processing recording…</span>;
   return <audio className="call-audio" controls preload="none" src={`${call.recording}?locationId=${encodeURIComponent(currentLocation())}`} />;
 }
 
@@ -339,6 +340,8 @@ export function TelephonySettings() {
       record_announce_text,
       retention_recordings_days,
       retention_voicemail_days,
+      telnyx_delete_after_days,
+      retention_audio_only_days,
       notify_missed,
       notify_voicemail,
     } = s;
@@ -370,6 +373,8 @@ export function TelephonySettings() {
           record_announce_text,
           retention_recordings_days,
           retention_voicemail_days,
+          telnyx_delete_after_days,
+          retention_audio_only_days,
           notify_missed,
           notify_voicemail,
         }),
@@ -691,13 +696,27 @@ export function TelephonySettings() {
             )}
           </div>
         )}
-        <MoreFields id="tel-retention" label={t('Automatisch löschen')} values={[s.retention_recordings_days, s.retention_voicemail_days]}>
+        <MoreFields id="tel-retention" label={t('Automatisch löschen')} values={[s.retention_recordings_days, s.retention_voicemail_days, s.telnyx_delete_after_days, s.retention_audio_only_days]}>
+        {d.ffmpeg_installed === false && (
+          <p className="voice-warn small" style={{ marginBottom: 8 }}>
+            ffmpeg is not installed on this server — recordings are stored uncompressed as WAV until ffmpeg is available.
+          </p>
+        )}
+        <div className="muted small" style={{ marginBottom: 8 }}>
+          Local recording disk usage: {((Number(d.recording_disk_bytes ?? 0)) / (1024 * 1024)).toFixed(2)} MB (stored under <code>data/call-recordings/</code>; back up separately from DB snapshots).
+        </div>
         <div className="grid2">
           <Field label={t('Aufnahmen löschen nach (Tagen)')} hint={t('0 = nicht automatisch. Die Aufnahme wird auch bei Twilio gelöscht.')}>
             <Input type="number" min={0} max={3650} value={s.retention_recordings_days} onChange={(v) => set({ retention_recordings_days: Number(v) })} />
           </Field>
           <Field label={t('Voicemails löschen nach (Tagen)')} hint={t('0 = nicht automatisch.')}>
             <Input type="number" min={0} max={3650} value={s.retention_voicemail_days} onChange={(v) => set({ retention_voicemail_days: Number(v) })} />
+          </Field>
+          <Field label="Delete Telnyx copy after (days)" hint="0 = keep at Telnyx. Deletes remote Telnyx copy only after local copy is verified.">
+            <Input type="number" min={0} max={3650} value={s.telnyx_delete_after_days ?? 30} onChange={(v) => set({ telnyx_delete_after_days: Number(v) })} />
+          </Field>
+          <Field label="Delete audio only after (days)" hint="0 = keep. Deletes audio file & Telnyx copy while keeping the transcript.">
+            <Input type="number" min={0} max={3650} value={s.retention_audio_only_days ?? 0} onChange={(v) => set({ retention_audio_only_days: Number(v) })} />
           </Field>
         </div>
         </MoreFields>

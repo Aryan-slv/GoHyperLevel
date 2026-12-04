@@ -34,7 +34,8 @@ WORKDIR /app
 # The app runs as the image's unprivileged "node" user (uid 1000). docker-start.mjs starts as root only to
 # hand /data to that user (volumes and platform disks are often root-owned) and then drops privileges
 # before the server loads; `docker run --user 1000:1000` skips that step entirely.
-RUN mkdir -p /data && chown node:node /data
+RUN apk add --no-cache ffmpeg \
+ && mkdir -p /data && chown node:node /data
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist-server ./dist-server

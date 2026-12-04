@@ -5,6 +5,7 @@ import { render } from '../core/template.js';
 import { id, normalizePhone, now } from '../core/util.js';
 import { getContact, upsertContact } from '../services/contacts.js';
 import { verifyTelnyx } from '../services/sms-providers.js';
+import { processTelnyxRecordingJob, runTelnyxRecordingSweep } from '../services/telnyx-recordings.js';
 import {
   decodeClientState,
   encodeClientState,
@@ -372,7 +373,7 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
         status: 'initiated',
         user_id: intent.user_id,
         dialer_item_id: intent.dialer_item_id ?? null,
-        consent_announced: cfg.s.record_outbound && cfg.s.record_announce ? 1 : 0,
+        consent_announced: 0,
         answered: 0,
         duration: 0,
         started_at: at,
@@ -557,7 +558,9 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
     if (tag?.kind === 'test_call_speak' && cfg.telnyx.apiKey) {
       await telnyxHangup(cfg.telnyx.apiKey, ccid, { fetch: telnyxFetch(), commandId: `${ccid}:test-hangup` }).catch(() => undefined);
     } else if (tag?.kind === 'out_notice' && tag.parkedCcid && cfg.telnyx.apiKey) {
-      if (String(p.status ?? '') !== 'completed') {
+      if (String(p.status ?? '') === 'completed') {
+        db.run('UPDATE calls SET consent_announced = 1, updated_at = ? WHERE id = ?', at, String(tag.callId));
+      } else {
         db.run('UPDATE calls SET reason = ?, consent_announced = 0, updated_at = ? WHERE id = ?', 'notice_failed', at, String(tag.callId));
       }
       await telnyxBridge(cfg.telnyx.apiKey, ccid, String(tag.parkedCcid), encodeClientState({ kind: 'out_bridged', callId: tag.callId }), {
@@ -566,6 +569,7 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
       }).catch(() => undefined);
     } else if (tag?.kind === 'in_notice' && tag.winnerCcid && cfg.telnyx.apiKey) {
       if (String(p.status ?? '') === 'completed') {
+        db.run('UPDATE calls SET consent_announced = 1, updated_at = ? WHERE id = ?', at, String(tag.callId));
         await telnyxBridge(cfg.telnyx.apiKey, ccid, String(tag.winnerCcid), encodeClientState({ kind: 'in_bridged', callId: tag.callId }), {
           fetch: telnyxFetch(),
           commandId: `${ccid}:in-bridge`,
@@ -599,6 +603,41 @@ export async function processTelnyxEvent(app: App, locationId: string, ev: any):
         }
       }
     }
+    return;
+  }
+
+  if (type === 'call.recording.saved') {
+    const recId = String(p.recording_id ?? '');
+    if (!recId) return;
+    const recSessionId = String(p.call_session_id ?? '');
+    let call = recSessionId
+      ? db.get<Record<string, any>>('SELECT * FROM calls WHERE location_id = ? AND sid = ?', locationId, `telnyx:${recSessionId}`)
+      : undefined;
+    if (!call && leg?.call_id) {
+      call = db.get<Record<string, any>>('SELECT * FROM calls WHERE id = ?', leg.call_id);
+    }
+    if (!call) return;
+
+    const wavUrl = String(p.recording_urls?.wav || p.recording_urls?.mp3 || '');
+    const durMs = Number(p.duration_millis ?? 0);
+    const recStart = p.recording_started_at ? Date.parse(String(p.recording_started_at)) : 0;
+    const recEnd = p.recording_ended_at ? Date.parse(String(p.recording_ended_at)) : 0;
+    const durSecs = durMs > 0 ? Math.max(1, Math.round(durMs / 1000)) : recStart && recEnd > recStart ? Math.max(1, Math.round((recEnd - recStart) / 1000)) : call.duration || 0;
+    const channels = p.channels === 'dual' ? 2 : 1;
+
+    db.run(
+      `UPDATE calls
+       SET recording_sid = ?, recording_url = ?, recording_duration = ?, recording_channels = ?, recording_format = CASE WHEN recording_local_verified = 1 THEN recording_format ELSE 'processing' END, updated_at = ?
+       WHERE id = ? AND (recording_sid IS NULL OR recording_sid = ?)`,
+      recId,
+      wavUrl,
+      durSecs,
+      channels,
+      at,
+      call.id,
+      recId,
+    );
+    (app.services as any).telnyxEnqueueRecording?.(call.id);
     return;
   }
 
@@ -711,6 +750,27 @@ export const telnyxVoiceModule: Module = {
         created_at TEXT NOT NULL
       );
       CREATE INDEX telnyx_intents_lookup ON telnyx_call_intents(location_id, sip_username, destination, consumed_at);
+      `,
+    ],
+    [
+      '003-telnyx-recordings',
+      `
+      ALTER TABLE calls ADD COLUMN recording_file TEXT NOT NULL DEFAULT '';
+      ALTER TABLE calls ADD COLUMN recording_format TEXT NOT NULL DEFAULT '';
+      ALTER TABLE calls ADD COLUMN recording_bytes INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE calls ADD COLUMN recording_local_verified INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE calls ADD COLUMN telnyx_recording_deleted_at TEXT;
+      ALTER TABLE calls ADD COLUMN recording_error TEXT NOT NULL DEFAULT '';
+      CREATE TABLE telnyx_recording_deletions (
+        id TEXT PRIMARY KEY,
+        location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+        recording_id TEXT NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0,
+        last_error TEXT NOT NULL DEFAULT '',
+        next_retry_at TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX telnyx_rec_del_retry ON telnyx_recording_deletions(next_retry_at);
       `,
     ],
   ],
@@ -846,6 +906,46 @@ export const telnyxVoiceModule: Module = {
 
       tail = tail.then(() => processTelnyxEvent(app, loc.id, ev)).catch((e) => console.warn('[telnyx-voice] event error:', (e as Error).message));
       return { ok: true };
+    });
+
+    let recQueue = Promise.resolve();
+    const enqueueRecording = (callId: string) => {
+      recQueue = recQueue
+        .then(async () => {
+          await processTelnyxRecordingJob(app, callId, {
+            getTelnyxCfg: (locId) => ({ apiKey: telephonyConfig(app, locId).telnyx.apiKey }),
+            syncMessage: (c) => syncMessage(app, c),
+          });
+        })
+        .catch((e) => console.warn('[telnyx-recordings] job error:', (e as Error).message));
+    };
+    const sweepNow = () =>
+      runTelnyxRecordingSweep(app, {
+        getSettings: (locId) => {
+          const cfg = telephonyConfig(app, locId);
+          return {
+            apiKey: cfg.telnyx.apiKey,
+            recordInbound: cfg.s.record_inbound,
+            recordOutbound: cfg.s.record_outbound,
+            telnyxDeleteAfterDays: cfg.s.telnyx_delete_after_days,
+            retentionAudioOnlyDays: cfg.s.retention_audio_only_days,
+            retentionRecordingsDays: cfg.s.retention_recordings_days,
+            retentionVoicemailDays: cfg.s.retention_voicemail_days,
+          };
+        },
+        enqueueJob: enqueueRecording,
+        syncMessage: (c) => syncMessage(app, c),
+      });
+
+    (app.services as any).telnyxEnqueueRecording = enqueueRecording;
+    (app.services as any).telnyxRecordingDrain = () => recQueue;
+    (app.services as any).telnyxRecordingSweep = sweepNow;
+
+    let lastRecSweep = 0;
+    app.onTick(() => {
+      if (Date.now() - lastRecSweep < 10 * 60_000) return;
+      lastRecSweep = Date.now();
+      void sweepNow().catch((e) => console.warn('[telnyx-recordings] sweep error:', (e as Error).message));
     });
   },
 };
