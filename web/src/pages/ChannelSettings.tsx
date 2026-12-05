@@ -163,7 +163,7 @@ function DiscordCard() {
         <SignupLink id="discord" />
       </Head>
       <p className="muted small">
-        {t('Im')}{' '}<b>Discord Developer Portal</b>{' '}{t('eine App mit Bot anlegen, unter')}{' '}<b>Bot</b> den <b>Message Content Intent</b>{' '}{t('einschalten, Token kopieren. Direktnachrichten an den Bot und Nachrichten in den gewählten Kanälen werden Konversationen. Kostenlos.')}
+        {t('Im')}{' '}<b>Discord Developer Portal</b>{' '}{t('eine App mit Bot anlegen, unter')}{' '}<b>Bot</b> {t('den Schalter')} <b>Message Content Intent</b>{' '}{t('einschalten, Token kopieren. Direktnachrichten an den Bot und Nachrichten in den gewählten Kanälen werden Konversationen. Kostenlos.')}
       </p>
       <div className="grid2">
         <Field label="Bot-Token" tour="discord-token">

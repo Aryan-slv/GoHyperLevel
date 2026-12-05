@@ -4,7 +4,10 @@
  * lists the German it shows (docs/fix-plan-calls-and-english.md, step B-1). The instance is a throwaway data folder: no
  * keys, no timers, so nothing can be sent or bought.
  *
- *   npx vite build && node scripts/german-crawl.mjs [--out report.json] [--max 400]
+ *   npx vite build && node scripts/german-crawl.mjs [--out report.json] [--max 400] [--only agency,settings]
+ *
+ * --only keeps to those pages, with every dialog opener instead of the first six. Server texts are in English as on an
+ * English install (PGHL_CONTENT_LANG=en).
  *
  * Playwright as for scripts/screenshots.mjs (project, global npm folder or PLAYWRIGHT_MODULE).
  */
@@ -20,6 +23,8 @@ import { looksGerman } from './german-words.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (name, fallback) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback);
 const max = Number(arg('--max', 400));
+const only = arg('--only')?.split(',');
+const wanted = (path) => !only || only.some((o) => path === `/app/${o}` || path.startsWith(`/app/${o}/`) || path.startsWith(`/app/${o}?`));
 const port = 4890 + Math.floor(Math.random() * 100);
 const base = `http://localhost:${port}`;
 
@@ -41,7 +46,7 @@ const data = mkdtempSync(join(tmpdir(), 'pghl-german-'));
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('PGHL_')));
 const server = spawn(process.execPath, ['--no-warnings', '--import', 'tsx', 'server/index.ts'], {
   cwd: root,
-  env: { ...env, PGHL_DATA_DIR: data, PORT: String(port), PGHL_BASE_URL: base, PGHL_TICK_MS: '0', PGHL_BACKUPS: '0', PGHL_WEB_DIR: join(root, 'dist-web') },
+  env: { ...env, PGHL_DATA_DIR: data, PORT: String(port), PGHL_BASE_URL: base, PGHL_TICK_MS: '0', PGHL_BACKUPS: '0', PGHL_CONTENT_LANG: 'en', PGHL_WEB_DIR: join(root, 'dist-web') },
   stdio: ['ignore', 'ignore', 'inherit'],
 });
 
@@ -93,6 +98,7 @@ try {
   });
 
   const collect = async (where) => {
+    await page.evaluate(() => document.querySelectorAll('main details').forEach((d) => (d.open = true)));
     const texts = await page.evaluate(() => {
       const out = document.body.innerText.split('\n');
       for (const el of document.querySelectorAll('[title],[placeholder],[aria-label]')) for (const a of ['title', 'placeholder', 'aria-label']) if (el.getAttribute(a)) out.push(el.getAttribute(a));
@@ -108,7 +114,7 @@ try {
 
   // every route the app knows (the page switch in main.tsx), also those no menu links to
   const routes = [...readFileSync(join(root, 'web/src/main.tsx'), 'utf8').matchAll(/^    case '([a-z0-9-]+)':/gm)].map((m) => `/app/${m[1]}`);
-  const queue = [...new Set(['/app/dashboard', ...routes])];
+  const queue = [...new Set(['/app/dashboard', ...routes, ...(only ?? []).map((o) => `/app/${o}`)])].filter(wanted);
   const seen = new Set(queue);
   while (queue.length && visited.length < max) {
     const path = queue.shift();
@@ -125,7 +131,7 @@ try {
       }
       // dialogs and menus behind "New …", "Add …", "Edit …"
       const openers = () => page.locator('main button:visible').filter({ hasText: /^\s*(\+|New|Add|Create|Import|Edit|Configure|Set up)\b/ });
-      const dialogs = path.includes('?') ? 0 : Math.min(await openers().count(), 6);
+      const dialogs = path.includes('?') ? 0 : Math.min(await openers().count(), only ? 30 : 6);
       for (let i = 0; i < dialogs; i++) {
         const button = openers().nth(i);
         if (!(await button.click({ timeout: 1000 }).then(() => true, () => false))) continue;
@@ -138,7 +144,7 @@ try {
       for (const href of links) {
         const u = new URL(href, base);
         const next = u.pathname + u.search;
-        if (u.origin !== base || !u.pathname.startsWith('/app/') || seen.has(next) || /logout|download|export/.test(next)) continue;
+        if (u.origin !== base || !u.pathname.startsWith('/app/') || seen.has(next) || !wanted(next) || /logout|download|export/.test(next)) continue;
         seen.add(next);
         queue.push(next);
       }

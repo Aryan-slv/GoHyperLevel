@@ -1,4 +1,4 @@
-import { useT } from '../i18n';
+import { useT, intlLocale } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { useSession } from '../session';
@@ -345,7 +345,7 @@ export function AiConnections({ agency = false }: { agency?: boolean }) {
   const capLabels = Object.fromEntries(meta.data.capabilities.map((c: any) => [c.id, c.label]));
   const presetOf = (id: string) => meta.data.presets.find((p: any) => p.id === id);
   const conns = data.data.connections.filter((c: any) => (agency ? c.scope === 'agency' : true));
-  const usd = (v: number) => `${(v ?? 0).toLocaleString('de-DE', { maximumFractionDigits: 4 })} $`;
+  const usd = (v: number) => `${(v ?? 0).toLocaleString(intlLocale(), { maximumFractionDigits: 4 })} $`;
   return (
     <>
       <p className="muted">

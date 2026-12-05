@@ -1,4 +1,4 @@
-import { useT } from '../i18n';
+import { useT, intlLocale } from '../i18n';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../icons';
 import { api, currentLocation, dt } from '../api';
@@ -29,7 +29,7 @@ const MODES: [string, string][] = [
 ];
 const STATUS: Record<string, [string, 'green' | 'red' | 'yellow']> = { ok: ['ok', 'green'], error: ['Fehler', 'red'], blocked: ['Limit', 'yellow'] };
 
-const usd = (v: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: v > 0 && v < 0.1 ? 4 : 2 }).format(v || 0);
+const usd = (v: number) => new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: v > 0 && v < 0.1 ? 4 : 2 }).format(v || 0);
 const n = (v: number) => new Intl.NumberFormat('de-DE').format(v || 0);
 
 export const isBotMessage = (m: any) => typeof m?.source === 'string' && m.source.startsWith('KI-');

@@ -1,4 +1,4 @@
-import { useT } from '../i18n';
+import { useT, intlLocale } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { Badge, Modal, Spinner, act } from '../ui';
@@ -20,7 +20,7 @@ const KINDS: [string, string][] = [
   ['voice', 'Sprache'],
   ['custom', 'Eigene'],
 ];
-const usd = (v?: number) => (v === undefined || v === null ? '–' : `$${v.toLocaleString('de-DE', { minimumFractionDigits: v < 1 ? 2 : 2, maximumFractionDigits: 4 })}`);
+const usd = (v?: number) => (v === undefined || v === null ? '–' : `$${v.toLocaleString(intlLocale(), { minimumFractionDigits: v < 1 ? 2 : 2, maximumFractionDigits: 4 })}`);
 const tokens = (n?: number) => (n ? (n >= 1_000_000 ? `${(n / 1_000_000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} Mio.` : `${Math.round(n / 1000).toLocaleString('de-DE')} Tsd.`) : '–');
 
 export function Gallery({ presets, capLabels, onPick, onSubscription }: { presets: any[]; capLabels: Record<string, string>; onPick: (p: any) => void; onSubscription: (kind: 'chatgpt' | 'claude') => void }) {

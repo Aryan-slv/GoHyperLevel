@@ -2,7 +2,9 @@
 
 ## Status 2026-12-05 (branch `feat/english-ui`, not deployed)
 
-The tables below list the 2026-11-30 findings (line counts are from then). Rows ticked on 2026-12-06 showed no German in the screen crawl of 2026-12-05 (107 pages, up to the tabs the crawl opens, local demo data, German content language) and in a word-by-word comparison of that crawl. Pop-ups, dialogs, record pages and editors are not covered by a tick. Unticked rows were either not reached, or had a text fixed after the crawl and not yet checked again.
+The tables below list the 2026-11-30 findings (line counts are from then). Rows ticked on 2026-12-06 showed no German in the screen crawl of 2026-12-05 (107 pages, up to the tabs the crawl opens, local demo data, German content language) and in a word-by-word comparison of that crawl. Pop-ups, dialogs, record pages and editors are not covered by a tick. Unticked rows had a text fixed after the crawl and not yet checked again.
+
+**Agency and Settings (2026-12-06):** every tab was opened by address with server texts in English, including the dialogs behind the “New / Add / Edit / Set up” buttons (`node scripts/german-crawl.mjs --only …`). Not covered: other dialogs, filled states that need connected services, and record pages.
 
 | Done since then | Commit | How it was checked |
 |---|---|---|
@@ -90,28 +92,28 @@ Every Agency tab shows the same German header text and "Fehler & Wünsche".
 
 | Done | Tab | German lines |
 |---|---|---|
-| [ ] | Projects (and Deals, Tasks sub-views) | 4 (more in sub-views) |
+| [x] | Projects (and Deals, Tasks sub-views) | 4 (more in sub-views) |
 | [x] | Customers | 2 |
 | [x] | SaaS | 7 |
-| [ ] | Snapshots | 6 |
+| [x] | Snapshots | 6 |
 | [x] | Domains | 5 |
-| [ ] | White label | 2 |
-| [ ] | System | 5 |
+| [x] | White label | 2 |
+| [x] | System | 5 |
 
 ### Settings
 | Done | Tab | German lines |
 |---|---|---|
-| [ ] | Appearance | 35 |
-| [ ] | AI providers | 33 |
+| [x] | Appearance | 35 |
+| [x] | AI providers | 33 |
 | [x] | Switch over | 23 |
 | [x] | Telephony | 12 |
-| [ ] | Knowledge memory | 11 |
+| [x] | Knowledge memory | 11 |
 | [x] | Stripe | 5 |
 | [x] | AI assistant | 5 |
 | [x] | Invoices | 3 |
-| [ ] | Consent | 3 |
-| [ ] | Voice | 2 |
-| [ ] | Channels, More channels, Reviews, AI tools, Team inbox, API, My account | 1 each |
+| [x] | Consent | 3 |
+| [x] | Voice | 2 |
+| [x] | Channels, More channels, Reviews, AI tools, Team inbox, API, My account | 1 each |
 
 ## None seen on the opening view
 Dashboard, Reports, Conversations, Phone, Contacts, Opportunities, Tasks (only test data), Project planning, Time tracking, Wiki, Office, Team chat, Tickets, Workflows, Social, Funnels, AI Studio, Forms, Courses, Invoices, Products, Shop, Gift cards, Profitability, Marketplace, Focus.

@@ -433,7 +433,7 @@ function Domains() {
       <div className="card" data-tour="domains-howto">
         <h2>{t('So kommt eine Kundendomain online')}</h2>
         <ol>
-          <li>{t('Beim Kunden unter Funnels & Websites → Einstellungen & Domain die Domain eintragen (z. B.')} <code>malerbetrieb-meier.de</code>).</li>
+          <li>{t('Beim Kunden unter Funnels & Websites → Einstellungen & Domain die Domain eintragen (z. B.')} <code>{t('malerbetrieb-meier.de')}</code>).</li>
           <li>
             {t('Beim Domain-Anbieter einen')} <strong>A-Record</strong> {t('auf')} <code>{server_ip || t('die Server-IP')}</code> {t('setzen – für')} <code>@</code> {t('und')} <code>www</code>.
           </li>

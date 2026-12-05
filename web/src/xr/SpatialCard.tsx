@@ -18,7 +18,7 @@ export function SpatialCard({ p }: { p: Prefs }) {
   const t = useT('panels');
   const label: Record<SpatialMode, [string, string]> = {
     auto: [t('Automatisch'), t('An, sobald ein XR-Gerät erkannt wird (Apple Vision Pro, Meta Quest, Android XR).')],
-    on: [t('An'), t('Immer: große Ziele, mehr Abstand, größere Schrift, Glasflächen – auch auf einer Display-Brille.')],
+    on: [t('Eingeschaltet'), t('Immer: große Ziele, mehr Abstand, größere Schrift, Glasflächen – auch auf einer Display-Brille.')],
     off: [t('Aus'), t('Normale Darstellung, auch auf einem XR-Gerät.')],
   };
   const device = currentXr();
