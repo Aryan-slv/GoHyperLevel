@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs';
 // @ts-expect-error – plain .mjs script without type declarations
 import { looksGerman } from '../scripts/german-words.mjs';
 import { translateText } from '../server/i18n/public-en';
+import { unsubscribeToken } from '../server/services/messaging';
 import { DEFAULT_FOLLOWUP, DEFAULT_NOSHOW, DEFAULT_SMS_REMINDER } from '../server/services/booking-rules';
 import { berlinDay, startTestApp } from './helpers';
 
@@ -91,6 +92,29 @@ describe('English for customers', () => {
     expect(text).toContain('$250.00');
     expect((await t.api.get(`/api/opportunities/${deal.id}`)).data.currency ?? deal.currency).toBe('USD');
     expect(quote.currency).toBe('USD');
+
+    // sending the invoice, signing and declining quotes, a contract, preferences and unsubscribing
+    const ok = async (where: string, call: Promise<{ data: any }>) => {
+      const data = (await call).data;
+      if (data?.error) check(`${where} error`, data.error);
+      return data;
+    };
+    await ok('invoice send', t.api.post(`/api/invoices/${invoice.id}/send`, { channel: 'email' }));
+    const token2 = (url: string) => new URL(url).pathname.split('/').pop()!;
+    await ok('accept', t.api.post(`/api/public/quotes/${token2(quote.url)}/accept`, { name: 'Jane Doe', signature: 'Jane Doe', agree: true }));
+    await page(new URL(quote.url).pathname);
+    const second = (await t.api.post('/api/quotes', { deal_id: deal.id, title: 'Second offer', items: [item] })).data;
+    await ok('quote send', t.api.post(`/api/quotes/${second.id}/send`, { channel: 'email' }));
+    await ok('decline', t.api.post(`/api/public/quotes/${token2(second.url)}/decline`, { reason: 'Too late' }));
+    await page(new URL(second.url).pathname);
+    const contract = (await t.api.post('/api/contracts', { contact_id: contact.id, title: 'Agreement', content: 'Terms' })).data;
+    await ok('contract send', t.api.post(`/api/contracts/${contract.id}/send`, { channel: 'email' }));
+    await page(`/s/${contract.public_token}`);
+    await page(new URL(t.app.services.consent!.prefsUrl!(contact.id)).pathname);
+    const unsub = `/u/${contact.id}/${unsubscribeToken(t.app, contact.id)}`;
+    await page(unsub);
+    check('unsubscribed', await (await t.api.raw(unsub, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'confirm=1' })).text());
+    await page(unsub);
 
     // everything the app wrote to this contact so far
     await new Promise((r) => setTimeout(r, 300));

@@ -110,4 +110,22 @@ export const PUBLIC_EN: Record<string, string> = {
   'Zahlungsinformationen': 'Payment details', 'Empfänger': 'Payee', 'Verwendungszweck': 'Payment reference', 'mit Banking-App scannen': 'scan with banking app',
   'Rechnung online ansehen: {v0}': 'View the invoice online: {v0}', 'Rechnung online ansehen und bezahlen: {v0}': 'View and pay the invoice online: {v0}',
   'Steuernr. {v0}': 'Tax no. {v0}', 'USt-IdNr. {v0}': 'VAT ID {v0}', 'Seite {v0} von {v1}': 'Page {v0} of {v1}', 'Bezahlt am {v0}': 'Paid on {v0}', 'Storniert': 'Cancelled', 'Überfällig': 'Overdue',
+  // invoice and contract mails, unsubscribe and signing pages
+  "Rechnung {v0} von {v1}": "Invoice {v0} from {v1}",
+  "Angebot {v0} von {v1}": "Quote {v0} from {v1}",
+  "anbei deine Rechnung {v0} über {v1}:": "here is your invoice {v0} for {v1}:",
+  "anbei unser Angebot {v0} über {v1}:": "here is our quote {v0} for {v1}:",
+  "anbei deine Gutschrift {v0} über {v1}:": "here is your credit note {v0} for {v1}:",
+  "(PDF im Anhang)": "(PDF attached)",
+  "hier ist der Vertrag „{v0}“ zum Lesen und Unterschreiben:": "here is the contract “{v0}” for you to read and sign:",
+  "Bitte unterschreiben: {v0}": "Please sign: {v0}",
+  "Du bekommst dann keine E-Mails und SMS mehr von {v0}.": "You will no longer get emails or text messages from {v0}.",
+  "Lieber nur einstellen, was ich bekomme": "Choose what I get instead",
+  "Ich habe den Vertrag gelesen und stimme ihm mit meiner elektronischen Unterschrift zu.": "I have read the contract and agree to it with my electronic signature.",
+  "Ich habe den Vertrag gelesen und stimme ihm als {v0} mit meiner elektronischen Unterschrift zu.": "I have read the contract and agree to it as {v0} with my electronic signature.",
+  "Ablehnen – möchtest du uns einen Grund nennen? (optional)": "Decline – would you like to tell us why? (optional)",
+  // invoice and contract mails, unsubscribe and signing pages
+  "Abmelden?": "Unsubscribe?",
+  "Ja, abmelden": "Yes, unsubscribe",
+  "Verbindlich unterschreiben": "Sign and accept",
 };
