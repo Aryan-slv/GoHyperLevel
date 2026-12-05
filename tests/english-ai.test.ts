@@ -71,10 +71,11 @@ describe('AI replies on an English install', () => {
     const m = { channel: 'email', direction: 'out', source: 'Terminbestätigung', subject: 'Termin bestätigt: Intro', body: 'Hallo Jane,\n\ndein Termin „Intro“ am Di., 03.11.2026, 03:30 (Europe/Berlin) ist bestätigt.\n\nBis bald!' };
     const shown = shownMessage(m);
     expect(shown.body).toContain('on Tue, 11/03/2026');
+    expect(shownMessage({ ...m, body: 'Termin: Dienstag, 1. Dezember 2026 um 06:10 MEZ' }).body).toBe('Appointment: Tuesday, December 1, 2026 at 06:10 CET');
     expect(looksGerman(`${shown.subject}\n${shown.body}\n${shown.source}`), shown.body).toBe(false);
     for (const own of [{ ...m, source: 'manuell' }, { ...m, direction: 'in' }]) expect(shownMessage(own)).toBe(own);
     const preview = m.body.replace(/\s+/g, ' ').slice(0, 40);
-    expect(shownPreview({ last_message: preview }, m).last_message.startsWith('Hello Jane')).toBe(true);
-    expect(shownPreview({ last_message: preview }, { ...m, source: 'manuell' }).last_message).toBe(preview);
+    expect(shownPreview({ last_message: preview }, [m]).last_message.startsWith('Hello Jane')).toBe(true);
+    expect(shownPreview({ last_message: preview }, [{ ...m, source: 'manuell' }]).last_message).toBe(preview);
   });
 });

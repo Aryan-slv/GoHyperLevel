@@ -31,7 +31,13 @@ const APP_SOURCES: Record<string, string> = {
   'Zufriedenheit (CSAT)': 'Satisfaction (CSAT)', Rechnung: 'Invoice', Angebot: 'Quote',
 };
 const WEEKDAYS: Record<string, string> = { Mo: 'Mon', Di: 'Tue', Mi: 'Wed', Do: 'Thu', Fr: 'Fri', Sa: 'Sat', So: 'Sun' };
-const appText = (s: string) => (/<\w+[^>]*>/.test(s) ? translateHtml(s) : translateText(s)).replace(/\b(Mo|Di|Mi|Do|Fr|Sa|So)\., (?=\d)/g, (_all, d: string) => `${WEEKDAYS[d]}, `);
+const DAYS: Record<string, string> = { Montag: 'Monday', Dienstag: 'Tuesday', Mittwoch: 'Wednesday', Donnerstag: 'Thursday', Freitag: 'Friday', Samstag: 'Saturday', Sonntag: 'Sunday' };
+const MONTHS: Record<string, string> = { Januar: 'January', Februar: 'February', März: 'March', April: 'April', Mai: 'May', Juni: 'June', Juli: 'July', August: 'August', September: 'September', Oktober: 'October', November: 'November', Dezember: 'December' };
+const LONG_DATE = new RegExp(`(${Object.keys(DAYS).join('|')}),\\s+(\\d{1,2})\\.\\s+(${Object.keys(MONTHS).join('|')})\\s+(\\d{4})\\s+um\\s+(\\d\\d:\\d\\d)\\s+(MEZ|MESZ)`, 'g');
+const appText = (s: string) =>
+  (/<\w+[^>]*>/.test(s) ? translateHtml(s) : translateText(s))
+    .replace(/\b(Mo|Di|Mi|Do|Fr|Sa|So)\., (?=\d)/g, (_all, d: string) => `${WEEKDAYS[d]}, `)
+    .replace(LONG_DATE, (_all, day: string, n: string, month: string, year: string, time: string, zone: string) => `${DAYS[day]}, ${MONTHS[month]} ${n}, ${year} at ${time} ${zone === 'MEZ' ? 'CET' : 'CEST'}`);
 
 export function shownMessage<T extends Record<string, any>>(m: T): T {
   if (!englishCustomers()) return m;
@@ -40,13 +46,19 @@ export function shownMessage<T extends Record<string, any>>(m: T): T {
   return source ? { ...m, subject: appText(String(m.subject ?? '')), body: appText(String(m.body ?? '')), source } : m;
 }
 
-const flat = (s: unknown) => String(s ?? '').replace(/\s+/g, ' ').trim();
+// as the senders cut a preview: without tags, in one line
+const flat = (s: unknown) => String(s ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
-/** The preview line of the conversation list: a cut of the last message's text or subject, so it is cut again from the English one. */
-export function shownPreview<T extends Record<string, any>>(v: T, last?: Record<string, any>): T {
+/** The preview line of the conversation list: a cut of a recent message's text or subject, so it is cut again from the English one. */
+export function shownPreview<T extends Record<string, any>>(v: T, recent: Record<string, any>[] = []): T {
   if (!englishCustomers() || !v.last_message) return v;
   const preview = flat(v.last_message);
-  const shown = last && shownMessage(last);
-  const part = shown && shown !== last ? (['body', 'subject'] as const).find((k) => flat(last[k]).startsWith(preview)) : undefined;
-  return { ...v, last_message: part ? flat(shown![part]).slice(0, 140) : callSubject(String(v.last_message)) };
+  for (const m of recent) {
+    const part = (['body', 'subject'] as const).find((k) => flat(m[k]).startsWith(preview));
+    if (!part) continue;
+    const shown = shownMessage(m);
+    if (shown !== m) return { ...v, last_message: flat(shown[part]).slice(0, 140) };
+    break;
+  }
+  return { ...v, last_message: callSubject(String(v.last_message)) };
 }
