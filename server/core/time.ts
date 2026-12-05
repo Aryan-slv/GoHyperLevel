@@ -81,7 +81,7 @@ export const setDateLocale = (lang: 'de' | 'en' | undefined) => void (dateLocale
 export const englishCustomers = () => dateLocale === 'en-US';
 
 /** The built-in AI prompts are written in German; on an English install every model is told to answer in English. */
-const ENGLISH_RULE = 'Language: the team using this app works in English. Everything you tell them (answers, explanations, summaries, questions, titles of actions) is in English, even when instructions, examples, app data or a customer’s messages are in German or another language. A reply, message or draft for a customer is in English too; use another language for it only when asked for a translation, or when that customer’s own latest message is written in it. German texts that our side sent earlier do not make German the customer’s language.';
+const ENGLISH_RULE = 'Language: the team using this app works in English. Everything you tell them (answers, explanations, summaries, questions, titles of actions) is in English, even when instructions, examples, app data or a customer’s messages are in German or another language. Every reply, message or draft for a customer is in English too, also when the customer wrote in German or another language; this overrides any instruction to answer in the language of a message, review, comment or person. Use another language only when the team explicitly asks for it or for a translation.';
 const orderEnglish = (prompt: string) => prompt.replace(/\b(auf|in) Deutsch\b/g, '$1 Englisch');
 export const withReplyLanguage = (system: string) => (englishCustomers() ? `${orderEnglish(system)}\n\n${ENGLISH_RULE}` : system);
 /** One block of a prompt that gets the rule as a block of its own. */
