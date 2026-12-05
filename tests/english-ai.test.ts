@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setDateLocale, withReplyLanguage } from '../server/core/time';
+import { translateText } from '../server/i18n/public-en';
 import { buildBody } from '../server/services/anthropic';
 import { say } from '../server/services/twilio';
 import { defaultVoiceSettings, sayWith, withVoiceDefaults } from '../server/services/voice-ai';
@@ -28,5 +29,10 @@ describe('AI replies on an English install', () => {
       expect(xml).toContain('en-US');
       expect(looksGerman(xml.replace(/<[^>]+>/g, ' '))).toBe(false);
     }
+  });
+
+  it('translates team notifications', () => {
+    for (const s of ['Chat-Übergabe: Jane', 'Der KI-Assistent hat ein Gespräch im Website-Chat an euch übergeben.\nGrund: price\n\nLetzte Nachricht:\nHi', 'Angebot angenommen: AN-1', 'Jane hat „Offer“ angenommen und unterschrieben ($5.00).', 'Neue Anfrage: Contact', 'Antwort überfällig: Jane', 'Neue Google-Bewertung: 2★ von Jane', 'Termin abgesagt: Intro', 'Intro wurde vom Kontakt abgesagt.'])
+      expect(looksGerman(translateText(s)), translateText(s)).toBe(false);
   });
 });

@@ -1,3 +1,4 @@
+import { translateText } from '../i18n/public-en.js';
 import type { Module } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { bad, notFound, str, text, type Ctx } from '../core/http.js';
@@ -123,8 +124,8 @@ export const pushModule: Module = {
       );
       for (const userId of users) {
         const lang = db.get<{ lang: string | null }>('SELECT lang FROM users WHERE id = ?', userId)?.lang ?? 'en';
-        const uTitle = lang === 'en' ? translateNotificationText(title) : title;
-        const uBody = lang === 'en' ? translateNotificationText(body) : body;
+        const uTitle = lang === 'en' ? translateText(translateNotificationText(title)) : title;
+        const uBody = lang === 'en' ? translateText(translateNotificationText(body)) : body;
         db.insert('push_log', { id: id(), user_id: userId, kind: input.kind, title: uTitle, body: uBody, url, tag: input.tag ?? '', location_id: input.locationId ?? null, created_at: now() });
         db.run(`DELETE FROM push_log WHERE user_id = ? AND id NOT IN (SELECT id FROM push_log WHERE user_id = ? ORDER BY created_at DESC LIMIT ${MAX_LOG})`, userId, userId);
         // The number for the app icon (Badging API in the service worker) – right even while the app is closed.

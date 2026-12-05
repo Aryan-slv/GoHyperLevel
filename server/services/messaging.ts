@@ -1,3 +1,4 @@
+import { spoken } from '../i18n/public-en.js';
 import { translateHtml, translateText } from '../i18n/public-en.js';
 import nodemailer from 'nodemailer';
 import type { App, LocationRow } from '../core/app.js';
@@ -351,7 +352,8 @@ export async function notifyTeam(app: App, locationId: string, subject: string, 
   const loc = app.location(locationId)!;
   const target = to || loc.email;
   if (!target) return { status: 'skipped' };
-  return deliverEmail(loc, { to: target, subject, text: body, html: textToHtml(body) });
+  const text = spoken(body);
+  return deliverEmail(loc, { to: target, subject: spoken(subject), text, html: textToHtml(text) });
 }
 
 function preview(s: string) {

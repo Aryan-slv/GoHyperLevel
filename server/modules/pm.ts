@@ -1,3 +1,4 @@
+import { translateText } from '../i18n/public-en.js';
 import { readFileSync } from 'node:fs';
 import type { Module } from '../core/app.js';
 import { cached } from '../core/cache.js';
@@ -468,7 +469,7 @@ export const pmModule: Module = {
       const unreadOnly = ctx.query.get('unread') === '1';
       const rows = db.all<any>(`SELECT * FROM pm_notifications WHERE user_id = ? AND location_id = ? ${unreadOnly ? 'AND read_at IS NULL' : ''} ORDER BY created_at DESC LIMIT ?`, me, ctx.locationId, clampLimit(ctx.query.get('limit'), 30, 100));
       const lang = String(ctx.req.headers['x-pghl-lang'] ?? '');
-      const items = lang === 'en' ? rows.map((r) => ({ ...r, title: translateNotificationText(r.title), body: translateNotificationText(r.body) })) : rows;
+      const items = lang === 'en' ? rows.map((r) => ({ ...r, title: translateText(translateNotificationText(r.title)), body: translateText(translateNotificationText(r.body)) })) : rows;
       const unread = Number(db.get<{ n: number }>('SELECT COUNT(*) AS n FROM pm_notifications WHERE user_id = ? AND location_id = ? AND read_at IS NULL', me, ctx.locationId)?.n ?? 0);
       return { unread, items };
     });
