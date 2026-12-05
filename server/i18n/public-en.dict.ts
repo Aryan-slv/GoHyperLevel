@@ -96,4 +96,18 @@ export const PUBLIC_EN: Record<string, string> = {
   'vielen Dank für Ihr Interesse. Hier ist unser Angebot „{v0}“ – Sie können es online ansehen, eine Variante wählen und direkt annehmen:': 'thank you for your interest. Here is our quote “{v0}” – you can view it online, choose an option and accept it right there:',
   'vielen Dank für Ihren Auftrag. Ihre unterschriebene Kopie finden Sie hier:': 'thank you for your order. You can find your signed copy here:',
   'Viele Grüße': 'Best regards',
+  // invoice and quote PDF (services/invoice-pdf.ts)
+  'Entwurf': 'Draft', 'ENTWURF': 'DRAFT', 'Angebot': 'Quote', 'Abschlagsrechnung': 'Partial invoice', 'Schlussrechnung': 'Final invoice', 'Stornorechnung': 'Cancellation invoice', 'Gutschrift / Rechnungskorrektur': 'Credit note',
+  'Abschlagsrechnung {v0}': 'Partial invoice {v0}', 'Schlussrechnung {v0}': 'Final invoice {v0}', 'Stornorechnung {v0}': 'Cancellation invoice {v0}', 'Gutschrift / Rechnungskorrektur {v0}': 'Credit note {v0}',
+  'Rechnung-Nr.': 'Invoice no.', 'Angebot-Nr.': 'Quote no.', 'Beleg-Nr.': 'Document no.', 'Datum': 'Date', 'Leistungsdatum': 'Service date', 'wie Rechnungsdatum': 'same as invoice date', 'Bezug': 'Reference', '{v0} vom {v1}': '{v0} dated {v1}',
+  'Gültig bis': 'Valid until', 'Fällig am': 'Due on', 'USt-IdNr. Kunde': 'Customer VAT ID', 'Ihre Referenz': 'Your reference', 'Ansprechpartner': 'Contact person', 'Tel. {v0}': 'Phone {v0}',
+  'Pos.': 'No.', 'Bezeichnung': 'Description', 'Stk.': 'pcs', 'Std.': 'hrs', 'Tag': 'day', 'Woche': 'week', 'Monat': 'month', 'pauschal': 'flat',
+  'Summe (ohne Umsatzsteuer)': 'Total (no tax)', 'zzgl. {v0} % USt. auf {v1}': 'plus {v0}% tax on {v1}', 'Gesamtbetrag der Gutschrift': 'Credit note total', 'abzgl. Abschlagsrechnung {v0} vom {v1}': 'less partial invoice {v0} dated {v1}', 'Erstattungsbetrag': 'Refund amount', 'Noch zu zahlen': 'Balance due',
+  'Wir stellen Ihnen folgende Abschlagszahlung in Rechnung.': 'We invoice you for the following partial payment.', 'Schlussrechnung – bereits gestellte Abschlagsrechnungen sind unten abgezogen.': 'Final invoice – partial invoices already issued are deducted below.',
+  'Storno der Rechnung {v0} vom {v1}': 'Cancellation of invoice {v0} dated {v1}', 'Korrektur zur Rechnung {v0} vom {v1}': 'Correction to invoice {v0} dated {v1}',
+  'Diese Stornorechnung hebt die genannte Rechnung vollständig auf. Bereits gezahlte Beträge erstatten wir bzw. verrechnen wir mit offenen Forderungen.': 'This cancellation invoice cancels the invoice named above in full. Amounts already paid are refunded or offset against open amounts.',
+  'Der Gutschriftsbetrag wird erstattet bzw. mit offenen Forderungen verrechnet.': 'The credit amount is refunded or offset against open amounts.',
+  'Zahlungsinformationen': 'Payment details', 'Empfänger': 'Payee', 'Verwendungszweck': 'Payment reference', 'mit Banking-App scannen': 'scan with banking app',
+  'Rechnung online ansehen: {v0}': 'View the invoice online: {v0}', 'Rechnung online ansehen und bezahlen: {v0}': 'View and pay the invoice online: {v0}',
+  'Steuernr. {v0}': 'Tax no. {v0}', 'USt-IdNr. {v0}': 'VAT ID {v0}', 'Seite {v0} von {v1}': 'Page {v0} of {v1}', 'Bezahlt am {v0}': 'Paid on {v0}', 'Storniert': 'Cancelled', 'Überfällig': 'Overdue',
 };

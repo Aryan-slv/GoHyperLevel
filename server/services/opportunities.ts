@@ -1,6 +1,6 @@
 import type { App } from '../core/app.js';
 import { parseJson } from '../core/db.js';
-import { id, now } from '../core/util.js';
+import { getDefaultCurrency, id, now } from '../core/util.js';
 import { getContact, logActivity } from './contacts.js';
 
 export const OPP_STATUSES = ['open', 'won', 'lost', 'abandoned'] as const;
@@ -41,10 +41,10 @@ export function cleanCloseDate(v: unknown): string | null {
   return s;
 }
 
-/** ISO 4217 code in capitals, checked against what the runtime knows; empty = euro. */
+/** ISO 4217 code in capitals, checked against what the runtime knows; empty = the instance's currency (PGHL_CURRENCY). */
 export function cleanCurrency(v: unknown): string {
   const c = String(v ?? '').trim().toUpperCase();
-  if (!c) return 'EUR';
+  if (!c) return getDefaultCurrency();
   try {
     if (!/^[A-Z]{3}$/.test(c)) throw new Error();
     new Intl.NumberFormat('de-DE', { style: 'currency', currency: c });

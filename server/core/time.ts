@@ -78,6 +78,8 @@ export function localDayStart(tz: string, at: Date = new Date(), offsetDays = 0)
 let dateLocale = 'de-DE';
 export const setDateLocale = (lang: 'de' | 'en' | undefined) => void (dateLocale = lang === 'en' ? 'en-US' : 'de-DE');
 
+export const englishCustomers = () => dateLocale === 'en-US';
+
 export function formatInTz(at: Date | string, tz: string, opts: Intl.DateTimeFormatOptions = {}): string {
   return format(dateLocale, {
     timeZone: tz,

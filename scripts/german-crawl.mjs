@@ -122,7 +122,7 @@ try {
         await collect(`${path} → tab ${i + 1}`);
       }
       // dialogs and menus behind "New …", "Add …", "Edit …"
-      const openers = () => page.locator('main button:visible').filter({ hasText: /^\s*(\+|New|Add|Create|Import|Edit|Configure|Set up)/ });
+      const openers = () => page.locator('main button:visible').filter({ hasText: /^\s*(\+|New|Add|Create|Import|Edit|Configure|Set up)\b/ });
       const dialogs = path.includes('?') ? 0 : Math.min(await openers().count(), 6);
       for (let i = 0; i < dialogs; i++) {
         const button = openers().nth(i);

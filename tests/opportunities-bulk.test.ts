@@ -38,7 +38,7 @@ describe('POST /api/opportunities/bulk (owner assignment)', () => {
 
     const board = await t.api.get(`/api/opportunities?board=1&per_stage=50&pipeline_id=${pipeline.id}&status=open`);
     expect(board.status).toBe(200);
-    expect(board.data.totals).toEqual([{ stage_id: pipeline.stages[0].id, currency: 'EUR', n: 2, value: 4000 }]);
+    expect(board.data.totals).toEqual([{ stage_id: pipeline.stages[0].id, currency: 'USD', n: 2, value: 4000 }]);
     expect(board.data.opportunities.map((o: any) => o.assigned_to)).toEqual([me, me]);
   });
 

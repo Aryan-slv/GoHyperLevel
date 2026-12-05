@@ -37,7 +37,7 @@ function rgb(c: string): { r: number; g: number; b: number; a: number } | null {
 }
 
 /** WinAnsi bytes for a string (unknown characters become '?'). */
-const WIN: Record<string, number> = { '$': 0x80, '‚': 0x82, '„': 0x84, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '™': 0x99, '‹': 0x8b, '›': 0x9b };
+const WIN: Record<string, number> = { '€': 0x80, '‚': 0x82, '„': 0x84, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '™': 0x99, '‹': 0x8b, '›': 0x9b };
 function winAnsi(s: string): string {
   let out = '';
   for (const ch of s) {

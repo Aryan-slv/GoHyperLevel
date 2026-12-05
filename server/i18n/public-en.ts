@@ -8,10 +8,16 @@ import { PUBLIC_EN } from './public-en.dict.js';
 import { makeTranslator } from './translate.js';
 
 // mixed: a calendar or company name someone typed in German must not keep the whole sentence German
-const translate = makeTranslator({ ...ERRORS_EN, ...PUBLIC_EN }, { mixed: true });
+const frames = makeTranslator(PUBLIC_EN, { mixed: true });
+// of the error texts only whole ones: their loose `{v0}` frames would rewrite amounts and names on a customer's page
+const translate = (s: string) => {
+  if (!/\p{L}{2}/u.test(s)) return s;
+  const en = frames(s);
+  return en === s ? (ERRORS_EN[s] ?? s) : en;
+};
 
 /** 05.12.2026 → 12/05/2026: the dates the pages write the German way. */
-const usDates = (s: string) => s.replace(/(\d{2})\.(\d{2})\.(\d{4})/g, '$2/$1/$3');
+const usDates = (s: string) => s.replace(/\b(\d{2})\.(\d{2})\.(\d{4})\b/g, '$2/$1/$3');
 
 /** One piece of text, outer white space kept. */
 const piece = (raw: string) => {

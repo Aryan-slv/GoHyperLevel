@@ -1,3 +1,6 @@
+import { englishCustomers } from '../core/time.js';
+import { centsToMoney } from '../core/util.js';
+import { translateText } from '../i18n/public-en.js';
 import type { PdfImage } from './canvas-pdf.js';
 import { layoutText } from './canvas-text.js';
 import { A4, Page, fitLine, latin, pdfImageOf, pdfOf, sizeToFit, textW } from './creator-pdf.js';
@@ -35,7 +38,13 @@ const INK = '#0f172a';
 const MUTED = '#64748b';
 const ACCENT = '#1e3a8a';
 
-const t = (s: unknown) => latin(String(s ?? '')).replace(/−/g, '-').replace(/[  ]/g, ' ').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+/** A system text in the customers' language; item names and notes only change if they equal a system text. */
+const words = (s: string) => (englishCustomers() ? translateText(s) : s);
+/** "0,5" → "0.5" */
+const decimal = (n: number) => String(n).replace('.', englishCustomers() ? '.' : ',');
+const amount = (c: number) => (englishCustomers() ? (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : deAmount(c));
+
+const t = (s: unknown) => latin(words(String(s ?? ''))).replace(/−/g, '-').replace(/[  ]/g, ' ').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
 
 export function invoicePdf(d: DocSnapshot, o: PdfOptions = {}): Buffer {
   const { pages, images, title } = invoicePages(d, o);
@@ -47,14 +56,14 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
   const pages: Page[] = [];
   const images = new Map<string, PdfImage>();
   const cur = d.currency === 'EUR' ? '$' : d.currency;
-  const money = (c: number) => t(`${deAmount(c)} ${cur}`);
+  const money = (c: number) => t(englishCustomers() ? centsToMoney(c, d.currency === 'EUR' ? 'USD' : d.currency) : `${deAmount(c)} ${cur}`);
   const credit = d.kind === 'credit_note';
   const quote = d.kind === 'estimate';
   const title = docTitle({ kind: d.kind, inv_type: d.inv_type, credit_type: d.credit_type });
   const s = d.seller;
   const b = d.buyer;
   const draft = !!o.draft || !d.number;
-  const label = draft ? `${title} (Entwurf)` : `${title} ${d.number}`;
+  const label = draft ? `${words(title)} (${words('Entwurf')})` : `${words(title)} ${d.number}`;
 
   let p = new Page();
   pages.push(p);
@@ -147,12 +156,12 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
   const DESC_W = 270;
   const tableHead = () => {
     p.rect(L, y, CW, 25, { fill: '#f1f5f9' });
-    p.text(X.pos, y + 6, 'Pos.', 11.5, { bold: true, color: '#334155' });
-    p.text(X.desc, y + 6, 'Bezeichnung', 11.5, { bold: true, color: '#334155' });
-    p.text(X.qty, y + 6, 'Menge', 11.5, { bold: true, color: '#334155', anchor: 'end' });
-    p.text(X.price, y + 6, 'Einzelpreis', 11.5, { bold: true, color: '#334155', anchor: 'end' });
-    p.text(X.vat, y + 6, 'USt.', 11.5, { bold: true, color: '#334155', anchor: 'end' });
-    p.text(X.total, y + 6, 'Gesamt', 11.5, { bold: true, color: '#334155', anchor: 'end' });
+    p.text(X.pos, y + 6, t('Pos.'), 11.5, { bold: true, color: '#334155' });
+    p.text(X.desc, y + 6, t('Bezeichnung'), 11.5, { bold: true, color: '#334155' });
+    p.text(X.qty, y + 6, t('Menge'), 11.5, { bold: true, color: '#334155', anchor: 'end' });
+    p.text(X.price, y + 6, t('Einzelpreis'), 11.5, { bold: true, color: '#334155', anchor: 'end' });
+    p.text(X.vat, y + 6, t('USt.'), 11.5, { bold: true, color: '#334155', anchor: 'end' });
+    p.text(X.total, y + 6, t('Gesamt'), 11.5, { bold: true, color: '#334155', anchor: 'end' });
     y += 31;
   };
   const nextPage = () => {
@@ -178,9 +187,9 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
     if (it.description) p.para(X.desc, y0 + 2 + nh + 2, t(it.description), DESC_W, 11.5, { color: MUTED });
     // the line amount of the invoice maths (integer, half away from zero) – floating point printed 1,15 × 29,90 as 34,38
     const net = lineNet(it);
-    p.text(X.qty, y0 + 2, t(`${String(Math.round(it.qty * 10000) / 10000).replace('.', ',')}${unit ? ` ${unit}` : ''}`), 12.5, { anchor: 'end' });
+    p.text(X.qty, y0 + 2, t(`${decimal(Math.round(it.qty * 10000) / 10000)}${unit ? ` ${words(unit)}` : ''}`), 12.5, { anchor: 'end' });
     p.text(X.price, y0 + 2, money(it.price_cents), 12.5, { anchor: 'end' });
-    p.text(X.vat, y0 + 2, d.tax_mode === 'standard' ? t(`${String(it.tax_rate).replace('.', ',')} %`) : '–', 12.5, { anchor: 'end', color: MUTED });
+    p.text(X.vat, y0 + 2, d.tax_mode === 'standard' ? t(`${decimal(it.tax_rate)} %`) : '–', 12.5, { anchor: 'end', color: MUTED });
     p.text(X.total, y0 + 2, money(net), 12.5, { anchor: 'end', bold: true });
     y = y0 + h;
     p.line(L, y - 5, R, y - 5, { stroke: '#e2e8f0', sw: 0.8 });
@@ -202,7 +211,7 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
     y += o2.bold ? 24 : 20;
   };
   row(d.tax_mode === 'standard' ? 'Summe netto' : 'Summe (ohne Umsatzsteuer)', money(tot.subtotal_cents));
-  for (const g of taxRows) row(`zzgl. ${String(g.rate).replace('.', ',')} % USt. auf ${deAmount(g.net_cents)}`, money(g.tax_cents));
+  for (const g of taxRows) row(`zzgl. ${decimal(g.rate)} % USt. auf ${amount(g.net_cents)}`, money(g.tax_cents));
   row(credit ? 'Gesamtbetrag der Gutschrift' : 'Gesamtbetrag', money(tot.total_cents), { bold: true, rule: true });
   if (d.deductions.length) {
     // A Storno of a final invoice has negative totals: the partial invoices it deducted stay valid, so they reduce the refund
@@ -229,7 +238,7 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
       const h = 162;
       if (y + h > BOTTOM) nextPage();
       p.rect(L, y, CW, h, { fill: '#f8fafc', stroke: '#e2e8f0', sw: 1 });
-      p.text(L + 14, y + 12, 'Zahlungsinformationen', 13, { bold: true, color: ACCENT });
+      p.text(L + 14, y + 12, t('Zahlungsinformationen'), 13, { bold: true, color: ACCENT });
       const lines: [string, string][] = [['Empfänger', s.name], ['IBAN', formatIban(d.bank.iban)], ...(d.bank.bic ? ([['BIC', d.bank.bic]] as [string, string][]) : []), ...(d.bank.bank ? ([['Bank', d.bank.bank]] as [string, string][]) : []), ['Verwendungszweck', draft ? '' : d.number], ['Betrag', money(open)]];
       // The values end before the GiroCode.
       const valueW = (code ? R - 112 - 16 - 10 : R - 14) - (L + 130);
@@ -253,7 +262,7 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
         }
         p.prims.push({ t: 'path', d: d2, fill: '#000000' });
         p.text(qx + box / 2, qy + box + 1, 'GiroCode', 9, { anchor: 'middle', bold: true, color: MUTED });
-        p.text(qx + box / 2, qy + box + 13, 'mit Banking-App scannen', 8.5, { anchor: 'middle', color: MUTED });
+        p.text(qx + box / 2, qy + box + 13, t('mit Banking-App scannen'), 8.5, { anchor: 'middle', color: MUTED });
       }
       y += h + 12;
     }
@@ -281,9 +290,9 @@ export function invoicePages(d: DocSnapshot, o: PdfOptions = {}): { pages: Page[
     col(L + 190, 210, [s.phone ? `Tel. ${s.phone}` : '', s.email]);
     col(L + 410, R - L - 410, [s.tax_number ? `Steuernr. ${s.tax_number}` : '', s.vat_id ? `USt-IdNr. ${s.vat_id}` : '', d.bank.iban ? `IBAN ${formatIban(d.bank.iban)}` : '', d.bank.bic ? `BIC ${d.bank.bic}` : '']);
     if (s.footer) pg.para(L, fy + 10 + rowsUsed * 12.5, t(s.footer), CW - 80, 9, { color: MUTED, maxLines: 2 });
-    pg.text(R, H - 24, `Seite ${i + 1} von ${pages.length}`, 9, { anchor: 'end', color: MUTED });
+    pg.text(R, H - 24, t(`Seite ${i + 1} von ${pages.length}`), 9, { anchor: 'end', color: MUTED });
     if (draft && i >= 0) {
-      pg.prims.push({ t: 'group', m: [0.825, -0.565, 0.565, 0.825, W / 2, H / 2], children: [{ t: 'text', x: 0, y: -60, lines: ['ENTWURF'], size: 130, font: 'sans', bold: true, anchor: 'middle', color: '#e8edf3', lh: 162 }] });
+      pg.prims.push({ t: 'group', m: [0.825, -0.565, 0.565, 0.825, W / 2, H / 2], children: [{ t: 'text', x: 0, y: -60, lines: [t('ENTWURF')], size: 130, font: 'sans', bold: true, anchor: 'middle', color: '#e8edf3', lh: 162 }] });
     }
   });
   return { pages, images, title: t(label) };

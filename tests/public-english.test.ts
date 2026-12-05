@@ -62,7 +62,7 @@ describe('English for customers', () => {
     const bad = await t.api.post(`/api/public/forms/${form.id}/submit`, {});
     if (bad.data?.error) check('form error', bad.data.error);
 
-    const item = { name: 'Survey', quantity: 1, unit_price: 25000, tax_rate: 0 };
+    const item = { description: 'Survey', name: 'Survey', qty: 1, price_cents: 25000, tax_rate: 0 };
     const pipeline = (await t.api.get('/api/pipelines')).data[0];
     const deal = (await t.api.post('/api/opportunities', { name: 'Deal', contact_id: contact.id, pipeline_id: pipeline.id, stage_id: pipeline.stages[0].id })).data;
     const quote = (await t.api.post('/api/quotes', { deal_id: deal.id, title: 'Offer', items: [item] })).data;
@@ -76,6 +76,21 @@ describe('English for customers', () => {
 
     await page('/book/does-not-exist');
     await page('/f/does-not-exist');
+
+    // the PDFs: the invoice, and the quote's estimate once the customer accepted it uses the same layout
+    const pdf = async (where: string, path: string) => {
+      const res = await t.api.raw(path);
+      expect(res.status).toBe(200);
+      const raw = Buffer.from(await res.arrayBuffer()).toString('latin1');
+      const lines = [...raw.matchAll(/\(((?:\\.|[^\\)])*)\)\s*Tj/g)].map((m) => m[1]!.replace(/\\(.)/g, '$1'));
+      expect(lines.length).toBeGreaterThan(10);
+      check(where, lines.join('\n'));
+      return lines.join('\n');
+    };
+    const text = await pdf('invoice pdf', `/i/${invoice.public_token}/pdf`);
+    expect(text).toContain('$250.00');
+    expect((await t.api.get(`/api/opportunities/${deal.id}`)).data.currency ?? deal.currency).toBe('USD');
+    expect(quote.currency).toBe('USD');
 
     // everything the app wrote to this contact so far
     await new Promise((r) => setTimeout(r, 300));
