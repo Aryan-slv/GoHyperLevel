@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { setDateLocale, withReplyLanguage } from '../server/core/time';
 import { translateText } from '../server/i18n/public-en';
 import { builtInMail, SYSTEM_MAILS } from '../server/modules/system-mails';
-import { shownMessage } from '../server/i18n/calls-en';
+import { shownMessage, shownPreview } from '../server/i18n/calls-en';
 import { BASE_INSTRUCTIONS } from '../server/services/ai-context';
 import { buildBody } from '../server/services/anthropic';
 import { say } from '../server/services/twilio';
@@ -64,5 +64,17 @@ describe('AI replies on an English install', () => {
     expect(call('Eingehender Anruf (1:05)', 'Anruf von +12025550123 · aufgezeichnet')).toMatchObject({ subject: 'Incoming call (1:05)', body: 'Call from +12025550123 · recorded' });
     expect(call('Verpasster Anruf', 'Verpasster Anruf von +12025550123 (außerhalb der Geschäftszeiten)').body).toBe('Missed call from +12025550123 (outside business hours)');
     expect(call('Voicemail (0:16)', 'Hallo, ich rufe wegen des Grundstücks an.').body).toBe('Hallo, ich rufe wegen des Grundstücks an.');
+  });
+
+  it('shows the app’s own German messages and previews in English, never a customer’s or a typed one', () => {
+    setDateLocale('en');
+    const m = { channel: 'email', direction: 'out', source: 'Terminbestätigung', subject: 'Termin bestätigt: Intro', body: 'Hallo Jane,\n\ndein Termin „Intro“ am Di., 03.11.2026, 03:30 (Europe/Berlin) ist bestätigt.\n\nBis bald!' };
+    const shown = shownMessage(m);
+    expect(shown.body).toContain('on Tue, 11/03/2026');
+    expect(looksGerman(`${shown.subject}\n${shown.body}\n${shown.source}`), shown.body).toBe(false);
+    for (const own of [{ ...m, source: 'manuell' }, { ...m, direction: 'in' }]) expect(shownMessage(own)).toBe(own);
+    const preview = m.body.replace(/\s+/g, ' ').slice(0, 40);
+    expect(shownPreview({ last_message: preview }, m).last_message.startsWith('Hello Jane')).toBe(true);
+    expect(shownPreview({ last_message: preview }, { ...m, source: 'manuell' }).last_message).toBe(preview);
   });
 });

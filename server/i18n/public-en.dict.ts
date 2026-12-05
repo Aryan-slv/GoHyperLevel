@@ -326,4 +326,17 @@ export const PUBLIC_EN: Record<string, string> = {
   "Die Bestellung von {v0} ist bezahlt, die Rechnung konnte nicht erstellt werden: {v1}": "The order from {v0} is paid, but the invoice could not be created: {v1}",
   "Neue Webinar-Anmeldung: {v0}": "New webinar registration: {v0}",
   "{v0} hat dich in „{v1}“ erwähnt": "{v0} mentioned you in “{v1}”",
+  // webinar and repeat-appointment mails
+  "Du bist angemeldet: {v0}": "You are registered: {v0}",
+  "du bist für das Webinar „{v0}“ angemeldet.": "you are registered for the webinar “{v0}”.",
+  "Hier kommst du in den Webinar-Raum:": "Join the webinar room here:",
+  "Zum Kalender hinzufügen:": "Add to your calendar:",
+  "Falls du nicht kannst, sag den Termin hier ab:": "If you can’t make it, cancel here:",
+  "Das ist ein automatisiertes Webinar: Das Video wird zum Termin abgespielt. Fragen, die du im Raum stellst, beantwortet dir unser Team anschließend per E-Mail.": "This is an automated webinar: the video plays at the scheduled time. Our team answers questions you ask in the room by email afterwards.",
+  "Die nächsten Termine:": "The upcoming dates:",
+  "Jeden Termin kannst du einzeln verwalten oder absagen – der Link steht in der Erinnerung vor dem Termin.": "You can manage or cancel each appointment on its own – the link is in the reminder before it.",
+  "Nächster Termin: {v0}": "Next appointment: {v0}",
+  "Nächster Termin": "Next appointment",
+  "Terminserie bestätigt: {v0}": "Appointment series confirmed: {v0}",
+  "deine Terminserie ist gebucht: „{v0}“, {v1}.": "your appointment series is booked: “{v0}”, {v1}.",
 };

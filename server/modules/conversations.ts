@@ -63,7 +63,7 @@ export const conversationsModule: Module = {
         ...params,
         clampLimit(ctx.query.get('limit'), 100, 500),
       );
-      return ((app.services.conversationRows ?? []) as ((ctx: Ctx, rows: any[]) => any[])[]).reduce((r, f) => f(ctx, r), rows).map(shownPreview);
+      return ((app.services.conversationRows ?? []) as ((ctx: Ctx, rows: any[]) => any[])[]).reduce((r, f) => f(ctx, r), rows).map((v: any) => shownPreview(v, db.get('SELECT channel, direction, source, subject, body FROM messages WHERE conversation_id = ? ORDER BY created_at DESC LIMIT 1', v.id)));
     });
 
     router.get('/api/conversations/:id/messages', 'location', (ctx) => {
