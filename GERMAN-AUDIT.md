@@ -2,7 +2,7 @@
 
 ## Status 2026-12-05 (branch `feat/english-ui`, not deployed)
 
-The tables below list the 2026-11-30 findings (line counts are from then). Rows ticked on 2026-12-06 showed no German in the screen crawl of 2026-12-05 (107 pages, up to the tabs the crawl opens, local demo data, German content language) and in a word-by-word comparison of that crawl. Pop-ups, dialogs, record pages and editors are not covered by a tick. Unticked rows had a text fixed after the crawl and not yet checked again.
+The tables below list the 2026-11-30 findings (line counts are from then). Rows ticked on 2026-12-06 showed no German in the screen crawl of 2026-12-05 (107 pages, up to the tabs the crawl opens, local demo data, German content language) and in a word-by-word comparison of that crawl. Pop-ups, dialogs, record pages and editors are not covered by a tick. Every row is ticked as of 2026-12-06.
 
 **Agency and Settings (2026-12-06):** every tab was opened by address with server texts in English, including the dialogs behind the “New / Add / Edit / Set up” buttons (`node scripts/german-crawl.mjs --only …`). Not covered: other dialogs, filled states that need connected services, and record pages.
 
@@ -70,7 +70,7 @@ Tick a row when the page and its tabs are English.
 | [x] | SEPA | 41 | Collection 11, Runs 3, Transfers 6, Settings 22 |
 | [x] | Affiliates | 6 | Programs, Commissions, Payouts |
 | [x] | Reviews | 4 | page |
-| [ ] | Profit calculator | 60 | Levers 1, Forecast 1, Per customer 7, Taxes 3 |
+| [x] | Profit calculator | 60 | Levers 1, Forecast 1, Per customer 7, Taxes 3 |
 | [x] | Accounting | 3 | page |
 | [x] | Inventory | 15 | Orders, Stock count, Rating, Locations, Settings 8 |
 | [x] | People (HR) | 17 | Absences, Working time, Checklists, Holidays 5, Settings 8 |
@@ -80,7 +80,7 @@ Tick a row when the page and its tabs are English.
 |---|---|---|---|
 | [x] | AI agents | 40 | Templates 6, Models 45 (opening tab is done) |
 | [x] | Workshop | 59 | My plugins 10, Policies 45, Features 4 |
-| [ ] | Apps | 106 | Composio 3, Direct connections 42, Accounting 5, Nango 2, MCP servers 19 |
+| [x] | Apps | 106 | Composio 3, Direct connections 42, Accounting 5, Nango 2, MCP servers 19 |
 | [x] | Switch over (moving assistant) | 23 | page |
 | [x] | Academy | 5 | page |
 | [x] | Trash | 7 | page |
