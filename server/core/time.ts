@@ -81,8 +81,11 @@ export const setDateLocale = (lang: 'de' | 'en' | undefined) => void (dateLocale
 export const englishCustomers = () => dateLocale === 'en-US';
 
 /** The built-in AI prompts are written in German; on an English install every model is told to answer in English. */
-const ENGLISH_RULE = 'Language: write every answer and every generated text in English, even though instructions, examples or app data may be in German. Use another language only when asked for a translation, or when replying to a customer who writes in it.';
-export const withReplyLanguage = (system: string) => (englishCustomers() ? `${system}\n\n${ENGLISH_RULE}` : system);
+const ENGLISH_RULE = 'Language: write every answer and every generated text in English, even though instructions, examples or app data may be in German. Use another language only when asked for a translation, or when the customer’s own latest message is written in it. German texts that our side sent earlier do not make German the customer’s language.';
+const orderEnglish = (prompt: string) => prompt.replace(/\b(auf|in) Deutsch\b/g, '$1 Englisch');
+export const withReplyLanguage = (system: string) => (englishCustomers() ? `${orderEnglish(system)}\n\n${ENGLISH_RULE}` : system);
+/** One block of a prompt that gets the rule as a block of its own. */
+export const inReplyLanguage = (block: string) => (englishCustomers() ? orderEnglish(block) : block);
 
 export function formatInTz(at: Date | string, tz: string, opts: Intl.DateTimeFormatOptions = {}): string {
   return format(dateLocale, {

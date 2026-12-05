@@ -47,8 +47,10 @@ const server = spawn(process.execPath, ['--no-warnings', '--import', 'tsx', 'ser
 
 const found = new Map(); // text → first place it was seen
 const visited = [];
+const shown = new Map(); // every visible text → first place
 const note = (text, where) => {
   const s = String(text).replace(/\s+/g, ' ').trim();
+  if (s && !shown.has(s)) shown.set(s, where);
   if (s && !found.has(s) && looksGerman(s)) found.set(s, where);
 };
 
@@ -159,4 +161,4 @@ const perPage = {};
 for (const r of report) perPage[r.where.split(' ')[0].split('?')[0]] = (perPage[r.where.split(' ')[0].split('?')[0]] ?? 0) + 1;
 console.log(Object.entries(perPage).sort((a, b) => b[1] - a[1]).slice(0, 30).map(([p, n]) => `${String(n).padStart(5)}  ${p}`).join('\n'));
 const out = arg('--out');
-if (out) writeFileSync(out, JSON.stringify({ visited, report }, null, 1));
+if (out) writeFileSync(out, JSON.stringify({ visited, report, texts: [...shown] }, null, 1));

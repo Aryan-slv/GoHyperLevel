@@ -10,7 +10,7 @@
  * - Errors become German messages; usage is returned (also on refusals) so every call can be logged.
  */
 
-import { withReplyLanguage } from '../core/time.js';
+import { inReplyLanguage, withReplyLanguage } from '../core/time.js';
 import { DEFAULT_EFFORT, effortFields, isEffortRejection, planEffort, type Effort, type EffortPlan } from './ai-effort.js';
 
 export const API_URL = 'https://api.anthropic.com/v1/messages';
@@ -103,7 +103,7 @@ const supportsFallbacks = (model: string) => model === 'claude-sonnet-5-5' || mo
 export function buildBody(req: ClaudeRequest, opts: { fallbacks?: boolean; skipEffort?: boolean } = {}): Record<string, unknown> {
   const system = req.system
     .filter((b) => b.text.trim())
-    .map((b) => ({ type: 'text', text: b.text, ...(b.cache ? { cache_control: { type: 'ephemeral' } } : {}) }));
+    .map((b) => ({ type: 'text', text: inReplyLanguage(b.text), ...(b.cache ? { cache_control: { type: 'ephemeral' } } : {}) }));
   const rule = withReplyLanguage('').trim();
   if (rule) system.push({ type: 'text', text: rule });
   const outputConfig: Record<string, unknown> = {};

@@ -1,3 +1,4 @@
+import { englishCustomers } from '../core/time.js';
 import type { App, Module } from '../core/app.js';
 import { bad, notFound, str } from '../core/http.js';
 import { render } from '../core/template.js';
@@ -37,6 +38,32 @@ export const SYSTEM_MAILS: Record<string, { label: string; vars: string[]; subje
   },
 };
 
+/** The built-in texts on an English install (PGHL_CONTENT_LANG=en). */
+const SYSTEM_MAILS_EN: Record<string, { label: string; subject: string; body: string }> = {
+  invite: {
+    label: 'Invitation (sign-in link)',
+    subject: 'Invitation to {{brand.name}}',
+    body: 'Hello,\n\nyou have been invited to {{brand.name}}. Sign in with this link (valid for {{days}} days, one use only):\n{{link}}\n\nBest regards\n{{brand.name}}',
+  },
+  magic_login: {
+    label: 'Sign-in link by email',
+    subject: 'Your sign-in link for {{brand.name}}',
+    body: 'Hello {{user.name}},\n\nhere is your sign-in link for {{brand.name}}. It is valid for 15 minutes and works only once:\n{{link}}\n\nDidn’t ask for a link? Just ignore this email.\n\n{{brand.name}}',
+  },
+  saas_welcome: {
+    label: 'SaaS: welcome & set password',
+    subject: 'Welcome to {{brand.name}} – set your password',
+    body: 'Hello {{user.name}},\n\nyour account “{{location.name}}” at {{brand.name}} is ready (plan “{{plan.name}}”).\n\nSet your password here – the link is valid for {{days}} days:\n{{link}}\n\nAfterwards, sign in at {{app_url}} with {{user.email}}.\n\nBest regards\n{{brand.name}}',
+  },
+  saas_new_account: {
+    label: 'SaaS: another account for an existing user',
+    subject: 'Your new account at {{brand.name}}',
+    body: 'Hello {{user.name}},\n\nyour new account “{{location.name}}” at {{brand.name}} is ready (plan “{{plan.name}}”). You will find it after signing in at {{link}}.\n\nBest regards\n{{brand.name}}',
+  },
+};
+/** The built-in text of a system mail in the install's language. */
+export const builtInMail = (key: string) => ({ ...SYSTEM_MAILS[key]!, ...(englishCustomers() ? SYSTEM_MAILS_EN[key] : {}) });
+
 export const systemMailsModule: Module = {
   name: 'system-mails',
   migrations: [['001-init', `CREATE TABLE system_mail_texts (key TEXT PRIMARY KEY, subject TEXT NOT NULL, body TEXT NOT NULL, updated_at TEXT NOT NULL);`]],
@@ -47,10 +74,12 @@ export const systemMailsModule: Module = {
     /** The agency's text for a system mail, or the sender's built-in one. Values are plain text (the senders escape for HTML). */
     app.services.systemMail = (key: string, fallback: { subject: string; text: string }, vars: Record<string, unknown>) => {
       const c = custom(key);
-      if (!c) return fallback;
+      // without an own text, an English install sends the English built-in one instead of the sender's German wording
+      if (!c && !(englishCustomers() && SYSTEM_MAILS[key])) return fallback;
+      const own = c ?? builtInMail(key);
       try {
-        const subject = render(c.subject, vars).replace(/[\r\n]+/g, ' ').trim();
-        const text = render(c.body, vars);
+        const subject = render(own.subject, vars).replace(/[\r\n]+/g, ' ').trim();
+        const text = render(own.body, vars);
         // Without the link the mail would be useless – then the built-in text goes out.
         return subject && vars.link && text.includes(String(vars.link)) ? { subject, text } : fallback;
       } catch {
@@ -59,7 +88,8 @@ export const systemMailsModule: Module = {
     };
 
     router.get('/api/agency/system-mails', 'admin', () =>
-      Object.entries(SYSTEM_MAILS).map(([key, d]) => {
+      Object.keys(SYSTEM_MAILS).map((key) => {
+        const d = builtInMail(key);
         const c = custom(key);
         return { key, label: d.label, vars: d.vars, default_subject: d.subject, default_body: d.body, subject: c?.subject ?? '', body: c?.body ?? '', custom: !!c, updated_at: c?.updated_at ?? null };
       }),

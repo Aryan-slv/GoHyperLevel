@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setDateLocale, withReplyLanguage } from '../server/core/time';
 import { translateText } from '../server/i18n/public-en';
+import { builtInMail, SYSTEM_MAILS } from '../server/modules/system-mails';
+import { shownMessage } from '../server/i18n/calls-en';
+import { BASE_INSTRUCTIONS } from '../server/services/ai-context';
 import { buildBody } from '../server/services/anthropic';
 import { say } from '../server/services/twilio';
 import { defaultVoiceSettings, sayWith, withVoiceDefaults } from '../server/services/voice-ai';
@@ -34,5 +37,32 @@ describe('AI replies on an English install', () => {
   it('translates team notifications', () => {
     for (const s of ['Chat-Übergabe: Jane', 'Der KI-Assistent hat ein Gespräch im Website-Chat an euch übergeben.\nGrund: price\n\nLetzte Nachricht:\nHi', 'Angebot angenommen: AN-1', 'Jane hat „Offer“ angenommen und unterschrieben ($5.00).', 'Neue Anfrage: Contact', 'Antwort überfällig: Jane', 'Neue Google-Bewertung: 2★ von Jane', 'Termin abgesagt: Intro', 'Intro wurde vom Kontakt abgesagt.'])
       expect(looksGerman(translateText(s)), translateText(s)).toBe(false);
+  });
+
+  it('has English built-in account mails that keep every placeholder', () => {
+    setDateLocale('en');
+    for (const key of Object.keys(SYSTEM_MAILS)) {
+      const m = builtInMail(key);
+      expect(looksGerman(`${m.label}\n${m.subject}\n${m.body}`)).toBe(false);
+      const tags = (s: string) => [...new Set(s.match(/\{\{[^}]+\}\}/g))].sort();
+      expect(tags(m.subject + m.body)).toEqual(tags(SYSTEM_MAILS[key]!.subject + SYSTEM_MAILS[key]!.body));
+    }
+  });
+
+  it('turns the prompts that order German into English ones', () => {
+    setDateLocale('en');
+    for (const text of [withReplyLanguage(BASE_INSTRUCTIONS), JSON.stringify(buildBody({ model: 'm', maxTokens: 10, system: [{ text: BASE_INSTRUCTIONS }], messages: [] } as any).system)]) {
+      expect(text).toContain('Antworte auf Englisch');
+      expect(text).not.toContain('Antworte auf Deutsch');
+    }
+  });
+
+  it('shows call entries saved in German in English, and leaves transcriptions alone', () => {
+    setDateLocale('en');
+    const call = (subject: string, body: string) => shownMessage({ channel: 'call', subject, body, source: 'Telefon' });
+    expect(call('Nicht erreicht', 'Anruf an +12025550123: keine Antwort')).toMatchObject({ subject: 'No answer', body: 'Call to +12025550123: no answer', source: 'Phone' });
+    expect(call('Eingehender Anruf (1:05)', 'Anruf von +12025550123 · aufgezeichnet')).toMatchObject({ subject: 'Incoming call (1:05)', body: 'Call from +12025550123 · recorded' });
+    expect(call('Verpasster Anruf', 'Verpasster Anruf von +12025550123 (außerhalb der Geschäftszeiten)').body).toBe('Missed call from +12025550123 (outside business hours)');
+    expect(call('Voicemail (0:16)', 'Hallo, ich rufe wegen des Grundstücks an.').body).toBe('Hallo, ich rufe wegen des Grundstücks an.');
   });
 });

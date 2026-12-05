@@ -1,3 +1,4 @@
+import { shownMessage, shownPreview } from '../i18n/calls-en.js';
 import type { Module } from '../core/app.js';
 import { HttpError, bad, notFound, str, text, clampLimit, type Ctx } from '../core/http.js';
 import { textToHtml } from '../core/template.js';
@@ -62,7 +63,7 @@ export const conversationsModule: Module = {
         ...params,
         clampLimit(ctx.query.get('limit'), 100, 500),
       );
-      return ((app.services.conversationRows ?? []) as ((ctx: Ctx, rows: any[]) => any[])[]).reduce((r, f) => f(ctx, r), rows);
+      return ((app.services.conversationRows ?? []) as ((ctx: Ctx, rows: any[]) => any[])[]).reduce((r, f) => f(ctx, r), rows).map(shownPreview);
     });
 
     router.get('/api/conversations/:id/messages', 'location', (ctx) => {
@@ -72,7 +73,7 @@ export const conversationsModule: Module = {
       if (!ctx.viaApiKey) db.run('UPDATE conversations SET unread = 0 WHERE id = ?', v.id);
       // messageRows: modules add per-message info (mailbox mail: folder, labels, attachments).
       const messages = ((app.services.messageRows ?? []) as ((ctx: Ctx, conversationId: string, rows: any[]) => any[])[]).reduce((r, f) => f(ctx, v.id, r), db.all('SELECT * FROM messages WHERE conversation_id = ? ORDER BY created_at', v.id));
-      return { conversation: v, contact: getContact(app, ctx.locationId, v.contact_id), messages };
+      return { conversation: v, contact: getContact(app, ctx.locationId, v.contact_id), messages: messages.map(shownMessage) };
     });
     router.patch('/api/conversations/:id', 'location', (ctx) => {
       const patch: Record<string, any> = {};
@@ -83,7 +84,7 @@ export const conversationsModule: Module = {
     });
 
     router.get('/api/contacts/:id/messages', 'location', (ctx) =>
-      db.all('SELECT * FROM messages WHERE contact_id = ? AND location_id = ? ORDER BY created_at', ctx.params.id, ctx.locationId),
+      db.all('SELECT * FROM messages WHERE contact_id = ? AND location_id = ? ORDER BY created_at', ctx.params.id, ctx.locationId).map(shownMessage),
     );
 
     router.post('/api/messages', 'location', async (ctx) => {
