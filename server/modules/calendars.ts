@@ -1,3 +1,5 @@
+import { englishCustomers } from '../core/time.js';
+import { CALENDAR_EN } from '../i18n/calendar-defaults-en.js';
 import type { App, Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
 import { HttpError, bad, html, notFound, num, str, text } from '../core/http.js';
@@ -55,6 +57,9 @@ export const DEFAULT_SETTINGS = {
   ask_phone: true,
   ask_notes: true,
 };
+
+/** The defaults in the install's language: German is the source, English installs get their own texts. */
+export const calendarDefaults = () => (englishCustomers() ? { ...DEFAULT_SETTINGS, ...CALENDAR_EN } : DEFAULT_SETTINGS);
 
 /** Free start times on a day (YYYY-MM-DD in the calendar's zone), as ISO instants. Pure, for tests. */
 export function computeSlots(
@@ -398,7 +403,7 @@ export const calendarsModule: Module = {
         timezone: tz,
         color: /^#[0-9a-f]{6}$/i.test(b.color ?? '') ? b.color : '#2563eb',
         active: 1,
-        settings: normalizeBookingSettings({ ...DEFAULT_SETTINGS, ...(b.settings ?? {}) }, {}, todayOf({ timezone: tz })),
+        settings: normalizeBookingSettings({ ...calendarDefaults(), ...(b.settings ?? {}) }, {}, todayOf({ timezone: tz })),
         created_at: now(),
       };
       db.insert('calendars', row);
@@ -619,8 +624,8 @@ export const calendarsModule: Module = {
         await sendToContact(app, a.location_id, {
           contactId: a.contact_id,
           channel: 'email',
-          subject: render(cal.settings.reminder_subject || DEFAULT_SETTINGS.reminder_subject, vars),
-          body: render(cal.settings.reminder_body || DEFAULT_SETTINGS.reminder_body, vars),
+          subject: render(cal.settings.reminder_subject || calendarDefaults().reminder_subject, vars),
+          body: render(cal.settings.reminder_body || calendarDefaults().reminder_body, vars),
           source: 'Terminerinnerung',
           ignoreDnd: true,
         });

@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { setDateLocale, withReplyLanguage } from '../server/core/time';
 import { translateText } from '../server/i18n/public-en';
 import { builtInMail, SYSTEM_MAILS } from '../server/modules/system-mails';
+import { calendarDefaults } from '../server/modules/calendars';
+import { FOLLOWUP_EN, NOSHOW_EN, RENTAL_EN, SMS_REMINDER_EN } from '../server/i18n/calendar-defaults-en';
+import { rangeText } from '../server/services/rentals-model';
 import { shownMessage, shownPreview } from '../server/i18n/calls-en';
 import { BASE_INSTRUCTIONS } from '../server/services/ai-context';
 import { buildBody } from '../server/services/anthropic';
@@ -77,5 +80,17 @@ describe('AI replies on an English install', () => {
     const preview = m.body.replace(/\s+/g, ' ').slice(0, 40);
     expect(shownPreview({ last_message: preview }, [m]).last_message.startsWith('Hello Jane')).toBe(true);
     expect(shownPreview({ last_message: preview }, [{ ...m, source: 'manuell' }]).last_message).toBe(preview);
+  });
+});
+
+describe('new calendars on an English install', () => {
+  afterEach(() => setDateLocale('de'));
+
+  it('start with English texts, and a German install keeps its own', () => {
+    expect(calendarDefaults().confirmation_subject).toContain('Termin bestätigt');
+    setDateLocale('en');
+    const texts = [calendarDefaults().confirmation_subject, calendarDefaults().confirmation_body, calendarDefaults().reminder_subject, calendarDefaults().reminder_body, SMS_REMINDER_EN, ...Object.values(FOLLOWUP_EN), ...Object.values(NOSHOW_EN), ...Object.values(RENTAL_EN), rangeText('night', { from: '2026-03-01', to: '2026-03-04', units: 3 })];
+    expect(texts.filter((t) => looksGerman(t))).toEqual([]);
+    expect(texts.at(-1)).toBe('03/01/2026 – 03/04/2026 · 3 nights');
   });
 });

@@ -1,3 +1,4 @@
+import { englishCustomers } from '../core/time.js';
 import { addDaysYmd, zonedToUtc } from '../core/time.js';
 
 /**
@@ -125,8 +126,9 @@ export function stayTimes(r: Pick<RentalRules, 'unit' | 'checkin_time' | 'checko
 
 /** "12.06.2027 – 15.06.2027 · 3 Nächte" */
 export function rangeText(unit: Unit, range: Pick<Range, 'from' | 'to' | 'units'>): string {
-  const de = (ymd: string) => ymd.split('-').reverse().join('.');
+  const en = englishCustomers();
+  const date = (ymd: string) => (en ? `${ymd.slice(5, 7)}/${ymd.slice(8)}/${ymd.slice(0, 4)}` : ymd.split('-').reverse().join('.'));
   const last = unit === 'night' ? range.to : addDaysYmd(range.to, -1);
-  const word = unit === 'night' ? (range.units === 1 ? 'Nacht' : 'Nächte') : range.units === 1 ? 'Tag' : 'Tage';
-  return `${de(range.from)}${last !== range.from ? ` – ${de(last)}` : ''} · ${range.units} ${word}`;
+  const [one, many] = unit === 'night' ? (en ? ['night', 'nights'] : ['Nacht', 'Nächte']) : en ? ['day', 'days'] : ['Tag', 'Tage'];
+  return `${date(range.from)}${last !== range.from ? ` – ${date(last)}` : ''} · ${range.units} ${range.units === 1 ? one : many}`;
 }

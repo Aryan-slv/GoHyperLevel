@@ -2,6 +2,7 @@ import { TEXTS, TITLES } from '../../../server/i18n/agent-en';
 
 /** German → English for auto-en.ts, grouped by screen. */
 export const DICT: Record<string, string> = {
+  'Erinnerung: {{calendar.name}} am {{appointment.start_text}}. Absagen/verschieben: {{appointment.manage_url}}': 'Reminder: {{calendar.name}} on {{appointment.start_text}}. Cancel/reschedule: {{appointment.manage_url}}',
   // the assistant's tool titles, link buttons and notes: saved chats keep the language they were written in
   ...TITLES,
   ...TEXTS,

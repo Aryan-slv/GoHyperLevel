@@ -1,3 +1,5 @@
+import { englishCustomers } from '../core/time.js';
+import { RENTAL_EN } from '../i18n/calendar-defaults-en.js';
 import type { App, Module } from '../core/app.js';
 import { HttpError, bad, html, notFound, num, str, type Ctx } from '../core/http.js';
 import { messagePage } from '../core/page.js';
@@ -10,7 +12,7 @@ import { registerPayPurpose } from '../services/pay-registry.js';
 import { availability, bookingOfAppointment, bookingOut, bookRental, calOfRental, expireHolds, quote, rentalOfCalendar, settleRental, type BookingRow, type RentalRow } from '../services/rentals-book.js';
 import { HM, MAX_QUANTITY, MAX_UNITS, UNITS, rangeText, validYmd, type Unit } from '../services/rentals-model.js';
 import { rentalBookingPage, rentalManagePage, rentalPaidPage } from '../services/rentals-page.js';
-import { DEFAULT_SETTINGS, type CalendarRow } from './calendars.js';
+import { calendarDefaults, type CalendarRow } from './calendars.js';
 import type { Tool } from './mcp.js';
 
 /**
@@ -284,7 +286,7 @@ export const rentalsModule: Module = {
         timezone: tz,
         color: /^#[0-9a-f]{6}$/i.test(b.color ?? '') ? b.color : '#0d9488',
         active: b.active === false ? 0 : 1,
-        settings: normalizeBookingSettings({ ...DEFAULT_SETTINGS, ...RENTAL_SETTINGS, rental: true }, {}, todayOf({ timezone: tz })),
+        settings: normalizeBookingSettings({ ...calendarDefaults(), ...(englishCustomers() ? RENTAL_EN : RENTAL_SETTINGS), rental: true }, {}, todayOf({ timezone: tz })),
         created_at: t,
       };
       const row = { id: id(), location_id: ctx.locationId, calendar_id: cal.id, quantity: 1, unit: 'day' as Unit, price_cents: 0, deposit_cents: 0, currency: 'EUR', min_units: 1, max_units: 0, checkin_time: '', checkout_time: '', hold_minutes: 30, ...fields, created_at: t, updated_at: t };
@@ -435,8 +437,9 @@ export const rentalsModule: Module = {
       const r = b && db.get<RentalRow>('SELECT unit FROM rentals WHERE id = ?', b.rental_id);
       if (!b || !r) return base;
       const range = rangeText(r.unit, { from: b.from_date, to: b.to_date, units: b.units });
-      const price = b.total_cents ? `Betrag: ${centsToMoney(b.total_cents, b.currency)}${b.deposit_cents ? ` (davon Kaution ${centsToMoney(b.deposit_cents, b.currency)})` : ''}${b.paid_at ? ' – bezahlt' : ''}` : '';
-      return { ...base, rental_text: `${range}${b.qty > 1 ? ` · ${b.qty} Stück` : ''}`, rental_qty: b.qty, rental_price: price, rental_from: b.from_date, rental_to: b.to_date };
+      const en = englishCustomers();
+      const price = b.total_cents ? `${en ? 'Amount' : 'Betrag'}: ${centsToMoney(b.total_cents, b.currency)}${b.deposit_cents ? ` (${en ? 'including deposit' : 'davon Kaution'} ${centsToMoney(b.deposit_cents, b.currency)})` : ''}${b.paid_at ? (en ? ' – paid' : ' – bezahlt') : ''}` : '';
+      return { ...base, rental_text: `${range}${b.qty > 1 ? ` · ${b.qty} ${en ? 'units' : 'Stück'}` : ''}`, rental_qty: b.qty, rental_price: price, rental_from: b.from_date, rental_to: b.to_date };
     };
 
     // --- payment, holds, privacy ------------------------------------------------------------------------------------------------

@@ -1,3 +1,5 @@
+import { englishCustomers } from '../core/time.js';
+import { FOLLOWUP_EN, NOSHOW_EN, SMS_REMINDER_EN } from '../i18n/calendar-defaults-en.js';
 import type { App } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { sliceTimer } from '../core/perf.js';
@@ -5,7 +7,7 @@ import { render } from '../core/template.js';
 import { contactVars, getContact } from './contacts.js';
 import { sendToContact } from './messaging.js';
 import { DEFAULT_FOLLOWUP, DEFAULT_NOSHOW, DEFAULT_SMS_REMINDER, type AfterMessage, type Reminder } from './booking-rules.js';
-import { DEFAULT_SETTINGS, apptVars, type CalendarRow } from '../modules/calendars.js';
+import { calendarDefaults, apptVars, type CalendarRow } from '../modules/calendars.js';
 
 /**
  * Sends what the calendars promise around an appointment: several reminders (e-mail and/or SMS), the follow-up after it
@@ -95,7 +97,7 @@ export async function sendReminders(app: App, at = new Date()): Promise<number> 
     for (const x of due) mark(app, a, x.id);
     const rem = fresh[0];
     if (!rem) continue;
-    await deliver(app, a, cal, rem, { subject: cal.settings.reminder_subject || DEFAULT_SETTINGS.reminder_subject, body: cal.settings.reminder_body || DEFAULT_SETTINGS.reminder_body, sms_body: cal.settings.reminder_sms_body || DEFAULT_SMS_REMINDER }, { source: 'Terminerinnerung', ignoreDnd: true });
+    await deliver(app, a, cal, rem, { subject: cal.settings.reminder_subject || calendarDefaults().reminder_subject, body: cal.settings.reminder_body || calendarDefaults().reminder_body, sms_body: cal.settings.reminder_sms_body || (englishCustomers() ? SMS_REMINDER_EN : DEFAULT_SMS_REMINDER) }, { source: 'Terminerinnerung', ignoreDnd: true });
     sent++;
   }
   return sent;
@@ -130,7 +132,7 @@ export async function sendFollowups(app: App, at = new Date()): Promise<number> 
       continue;
     }
     mark(app, a, 'followup');
-    await deliver(app, a, cal, f, DEFAULT_FOLLOWUP, { source: 'Terminnachfassen', ignoreDnd: false });
+    await deliver(app, a, cal, f, englishCustomers() ? FOLLOWUP_EN : DEFAULT_FOLLOWUP, { source: 'Terminnachfassen', ignoreDnd: false });
     sent++;
   }
   return sent;
@@ -146,6 +148,6 @@ export async function sendNoShow(app: App, appointment: { id: string }, at = new
   const done = sentOf(a);
   if (done.noshow === a.start_at) return false;
   mark(app, a, 'noshow');
-  await deliver(app, a, cal, n, DEFAULT_NOSHOW, { source: 'Terminnachfassen', ignoreDnd: false });
+  await deliver(app, a, cal, n, englishCustomers() ? NOSHOW_EN : DEFAULT_NOSHOW, { source: 'Terminnachfassen', ignoreDnd: false });
   return true;
 }
