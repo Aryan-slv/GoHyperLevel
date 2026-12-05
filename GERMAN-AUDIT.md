@@ -1,5 +1,23 @@
 # German text left in the UI
 
+## Status 2026-12-05 (branch `feat/english-ui`, not deployed)
+
+**The tables below are the 2026-11-30 check and their ticks have not been updated since.** A row gets ticked only after the page is checked again on screen.
+
+| Done since then | Commit | How it was checked |
+|---|---|---|
+| App screens | `8992ef1` | Screen crawl showed no German on 107 pages; about 250 texts translated afterwards are not re-crawled |
+| Booking, forms, invoice and quote pages, booking mails, follow-up defaults | `8992ef1` | `tests/public-english.test.ts` |
+| Default currency, invoice and quote PDFs | `6706356` | Same test, sample PDFs read |
+| Invoice and contract mails, quote signing, preference and unsubscribe pages | `d43e54b` | Same test |
+| Surveys, review requests, member portal (sign-in, course, lesson, appointments, files, community profile) | `25d9613` | Same test |
+| AI model replies, phone-call speech and voices | `7004cff` | `tests/english-ai.test.ts`; not tried with a live model or call |
+| Team notification mails and push | `7b5ff0b` | Sample texts in `tests/english-ai.test.ts`; not every notification is triggered |
+
+**Still open:** community groups, quizzes, certificates, helpdesk and project portals; templates, tutorials, help, legal texts, demo data; a new screen and pop-up crawl; a check that stops German returning; records already saved in German in the database.
+
+Customer pages, mails and calls are English only with `PGHL_CONTENT_LANG=en`.
+
 Checked 2026-11-30 on the local copy (`localhost:4799`, test data, Chrome translate off). Numbers are German lines seen on screen.
 
 **What was checked:** each page as it opens, plus up to 8 tabs on it.
