@@ -12,6 +12,18 @@ export interface TelnyxRequestOpts {
   timeoutMs?: number;
 }
 
+export class TelnyxError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code: string,
+  ) {
+    super(message);
+  }
+}
+/** The command failed only because the leg is over already (Telnyx 90018): for ending a call that is success. */
+export const telnyxCallIsOver = (e: unknown) => e instanceof TelnyxError && e.code === '90018';
+
 export async function telnyxRequest<T = any>(
   apiKey: string,
   method: string,
@@ -25,15 +37,29 @@ export async function telnyxRequest<T = any>(
     body && typeof body === 'object' && !Array.isArray(body) && opts.commandId
       ? { ...(body as Record<string, unknown>), command_id: opts.commandId }
       : body;
-  const res = await fetchImpl(`https://api.telnyx.com/v2${path}`, {
-    method,
-    headers: {
-      authorization: `Bearer ${apiKey}`,
-      ...(payload !== undefined ? { 'content-type': 'application/json' } : {}),
-    },
-    ...(payload !== undefined ? { body: JSON.stringify(payload) } : {}),
-    signal: AbortSignal.timeout(opts.timeoutMs ?? 15_000),
-  });
+  // Only commands on an existing call carry a command_id Telnyx de-duplicates, so only they are safe to repeat.
+  // Dialing (POST /calls) is never repeated: a second attempt would ring the person again.
+  const attempts = opts.commandId && path.includes('/actions/') ? 3 : 1;
+  const send = () =>
+    fetchImpl(`https://api.telnyx.com/v2${path}`, {
+      method,
+      headers: {
+        authorization: `Bearer ${apiKey}`,
+        ...(payload !== undefined ? { 'content-type': 'application/json' } : {}),
+      },
+      ...(payload !== undefined ? { body: JSON.stringify(payload) } : {}),
+      signal: AbortSignal.timeout(opts.timeoutMs ?? (attempts > 1 ? 6_000 : 15_000)),
+    });
+  let res!: Response;
+  for (let n = 1; ; n++) {
+    try {
+      res = await send();
+      if (res.status < 500 || n >= attempts) break;
+    } catch (e) {
+      if (n >= attempts) throw e;
+    }
+    await new Promise((done) => setTimeout(done, 250 * n));
+  }
   const raw = await res.text();
   let json: any = null;
   try {
@@ -44,9 +70,20 @@ export async function telnyxRequest<T = any>(
   if (!res.ok) {
     const first = Array.isArray(json?.errors) ? json.errors[0] : null;
     const msg = first?.detail || first?.title || json?.message || raw.slice(0, 200) || `HTTP ${res.status}`;
-    throw new Error(`Telnyx: ${msg}`);
+    throw new TelnyxError(`Telnyx: ${msg}`, res.status, String(first?.code ?? ''));
   }
   return json as T;
+}
+
+/** Is this leg still alive at Telnyx? `unknown` when Telnyx cannot say (ended calls are queryable for 10 minutes). */
+export async function telnyxLegState(apiKey: string, callControlId: string, opts: TelnyxRequestOpts = {}): Promise<'alive' | 'ended' | 'unknown' | 'gone'> {
+  try {
+    const r = await telnyxRequest(apiKey, 'GET', `/calls/${encodeURIComponent(callControlId)}`, undefined, opts);
+    const alive = r?.data?.is_alive;
+    return alive === true ? 'alive' : alive === false ? 'ended' : 'unknown';
+  } catch (e) {
+    return e instanceof TelnyxError && (e.status === 404 || e.status === 422) ? 'gone' : 'unknown';
+  }
 }
 
 export interface TelnyxConfigInput {
@@ -313,7 +350,8 @@ export function mapTelnyxHangupStatus(
   const cause = String(hangupCause ?? '').toLowerCase();
   const sip = String(sipCause ?? '').trim();
   if (cause === 'user_busy' || cause === 'call_rejected' || sip === '486' || sip === '603') return 'busy';
-  if (cause === 'originator_cancel' || sip === '487') return direction === 'in' ? 'missed' : 'canceled';
+  // A ring timeout also reports SIP 487; that is "no answer", not a cancelled call.
+  if (cause === 'originator_cancel' || (sip === '487' && cause !== 'timeout')) return direction === 'in' ? 'missed' : 'canceled';
   if (cause === 'no_answer' || cause === 'timeout' || sip === '408' || sip === '480') return direction === 'in' ? 'missed' : 'no-answer';
   if (cause === 'normal_clearing') return direction === 'in' ? 'missed' : 'no-answer';
   return 'failed';

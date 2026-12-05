@@ -4,6 +4,7 @@ import type { Call, Device } from '@twilio/voice-sdk';
 import { Icon } from '../icons';
 import { api } from '../api';
 import { Badge, Check, CodeBox, Empty, Field, Input, Modal, Select, Spinner, act, toast, toastError, useLoad } from '../ui';
+import { setTone, wantedTone } from './phone-tones';
 import { CallTools, TransferModal } from './PhoneTools';
 import { Slot } from '../slots';
 import { MoreFields } from '../areas/fields';
@@ -76,6 +77,7 @@ let state: PhoneState = INITIAL;
 const listeners = new Set<() => void>();
 function setState(p: Partial<PhoneState>) {
   state = { ...state, ...p };
+  setTone(wantedTone(state));
   for (const l of listeners) l();
 }
 const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));
@@ -91,6 +93,7 @@ let telnyxCall: any = null;
 let telnyxRinging: any = null;
 let telnyxAnswering = false;
 let telnyxIntentId = '';
+let telnyxSyncTimer: ReturnType<typeof setInterval> | undefined;
 let releaseTabLock: (() => void) | null = null;
 let tabChannel: BroadcastChannel | null = null;
 let generation = 0;
@@ -126,6 +129,38 @@ const message = (e: unknown): string => {
   }
   return String(e);
 };
+const endedText = (status: string, reason: string) =>
+  reason === 'declined' ? 'Call declined.'
+  : reason === 'no_server_event' ? 'Call failed: the server got no event from Telnyx. Check the webhook address.'
+  : reason === 'dial_failed' ? 'Call failed: Telnyx did not accept the number.'
+  : status === 'busy' ? 'Busy or declined.'
+  : status === 'no-answer' ? 'No answer.'
+  : status === 'failed' ? 'Call failed.'
+  : '';
+
+/** The server is the authority on whether a call is over; this closes a call card the SDK left open. */
+async function syncTelnyxCall() {
+  const call = telnyxCall ?? telnyxRinging;
+  if (!call) return;
+  const callId = (telnyxCall ? state.call?.callId : state.incoming?.callId) ?? '';
+  const intentId = telnyxCall ? telnyxIntentId : '';
+  if (!callId && !intentId) return;
+  const r = await api.get(`/api/phone/telnyx/state?call_id=${encodeURIComponent(callId)}&intent_id=${encodeURIComponent(intentId)}`).catch(() => null);
+  if (!r?.ended || (telnyxCall ?? telnyxRinging) !== call) return;
+  if (call === telnyxCall) {
+    telnyxCall = null;
+    telnyxAnswering = false;
+    telnyxIntentId = '';
+    setState({ call: null });
+    const text = endedText(String(r.status ?? ''), String(r.reason ?? ''));
+    if (text) toast(text);
+  } else {
+    telnyxRinging = null;
+    setState({ incoming: null });
+  }
+  void call.hangup?.()?.catch?.(() => undefined);
+}
+
 /** The SDK repeats connection errors while it retries: show each message once a minute at most. */
 const shown = new Map<string, number>();
 function phoneError(text: string) {
@@ -307,6 +342,10 @@ export async function startPhone() {
       client.on('telnyx.notification', (n: any) => {
         if (telnyxClient !== client || n?.type !== 'callUpdate' || !n.call) return;
         const c = n.call;
+        if (c.state === 'hangup' && (c === telnyxCall || c === telnyxRinging || c.id === telnyxCall?.id || c.id === telnyxRinging?.id)) {
+          const callId = (c.id === telnyxCall?.id ? state.call?.callId : state.incoming?.callId) ?? '';
+          void api.post('/api/phone/telnyx/trace', { call_id: callId, state: c.state, cause: c.cause, sip_code: c.sipCode, sip_reason: c.sipReason }).catch(() => undefined);
+        }
         if (c.direction === 'inbound' && c.state === 'ringing' && !telnyxCall && !telnyxRinging && !current && !ringing) {
           if (!state.available || !state.incomingAllowed) {
             c.hangup?.();
@@ -347,6 +386,8 @@ export async function startPhone() {
       });
 
       client.connect();
+      clearInterval(telnyxSyncTimer);
+      telnyxSyncTimer = setInterval(() => void syncTelnyxCall(), 3000);
       const nums: string[] = tok.numbers ?? (tok.number ? [tok.number] : []);
       const savedCaller = store.get('callerId');
       setState({
@@ -409,6 +450,7 @@ export async function startPhone() {
 
 export function stopPhone() {
   generation++;
+  clearInterval(telnyxSyncTimer);
   clearInterval(presenceTimer);
   clearInterval(heldTimer);
   try {
@@ -518,9 +560,15 @@ export function acceptIncoming() {
 }
 export function rejectIncoming() {
   if (telnyxRinging) {
-    telnyxRinging.hangup?.();
+    const call = telnyxRinging;
+    const callId = state.incoming?.callId ?? '';
     telnyxRinging = null;
     setState({ incoming: null });
+    // The server first: it turns the caller away before this browser's leg ends and counts as "nobody answered".
+    void api
+      .post('/api/phone/telnyx/decline', { call_id: callId })
+      .catch((e) => toastError(`Call: ${message(e)}`))
+      .finally(() => void call.hangup?.()?.catch?.(() => undefined));
     return;
   }
   ringing?.reject();
@@ -617,7 +665,7 @@ export const hangUp = () => {
     telnyxIntentId = '';
     setState({ call: null });
     void call.hangup?.()?.catch?.(() => undefined);
-    void api.post('/api/phone/telnyx/hangup', { call_id: callId, intent_id: intentId }).catch(() => undefined);
+    void api.post('/api/phone/telnyx/hangup', { call_id: callId, intent_id: intentId }).catch((e) => toastError(`Call: ${message(e)}`));
     return;
   }
   current?.disconnect();
