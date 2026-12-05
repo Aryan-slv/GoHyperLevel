@@ -1,3 +1,4 @@
+import { translateHtml, translateText } from '../i18n/public-en.js';
 import nodemailer from 'nodemailer';
 import type { App, LocationRow } from '../core/app.js';
 import { escapeHtml, textToHtml } from '../core/template.js';
@@ -169,6 +170,9 @@ export async function sendToContact(app: App, locationId: string, input: SendInp
   const contact = getContact(app, locationId, input.contactId);
   if (!contact) throw new Error('Kontakt nicht gefunden');
   const conversationId = getOrCreateConversation(app, locationId, contact.id);
+  // What the app writes itself (confirmations, reminders, system mails) in the customers' language; a person's message stays.
+  const english = app.config.contentLang === 'en';
+  if (english && (input.source ?? 'manuell') !== 'manuell') input = { ...input, subject: translateText(input.subject ?? ''), body: input.isHtml ? translateHtml(input.body) : translateText(input.body) };
   const msg = {
     id: id(),
     location_id: locationId,
@@ -211,8 +215,8 @@ export async function sendToContact(app: App, locationId: string, input: SendInp
       // Service mails (invoice, appointment, SEPA, the double opt-in mail …) are no advertising: no "Abmelden" in the footer.
       const purpose = messagePurpose(input, bulk);
       const composed = composeEmail({ body, isHtml: input.isHtml, text: input.text, unsubUrl: unsub, prefsUrl: prefs || undefined, company: loc.name, address: loc.address, unsubscribe: purpose !== 'transactional' });
-      let html = composed.html;
-      const text = composed.text;
+      let html = english ? translateHtml(composed.html) : composed.html;
+      const text = english ? translateText(composed.text) : composed.text;
       if (app.services.instrumentEmail && input.track !== false) html = app.services.instrumentEmail({ locationId, messageId: msg.id, contactId: contact.id, html, purpose });
       // Optional plan limit (SaaS mode): counts the send or says why not.
       const gated: string | undefined = app.services.usageGate?.(locationId, 'email');

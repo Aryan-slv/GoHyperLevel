@@ -10,6 +10,10 @@ describe('on-screen English fallback', () => {
     expect(tr('Anbieter für example.com')).toBe('Provider for example.com');
     expect(tr('James Hutchison')).toBeUndefined();
   });
+  it('translates the known pieces of a list the app joined itself', () => {
+    expect(tr('Nettogewinn: $5; Eigener Posten: $3; Gewerbesteuer: $1')).toBe('Net profit: $5; Eigener Posten: $3; Trade tax: $1');
+    expect(tr('Smith: $5; Jones: $3')).toBeUndefined();
+  });
   it('translating twice changes nothing more', () => {
     const wrong = Object.entries(DICT).filter(([de, en]) => !de.includes('{0}') && tr(en) !== undefined && tr(en) !== en);
     expect(wrong).toEqual([]);

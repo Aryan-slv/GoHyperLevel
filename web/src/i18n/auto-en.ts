@@ -32,6 +32,13 @@ export function makeTranslator(dict: Record<string, string>) {
           break;
         }
       }
+    // Lists the app joins itself ("a · b", "Label: $5; Label: $3"): each piece that is a known text on its own.
+    // ponytail: exact pieces only, no patterns – a pattern on a fragment would hit too much.
+    if (out === undefined && / · |; /.test(text)) {
+      const joined = text.split(/( · |; |: |\. )/);
+      const pieces = joined.map((p) => exact.get(p) ?? p);
+      if (pieces.some((p, i) => p !== joined[i])) out = pieces.join('');
+    }
     // Keep the spaces around it: neighbouring pieces of a sentence rely on them.
     return out === undefined ? undefined : `${/^\s/.test(raw) ? ' ' : ''}${out}${/\s$/.test(raw) ? ' ' : ''}`;
   };

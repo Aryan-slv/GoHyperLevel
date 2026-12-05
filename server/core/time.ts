@@ -74,8 +74,12 @@ export function localDayStart(tz: string, at: Date = new Date(), offsetDays = 0)
   return zonedToUtc(addDaysYmd(ymdInTz(at, tz), offsetDays), '00:00', tz).toISOString();
 }
 
+/** Dates in texts the server writes: German unless the instance serves English customers (PGHL_CONTENT_LANG=en). */
+let dateLocale = 'de-DE';
+export const setDateLocale = (lang: 'de' | 'en' | undefined) => void (dateLocale = lang === 'en' ? 'en-US' : 'de-DE');
+
 export function formatInTz(at: Date | string, tz: string, opts: Intl.DateTimeFormatOptions = {}): string {
-  return format('de-DE', {
+  return format(dateLocale, {
     timeZone: tz,
     weekday: 'short',
     day: '2-digit',

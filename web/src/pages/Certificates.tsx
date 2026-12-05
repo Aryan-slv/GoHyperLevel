@@ -1,8 +1,11 @@
+import { getLocale } from '../i18n';
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
 import { api, d } from '../api';
 import { Badge, Check, Copy, Empty, Field, Input, Modal, Select, Spinner, Textarea, act, confirmAsk, useLoad } from '../ui';
 import { Callout, Item, Panel, StatusBadge, openAuthed, openPdfBase64 } from './CreatorKit';
+
+const DEFAULT_CERT = { title: 'Zertifikat', subtitle: 'Hiermit wird bestätigt, dass', body: 'den Kurs „{{course}}“ am {{date}} erfolgreich abgeschlossen hat.', color: '#1e3a8a', accent: '#b45309', bg: '#ffffff', logo_upload_id: '', signature_upload_id: '', signer_name: '', signer_title: '', issuer: '', footer: '', orientation: 'landscape', show_score: false, number_prefix: 'ZERT', send_email: true };
 
 /** Zertifikate: templates per course (issued at course completion, after a quiz, or by hand), the PDF with a verification page, and the list of issued ones. */
 
@@ -57,7 +60,9 @@ function TemplateDialog({ template, onClose, onSaved }: { template?: any; onClos
     enabled: template ? !!template.enabled : true,
   });
   const [c, setC] = useState<any>(
-    template?.config ?? { title: 'Zertifikat', subtitle: 'Hiermit wird bestätigt, dass', body: 'den Kurs „{{course}}“ am {{date}} erfolgreich abgeschlossen hat.', color: '#1e3a8a', accent: '#b45309', bg: '#ffffff', logo_upload_id: '', signature_upload_id: '', signer_name: '', signer_title: '', issuer: '', footer: '', orientation: 'landscape', show_score: false, number_prefix: 'ZERT', send_email: true },
+    template?.config ?? (getLocale() === 'en'
+      ? { ...DEFAULT_CERT, title: 'Certificate', subtitle: 'This is to certify that', body: 'successfully completed the course “{{course}}” on {{date}}.', number_prefix: 'CERT' }
+      : DEFAULT_CERT),
   );
   const set = (p: any) => setT({ ...t, ...p });
   const cfg = (p: any) => setC({ ...c, ...p });

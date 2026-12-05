@@ -43,6 +43,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     secret,
     demoMode: env.PGHL_DEMO_MODE === '1',
     cloudMode: env.PGHL_CLOUD_MODE === '1',
+    contentLang: env.PGHL_CONTENT_LANG === 'en' ? 'en' : 'de',
     dataKey,
     previousDataKeys,
   };

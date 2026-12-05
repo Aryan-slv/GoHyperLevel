@@ -23,6 +23,8 @@ import { PerfMonitor } from './perf.js';
 import { openSettings, sealSettings } from './secrets.js';
 import { serveStatic } from './static.js';
 import { setDefaultCurrency, sha256 } from './util.js';
+import { setDateLocale } from './time.js';
+import { translateHtml } from '../i18n/public-en.js';
 import { errorText } from '../i18n/errors-en.js';
 
 export interface Config {
@@ -48,6 +50,8 @@ export interface Config {
   demoMode?: boolean;
   /** Hosted cloud service (PGHL_CLOUD_MODE=1): self-serve signup, billing and tenants – see docs/cloud.md. Off for self-hosters. */
   cloudMode?: boolean;
+  /** Language of public pages and of the e-mails/SMS the app writes itself (PGHL_CONTENT_LANG, default de). */
+  contentLang?: 'de' | 'en';
   /** Key for secrets at rest (hex, 32 bytes; data.key or PGHL_DATA_KEY). Without it a key derived from `secret` is used. */
   dataKey?: string;
   /** Earlier data keys, so values sealed before a rotation still open (data.key.previous / PGHL_DATA_KEY_PREVIOUS). */
@@ -105,6 +109,7 @@ const SESSION_COOKIE = 'pghl_session';
 const CSRF_HEADER = 'x-pghl';
 
 export function createApp(config: Config, modules: Module[]) {
+  setDateLocale(config.contentLang);
   setDefaultCurrency(config.currency);
   const db = new Db(config.dbFile);
   const perf = new PerfMonitor();
@@ -475,6 +480,8 @@ async function handleRequest(app: App, req: IncomingMessage, res: ServerResponse
 
   try {
     ctx.body = parseBody(ctx.rawBody, req.headers['content-type']);
+    const english = app.config.contentLang === 'en' && found.route.auth === 'public';
+    if (english) req.headers['x-pghl-lang'] = 'en';
     if (found.route.auth !== 'public') for (const g of app.guards) g(ctx, found.route.auth);
     let result = await found.route.handler(ctx);
     if (found.route.auth !== 'public') for (const f of app.resultFilters) result = f(ctx, found.route, result);
@@ -514,6 +521,7 @@ async function handleRequest(app: App, req: IncomingMessage, res: ServerResponse
     if (outCookies.length) res.setHeader('set-cookie', outCookies);
     if (result && typeof result === 'object' && (result as RawResult).__raw) {
       const r = result as RawResult;
+      if (english && typeof r.body === 'string' && String(r.headers['content-type'] ?? '').startsWith('text/html')) r.body = translateHtml(r.body);
       // Server-rendered pages without their own policy: no plugins, no <base> hijacking (scripts stay inline-capable).
       if (String(r.headers['content-type'] ?? '').startsWith('text/html') && !Object.keys(r.headers).some((k) => k.toLowerCase() === 'content-security-policy')) {
         r.headers['content-security-policy'] = "object-src 'none'; base-uri 'self'";

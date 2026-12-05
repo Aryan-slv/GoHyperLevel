@@ -1,0 +1,62 @@
+/**
+ * English for what customers see (PGHL_CONTENT_LANG=en): server-rendered public pages and the texts the app itself writes
+ * into e-mails and SMS. German stays the source: pieces are swapped by exact match (or a `{v0}` frame) against
+ * public-en.dict.ts and the error texts. ponytail: a text someone wrote that equals a system text is translated too.
+ */
+import { ERRORS_EN } from './errors-en.js';
+import { PUBLIC_EN } from './public-en.dict.js';
+import { makeTranslator } from './translate.js';
+
+// mixed: a calendar or company name someone typed in German must not keep the whole sentence German
+const translate = makeTranslator({ ...ERRORS_EN, ...PUBLIC_EN }, { mixed: true });
+
+/** 05.12.2026 → 12/05/2026: the dates the pages write the German way. */
+const usDates = (s: string) => s.replace(/(\d{2})\.(\d{2})\.(\d{4})/g, '$2/$1/$3');
+
+/** One piece of text, outer white space kept. */
+const piece = (raw: string) => {
+  const s = usDates(raw);
+  const core = s.trim();
+  if (!core) return s;
+  const en = translate(core.replace(/\s+/g, ' '));
+  return en === core.replace(/\s+/g, ' ') ? s : s.replace(core, () => en);
+};
+
+/** Plain text (subject, body, SMS), line by line. A line "Label: https://…" keeps its link. */
+export const translateText = (text: string): string =>
+  text
+    .split('\n')
+    .map((line) => {
+      const whole = piece(line);
+      if (whole !== line) return whole;
+      const m = /^(\s*[^:]{2,60}): (.+)$/.exec(line);
+      if (!m) return line;
+      const label = piece(m[1]!);
+      return label === m[1] ? line : `${label}: ${m[2]}`;
+    })
+    .join('\n');
+
+const ATTRS = /\b(placeholder|title|aria-label|alt|data-confirm)="([^"]*)"/g;
+/** Texts inside a page's script (button states, error messages, HTML it builds): known literals and the text between tags. */
+const scriptTexts = (code: string) =>
+  code
+    .replace(/'de-DE'/g, "'en-US'")
+    // only text without quotes or code characters, so a comparison like a > b < c is never touched
+    .replace(/>([^<>'"`{}();=+]+)</g, (_, s: string) => `>${piece(s).replace(/'/g, '’')}<`)
+    .replace(/(['"])((?:\\.|(?!\1)[^\\\n])*)\1/g, (all, q: string, s: string) => {
+    const en = PUBLIC_EN[s];
+    return en === undefined ? all : `${q}${en.replace(/\\/g, '\\\\').replaceAll(q, `\\${q}`)}${q}`;
+  });
+
+export function translateHtml(html: string): string {
+  return html
+    .replace(/<html lang="de"/i, '<html lang="en"')
+    .split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<textarea\b[\s\S]*?<\/textarea>|<[^>]*>)/i)
+    .map((part, i) => {
+      if (i % 2 === 0) return piece(part);
+      if (/^<script\b/i.test(part)) return scriptTexts(part);
+      if (/^<(style|textarea)\b/i.test(part)) return part;
+      return part.replace(ATTRS, (_, a: string, v: string) => `${a}="${piece(v)}"`);
+    })
+    .join('');
+}

@@ -1,0 +1,95 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+// @ts-expect-error – plain .mjs script without type declarations
+import { looksGerman } from '../scripts/german-words.mjs';
+import { translateText } from '../server/i18n/public-en';
+import { DEFAULT_FOLLOWUP, DEFAULT_NOSHOW, DEFAULT_SMS_REMINDER } from '../server/services/booking-rules';
+import { berlinDay, startTestApp } from './helpers';
+
+/** What a customer sees on an instance with PGHL_CONTENT_LANG=en: public pages, e-mails and SMS without German. */
+describe('English for customers', () => {
+  let t: Awaited<ReturnType<typeof startTestApp>>;
+  const german: string[] = [];
+  const all: string[] = [];
+  const check = (where: string, text: string) => {
+    // what the page's own script writes on screen later: its quoted texts
+    for (const [script] of text.matchAll(/<script(?![^>]*src=)[\s\S]*?<\/script>/gi))
+      for (const m of script.matchAll(/'([^'\\\n]+)'|"([^"\\\n]+)"|>([^<>'"`{}();=+]+)</g)) {
+        const s = (m[1] ?? m[2] ?? m[3]!).trim();
+        if (/ |[äöüÄÖÜß]/.test(s) && !/[<>{}=]/.test(s) && looksGerman(s)) german.push(`${where} script | ${s}`);
+      }
+    const visible = text
+      .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '')
+      .replace(/\b(placeholder|title|aria-label|alt)="([^"]*)"/g, '>$2<')
+      .replace(/<[^>]+>/g, '\n');
+    for (const line of visible.split('\n').map((l) => l.trim())) {
+      if (line) all.push(`${where} | ${line}`);
+      if (line && looksGerman(line)) german.push(`${where} | ${line}`);
+    }
+  };
+  const page = async (path: string) => {
+    const res = await t.api.raw(path);
+    check(path.replace(/[\w-]{16,}/, '…'), await res.text());
+  };
+
+  beforeAll(async () => {
+    t = await startTestApp({ contentLang: 'en' });
+    await t.setup();
+  });
+  afterAll(async () => {
+    await t.close();
+  });
+
+  it('has no German on public pages, in booking mails or in the default follow-ups', async () => {
+    const contact = (await t.api.post('/api/contacts', { first_name: 'Jane', email: 'jane@example.com', phone: '+12025550123' })).data;
+
+    const cal = (await t.api.post('/api/calendars', { name: 'Intro call' })).data;
+    await page(`/book/${cal.slug}`);
+    let slot: string | undefined;
+    for (let day = 1; day < 14 && !slot; day++) {
+      const d = berlinDay(day);
+      const r = (await t.api.get(`/api/public/calendars/${cal.slug}/slots?from=${d}&to=${d}&date=${d}`)).data;
+      slot = JSON.stringify(r).match(/\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:\d{2})/)?.[0];
+    }
+    expect(slot).toBeTruthy();
+    const booked = await t.api.post(`/api/public/calendars/${cal.slug}/book`, { start: slot, first_name: 'Jane', email: 'jane@example.com' });
+    expect(booked.data?.error ?? "").toBe("");
+    const token = JSON.stringify(booked.data).match(/book\/manage\/([\w-]+)|"manage_token":"([\w-]+)"/);
+    if (token) await page(`/book/manage/${token[1] ?? token[2]}`);
+
+    const form = (await t.api.post('/api/forms', { name: 'Contact us' })).data;
+    await page(`/f/${form.id}`);
+    const bad = await t.api.post(`/api/public/forms/${form.id}/submit`, {});
+    if (bad.data?.error) check('form error', bad.data.error);
+
+    const item = { name: 'Survey', quantity: 1, unit_price: 25000, tax_rate: 0 };
+    const pipeline = (await t.api.get('/api/pipelines')).data[0];
+    const deal = (await t.api.post('/api/opportunities', { name: 'Deal', contact_id: contact.id, pipeline_id: pipeline.id, stage_id: pipeline.stages[0].id })).data;
+    const quote = (await t.api.post('/api/quotes', { deal_id: deal.id, title: 'Offer', items: [item] })).data;
+    expect(quote.error ?? '').toBe('');
+    expect(quote.url).toBeTruthy();
+    await t.api.post(`/api/quotes/${quote.id}/send`, { channel: 'email' });
+    await page(new URL(quote.url).pathname);
+    const invoice = (await t.api.post('/api/invoices', { contact_id: contact.id, title: 'Work', items: [item] })).data;
+    await t.api.post(`/api/invoices/${invoice.id}/finalise`, {});
+    if (invoice.public_token) await page(`/i/${invoice.public_token}`);
+
+    await page('/book/does-not-exist');
+    await page('/f/does-not-exist');
+
+    // everything the app wrote to this contact so far
+    await new Promise((r) => setTimeout(r, 300));
+    for (const m of t.app.db.all<{ channel: string; subject: string; body: string }>('SELECT channel, subject, body FROM messages')) check(`message ${m.channel}`, `${m.subject}\n${m.body}`);
+
+    // the default follow-ups with their merge fields filled in
+    const fill = (s: string) => s.replace(/\{\{contact[^}]*\}\}/g, 'Jane').replace(/\{\{[^}]*\}\}/g, 'X');
+    for (const d of [DEFAULT_FOLLOWUP, DEFAULT_NOSHOW]) for (const s of Object.values(d)) check('follow-up default', translateText(fill(s)));
+    check('sms reminder default', translateText(fill(DEFAULT_SMS_REMINDER)));
+
+    if (process.env.GERMAN_OUT) {
+      writeFileSync(process.env.GERMAN_OUT, [...new Set(german)].join('\n'));
+      writeFileSync(`${process.env.GERMAN_OUT}.all`, [...new Set(all)].join('\n'));
+    }
+    expect([...new Set(german)]).toEqual([]);
+  });
+});
