@@ -107,7 +107,7 @@ export default {
   Hinweistext: 'Notice',
   'Text des Abmeldelinks': 'Unsubscribe link text',
   'Einstellungs-Link (optional)': 'Preferences link (optional)',
-  'Leer = „Einstellungen“, wenn das Einstellungs-Center aktiv ist.': 'Empty = “Einstellungen” when the preference centre is on.',
+  'Leer = „Einstellungen“, wenn das Einstellungs-Center aktiv ist.': 'Empty = “Preferences” when the preference centre is on.',
   // sections
   Spalten: 'Columns',
   'Auf dem Handy stehen die Spalten untereinander.': 'On phones the columns are stacked.',

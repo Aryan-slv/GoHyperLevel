@@ -22,6 +22,8 @@ describe('AI replies on an English install', () => {
     expect(JSON.stringify(buildBody(req).system)).not.toContain('in English');
     setDateLocale('en');
     expect(withReplyLanguage('x')).toContain('in English');
+    expect(withReplyLanguage('Antworte auf Deutsch.')).toContain('Everything you tell them');
+    expect(withReplyLanguage('Antworte auf Deutsch.')).toContain('Antworte auf Englisch.');
     expect(JSON.stringify(buildBody(req).system)).toContain('in English');
   });
 
