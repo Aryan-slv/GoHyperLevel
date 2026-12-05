@@ -54,6 +54,8 @@ const scriptTexts = (code: string) =>
     return en === undefined ? all : `${q}${en.replace(/\\/g, '\\\\').replaceAll(q, `\\${q}`)}${q}`;
   });
 
+const attrs = (tag: string) => tag.replace(ATTRS, (_, a: string, v: string) => `${a}="${piece(v)}"`);
+
 export function translateHtml(html: string): string {
   return html
     .replace(/<html lang="de"/i, '<html lang="en"')
@@ -61,8 +63,10 @@ export function translateHtml(html: string): string {
     .map((part, i) => {
       if (i % 2 === 0) return piece(part);
       if (/^<script\b/i.test(part)) return scriptTexts(part);
-      if (/^<(style|textarea)\b/i.test(part)) return part;
-      return part.replace(ATTRS, (_, a: string, v: string) => `${a}="${piece(v)}"`);
+      if (/^<style\b/i.test(part)) return part;
+      // a textarea keeps its content; only its opening tag (placeholder) is translated
+      if (/^<textarea\b/i.test(part)) return part.replace(/^<[^>]*>/, attrs);
+      return attrs(part);
     })
     .join('');
 }

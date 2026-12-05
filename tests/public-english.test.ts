@@ -131,4 +131,63 @@ describe('English for customers', () => {
     }
     expect([...new Set(german)]).toEqual([]);
   });
+
+  it('has no German in surveys, review requests and the member portal', async () => {
+    german.length = 0;
+    all.length = 0;
+    const loc = t.api.location;
+    const contact = (await t.api.post('/api/contacts', { first_name: 'Sam', email: 'sam@example.com', tags: ['survey'] })).data;
+    const sent = () => t.app.db.all<{ subject: string; body: string }>('SELECT subject, body FROM messages WHERE contact_id = ?', contact.id);
+    const link = (re: RegExp) => sent().map((m) => m.body.match(re)?.[0]).find(Boolean);
+    const form = { 'content-type': 'application/x-www-form-urlencoded' };
+    const post = async (where: string, path: string, body: string) => check(where, await (await t.api.raw(path, { method: 'POST', headers: form, body })).text());
+
+    const nps = (await t.api.post('/api/surveys/nps', { name: 'NPS', tags: ['survey'] })).data;
+    await t.api.post(`/api/surveys/nps/${nps.id}/send`);
+    await t.app.services.npsTick!();
+    const npsPath = link(/\/survey\/nps\/[\w.-]+/);
+    expect(npsPath).toBeTruthy();
+    await page(npsPath!);
+    await post('nps thanks', npsPath!, 'score=9&comment=Great');
+
+    const ticket = (await t.api.post('/api/tickets', { subject: 'Help', contact_id: contact.id })).data;
+    await t.api.post(`/api/surveys/csat/${ticket.ticket?.id ?? ticket.id}/send`);
+    const csatPath = link(/\/survey\/csat\/[\w.-]+/);
+    expect(csatPath).toBeTruthy();
+    await page(csatPath!);
+    await post('csat answer', csatPath!, 'score=2&comment=Slow');
+    await page(`${csatPath}/danke`);
+
+    const review = await t.api.post('/api/reviews/request', { contact_id: contact.id });
+    if (review.data?.error) check('review request error', review.data.error);
+    const reviewPath = link(/\/r\/[\w.-]+/);
+    expect(reviewPath).toBeTruthy();
+    await page(reviewPath!);
+
+    const course = (await t.api.post('/api/courses', { title: 'Basics', published: true })).data;
+    const mod = (await t.api.post(`/api/courses/${course.id}/modules`, { title: 'Start' })).data;
+    const lesson = (await t.api.post(`/api/courses/${course.id}/lessons`, { module_id: mod.id, title: 'Welcome', body: 'Hello' })).data;
+    await t.api.patch(`/api/courses/${course.id}`, { status: 'published', published: true });
+    await t.api.post(`/api/courses/${course.id}/enrollments`, { contact_id: contact.id });
+    await page(`/portal/${loc}`);
+    const login = (await t.api.post(`/api/courses/${course.id}/enrollments/${contact.id}/login-link`)).data;
+    const authUrl = new URL(login.link ?? 'http://localhost' + link(/\/portal\/[^\s"]+token=[\w-]+/));
+    await page(authUrl.pathname + authUrl.search);
+    const auth = await t.api.raw(authUrl.pathname, { method: 'POST', redirect: 'manual', headers: form, body: `token=${authUrl.searchParams.get('token')}` });
+    expect(auth.status).toBe(303);
+    const cookie = auth.headers.get('set-cookie')!.split(';')[0]!;
+    const base = `/portal/${loc}`;
+    for (const p of ['', `/c/${course.slug}`, `/c/${course.slug}/${lesson.id}`, '/appointments', '/documents', '/community', '/community/profile', '/community/notifications']) {
+      const res = await t.api.raw(base + p, { headers: { cookie } });
+      check(`portal${p.replace(/[\w-]{16,}/g, '…')} ${res.status}`, await res.text());
+    }
+    await new Promise((r) => setTimeout(r, 300));
+    for (const m of sent()) check('message', `${m.subject}\n${m.body}`);
+
+    if (process.env.GERMAN_OUT) {
+      writeFileSync(`${process.env.GERMAN_OUT}.member`, [...new Set(german)].join('\n'));
+      writeFileSync(`${process.env.GERMAN_OUT}.member.all`, [...new Set(all)].join('\n'));
+    }
+    expect([...new Set(german)]).toEqual([]);
+  });
 });
