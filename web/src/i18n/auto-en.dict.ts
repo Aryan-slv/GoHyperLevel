@@ -4300,4 +4300,10 @@ export const DICT: Record<string, string> = {
   "Deal gewonnen": "Deal won",
   "Formular abgeschickt": "Form submitted",
   "SMTP (eigener Server)": "SMTP (own server)",
+  "Zone 3: Betrag": "Zone 3: amount",
+  "maximal (xhigh)": "maximum (xhigh)",
+  "maximal (xhigh) · Preset": "maximum (xhigh) · Preset",
+  "CRM & Vertrieb": "CRM & sales",
+  "Reklamation": "Complaint",
+  "Tempo: 1×": "Speed: 1×",
 };
