@@ -1,3 +1,4 @@
+import { withReplyLanguage } from '../core/time.js';
 import type { WsClientFactory, WsClientLike } from './voice-ws.js';
 
 /**
@@ -45,7 +46,7 @@ export function setupMessage(o: { model: string; voice?: string; language?: stri
         responseModalities: ['AUDIO'],
         speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: o.voice || DEFAULT_LIVE_VOICE } }, ...(o.language ? { languageCode: o.language } : {}) },
       },
-      systemInstruction: { parts: [{ text: o.system }] },
+      systemInstruction: { parts: [{ text: withReplyLanguage(o.system) }] },
       ...(o.tools?.length ? { tools: [{ functionDeclarations: o.tools }] } : {}),
       inputAudioTranscription: {},
       outputAudioTranscription: {},

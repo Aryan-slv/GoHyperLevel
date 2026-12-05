@@ -3,6 +3,7 @@
  * into e-mails and SMS. German stays the source: pieces are swapped by exact match (or a `{v0}` frame) against
  * public-en.dict.ts and the error texts. ponytail: a text someone wrote that equals a system text is translated too.
  */
+import { englishCustomers } from '../core/time.js';
 import { ERRORS_EN } from './errors-en.js';
 import { PUBLIC_EN } from './public-en.dict.js';
 import { makeTranslator } from './translate.js';
@@ -27,6 +28,9 @@ const piece = (raw: string) => {
   const en = translate(core.replace(/\s+/g, ' '));
   return en === core.replace(/\s+/g, ' ') ? s : s.replace(core, () => en);
 };
+
+/** A sentence the app says or shows by itself: English on an English install. */
+export const spoken = (s: string) => (englishCustomers() ? translateText(s) : s);
 
 /** Plain text (subject, body, SMS), line by line. A line "Label: https://…" keeps its link. */
 export const translateText = (text: string): string =>

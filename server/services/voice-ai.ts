@@ -1,3 +1,5 @@
+import { spoken } from '../i18n/public-en.js';
+import { englishCustomers } from '../core/time.js';
 import { bad, num, str } from '../core/http.js';
 import { hmInTz } from '../core/time.js';
 import { normalizePhone } from '../core/util.js';
@@ -25,8 +27,12 @@ export const VOICES: { id: string; label: string }[] = [
   { id: 'Google.de-DE-Neural2-D', label: 'Google Neural2 D – männlich' },
   { id: 'Google.de-DE-Wavenet-F', label: 'Google WaveNet F – weiblich' },
   { id: 'Google.de-DE-Wavenet-B', label: 'Google WaveNet B – männlich' },
+  { id: 'Polly.Joanna-Neural', label: 'Joanna – female, English (Amazon Polly, neural)' },
+  { id: 'Polly.Matthew-Neural', label: 'Matthew – male, English (Amazon Polly, neural)' },
 ];
-export const LANGUAGE = 'de-DE';
+const callLanguage = () => (englishCustomers() ? 'en-US' : 'de-DE');
+/** On an English install a German voice (also one saved earlier) gives way to an English one. */
+const callVoice = (v: string) => (englishCustomers() && /de-DE|Vicki|Daniel/.test(v) ? (/Daniel|-[BD]$/.test(v) ? 'Polly.Matthew-Neural' : 'Polly.Joanna-Neural') : v);
 
 export interface VoiceAiSettings {
   mode: VoiceMode;
@@ -57,11 +63,11 @@ export const DEFAULT_GOODBYE = 'Vielen Dank für Ihren Anruf. Auf Wiederhören!'
 export function defaultVoiceSettings(): VoiceAiSettings {
   return {
     mode: 'off',
-    greeting: DEFAULT_GREETING,
+    greeting: spoken(DEFAULT_GREETING),
     persona: '',
     instructions: '',
-    voice: VOICES[0].id,
-    language: LANGUAGE,
+    voice: callVoice(VOICES[0].id),
+    language: callLanguage(),
     max_minutes: 8,
     max_turns: 16,
     transfer: true,
@@ -75,7 +81,7 @@ export function defaultVoiceSettings(): VoiceAiSettings {
     stage_id: '',
     notify_email: true,
     notify_push: true,
-    goodbye: DEFAULT_GOODBYE,
+    goodbye: spoken(DEFAULT_GOODBYE),
   };
 }
 
@@ -83,7 +89,9 @@ export function defaultVoiceSettings(): VoiceAiSettings {
 export function withVoiceDefaults(stored: Partial<VoiceAiSettings> | null | undefined): VoiceAiSettings {
   const d = defaultVoiceSettings();
   const s = { ...d, ...(stored ?? {}) } as Record<string, unknown>;
-  return Object.fromEntries(Object.keys(d).map((k) => [k, s[k]])) as unknown as VoiceAiSettings;
+  const out = Object.fromEntries(Object.keys(d).map((k) => [k, s[k]])) as unknown as VoiceAiSettings;
+  // defaults saved before the install was English
+  return { ...out, greeting: spoken(out.greeting), goodbye: spoken(out.goodbye), voice: callVoice(out.voice), language: callLanguage() };
 }
 
 const bool = (v: unknown) => v === true || v === 'true' || v === 1;
@@ -108,7 +116,7 @@ export function cleanVoiceSettings(b: any, cur: VoiceAiSettings): VoiceAiSetting
     if (!VOICES.some((v) => v.id === b.voice)) throw bad('Unbekannte Stimme');
     out.voice = b.voice;
   }
-  if (b.language !== undefined && b.language !== LANGUAGE) throw bad('Sprache: nur Deutsch (de-DE)');
+  if (b.language !== undefined && b.language !== 'de-DE' && b.language !== callLanguage()) throw bad('Sprache: nur Deutsch (de-DE)');
   if (b.max_minutes !== undefined) out.max_minutes = clampInt(b.max_minutes, 1, 30, 'Höchstdauer (Minuten)');
   if (b.max_turns !== undefined) out.max_turns = clampInt(b.max_turns, 2, 40, 'Höchstzahl Gesprächsrunden');
   if (b.transfer_number !== undefined) {
@@ -136,7 +144,7 @@ export function shouldAnswer(mode: VoiceMode, stage: 'inbound' | 'unanswered', o
 
 // --- TwiML ----------------------------------------------------------------------------------
 
-export const sayWith = (text: string, voice: string) => (text.trim() ? `<Say${attrs({ voice, language: LANGUAGE })}>${xml(text.trim())}</Say>` : '');
+export const sayWith = (text: string, voice: string) => (text.trim() ? `<Say${attrs({ voice: callVoice(voice), language: callLanguage() })}>${xml(spoken(text.trim()))}</Say>` : '');
 
 /**
  * Says the text inside a speech <Gather> (the caller may interrupt it – barge-in) and posts what was
@@ -144,7 +152,7 @@ export const sayWith = (text: string, voice: string) => (text.trim() ? `<Say${at
  */
 export function gatherTwiml(o: { say: string; voice: string; action: string; timeout?: number }): string {
   return twiml(
-    `<Gather${attrs({ input: 'speech', language: LANGUAGE, speechTimeout: 'auto', timeout: o.timeout ?? 6, action: o.action, method: 'POST', actionOnEmptyResult: true, bargeIn: true })}>${sayWith(o.say, o.voice)}</Gather><Redirect method="POST">${xml(o.action)}</Redirect>`,
+    `<Gather${attrs({ input: 'speech', language: callLanguage(), speechTimeout: 'auto', timeout: o.timeout ?? 6, action: o.action, method: 'POST', actionOnEmptyResult: true, bargeIn: true })}>${sayWith(o.say, o.voice)}</Gather><Redirect method="POST">${xml(o.action)}</Redirect>`,
   );
 }
 

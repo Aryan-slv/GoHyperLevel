@@ -1,3 +1,4 @@
+import { spoken } from '../i18n/public-en.js';
 /**
  * Telnyx Voice API (Call Control) client, connection checker, and portal settings applier.
  * Pure functions + fetch injection so unit tests run without network access.
@@ -434,7 +435,7 @@ export function telnyxSpeak(
     'POST',
     `/calls/${encodeURIComponent(callControlId)}/actions/speak`,
     {
-      payload,
+      payload: spoken(payload),
       voice: speakOpts.voice || DEFAULT_TELNYX_VOICE,
       language: speakOpts.language || DEFAULT_TELNYX_LANGUAGE,
       ...(speakOpts.clientState ? { client_state: speakOpts.clientState } : {}),

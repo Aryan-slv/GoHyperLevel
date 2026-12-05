@@ -80,6 +80,10 @@ export const setDateLocale = (lang: 'de' | 'en' | undefined) => void (dateLocale
 
 export const englishCustomers = () => dateLocale === 'en-US';
 
+/** The built-in AI prompts are written in German; on an English install every model is told to answer in English. */
+const ENGLISH_RULE = 'Language: write every answer and every generated text in English, even though instructions, examples or app data may be in German. Use another language only when asked for a translation, or when replying to a customer who writes in it.';
+export const withReplyLanguage = (system: string) => (englishCustomers() ? `${system}\n\n${ENGLISH_RULE}` : system);
+
 export function formatInTz(at: Date | string, tz: string, opts: Intl.DateTimeFormatOptions = {}): string {
   return format(dateLocale, {
     timeZone: tz,

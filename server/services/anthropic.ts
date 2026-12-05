@@ -10,6 +10,7 @@
  * - Errors become German messages; usage is returned (also on refusals) so every call can be logged.
  */
 
+import { withReplyLanguage } from '../core/time.js';
 import { DEFAULT_EFFORT, effortFields, isEffortRejection, planEffort, type Effort, type EffortPlan } from './ai-effort.js';
 
 export const API_URL = 'https://api.anthropic.com/v1/messages';
@@ -103,6 +104,8 @@ export function buildBody(req: ClaudeRequest, opts: { fallbacks?: boolean; skipE
   const system = req.system
     .filter((b) => b.text.trim())
     .map((b) => ({ type: 'text', text: b.text, ...(b.cache ? { cache_control: { type: 'ephemeral' } } : {}) }));
+  const rule = withReplyLanguage('').trim();
+  if (rule) system.push({ type: 'text', text: rule });
   const outputConfig: Record<string, unknown> = {};
   Object.assign(outputConfig, effortFields('anthropic', planEffort({ provider: 'anthropic', wire: 'anthropic', model: req.model }, req.effort ?? DEFAULT_EFFORT, { strict: req.strictEffort, skip: opts.skipEffort })).output_config ?? {});
   if (req.schema) outputConfig.format = { type: 'json_schema', schema: req.schema };

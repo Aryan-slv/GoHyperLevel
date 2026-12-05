@@ -1,3 +1,5 @@
+import { spoken } from '../i18n/public-en.js';
+import { englishCustomers } from '../core/time.js';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { hmInTz, weekdayKey, ymdInTz, type DayKey } from '../core/time.js';
 
@@ -82,8 +84,15 @@ export const attrs = (a: Record<string, string | number | boolean | undefined>) 
     .map(([k, v]) => ` ${k}="${xml(v)}"`)
     .join('');
 
-export const VOICE = { voice: 'Polly.Vicki', language: 'de-DE' };
-export const say = (text: string) => (text.trim() ? `<Say${attrs(VOICE)}>${xml(text.trim())}</Say>` : '');
+export const VOICE = {
+  get voice() {
+    return englishCustomers() ? 'Polly.Joanna' : 'Polly.Vicki';
+  },
+  get language() {
+    return englishCustomers() ? 'en-US' : 'de-DE';
+  },
+};
+export const say = (text: string) => (text.trim() ? `<Say${attrs(VOICE)}>${xml(spoken(text.trim()))}</Say>` : '');
 export const twiml = (inner: string) => `<?xml version="1.0" encoding="UTF-8"?><Response>${inner}</Response>`;
 export const hangup = (text = '') => twiml(`${say(text)}<Hangup/>`);
 

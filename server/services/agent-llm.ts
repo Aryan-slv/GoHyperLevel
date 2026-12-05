@@ -1,3 +1,4 @@
+import { withReplyLanguage } from '../core/time.js';
 import { ZERO_USAGE, readUsage, type Usage } from './anthropic.js';
 import { chatEndpoint, presetById, type FetchLike, type Resolved } from './ai-presets.js';
 import { DEFAULT_EFFORT, effortFields, effortKind, isEffortRejection, planEffort, type Effort, type EffortPlan } from './ai-effort.js';
@@ -363,6 +364,7 @@ export const extraWires: Record<string, (req: ChatRequest, fetchImpl: FetchLike)
 /** One model turn: request, retry once on overload, stream or not, neutral result with usage. */
 export async function chatWithTools(req: ChatRequest, fetchImpl: FetchLike = (u, i) => fetch(u, i)): Promise<ChatResult> {
   const started = Date.now();
+  req = { ...req, system: withReplyLanguage(req.system) };
   const extra = extraWires[req.connection.wire];
   if (extra) return extra(req, fetchImpl);
   if (req.connection.wire !== 'anthropic' && req.connection.wire !== 'openai') throw new AgentError(`${labelOf(req.connection)} ist kein Text-Modell (kein Chat möglich).`, 400, 'not_text');
