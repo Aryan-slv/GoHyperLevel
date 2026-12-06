@@ -7,6 +7,7 @@
  */
 
 import { createHash } from 'node:crypto';
+import { localize } from '../i18n/localize-en.js';
 import { cleanAccent, cleanIcon, cleanLine, emptySpec, LIMITS, type BoardState } from './boards-model.js';
 import { applyPatch, type Op, type PatchEnv } from './boards-patch.js';
 import { cleanConfig, type WidgetRegistry } from './boards-widgets.js';
@@ -109,7 +110,7 @@ export const STARTERS: Starter[] = [
   },
 ];
 
-export const starterByKey = (key: string) => STARTERS.find((s) => s.key === key);
+export const starterByKey = (key: string) => localize(STARTERS.find((s) => s.key === key));
 
 /** The state a new board gets from template widgets, through the patch engine (up to 25 widgets per round). */
 export function stateFromTemplate(t: { name: string; icon: string; accent: string; widgets: TemplateWidget[] }, p: PatchEnv): { state: BoardState; errors: string[] } {

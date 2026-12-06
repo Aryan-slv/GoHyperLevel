@@ -1,4 +1,5 @@
 import { translateText } from '../i18n/public-en.js';
+import { localize } from '../i18n/localize-en.js';
 import { readFileSync } from 'node:fs';
 import type { Module } from '../core/app.js';
 import { cached } from '../core/cache.js';
@@ -235,7 +236,7 @@ export const pmModule: Module = {
     // --- templates (built-in + saved) ---------------------------------------------------------------
     router.get('/api/pm/templates', 'location', (ctx) => ({
       projects: [
-        ...BUILTIN_TEMPLATES.map((t) => ({ id: t.key, name: t.name, description: t.description, builtin: true, tasks: t.data.tasks.length, sections: t.data.sections?.length ?? 0 })),
+        ...localize(BUILTIN_TEMPLATES).map((t) => ({ id: t.key, name: t.name, description: t.description, builtin: true, tasks: t.data.tasks.length, sections: t.data.sections?.length ?? 0 })),
         ...db.all<any>(`SELECT id, name, description, data, created_at FROM pm_templates WHERE location_id = ? AND kind = 'project' ORDER BY name COLLATE NOCASE`, ctx.locationId).map((t) => ({ id: t.id, name: t.name, description: t.description, builtin: false, tasks: json<any>(t.data, {}).tasks?.length ?? 0, sections: json<any>(t.data, {}).sections?.length ?? 0, created_at: t.created_at })),
       ],
       tasks: listTaskTemplates(app, ctx.locationId),

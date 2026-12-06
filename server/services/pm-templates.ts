@@ -1,4 +1,5 @@
 import type { App } from '../core/app.js';
+import { localize } from '../i18n/localize-en.js';
 import { bad } from '../core/http.js';
 import { id as newId, now } from '../core/util.js';
 import { FIELD_TYPES, cleanColor, dayOf, fieldsFor, json, statusesOf, todayIn, tzOf, type Actor, type ProjectRow, type StatusCategory } from './pm-core.js';
@@ -118,7 +119,7 @@ export const BUILTIN_TEMPLATES: BuiltinTemplate[] = [
   },
 ];
 
-export const builtinTemplate = (key: string) => BUILTIN_TEMPLATES.find((t) => t.key === key);
+export const builtinTemplate = (key: string) => localize(BUILTIN_TEMPLATES.find((t) => t.key === key));
 
 // --- validation of stored templates ---------------------------------------------------------------
 

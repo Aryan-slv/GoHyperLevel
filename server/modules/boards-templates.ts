@@ -1,4 +1,5 @@
 import type { Module } from '../core/app.js';
+import { localize } from '../i18n/localize-en.js';
 import { HttpError, bad, notFound, str, type Ctx } from '../core/http.js';
 import { id as newId, now } from '../core/util.js';
 import { LIMITS, cleanAccent, cleanIcon, cleanLine, cleanText } from '../services/boards-model.js';
@@ -81,7 +82,7 @@ export const boardsTemplatesModule: Module = {
         name: r.name,
         description: r.description,
         category: r.category,
-        category_label: TEMPLATE_CATEGORIES.find(([k]) => k === r.category)?.[1] ?? r.category,
+        category_label: localize(TEMPLATE_CATEGORIES).find(([k]) => k === r.category)?.[1] ?? r.category,
         icon: r.icon,
         accent: r.accent,
         scope: r.scope,
@@ -106,10 +107,10 @@ export const boardsTemplatesModule: Module = {
       const mine = db.all<TemplateRow>('SELECT * FROM board_templates WHERE location_id = ? ORDER BY updated_at DESC LIMIT 200', ctx.locationId).filter((r) => match(r.name, r.description) && (!cat || r.category === cat));
       const market = db.all<TemplateRow>("SELECT * FROM board_templates WHERE scope = 'marketplace' AND location_id <> ? ORDER BY installs DESC, published_at DESC LIMIT 200", ctx.locationId).filter((r) => match(r.name, r.description) && (!cat || r.category === cat));
       return {
-        starters: STARTERS.filter((s) => match(s.name, s.description)).map((s) => ({ key: s.key, name: s.name, description: s.description, icon: s.icon, accent: cleanAccent(s.accent) ?? '', widgets: s.widgets.length, preview: preview(s.widgets) })),
+        starters: localize(STARTERS).filter((s) => match(s.name, s.description)).map((s) => ({ key: s.key, name: s.name, description: s.description, icon: s.icon, accent: cleanAccent(s.accent) ?? '', widgets: s.widgets.length, preview: preview(s.widgets) })),
         mine: mine.map((r) => out(ctx, r)),
         marketplace: market.map((r) => out(ctx, r)),
-        categories: TEMPLATE_CATEGORIES.map(([key, label]) => ({ key, label })),
+        categories: localize(TEMPLATE_CATEGORIES).map(([key, label]) => ({ key, label })),
         names: NAMES,
         can_publish: isAdmin(ctx),
       };

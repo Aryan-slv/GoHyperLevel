@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 /**
  * Living Boards: ready-made numbers and charts. A preset is a report query the report engine already understands
  * (services/report-sources.ts), with a name people (and the agent) can pick. The KPI and chart widgets also take a
@@ -98,5 +99,5 @@ export const RANGES: [string, string][] = [
 export function presetQuery(kind: 'kpi' | 'chart', preset: string): { query: ReportQuery; viz?: string; label: string; fixedRange: boolean } | null {
   const p = kind === 'kpi' ? KPI_PRESETS[preset] : CHART_PRESETS[preset];
   if (!p) return null;
-  return { query: JSON.parse(JSON.stringify(p.query)), viz: 'viz' in p ? (p as ChartPreset).viz : undefined, label: p.label, fixedRange: !!p.fixedRange };
+  return { query: JSON.parse(JSON.stringify(p.query)), viz: 'viz' in p ? (p as ChartPreset).viz : undefined, label: localize(p.label), fixedRange: !!p.fixedRange };
 }

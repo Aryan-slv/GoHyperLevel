@@ -1,4 +1,5 @@
 import type { Module } from '../core/app.js';
+import { localize } from '../i18n/localize-en.js';
 import { HttpError, bad, notFound, str, type Ctx, type RawResult } from '../core/http.js';
 import { now } from '../core/util.js';
 import { cleanAccent, cleanIcon, cleanLine, emptySpec, LIMITS, normalizeSpec, parseSpec, type BoardState } from '../services/boards-model.js';
@@ -182,7 +183,7 @@ export const boardsModule: Module = {
 
     // --- catalogue, options, preferences (static paths first: they must win over /api/boards/:id) -----------------------------
     router.get('/api/boards/widgets', 'location', () => ({
-      widgets: reg.catalogue(),
+      widgets: localize(reg.catalogue()),
       categories: CATEGORIES.map(([key, label]) => ({ key, label })),
       limits: { widgets: LIMITS.widgets, ops: LIMITS.ops },
     }));
