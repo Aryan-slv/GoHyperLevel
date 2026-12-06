@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import { lookup as dnsLookup, type LookupAddress } from 'node:dns';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
@@ -353,5 +354,5 @@ export function guardedFetch(allowPrivate: boolean): FetchLike {
 
 /** The public view of a preset (for the card grid). */
 export function presetOut(p: Preset) {
-  return { id: p.id, label: p.label, group: p.group, wire: p.wire, base_url: p.baseUrl, custom_url: p.customUrl, auth: p.auth, auth_header: p.authHeader ?? '', key_required: p.keyRequired, key_hint: p.keyHint, capabilities: p.capabilities, models: p.models, list_models: p.listModels !== 'none', price: p.price, key_url: p.keyUrl, docs: p.docs, note: p.note ?? '', local: !!p.local, realtime: p.realtime ?? {}, eu: p.eu ?? null, tags: [...(p.tags ?? []), ...(p.local || p.group === 'local' ? ['local'] : [])], referral: p.referral ?? p.id, verified: p.verified ?? '' };
+  return { id: p.id, ...localize({ label: p.label, key_hint: p.keyHint, note: p.note ?? '' }), group: p.group, wire: p.wire, base_url: p.baseUrl, custom_url: p.customUrl, auth: p.auth, auth_header: p.authHeader ?? '', key_required: p.keyRequired, capabilities: p.capabilities, models: p.models, list_models: p.listModels !== 'none', price: p.price, key_url: p.keyUrl, docs: p.docs, local: !!p.local, realtime: p.realtime ?? {}, eu: p.eu ?? null, tags: [...(p.tags ?? []), ...(p.local || p.group === 'local' ? ['local'] : [])], referral: p.referral ?? p.id, verified: p.verified ?? '' };
 }

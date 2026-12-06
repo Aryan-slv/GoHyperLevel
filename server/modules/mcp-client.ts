@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { localize } from '../i18n/localize-en.js';
 import { SESSION_COOKIE, type App, type Module } from '../core/app.js';
 import { HttpError, bad, html, notFound, redirect, str, type Ctx } from '../core/http.js';
 import { messagePage } from '../core/page.js';
@@ -598,7 +599,7 @@ export const mcpClientModule: Module = {
     });
 
     // --- presets ----------------------------------------------------------------------------------------
-    router.get('/api/mcp-presets', 'user', () => ({ presets: MCP_PRESETS, callback_url: redirectUri() }));
+    router.get('/api/mcp-presets', 'user', () => ({ presets: localize(MCP_PRESETS), callback_url: redirectUri() }));
 
     // --- agency routes -------------------------------------------------------------------------------------
     const agencyOne = (ctx: Ctx) => ownOf(null, ctx.params.id);

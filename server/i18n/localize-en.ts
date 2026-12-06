@@ -41,11 +41,9 @@ const links = (line: string) => line.replace(/\[([^\]]+)\]\(/g, (all, label: str
 const text = (s: string): string => {
   let out = cache.get(s);
   if (out === undefined) {
-    // tags stay as they are, lines and tag-separated parts are translated one by one
-    out = s
-      .split(/(<[^>]*>)/)
-      .map((part) => (part.startsWith('<') ? part : part.split('\n').map((line) => row(line) ?? links(piece(line))).join('\n')))
-      .join('');
+    // lines one by one; inside a line, tags stay as they are and the parts between them are translated (unless the whole line is known)
+    const one = (line: string) => (lookup(line.trim().replace(/\s+/g, ' ')) !== undefined ? piece(line) : line.split(/(<[^>]*>)/).map((part) => (part.startsWith('<') ? part : row(part) ?? links(piece(part)))).join(''));
+    out = s.split('\n').map(one).join('\n');
     if (cache.size < 20_000) cache.set(s, out);
   }
   return out;

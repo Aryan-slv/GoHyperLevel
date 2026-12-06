@@ -3,6 +3,7 @@
  * all numbers are example values to be replaced with your own. Pure data, usable in the browser and on the server.
  */
 import { resolveInput, type CalcInput } from './calc-engine.js';
+import { localize } from '../i18n/localize-en.js';
 
 export interface CalcPreset {
   key: string;
@@ -172,10 +173,10 @@ export const PRESETS: CalcPreset[] = [
   },
 ];
 
-export const presetByKey = (key: string) => PRESETS.find((p) => p.key === key);
+export const presetByKey = (key: string) => localize(PRESETS.find((p) => p.key === key));
 
 /** The complete, validated input of a preset. */
 export function presetInput(key: string): CalcInput | null {
   const p = presetByKey(key);
-  return p ? resolveInput(p.input) : null;
+  return p ? localize(resolveInput(p.input)) : null;
 }

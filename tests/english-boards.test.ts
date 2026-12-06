@@ -5,6 +5,9 @@ import { BUILTIN_TEMPLATES } from '../server/services/pm-templates';
 import { STARTERS, TEMPLATE_CATEGORIES } from '../server/services/boards-templates';
 import { WIKI_TEMPLATES } from '../server/services/wiki-templates';
 import { TEMPLATES as REPORTS } from '../server/services/report-templates';
+import { PRESETS as AI } from '../server/services/ai-presets';
+import { MCP_PRESETS } from '../server/services/mcp-presets';
+import { PRESETS as CALC } from '../server/services/calc-presets';
 import { KPI_PRESETS, CHART_PRESETS, RANGES } from '../server/services/boards-presets';
 // @ts-expect-error – plain .mjs script without type declarations
 import { looksGerman } from '../scripts/german-words.mjs';
@@ -20,7 +23,7 @@ describe('board and project templates on an English install', () => {
 
   it('have no German left in project templates, board starters and presets', () => {
     setDateLocale('en');
-    const found = texts(localize({ BUILTIN_TEMPLATES, STARTERS, TEMPLATE_CATEGORIES, KPI_PRESETS, CHART_PRESETS, RANGES, WIKI_TEMPLATES, REPORTS }));
+    const found = texts(localize({ BUILTIN_TEMPLATES, STARTERS, TEMPLATE_CATEGORIES, KPI_PRESETS, CHART_PRESETS, RANGES, WIKI_TEMPLATES, REPORTS, AI: AI.map((p) => ({ label: p.label, hint: p.keyHint, note: p.note })), MCP_PRESETS, CALC }));
     const german = found.filter((s) => /\p{L}{3}/u.test(s) && (looksGerman(s) || /[äöüß]/i.test(s)));
     expect([...new Set(german)].slice(0, 15)).toEqual([]);
   });

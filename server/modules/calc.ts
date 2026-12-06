@@ -1,4 +1,5 @@
 import type { App, Module } from '../core/app.js';
+import { localize } from '../i18n/localize-en.js';
 import { HttpError, bad, notFound, str, type Ctx } from '../core/http.js';
 import { id, now, slugify } from '../core/util.js';
 import { CalcInputError, csvDe, detailOf, exportRows, headline, inputSchema, resolveInput, rounded, run, type CalcInput, type RunOptions } from '../services/calc-engine.js';
@@ -155,7 +156,7 @@ export const calcModule: Module = {
 
     // --- reference data ---------------------------------------------------------------------------------------------
     router.get('/api/calc/schema', 'location', () => inputSchema());
-    router.get('/api/calc/presets', 'location', () => PRESETS.map((p) => ({ key: p.key, name: p.name, description: p.description })));
+    router.get('/api/calc/presets', 'location', () => localize(PRESETS).map((p) => ({ key: p.key, name: p.name, description: p.description })));
     router.get('/api/calc/presets/:key', 'location', (ctx) => {
       const p = presetByKey(ctx.params.key);
       if (!p) throw notFound('Vorlage nicht gefunden');
