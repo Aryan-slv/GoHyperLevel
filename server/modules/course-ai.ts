@@ -1,5 +1,6 @@
 import type { App, Module } from '../core/app.js';
 import { HttpError, bad, str } from '../core/http.js';
+import { englishCustomers, withReplyLanguage } from '../core/time.js';
 import { callRoute } from '../services/route-call.js';
 import type { Tool } from './mcp.js';
 
@@ -78,8 +79,8 @@ export const courseAiModule: Module = {
       const r = await app.services.aiRun({
         locationId: ctx.locationId,
         purpose: 'course_ai',
-        system: [{ text: 'Du bist Kurs-Designer für Online-Kurse kleiner Unternehmen. Erstelle einen praxisnahen Kurs: klare Lernziele, kurze Lektionen mit Übung am Ende, verständliche Sprache. Lektionstexte in Markdown (Überschriften, Listen), 150–400 Wörter. Erfinde keine Fakten über das Unternehmen. Antworte als JSON nach dem Schema.' }],
-        user: `Thema: ${topic}\n${audience ? `Zielgruppe: ${audience}\n` : ''}Module: ${modules}, je ${lessons} Lektionen. Sprache: Deutsch.`,
+        system: [{ text: withReplyLanguage('Du bist Kurs-Designer für Online-Kurse kleiner Unternehmen. Erstelle einen praxisnahen Kurs: klare Lernziele, kurze Lektionen mit Übung am Ende, verständliche Sprache. Lektionstexte in Markdown (Überschriften, Listen), 150–400 Wörter. Erfinde keine Fakten über das Unternehmen. Antworte als JSON nach dem Schema.') }],
+        user: `Thema: ${topic}\n${audience ? `Zielgruppe: ${audience}\n` : ''}Module: ${modules}, je ${lessons} Lektionen. Sprache: ${englishCustomers() ? 'English' : 'Deutsch'}.`,
         schema: OUTLINE_SCHEMA,
         maxTokens: 12_000,
         timeoutMs: 180_000,

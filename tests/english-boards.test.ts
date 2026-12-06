@@ -14,6 +14,7 @@ import * as LEGAL from '../server/services/legal-texts';
 import { DEFAULT_LEGAL } from '../server/services/cloud-legal';
 import { hqTemplate } from '../server/services/hq-template';
 import { HQ_MAILS } from '../server/services/hq-template-mails';
+import { translateHtml } from '../server/i18n/public-en';
 // @ts-expect-error – plain .mjs script without type declarations
 import { looksGerman } from '../scripts/german-words.mjs';
 
@@ -41,6 +42,12 @@ describe('board and project templates on an English install', () => {
     expect(en.map((t) => t.pages.map((p) => p.slug))).toEqual(SITES.map((t) => t.pages.map((p) => p.slug)));
     expect(JSON.stringify(en)).toContain('page:termin');
     expect(JSON.stringify(SITES).match(/page:[a-z-]+/g)).toEqual(JSON.stringify(en).match(/page:[a-z-]+/g));
+  });
+
+  it('translate community and course page pieces', () => {
+    setDateLocale('en');
+    expect(translateHtml('<p><strong>Heute erledigt ✓</strong> – bis morgen!</p>')).toContain('Done today');
+    expect(translateHtml('<script>x("Von vorn")</script>')).toContain('From the start');
   });
 
   it('write the legal documents and the HQ template in English', () => {
