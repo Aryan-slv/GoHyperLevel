@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import type { Module } from '../core/app.js';
 import { parseRows } from '../core/db.js';
 import { HttpError, bad, notFound, str } from '../core/http.js';
@@ -64,8 +65,8 @@ const TOOLS: Tool[] = [
       if (!design && a.starter) {
         const st = STARTERS.find((s) => s.key === a.starter);
         if (!st) throw new HttpError(400, 'Unbekannte Startvorlage');
-        design = st.build();
-        subject ??= st.subject;
+        design = localize(st.build());
+        subject ??= localize(st.subject);
       }
       const body: Record<string, unknown> = { channel: 'email' };
       for (const [k, v] of Object.entries({ name: a.name, subject, body: a.body, is_html: a.is_html, design })) if (v !== undefined) body[k] = v;
@@ -94,7 +95,7 @@ export const emailBuilderModule: Module = {
     const { db, router } = app;
     app.services.mcpTools = [...(app.services.mcpTools ?? []), ...TOOLS];
 
-    router.get('/api/email-builder/starters', 'location', () => STARTERS.map((s) => ({ key: s.key, name: s.name, description: s.description, subject: s.subject, design: s.build() })));
+    router.get('/api/email-builder/starters', 'location', () => STARTERS.map((s) => localize({ key: s.key, name: s.name, description: s.description, subject: s.subject, design: s.build() })));
 
     /** Renders a design like the server does on save – for API users and checks before sending. */
     router.post('/api/email-builder/render', 'location', (ctx) => {

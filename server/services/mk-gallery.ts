@@ -1,3 +1,5 @@
+import { englishCustomers } from '../core/time.js';
+import { localize } from '../i18n/localize-en.js';
 import { render } from '../core/template.js';
 import { renderEmailHtml, renderEmailText, type EmailDesign } from './email-render.js';
 import { ANGEBOT, NEWSLETTER, WILLKOMMEN } from './mk-gallery-a.js';
@@ -29,8 +31,20 @@ export const CATEGORIES: { key: CategoryKey; label: string; description: string 
 
 export const TEMPLATES: GalleryTemplate[] = [...NEWSLETTER, ...ANGEBOT, ...WILLKOMMEN, ...EVENT, ...WEBINAR, ...KURS, ...RECHNUNG, ...FEIERTAGE, ...B2B, ...COACH, ...HANDWERK, ...ECOMMERCE, ...FEEDBACK];
 
-export const templateByKey = (key: string): GalleryTemplate | undefined => TEMPLATES.find((t) => t.key === key);
-export const categoryLabel = (key: string) => CATEGORIES.find((c) => c.key === key)?.label ?? key;
+/** A template with its texts in the install's language (the design is translated when it is built). */
+const local = new Map<string, GalleryTemplate>();
+const shown = (t: GalleryTemplate): GalleryTemplate => {
+  if (!englishCustomers()) return t;
+  let l = local.get(t.key);
+  if (!l) local.set(t.key, (l = { ...localize(t), build: () => localize(t.build()) }));
+  return l;
+};
+export const templateByKey = (key: string): GalleryTemplate | undefined => {
+  const t = TEMPLATES.find((x) => x.key === key);
+  return t && shown(t);
+};
+export const categories = () => localize(CATEGORIES);
+export const categoryLabel = (key: string) => categories().find((c) => c.key === key)?.label ?? key;
 
 /** Lower case without accents, ß → ss: "Grüße" finds "gruesse" and "grusse" alike. */
 export const fold = (s: string): string =>
@@ -47,7 +61,7 @@ const loose = (s: string) => fold(s).replace(/ae/g, 'a').replace(/oe/g, 'o').rep
 /** Templates matching all words of `q` (in name, description, search words, category, subject), best matches first; optionally one category. */
 export function searchTemplates(q = '', category = ''): GalleryTemplate[] {
   const words = loose(q).split(/\s+/).filter(Boolean);
-  const scored = TEMPLATES.filter((t) => !category || t.category === category).map((t) => {
+  const scored = TEMPLATES.filter((t) => !category || t.category === category).map(shown).map((t) => {
     const name = loose(t.name);
     const rest = loose(`${t.description} ${t.tags} ${categoryLabel(t.category)} ${t.subject}`);
     let score = 0;
@@ -77,11 +91,16 @@ export interface TemplateMeta {
 export const metaOf = (t: GalleryTemplate): TemplateMeta => ({ key: t.key, name: t.name, category: t.category, category_label: categoryLabel(t.category), description: t.description, subject: t.subject, preheader: t.preheader, formal: t.formal, service: t.service, theme: t.theme });
 
 /** Merge fields for previews: a sample contact, the company, and the data a workflow trigger would bring. */
-export const sampleVars = (location: { name?: string; address?: string } = {}) => ({
-  contact: { first_name: 'Max', last_name: 'Mustermann', name: 'Max Mustermann', full_name: 'Max Mustermann', email: 'max@example.com', company: 'Musterfirma GmbH' },
-  location: { name: location.name || 'Muster GmbH', address: location.address || 'Musterstraße 1, 12345 Musterstadt' },
-  event: { product_name: 'Online-Kurs', recovery_url: 'https://example.com/buy/online-kurs', invoice: { number: 'RE-2026-1001' } },
-});
+export const sampleVars = (location: { name?: string; address?: string } = {}) => {
+  const en = englishCustomers();
+  return {
+    contact: en
+      ? { first_name: 'Alex', last_name: 'Morgan', name: 'Alex Morgan', full_name: 'Alex Morgan', email: 'alex@example.com', company: 'Sample Co.' }
+      : { first_name: 'Max', last_name: 'Mustermann', name: 'Max Mustermann', full_name: 'Max Mustermann', email: 'max@example.com', company: 'Musterfirma GmbH' },
+    location: { name: location.name || (en ? 'Sample Co.' : 'Muster GmbH'), address: location.address || (en ? '123 Main Street, Springfield, IL 62701' : 'Musterstraße 1, 12345 Musterstadt') },
+    event: { product_name: en ? 'Online course' : 'Online-Kurs', recovery_url: 'https://example.com/buy/online-kurs', invoice: { number: en ? 'INV-2026-1001' : 'RE-2026-1001' } },
+  };
+};
 
 /** The finished HTML and text of a template with sample data (for the preview, never sent). */
 export function preview(design: EmailDesign, location?: { name?: string; address?: string }, title = ''): { html: string; text: string } {

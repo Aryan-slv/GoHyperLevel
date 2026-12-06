@@ -2,7 +2,7 @@ import type { Module } from '../core/app.js';
 import { HttpError, bad, notFound, str } from '../core/http.js';
 import { id, now } from '../core/util.js';
 import { designPatch } from '../services/email-design.js';
-import { CATEGORIES, TEMPLATES, categoryLabel, metaOf, preview, searchTemplates, templateByKey } from '../services/mk-gallery.js';
+import { CATEGORIES, TEMPLATES, categories, categoryLabel, metaOf, preview, searchTemplates, templateByKey } from '../services/mk-gallery.js';
 import type { Tool } from './mcp.js';
 
 /**
@@ -52,7 +52,7 @@ export const mkGalleryModule: Module = {
       const all = searchTemplates(q, '');
       return {
         total: TEMPLATES.length,
-        categories: CATEGORIES.map((c) => ({ ...c, count: all.filter((t) => t.category === c.key).length })),
+        categories: categories().map((c) => ({ ...c, count: all.filter((t) => t.category === c.key).length })),
         templates: found.map(metaOf),
       };
     });

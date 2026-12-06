@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import type { Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
 import { HttpError, bad, notFound, str } from '../core/http.js';
@@ -128,7 +129,7 @@ export const workflowsModule: Module = {
     // Other modules add triggers (e.g. call.missed) and recipes via app.services.
     const triggers = (): string[] => [...TRIGGERS, ...(app.services.workflowTriggers ?? [])];
     const recipes = (): Record<string, Recipe> => ({ ...RECIPES, ...(app.services.workflowRecipes ?? {}) });
-    router.get('/api/workflows/meta', 'location', () => ({ triggers: triggers(), steps: [...STEP_TYPES, ...extraSteps()], recipes: Object.entries(recipes()).map(([k, r]) => ({ key: k, name: r.name })) }));
+    router.get('/api/workflows/meta', 'location', () => ({ triggers: triggers(), steps: [...STEP_TYPES, ...extraSteps()], recipes: Object.entries(recipes()).map(([k, r]) => ({ key: k, name: localize(r.name) })) }));
 
     router.get('/api/workflows', 'location', (ctx) =>
       parseRows(
@@ -149,7 +150,7 @@ export const workflowsModule: Module = {
       return out(w);
     });
     router.post('/api/workflows', 'location', (ctx) => {
-      const recipe = recipes()[ctx.body.recipe];
+      const recipe = localize(recipes()[ctx.body.recipe]);
       const trigger = recipe?.trigger ?? ctx.body.trigger ?? { type: 'contact.tag_added', config: {} };
       if (!triggers().includes(trigger.type)) throw bad('Unbekannter Auslöser');
       const row = {
