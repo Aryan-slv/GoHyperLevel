@@ -37,6 +37,7 @@ import { ListPager, usePageSize } from './ListKit';
 import { DraftNote, DraftOffer, finishDraft, useDraftFill, type ComposerDraft } from './MsgDrafts';
 import { ColumnsButton, ExtraCells, ExtraHeads, SmartListBar, SortTh, useColumnFields, type ContactView, type SmartList } from './SmartLists';
 
+const { ContactCalls } = lazyPages(() => import('./ContactCalls'), 'ContactCalls');
 const { ContactConsent } = lazyPages(() => import('./ConsentContact'), 'ContactConsent');
 const { ContactDupeBanner, ContactSequences } = lazyPages(() => import('./ContactSales'), 'ContactDupeBanner', 'ContactSequences');
 const { ContactDocuments } = lazyPages(() => import('./ContactDocuments'), 'ContactDocuments');
@@ -690,6 +691,7 @@ export function ContactDetail({ id }: { id: string }) {
                 tabs={[
                   ['messages', t('Nachrichten ({n})', { n: msgs.data?.length ?? 0 })],
                   ['notes', t('Notizen ({n})', { n: c.notes.length })],
+                  ['calls', 'Calls & voicemails'],
                   ['consent', t('Einwilligung')],
                 ]}
                 value={tab}
@@ -724,6 +726,11 @@ export function ContactDetail({ id }: { id: string }) {
                 </>
               )}
               {tab === 'notes' && <NotesPanel contactId={id} onChanged={reload} />}
+              {tab === 'calls' && (
+                <PageSuspense>
+                  <ContactCalls contactId={id} />
+                </PageSuspense>
+              )}
               {tab === 'consent' && (
                 <PageSuspense>
                   <ContactConsent contactId={id} />

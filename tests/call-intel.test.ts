@@ -277,8 +277,9 @@ describe('analysing conversations', () => {
     await t.close();
   });
 
-  it('does nothing with recordings until the sub-account switches it on', async () => {
-    expect((await t.api.get('/api/call-intel/settings')).data.settings).toMatchObject({ auto_calls: false, ai: true, language: 'de' });
+  it('analyses recordings by default and does nothing once the sub-account switches it off', async () => {
+    expect((await t.api.get('/api/call-intel/settings')).data.settings).toMatchObject({ auto_calls: true, ai: true, language: 'de' });
+    expect((await settings({ auto_calls: false })).status).toBe(200);
     const call = await recordedCall(51);
     expect(intelOf(call.id)).toBeUndefined();
     expect(sttCalls).toBe(0);
@@ -322,8 +323,8 @@ describe('analysing conversations', () => {
     const act = t.app.db.get('SELECT * FROM activities WHERE contact_id = ? AND type = ?', contactId, 'call.summary')!;
     expect(act.summary).toContain('Gesprächsauswertung: Angebot für 20 Lizenzen');
     expect(JSON.parse(act.data)).toMatchObject({ callId: call.id, sentiment: 'gemischt' });
-    expect(call.transcription).toContain('Zusammenfassung: Die Kundin möchte');
-    expect(t.app.db.get('SELECT body FROM messages WHERE id = ?', call.message_id)!.body).toContain('Zusammenfassung');
+    expect(call.transcription).toContain('Summary: Die Kundin möchte');
+    expect(t.app.db.get('SELECT body FROM messages WHERE id = ?', call.message_id)!.body).toContain('Summary');
     await t.app.events.flush();
     const ev = events.find((e) => e.type === 'call.analyzed')!;
     expect(ev.data).toMatchObject({ contactId, callId: call.id, sentiment: 'gemischt', next_step: 'Angebot bis Freitag senden' });

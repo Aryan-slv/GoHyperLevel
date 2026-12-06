@@ -70,7 +70,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
           <Input type="number" min={0} max={3650} value={s.retention_days} onChange={(v) => set({ retention_days: Number(v) })} />
         </Field>
       </div>
-      {d.stt_connections.length > 1 && (
+      {d.stt_connections.length > 0 && (
         <Field label={t('Sprachanbieter')}>
           <Select value={s.stt_connection_id} onChange={(v) => set({ stt_connection_id: v })} placeholder="Standard" options={d.stt_connections.map((c: any) => [c.id, `${c.label} (${c.provider})`])} />
         </Field>

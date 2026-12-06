@@ -947,7 +947,6 @@ export const DICT: Record<string, string> = {
   'Platzhalter: {{location.name}}. Wird mit deutscher Computerstimme vorgelesen.': 'Placeholder: {{location.name}}. Read out in a German computer voice.',
   'Nach der Ansage eine Voicemail aufnehmen': 'Record a voicemail after the announcement',
   'Höchstlänge (Sekunden)': 'Maximum length (seconds)',
-  'Voicemail transkribieren (Twilio, bis 2 Minuten; zuverlässig nur auf Englisch, kostet extra)': 'Transcribe voicemail (Twilio, up to 2 minutes; reliable only in English, costs extra)',
   'Team per E-Mail über neue Voicemails informieren': 'Email the team about new voicemails',
   'Team auch über verpasste Anrufe ohne Voicemail informieren': 'Also tell the team about missed calls without voicemail',
   'Gespräche nur aufzeichnen, wenn alle Beteiligten zugestimmt haben (§ 201 StGB, DSGVO). Aufnahmen bleiben bei Twilio und lassen sich in der Anrufliste löschen.': 'Record calls only if everyone involved agreed (§ 201 StGB, GDPR). Recordings stay at Twilio and can be deleted in the call list.',

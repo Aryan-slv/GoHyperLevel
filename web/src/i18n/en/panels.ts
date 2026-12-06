@@ -772,7 +772,7 @@ export default {
   'Platzhalter: {{location.name}}. Wird mit deutscher Computerstimme vorgelesen.': 'Placeholder: {{location.name}}. Read out in a German computer voice.',
   'Nach der Ansage eine Voicemail aufnehmen': 'Record a voicemail after the announcement',
   'Höchstlänge (Sekunden)': 'Maximum length (seconds)',
-  'Voicemail transkribieren (Twilio, bis 2 Minuten; zuverlässig nur auf Englisch, kostet extra)': 'Transcribe voicemail (Twilio, up to 2 minutes; reliable only in English, costs extra)',
+  'Voicemails automatisch transkribieren und zusammenfassen (mit dem Sprachanbieter der Gesprächsauswertung)': 'Transcribe and summarise voicemails automatically (with the speech provider of the conversation analysis)',
   'Team per E-Mail über neue Voicemails informieren': 'Email the team about new voicemails',
   'Team auch über verpasste Anrufe ohne Voicemail informieren': 'Also tell the team about missed calls without voicemail',
   'Aufzeichnung': 'Recording',

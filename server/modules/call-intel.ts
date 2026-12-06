@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { App, Module } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { HttpError, bad, notFound, num, str, type Ctx } from '../core/http.js';
-import { ymdInTz, zonedToUtc } from '../core/time.js';
+import { englishCustomers, ymdInTz, zonedToUtc } from '../core/time.js';
 import { id, now } from '../core/util.js';
 import { contactBlock } from '../services/ai-context.js';
 import {
@@ -68,8 +68,8 @@ export interface IntelSettings {
 }
 
 export const DEFAULT_INTEL: IntelSettings = {
-  auto_calls: false,
-  min_seconds: 30,
+  auto_calls: true,
+  min_seconds: 5,
   auto_tasks: false,
   ai: true,
   language: 'de',
@@ -203,7 +203,7 @@ export const callIntelModule: Module = {
     // --- settings -------------------------------------------------------------------------------------------------------
     const settingsOf = (locationId: string): IntelSettings => {
       const saved = parseJson(db.get<any>('SELECT data FROM call_intel_settings WHERE location_id = ?', locationId), ['data'])?.data;
-      const base = !saved && telephonyConfig(app, locationId).carrier === 'telnyx' ? { ...DEFAULT_INTEL, language: 'en' } : DEFAULT_INTEL;
+      const base = !saved && (englishCustomers() || telephonyConfig(app, locationId).carrier === 'telnyx') ? { ...DEFAULT_INTEL, language: 'en' } : DEFAULT_INTEL;
       return { ...base, ...(saved ?? {}) };
     };
     const cleanSettings = (b: any, cur: IntelSettings, locationId: string): IntelSettings => {
@@ -543,11 +543,11 @@ export const callIntelModule: Module = {
       if (fresh.contact_id && s.timeline && fresh.summary) logActivity(app, r.location_id, fresh.contact_id, 'call.summary', `Gesprächsauswertung: ${fresh.title || 'Gespräch'} – ${fresh.summary.slice(0, 220)}`, { intelId: fresh.id, callId: fresh.call_id, sentiment: fresh.sentiment?.overall ?? '' });
       if (s.auto_tasks) fresh.action_items.forEach((a, i) => a.owner === 'agent' && makeTask(fresh, i, loc.timezone));
       // The call log and the conversation show the summary (or Telnyx transcript) where nothing else was transcribed.
-      if (fresh.call_id && (fresh.summary || (fresh.transcript && String(db.get<any>('SELECT sid FROM calls WHERE id = ?', fresh.call_id)?.sid ?? '').startsWith('telnyx:')))) {
+      if (fresh.call_id && (fresh.summary || fresh.transcript)) {
         const call = db.get<any>('SELECT * FROM calls WHERE id = ?', fresh.call_id);
-        if (call && !call.transcription && call.status !== 'voicemail') {
+        if (call && !call.transcription) {
           const isTelnyx = String(call.sid ?? '').startsWith('telnyx:');
-          const val = isTelnyx ? (fresh.transcript || `Summary: ${fresh.summary}`) : `Zusammenfassung: ${fresh.summary}`;
+          const val = isTelnyx || call.status === 'voicemail' ? (fresh.transcript || `Summary: ${fresh.summary}`) : `Summary: ${fresh.summary}`;
           db.run('UPDATE calls SET transcription = ?, updated_at = ? WHERE id = ?', val.slice(0, 1000), now(), call.id);
           syncMessage(app, db.get('SELECT * FROM calls WHERE id = ?', call.id)!);
         }
@@ -666,7 +666,13 @@ export const callIntelModule: Module = {
       return enqueue({ location_id: locationId, source: 'call', call_id: callId, contact_id: call.contact_id ?? null, user_id: call.user_id ?? o.userId ?? null, duration_s: call.recording_duration ?? 0 });
     };
     app.events.on('call.recorded', (e) => {
-      if (e.data.voicemail || !e.data.callId) return;
+      if (!e.data.callId) return;
+      if (e.data.voicemail) {
+        // Voicemails are transcribed and summarised like calls (Telnyx ones in telnyxBeforeCompress, while the file is still local).
+        const vm = db.get<any>('SELECT sid FROM calls WHERE id = ?', e.data.callId);
+        if (!String(vm?.sid ?? '').startsWith('telnyx:') && telephonyConfig(app, e.locationId).s.transcribe) enqueueCall(e.locationId, e.data.callId, { force: true });
+        return;
+      }
       enqueueCall(e.locationId, e.data.callId);
     });
     app.services.callIntel = { enqueueCall, idle: async () => { while (running.size) await Promise.allSettled([...running]); } };
@@ -676,16 +682,12 @@ export const callIntelModule: Module = {
       const s = settingsOf(call.location_id);
       if (call.status === 'voicemail') {
         if (!tCfg.s.transcribe) return;
+        preloadedWav.set(call.id, wavPath);
         try {
-          const buf = readFileSync(wavPath);
-          const heard = await hear(call.location_id, { language: s.language }, buf, call.direction || 'in', s);
-          if (heard.text.trim()) {
-            db.run('UPDATE calls SET transcription = ?, updated_at = ? WHERE id = ?', heard.text.slice(0, 1000), now(), call.id);
-            const updated = db.get<Record<string, any>>('SELECT * FROM calls WHERE id = ?', call.id);
-            if (updated) syncMessage(app, updated);
-          }
-        } catch (e) {
-          db.run('UPDATE calls SET recording_error = ?, updated_at = ? WHERE id = ?', String((e as Error).message ?? 'Voicemail transcription failed').slice(0, 300), now(), call.id);
+          const rid = enqueueCall(call.location_id, call.id, { force: true });
+          if (rid) await app.services.callIntel?.idle();
+        } finally {
+          preloadedWav.delete(call.id);
         }
         return;
       }

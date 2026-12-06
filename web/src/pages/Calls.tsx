@@ -113,9 +113,14 @@ export function CallInfo({ m }: { m: any }) {
   return <Recording call={call} />;
 }
 
-function Recording({ call }: { call: any }) {
+export function Recording({ call }: { call: any }) {
   if (call.recording_format === 'processing') return <span className="muted small">Processing recording…</span>;
-  return <audio className="call-audio" controls preload="none" src={`${call.recording}?locationId=${encodeURIComponent(currentLocation())}`} />;
+  return (
+    <>
+      <audio className="call-audio" controls preload="metadata" src={`${call.recording}?locationId=${encodeURIComponent(currentLocation())}`} />
+      {(call.recording_duration ?? 0) > 0 && <span className="muted small"> {mmss(call.recording_duration)}</span>}
+    </>
+  );
 }
 
 const TABS: [string, string][] = [
@@ -713,7 +718,7 @@ export function TelephonySettings() {
             <Field label={t('Höchstlänge (Sekunden)')}>
               <Input type="number" value={s.max_length} onChange={(v) => set({ max_length: Number(v) })} min={10} max={600} />
             </Field>
-            <Check checked={s.transcribe} onChange={(v) => set({ transcribe: v })} label={t('Voicemail transkribieren (Twilio, bis 2 Minuten; zuverlässig nur auf Englisch, kostet extra)')} />
+            <Check checked={s.transcribe} onChange={(v) => set({ transcribe: v })} label={t('Voicemails automatisch transkribieren und zusammenfassen (mit dem Sprachanbieter der Gesprächsauswertung)')} />
           </MoreFields>
         )}
         <Check checked={s.notify_voicemail} onChange={(v) => set({ notify_voicemail: v })} label={t('Team per E-Mail über neue Voicemails informieren')} />
