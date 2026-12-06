@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useState } from 'react';
 import './teamtools.css';
 import { Icon } from '../icons';
@@ -84,7 +85,7 @@ export function ApptDetails({ a }: { a: any }) {
   );
 }
 
-const when = (iso: string) => new Date(iso).toLocaleString('de-DE', { weekday: 'long', day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' });
+const when = (iso: string) => new Date(iso).toLocaleString(intlLocale(), { weekday: 'long', day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' });
 
 /** Cancel an appointment: reason, and – when it was paid – whether the money goes back. */
 export function CancelModal({ a, onClose, onDone }: { a: any; onClose: () => void; onDone: () => void }) {
@@ -165,7 +166,7 @@ export function MoveModal({ a, onClose, onDone }: { a: any; onClose: () => void;
         <div className="tc-slots" role="group" aria-label="Freie Zeiten">
           {list.map((s) => (
             <button key={s.start} type="button" className="tc-slot" onClick={() => move(s.start)}>
-              <strong>{new Date(s.start).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: tz })}</strong>
+              <strong>{new Date(s.start).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit', timeZone: tz })}</strong>
               {s.hosts?.length > 0 && <small>{s.hosts.map((h) => h.name).join(', ')}</small>}
             </button>
           ))}

@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useState } from 'react';
 import { api } from '../api';
 import { Icon } from '../icons';
@@ -349,7 +350,7 @@ export function CloudClients({ me, owner, reload }: { me: CloudMe; owner: boolea
                 <td>
                   {c.name} {c.primary && <Badge tone="blue">Haupt-Konto</Badge>}
                 </td>
-                <td>{c.contacts.toLocaleString('de-DE')}</td>
+                <td>{c.contacts.toLocaleString(intlLocale())}</td>
                 <td>{c.users}</td>
                 <td style={{ minWidth: 150 }}>
                   <MeterBar label="" m={c.meters.emails} />

@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { Icon } from '../icons';
@@ -40,7 +41,7 @@ const OPERATOR: [string, string][] = [
   ['hosting', 'Hosting-Anbieter und Serverstandort'],
 ];
 
-const euro = (cents: number) => (cents / 100).toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const euro = (cents: number) => (cents / 100).toLocaleString(intlLocale(), { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const toCents = (v: string) => Math.round(Number(String(v).replace(/\s/g, '').replace(',', '.')) * 100);
 
 /** The form state: every value as the text the person typed, converted on save. */
@@ -118,7 +119,7 @@ export function CloudSettingsForm() {
     const disc = Number(f.yearly_discount_percent) || 0;
     if (!Number.isFinite(m) || m <= 0) return '–';
     const y = Math.round((m * 12 * (1 - disc / 100)) / 100);
-    return `${euro(m)} $ im Monat · ${y.toLocaleString('de-DE')} $ im Jahr (${euro(Math.round((y * 100) / 12))} $ je Monat)`;
+    return `${euro(m)} $ im Monat · ${y.toLocaleString(intlLocale())} $ im Jahr (${euro(Math.round((y * 100) / 12))} $ je Monat)`;
   };
   const copy = (t: string) => {
     void navigator.clipboard?.writeText(t).then(() => toast('Kopiert'), () => undefined);

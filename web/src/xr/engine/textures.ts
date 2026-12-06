@@ -94,7 +94,7 @@ export function wrapText(ctx: Ctx, text: string, maxW: number, maxLines: number)
   return lines.map((l) => ellipsize(ctx, l, maxW));
 }
 
-const nf = (max: number) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: max });
+const nf = (max: number) => new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: max });
 
 /** Numbers the way the app shows them (de-DE): 7.180 $ · 12,5 % · 3 Tage. */
 export function formatValue(v: string | number | null | undefined, format?: NumberFormat): string {
@@ -381,7 +381,7 @@ function list(ctx: Ctx, r: Rect, t: XrTheme, rows: ListRow[], total?: number, em
     ctx.font = font(15, 600);
     ctx.fillStyle = t.brandText;
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(`+ ${more.toLocaleString('de-DE')} weitere im Browser`, r.x, r.y + r.h - 4);
+    ctx.fillText(`+ ${more.toLocaleString(intlLocale())} weitere im Browser`, r.x, r.y + r.h - 4);
   }
 }
 

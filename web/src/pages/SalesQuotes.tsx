@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useT } from '../i18n';
 import { useEffect, useState } from 'react';
 import { api, d, name } from '../api';
@@ -336,7 +337,7 @@ export function SalesQuotes() {
           <div><b>{s.open}</b><span>{t('Warten auf Antwort')}</span></div>
           <div><b>{s.accepted}</b><span>{t('Angenommen')}</span></div>
           <div><b>{eur(s.accepted_cents)}</b><span>{t('Auftragswert (brutto)')}</span></div>
-          <div><b>{s.win_rate.toLocaleString('de-DE')} %</b><span>{t('Annahmequote')}</span></div>
+          <div><b>{s.win_rate.toLocaleString(intlLocale())} %</b><span>{t('Annahmequote')}</span></div>
         </SortableGrid>
       )}
       <div className="sales-bar">

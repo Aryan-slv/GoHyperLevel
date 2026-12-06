@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useT } from '../i18n';
 import { useEffect, useState } from 'react';
 import { Icon } from '../icons';
@@ -12,7 +13,7 @@ import { SortableGrid } from '../sortable/Sortable';
 /** Google reviews: panel on the Bewertungen page and the connection settings. */
 
 const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
-const de = (n: number, digits = 1) => n.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const de = (n: number, digits = 1) => n.toLocaleString(intlLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 /** Small trend line: history in the muted ink, the latest value in the accent; every point has a hover title. */
 function Sparkline({ points, label, format }: { points: { day: string; v: number }[]; label: string; format: (v: number) => string }) {

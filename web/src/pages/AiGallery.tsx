@@ -21,7 +21,7 @@ const KINDS: [string, string][] = [
   ['custom', 'Eigene'],
 ];
 const usd = (v?: number) => (v === undefined || v === null ? '–' : `$${v.toLocaleString(intlLocale(), { minimumFractionDigits: v < 1 ? 2 : 2, maximumFractionDigits: 4 })}`);
-const tokens = (n?: number) => (n ? (n >= 1_000_000 ? `${(n / 1_000_000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} Mio.` : `${Math.round(n / 1000).toLocaleString('de-DE')} Tsd.`) : '–');
+const tokens = (n?: number) => (n ? (n >= 1_000_000 ? `${(n / 1_000_000).toLocaleString(intlLocale(), { maximumFractionDigits: 1 })} Mio.` : `${Math.round(n / 1000).toLocaleString(intlLocale())} Tsd.`) : '–');
 
 export function Gallery({ presets, capLabels, onPick, onSubscription }: { presets: any[]; capLabels: Record<string, string>; onPick: (p: any) => void; onSubscription: (kind: 'chatgpt' | 'claude') => void }) {
   const t = useT('panels');

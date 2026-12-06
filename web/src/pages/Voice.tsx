@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useT } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../icons';
@@ -178,7 +179,7 @@ function Latency({ l }: { l: any }) {
   const t = useT('panels');
   const data = useLoad(() => api.get<any>('/api/voice/latency?limit=12'), []);
   if (!l?.turns) return <p className="muted small">{t('Noch keine Telefonate mit eigener Stimme – hier erscheinen die Antwortzeiten.')}</p>;
-  const ms = (v: number | null | undefined) => (v === null || v === undefined ? '–' : `${(v / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} s`);
+  const ms = (v: number | null | undefined) => (v === null || v === undefined ? '–' : `${(v / 1000).toLocaleString(intlLocale(), { maximumFractionDigits: 1 })} s`);
   return (
     <div data-tour="voice-latency">
       <SortableGrid id="voice.latency" className="voice-stats">
@@ -222,7 +223,7 @@ function Latency({ l }: { l: any }) {
           <tbody>
             {data.data.turns.map((t: any, i: number) => (
               <tr key={i}>
-                <td>{new Date(t.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
+                <td>{new Date(t.at).toLocaleString(intlLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
                 <td>{t.transport === 'stream' ? 'Live' : 'Runden'}{t.interrupted ? ' · unterbrochen' : ''}</td>
                 <td>{ms(t.stt_ms)}</td>
                 <td>{ms(t.llm_ms)}</td>
@@ -291,7 +292,7 @@ export function VoiceSettingsPage() {
             <Field label={t('Modell (optional)')} hint={t('Leer = Standard der Verbindung.')}>
               <Input value={s.tts.model} onChange={(v) => set('tts', { model: v })} placeholder="z. B. gpt-4o-mini-tts" />
             </Field>
-            <Field label={`Tempo: ${Number(s.tts.speed).toLocaleString('de-DE')}×`} hint={t('Nicht jeder Anbieter kann das Tempo ändern.')}>
+            <Field label={`Tempo: ${Number(s.tts.speed).toLocaleString(intlLocale())}×`} hint={t('Nicht jeder Anbieter kann das Tempo ändern.')}>
               <input type="range" min={0.5} max={2} step={0.05} value={s.tts.speed} onChange={(e) => set('tts', { speed: Number(e.target.value) })} aria-label={t('Sprechtempo')} />
             </Field>
           </div>
@@ -421,7 +422,7 @@ export function VoiceSettingsPage() {
       <div className="card">
         <h2>{t('Nutzung der letzten')}{' '}{d.usage.days}{' '}{t('Tage')}</h2>
         <p className="small">
-          {d.usage.tts_chars.toLocaleString('de-DE')}{' '}{t('Zeichen gesprochen (')}{d.usage.tts_calls}{' '}{t('Aufrufe) ·')}{' '}{d.usage.stt_calls}{' '}{t('Aufnahmen erkannt ·')}{' '}{d.usage.phone_calls}{' '}{t('Telefonate mit eigener Stimme (')}{Math.round(d.usage.phone_seconds / 60)}{' '}{t('Min.)')}
+          {d.usage.tts_chars.toLocaleString(intlLocale())}{' '}{t('Zeichen gesprochen (')}{d.usage.tts_calls}{' '}{t('Aufrufe) ·')}{' '}{d.usage.stt_calls}{' '}{t('Aufnahmen erkannt ·')}{' '}{d.usage.phone_calls}{' '}{t('Telefonate mit eigener Stimme (')}{Math.round(d.usage.phone_seconds / 60)}{' '}{t('Min.)')}
         </p>
         <p className="muted small">{t('Abgerechnet wird beim Anbieter; hier siehst du nur, wie viel HyperLevel angefragt hat.')}</p>
       </div>

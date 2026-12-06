@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useT } from '../i18n';
 import { Fragment, useRef, useState } from 'react';
 import { api, d, dt, name } from '../api';
@@ -21,7 +22,7 @@ const ENROLL_LABEL: Record<string, string> = { active: 'Läuft', waiting: 'Warte
 const blankStep = (type = 'email', first = false): any => ({ type, delay_days: first ? 0 : 2, delay_hours: 0, subject: '', body: '', reply_in_thread: false, variants: [], title: '', note: '', wait: type !== 'email', max_wait_days: 7 });
 const blankSeq = () => ({ name: '', description: '', mode: 'marketing', legal_ack: false, steps: [blankStep('email', true), { ...blankStep('email'), delay_days: 3, reply_in_thread: true }], settings: { window: { enabled: true, days: ['mon', 'tue', 'wed', 'thu', 'fri'], from: '09:00', to: '17:00', tz: '' }, stop_on: { reply: true, meeting: true, stage_change: false, deal_closed: true }, footer: true, shared_mailbox: false } });
 
-const rate = (n: number) => `${n.toLocaleString('de-DE', { maximumFractionDigits: 1 })} %`;
+const rate = (n: number) => `${n.toLocaleString(intlLocale(), { maximumFractionDigits: 1 })} %`;
 
 /** The message fields with the personalisation buttons: clicking one puts the placeholder where the cursor was. */
 function useTokenInsert() {

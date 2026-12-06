@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useT } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
@@ -20,8 +21,8 @@ const USAGE_URL = 'https://chatgpt.com/settings/usage';
 const POLICY_URL = 'https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use';
 const OPENAI_POLICY_URL = 'https://developers.openai.com/siwc/token-sharing-open-source';
 
-const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : '–');
-const day = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString('de-DE', { dateStyle: 'medium' }) : '–');
+const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' }) : '–');
+const day = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(intlLocale(), { dateStyle: 'medium' }) : '–');
 export function ago(iso?: string | null, nowMs = Date.now()) {
   if (!iso) return 'noch nie';
   const s = Math.max(0, Math.round((nowMs - Date.parse(iso)) / 1000));
@@ -139,7 +140,7 @@ function ChatGptConnect({ onClose, onDone, again }: { onClose: () => void; onDon
                       {t('ChatGPT öffnen ↗')}
                     </a>
                     <CopyBtn text={url} label={t('Link kopieren')} />
-                    <span className="aisub-note">{t('Gültig bis')}{' '}{new Date(expires).toLocaleTimeString('de-DE', { timeStyle: 'short' })}{' '}{t('Uhr.')}</span>
+                    <span className="aisub-note">{t('Gültig bis')}{' '}{new Date(expires).toLocaleTimeString(intlLocale(), { timeStyle: 'short' })}{' '}{t('Uhr.')}</span>
                   </div>
                 )}
               </div>
@@ -268,7 +269,7 @@ function ChatGptCard({ data, reload, onBridge, open, setOpen }: { data: any; rel
             <dd>{t('erneuert sich selbst · läuft')}{' '}{when(c.access_expires_at)} ab</dd>
             <dt>{t('Zuletzt genutzt')}</dt>
             <dd>
-              {ago(c.last_used_at)}{' '}{t('· 30 Tage:')}{' '}{c.last30.calls}{' '}{t('Anfragen,')}{' '}{(c.last30.input_tokens + c.last30.output_tokens).toLocaleString('de-DE')}{' '}{t('Tokens')}
+              {ago(c.last_used_at)}{' '}{t('· 30 Tage:')}{' '}{c.last30.calls}{' '}{t('Anfragen,')}{' '}{(c.last30.input_tokens + c.last30.output_tokens).toLocaleString(intlLocale())}{' '}{t('Tokens')}
             </dd>
           </dl>
           {c.status_message && <div className="aisub-callout warn" style={{ margin: 0 }}>{c.status_message}</div>}

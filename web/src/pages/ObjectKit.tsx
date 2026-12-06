@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { cached } from '../api-cache';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ICONS, Icon, type IconName } from '../icons';
@@ -79,7 +80,7 @@ export function useUsers(): User[] {
   return list;
 }
 
-const eur = (v: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(v || 0);
+const eur = (v: number) => new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: 'EUR' }).format(v || 0);
 
 /** A property value for reading (lists, record pages). */
 export function PropValue({ def, value, users }: { def: FieldDef; value: any; users?: User[] }): ReactNode {
@@ -112,7 +113,7 @@ export function PropValue({ def, value, users }: { def: FieldDef; value: any; us
     case 'currency':
       return <>{eur(Number(value))}</>;
     case 'number':
-      return <>{Number(value).toLocaleString('de-DE')}</>;
+      return <>{Number(value).toLocaleString(intlLocale())}</>;
     case 'date':
       return <>{d(value)}</>;
     case 'datetime':

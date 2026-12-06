@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { getLocale, useT } from '../i18n';
@@ -18,7 +19,7 @@ export function PluginIcon({ name, size = 18 }: { name?: string; size?: number }
 export const usd = (v: number) =>
   getLocale() === 'en'
     ? `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-    : `${v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
+    : `${v.toLocaleString(intlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
 export const SCOPE_TONE: Record<PluginScope, 'gray' | 'blue' | 'purple' | 'green'> = { private: 'gray', location: 'blue', agency: 'purple', marketplace: 'green' };
 export function ScopeBadge({ scope }: { scope: PluginScope }) {
   const t = useT('panels');

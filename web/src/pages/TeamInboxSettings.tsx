@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useT } from '../i18n';
 import { useEffect, useState } from 'react';
 import './teamtools.css';
@@ -35,7 +36,7 @@ const CHANNELS: [string, string][] = [
   ['telegram', 'Telegram'],
   ['discord', 'Discord'],
 ];
-const fmtMin = (v: number | null | undefined) => (v == null ? '–' : v < 60 ? `${Math.round(v)} Min.` : v < 1440 ? `${(v / 60).toLocaleString('de-DE', { maximumFractionDigits: 1 })} Std.` : `${(v / 1440).toLocaleString('de-DE', { maximumFractionDigits: 1 })} T.`);
+const fmtMin = (v: number | null | undefined) => (v == null ? '–' : v < 60 ? `${Math.round(v)} Min.` : v < 1440 ? `${(v / 60).toLocaleString(intlLocale(), { maximumFractionDigits: 1 })} Std.` : `${(v / 1440).toLocaleString(intlLocale(), { maximumFractionDigits: 1 })} T.`);
 const pct = (v: number | null | undefined) => (v == null ? '–' : `${Math.round(v)} %`);
 const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
@@ -261,7 +262,7 @@ function Holidays({ list, onChange }: { list: string[]; onChange: (v: string[]) 
       <div className="tx-chips">
         {list.map((d) => (
           <span key={d} className="tx-tag">
-            {new Date(`${d}T12:00:00`).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })}
+            {new Date(`${d}T12:00:00`).toLocaleDateString(intlLocale(), { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })}
             <button type="button" aria-label={`${d} entfernen`} onClick={() => onChange(list.filter((x) => x !== d))}>
               ✕
             </button>

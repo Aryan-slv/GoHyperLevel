@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { saveBlob } from '../ios/share';
 import { DISCLAIMER, csvDe, defaultInput, exportRows, normalizeInput, run, type CalcInput, type MetricKey, type RunResult } from '../../../server/services/calc-engine';
@@ -28,7 +29,7 @@ interface ScenarioItem {
   summary: Kpis | null;
 }
 
-const de = (v: number, d = 0) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: d }).format(v);
+const de = (v: number, d = 0) => new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: d }).format(v);
 const slug = (s: string) =>
   s
     .toLowerCase()

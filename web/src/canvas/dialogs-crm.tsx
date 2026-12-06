@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { useT } from '../i18n';
@@ -49,14 +50,14 @@ async function load(kind: CardKind, q: string, t: (k: string, p?: Record<string,
       return list(await api.get('/api/tasks?status=all'))
         .filter((task) => match(task.title))
         .slice(0, 40)
-        .map((task) => ({ id: task.id, title: task.title, sub: task.done ? t('erledigt') : task.due_at ? t('fällig {date}', { date: new Date(task.due_at).toLocaleDateString('de-DE') }) : '' }));
+        .map((task) => ({ id: task.id, title: task.title, sub: task.done ? t('erledigt') : task.due_at ? t('fällig {date}', { date: new Date(task.due_at).toLocaleDateString(intlLocale()) }) : '' }));
     case 'ticket':
       return list(await api.get(`/api/tickets?limit=25&q=${enc}`), 'tickets', 'items', 'rows').map((tk) => ({ id: tk.id, title: `#${tk.number} ${tk.subject}`, sub: tk.status_kind }));
     case 'appointment':
       return list(await api.get('/api/appointments'))
         .filter((a) => match(a.title, fullName(a)))
         .slice(0, 40)
-        .map((a) => ({ id: a.id, title: a.title, sub: `${new Date(a.start_at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })} · ${a.calendar_name ?? ''}` }));
+        .map((a) => ({ id: a.id, title: a.title, sub: `${new Date(a.start_at).toLocaleString(intlLocale(), { dateStyle: 'short', timeStyle: 'short' })} · ${a.calendar_name ?? ''}` }));
     case 'report':
       return list(await api.get('/api/reports/library'))
         .filter((r) => match(r.name))

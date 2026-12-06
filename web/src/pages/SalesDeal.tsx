@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useT } from '../i18n';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { api, dt } from '../api';
@@ -40,7 +41,7 @@ function Positions({ deal, onLock }: { deal: any; onLock: (locked: boolean) => v
             Netto laut Eingabe: <b>{eur(sumNet(rows), cur)}</b>
             {data.locked && (
               <div className="muted small">
-                Gespeichert: netto {eur(t.net_cents, cur)} · USt {eur(t.tax_cents, cur)} · brutto {eur(t.total_cents, cur)} – der Dealwert ({new Intl.NumberFormat('de-DE').format(data.amount)}) ist die Nettosumme in ganzen Einheiten.
+                Gespeichert: netto {eur(t.net_cents, cur)} · USt {eur(t.tax_cents, cur)} · brutto {eur(t.total_cents, cur)} – der Dealwert ({new Intl.NumberFormat(intlLocale()).format(data.amount)}) ist die Nettosumme in ganzen Einheiten.
               </div>
             )}
           </>

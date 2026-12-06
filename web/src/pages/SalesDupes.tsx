@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useT } from '../i18n';
 import { useEffect, useState } from 'react';
 import { ApiError, api, d } from '../api';
@@ -147,7 +148,7 @@ export function SalesDupes() {
   return (
     <div data-tour="dupe-list">
       <div className="sales-bar">
-        <span className="muted">{data ? `${data.scanned.toLocaleString('de-DE')} Kontakte geprüft · ${data.total} mögliche ${data.total === 1 ? t('Dublette') : t('Dubletten')}` : ''}</span>
+        <span className="muted">{data ? `${data.scanned.toLocaleString(intlLocale())} Kontakte geprüft · ${data.total} mögliche ${data.total === 1 ? t('Dublette') : t('Dubletten')}` : ''}</span>
         <span className="grow" />
         <Check checked={min === 'high'} onChange={(v) => setMin(v ? 'high' : '')} label={t('Nur sichere (E-Mail, Telefon, Name + Firma)')} />
       </div>

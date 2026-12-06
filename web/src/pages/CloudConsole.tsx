@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useState } from 'react';
 import { api, d, dt, money } from '../api';
 import { Icon } from '../icons';
@@ -212,7 +213,7 @@ function TenantModal({ id, onClose, onChange }: { id: string; onClose: () => voi
                 {x.deletion && ` · Löschung ${d(x.deletion.at)}`}
               </p>
               <p className="muted small">
-                {x.users} Nutzer{x.entitlements.client_accounts ? `, ${x.clients} Kunden-Accounts` : ''} · E-Mails {x.meters.emails.used.toLocaleString('de-DE')} · Support-Zugriff {x.support.active ? `bis ${d(x.support.until)}` : 'nicht freigegeben'}
+                {x.users} Nutzer{x.entitlements.client_accounts ? `, ${x.clients} Kunden-Accounts` : ''} · E-Mails {x.meters.emails.used.toLocaleString(intlLocale())} · Support-Zugriff {x.support.active ? `bis ${d(x.support.until)}` : 'nicht freigegeben'}
               </p>
               {x.cancel_reason && (
                 <p className="muted small">

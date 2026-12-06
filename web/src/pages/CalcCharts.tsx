@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Month, Projection, Step, Tornado } from '../../../server/services/calc-engine';
 import { getLocale } from '../i18n';
@@ -285,7 +286,7 @@ function LineChart({ title, caption, series, months, marker, readout, tour }: { 
   );
 }
 
-const de = (v: number, d = 0) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: d }).format(v);
+const de = (v: number, d = 0) => new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: d }).format(v);
 
 /** MRR and monthly net profit, and the cumulative result with the break-even month. */
 export function ProjectionCharts({ p }: { p: Projection }) {

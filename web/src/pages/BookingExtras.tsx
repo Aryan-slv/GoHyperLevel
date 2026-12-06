@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { useState } from 'react';
 import { api } from '../api';
 import { Check, Field, Input, Link, Select, Textarea, useLoad } from '../ui';
@@ -41,7 +42,7 @@ export function OverridesEditor({ s, setS }: { s: any; setS: SetS }) {
         const closed = w.length === 0;
         return (
           <div className="override-row" key={d}>
-            <strong>{new Date(`${d}T12:00:00`).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })}</strong>
+            <strong>{new Date(`${d}T12:00:00`).toLocaleDateString(intlLocale(), { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })}</strong>
             <Select value={closed ? 'closed' : 'hours'} onChange={(v) => set({ ...ov, [d]: v === 'closed' ? [] : [['09:00', '17:00']] })} options={[['closed', 'Geschlossen (z. B. Feiertag)'], ['hours', 'Andere Zeiten']]} />
             {!closed && (
               <span className="override-windows">

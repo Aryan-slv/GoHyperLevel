@@ -1,3 +1,4 @@
+import { intlLocale } from '../i18n';
 import { Suspense, useState } from 'react';
 import { Bot, Download, Laptop, MessageSquare, Plus, Upload } from 'lucide-react';
 import { ago, api, dt } from '../api';
@@ -541,7 +542,7 @@ function Usage() {
   const usd = (v: number) =>
     en
       ? `$${(v ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`
-      : `${(v ?? 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} $`;
+      : `${(v ?? 0).toLocaleString(intlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 4 })} $`;
   const saveSettings = async (patch: any) => {
     const r = await act(() => api.put('/api/agent/settings', patch), t('Gespeichert'));
     if (r) s.setData({ ...s.data, ...r });
