@@ -51,7 +51,7 @@ const text = (s: string): string => {
 const walk = (v: any): any => {
   if (typeof v === 'string') return text(v);
   if (Array.isArray(v)) return v.map(walk);
-  if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]));
+  if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) return Object.fromEntries(Object.entries(v).map(([k, x]) => [TEMPLATES_EN[k] ?? k, walk(x)])); // keys too: a score table is keyed by the answer's text
   return v;
 };
 

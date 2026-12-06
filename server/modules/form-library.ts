@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import type { Module } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { bad, notFound, str } from '../core/http.js';
@@ -31,15 +32,15 @@ export const formLibraryModule: Module = {
     const { db, router } = app;
 
     // --- templates -------------------------------------------------------------------------------------------------------------------------
-    router.get('/api/forms/templates', 'location', () => ({ categories: TEMPLATE_CATEGORIES, templates: TEMPLATES.map(templateCard) }));
+    router.get('/api/forms/templates', 'location', () => localize({ categories: TEMPLATE_CATEGORIES, templates: TEMPLATES.map(templateCard) }));
     router.get('/api/forms/templates/:tid', 'location', (ctx) => {
-      const t = templateById(ctx.params.tid);
+      const t = localize(templateById(ctx.params.tid));
       if (!t) throw notFound('Vorlage nicht gefunden');
       return t;
     });
     /** Opens a template as a new form of this sub-account. A payment template needs one of the sub-account's products. */
     router.post('/api/forms/templates/:tid/use', 'location', (ctx) => {
-      const t = templateById(ctx.params.tid);
+      const t = localize(templateById(ctx.params.tid));
       if (!t) throw notFound('Vorlage nicht gefunden');
       const productId = str(ctx.body?.product_id, 'Produkt', { max: 60 });
       if (t.needs_product) {
@@ -47,7 +48,7 @@ export const formLibraryModule: Module = {
         if (!db.get('SELECT id FROM products WHERE id = ? AND location_id = ?', productId, ctx.locationId)) throw bad('Produkt nicht gefunden');
       }
       const draft = t.fields.map((f) => (f.type === 'payment' ? { ...f, product_id: productId } : { ...f }));
-      const settings = { submit_text: 'Absenden', thank_you: 'Danke! Wir melden uns in Kürze.', tags: [], notify_team: true, ...t.settings, mode: t.mode };
+      const settings = { ...localize({ submit_text: 'Absenden', thank_you: 'Danke! Wir melden uns in Kürze.' }), tags: [], notify_team: true, ...t.settings, mode: t.mode };
       const fields = cleanFields(draft, { mode: t.mode, productOk: (pid) => !!db.get('SELECT id FROM products WHERE id = ? AND location_id = ?', pid, ctx.locationId) });
       const cleaned = cleanFormSettings(settings, fields);
       if (cleaned.theme) cleaned.theme = cleanTheme(cleaned.theme);
