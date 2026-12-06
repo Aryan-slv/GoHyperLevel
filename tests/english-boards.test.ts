@@ -10,6 +10,8 @@ import { PRESETS as AI } from '../server/services/ai-presets';
 import { MCP_PRESETS } from '../server/services/mcp-presets';
 import { PRESETS as CALC } from '../server/services/calc-presets';
 import { KPI_PRESETS, CHART_PRESETS, RANGES } from '../server/services/boards-presets';
+import { TEMPLATES as AGENTS } from '../server/services/agent-templates';
+import { TEMPLATES as CANVAS, buildTemplate } from '../server/services/canvas-templates';
 import * as LEGAL from '../server/services/legal-texts';
 import { DEFAULT_LEGAL } from '../server/services/cloud-legal';
 import { hqTemplate } from '../server/services/hq-template';
@@ -48,6 +50,14 @@ describe('board and project templates on an English install', () => {
     setDateLocale('en');
     expect(translateHtml('<p><strong>Heute erledigt ✓</strong> – bis morgen!</p>')).toContain('Done today');
     expect(translateHtml('<script>x("Von vorn")</script>')).toContain('From the start');
+  });
+
+  it('translate agent and canvas templates', () => {
+    setDateLocale('en');
+    let n = 0;
+    const found = texts(localize({ AGENTS, canvas: CANVAS.map((t) => buildTemplate(t.key, () => `i${n++}`, { x: 0, y: 0 })) }));
+    const german = found.filter((s) => /\p{L}{3}/u.test(s) && (looksGerman(s) || /[äöüß]/i.test(s)));
+    expect([...new Set(german)].slice(0, 15)).toEqual([]);
   });
 
   it('write the legal documents and the HQ template in English', () => {

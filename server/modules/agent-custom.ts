@@ -6,6 +6,7 @@ import { id, now } from '../core/util.js';
 import { isOpenAt, transcript, withDefaults } from '../services/ai-context.js';
 import { MODEL_RE } from '../services/ai-presets.js';
 import { MODES, wrapToolOutput, type Mode } from '../services/agent-safety.js';
+import { localize } from '../i18n/localize-en.js';
 import { TEMPLATES, templateByKey } from '../services/agent-templates.js';
 import type { AgentConfig } from '../services/agent-runtime.js';
 import { callRoute } from '../services/mobile.js';
@@ -309,12 +310,12 @@ export const agentCustomModule: Module = {
       const list = ctx.query.get('usable') === 'automation' ? rows.filter((a) => a.visibility !== 'private' || a.owner_id === u.id) : rows;
       return list.map((a) => out(a, u));
     });
-    router.get('/api/agents/templates', 'location', () => TEMPLATES);
+    router.get('/api/agents/templates', 'location', () => localize(TEMPLATES));
     router.post('/api/agents', 'location', (ctx) => {
       const u = needUser(ctx);
       const b = ctx.body ?? {};
       if (b.template) {
-        const t = templateByKey(String(b.template));
+        const t = localize(templateByKey(String(b.template)));
         if (!t) throw bad('Vorlage nicht gefunden');
         const { key, suggestion: _s, knowledge, web_fetch, ...rest } = t;
         return create(u, ctx.locationId, { ...rest, knowledge: { sources: knowledge, text: '' }, web_fetch: !!web_fetch, ...b, template: undefined }, key);

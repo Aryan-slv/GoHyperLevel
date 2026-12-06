@@ -10,6 +10,7 @@ import { CARD_KINDS, type CanvasElement, SceneError, cleanText, isId, sceneOutli
 import { type CardData, type Prim, renderSvg, sceneDisplayList } from '../services/canvas-render.js';
 import { CanvasHub, colorFor } from '../services/canvas-hub.js';
 import { resolveCards } from '../services/canvas-cards.js';
+import { localize } from '../i18n/localize-en.js';
 import { buildTemplate, TEMPLATES } from '../services/canvas-templates.js';
 import { mermaidToElements, MermaidError } from '../services/canvas-mermaid.js';
 import { buildPdf, type PdfImage } from '../services/canvas-pdf.js';
@@ -336,7 +337,7 @@ export const canvasModule: Module = {
       return { boards, mentions };
     });
 
-    router.get('/api/canvas/templates', 'location', () => TEMPLATES);
+    router.get('/api/canvas/templates', 'location', () => localize(TEMPLATES));
 
     router.post('/api/canvas', 'location', (ctx) => {
       const b = ctx.body ?? {};
@@ -345,7 +346,7 @@ export const canvasModule: Module = {
       let list: OpIn[] = [];
       try {
         if (b.template) {
-          const els = buildTemplate(String(b.template), () => id(12), { x: 0, y: 0 });
+          const els = localize(buildTemplate(String(b.template), () => id(12), { x: 0, y: 0 }));
           if (!els) throw bad('Unbekannte Vorlage');
           list = els.map((e) => ({ op: 'add', element: e }));
         } else if (b.mermaid) {
@@ -549,7 +550,7 @@ export const canvasModule: Module = {
     router.post('/api/canvas/:id/template', 'location', (ctx) => {
       const { board } = loadBoard(app, ctx, ctx.params.id, 'edit');
       const existing = boardElements(app, board.id);
-      const els = buildTemplate(String(ctx.body?.key ?? ''), () => id(12), at(ctx.body) ?? freeSpot(existing));
+      const els = localize(buildTemplate(String(ctx.body?.key ?? ''), () => id(12), at(ctx.body) ?? freeSpot(existing)));
       if (!els) throw bad('Unbekannte Vorlage');
       const r = ops(ctx, board, liftZ(existing, els).map((e) => ({ op: 'add', element: e })), { clientId: ctx.body?.clientId });
       return { id: board.id, name: board.name, seq: r.seq, created: r.elements.map((e) => e.id) };

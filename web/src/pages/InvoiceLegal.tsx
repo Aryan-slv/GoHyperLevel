@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Icon } from '../icons';
 import { api, currentLocation, d, money } from '../api';
 import { Badge, Check, Field, Input, Link, Modal, Select, Spinner, Textarea, act, confirmAsk, navigate, toast, useLoad } from '../ui';
-import { tr, useT } from '../i18n';
+import { tr, useLocale, useT } from '../i18n';
 
 /**
  * The invoicing parts of the invoice screen that come with the GoBD rules: the lock banner, finalising, Storno, credit notes,
@@ -438,6 +438,7 @@ export function PaymentsBox({ inv, onChanged }: { inv: any; onChanged: (r: any) 
 
 export function LegalFields({ inv, set, frozen, settings }: { inv: any; set: (patch: any) => void; frozen: boolean; settings: any }) {
   const t = useT('invoices');
+  const german = useLocale() !== 'en'; // XRechnung / Leitweg-ID are German public-sector formats
   const modes: any[] = settings?.tax_modes ?? [];
   const mode = modes.find((m) => m.key === inv.tax_mode);
   const [vat, setVat] = useState<any>(null);
@@ -522,9 +523,11 @@ export function LegalFields({ inv, set, frozen, settings }: { inv: any; set: (pa
             )}
           </div>
         </Field>
-        <Field label={t('Leitweg-ID (Behörden, B2G)')} hint={t('Für XRechnung an öffentliche Auftraggeber')}>
-          <Input value={inv.leitweg_id} onChange={(v) => set({ leitweg_id: v })} disabled={frozen} placeholder="04011000-1234512345-35" />
-        </Field>
+        {german && (
+          <Field label={t('Leitweg-ID (Behörden, B2G)')} hint={t('Für XRechnung an öffentliche Auftraggeber')}>
+            <Input value={inv.leitweg_id} onChange={(v) => set({ leitweg_id: v })} disabled={frozen} placeholder="04011000-1234512345-35" />
+          </Field>
+        )}
         <Field label={t('Kundenreferenz / Bestellnummer')}>
           <Input value={inv.buyer_ref} onChange={(v) => set({ buyer_ref: v })} disabled={frozen} />
         </Field>
@@ -570,6 +573,7 @@ export function LegalFields({ inv, set, frozen, settings }: { inv: any; set: (pa
 
 export function DocsBox({ inv }: { inv: any }) {
   const t = useT('invoices');
+  const german = useLocale() !== 'en';
   const [check, setCheck] = useState<any>(null);
   const isQuote = inv.kind === 'estimate';
   const base = `/api/invoices/${inv.id}`;
@@ -586,7 +590,7 @@ export function DocsBox({ inv }: { inv: any }) {
         <a className="btn small secondary" href={`${base}/pdf?download=1&locationId=${loc()}`} target="_blank" rel="noreferrer">
           PDF
         </a>
-        {!isQuote && inv.locked && (
+        {german && !isQuote && inv.locked && (
           <>
             <a className="btn small secondary" href={`${base}/xrechnung?download=1&syntax=cii&locationId=${loc()}`} title={t('UN/CEFACT CII – das Format von ZUGFeRD und Factur-X')}>
               {/* i18n-ignore */}
@@ -603,13 +607,13 @@ export function DocsBox({ inv }: { inv: any }) {
             </a>
           </>
         )}
-        {!isQuote && (
+        {german && !isQuote && (
           <button className="btn small ghost" onClick={() => open('cii')}>
             {t('E-Rechnung prüfen')}
           </button>
         )}
       </div>
-      {!isQuote && !inv.locked && <p className="muted small">{t('XRechnung und ZUGFeRD gibt es ab dem Festschreiben.')}</p>}
+      {german && !isQuote && !inv.locked && <p className="muted small">{t('XRechnung und ZUGFeRD gibt es ab dem Festschreiben.')}</p>}
       {(inv.archive ?? []).length > 0 && (
         <p className="small muted" style={{ marginBottom: 0 }}>
           {t('Archiviert (unveränderlich, Aufbewahrung bis {date}):', { date: d(inv.archive[0].retention_until) })}{' '}

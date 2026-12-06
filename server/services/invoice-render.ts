@@ -4,6 +4,8 @@ import type { App } from '../core/app.js';
 import { HttpError } from '../core/http.js';
 import { id, now } from '../core/util.js';
 import { archiveDocument, docPath } from '../modules/accounting-receipts.js';
+import { englishCustomers } from '../core/time.js';
+import { einvoiceText } from '../i18n/einvoice-en.js';
 import { ciiXml } from './einvoice-cii.js';
 import { buildEInvoice, type DocSnapshot } from './einvoice-model.js';
 import { ublXml } from './einvoice-ubl.js';
@@ -103,14 +105,15 @@ export interface EInvoiceReport {
 
 /** What XRechnung would say about this invoice right now – without writing a file or refusing. */
 export function einvoiceReport(app: App, inv: Inv, syntax: 'cii' | 'ubl' = 'cii'): EInvoiceReport {
-  if (inv.kind === 'estimate') return { final: false, syntax, ready: false, problems: ['Für Angebote gibt es keine E-Rechnung'], errors: [], warnings: [] };
+  const tr = (x: string) => (englishCustomers() ? einvoiceText(x) : x);
+  if (inv.kind === 'estimate') return { final: false, syntax, ready: false, problems: [tr('Für Angebote gibt es keine E-Rechnung')], errors: [], warnings: [] };
   const doc = docOf(app, inv);
   const { einvoice, problems } = buildEInvoice(doc);
   const xml = syntax === 'ubl' ? ublXml(einvoice) : ciiXml(einvoice);
   const v = validateEInvoice(xml);
   // a draft has no number yet – that is not a finding of the preview
-  const errors = v.errors.filter((e) => inv.finalised_at || e.rule !== 'BR-02').map(({ rule, message }) => ({ rule, message }));
-  return { final: !!inv.finalised_at, syntax, ready: !!inv.finalised_at && !problems.length && v.valid, problems: problems.map((p) => p.message), errors, warnings: v.warnings.map(({ rule, message }) => ({ rule, message })) };
+  const errors = v.errors.filter((e) => inv.finalised_at || e.rule !== 'BR-02').map(({ rule, message }) => ({ rule, message: tr(message) }));
+  return { final: !!inv.finalised_at, syntax, ready: !!inv.finalised_at && !problems.length && v.valid, problems: problems.map((p) => tr(p.message)), errors, warnings: v.warnings.map(({ rule, message }) => ({ rule, message: tr(message) })) };
 }
 
 // --- archive ------------------------------------------------------------------------------------------------------------------

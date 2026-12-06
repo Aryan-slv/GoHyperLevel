@@ -3,6 +3,7 @@ import { parseJson, parseRows } from '../core/db.js';
 import { bad, notFound, str, type Ctx } from '../core/http.js';
 import { id as newId, now, sha256 } from '../core/util.js';
 import { upsertContact, getContact, contactVars } from '../services/contacts.js';
+import { localize } from '../i18n/localize-en.js';
 import { callRoute } from '../services/route-call.js';
 import { functionDocs } from '../services/expr.js';
 import { TRIGGERS, branchKeys, execute, walk, type RunState, type Step } from '../services/workflow-engine.js';
@@ -179,6 +180,8 @@ export const wfxToolsModule: Module = {
     };
 
     // --- catalog ----------------------------------------------------------------------------------
+    // ids, keys and field types stay as they are; only the readable texts are translated
+    const keepId = (k: string, v: string) => ['type', 'key', 'id', 'category', 'kind', 'app', 'name'].includes(k) || /^[a-z0-9_:.-/{}]+$/.test(v);
     const actionMetas = (): ActionMeta[] => {
       const registered: Record<string, ActionMeta> = app.services.workflowActionMeta ?? {};
       const types = new Set<string>([...Object.keys(BUILTIN_ACTION_META), ...Object.keys(app.services.workflowActions ?? {})]);
@@ -188,11 +191,11 @@ export const wfxToolsModule: Module = {
         // An action another module registered without a description still appears in the picker.
         out.push(m ?? { type, label: type.replace(/_/g, ' '), category: 'apps_composio', summary: '', doc: '', fields: [], custom: true });
       }
-      return out;
+      return localize(out, keepId);
     };
     const triggerMetas = (): TriggerMeta[] => {
       const registered: Record<string, TriggerMeta> = app.services.workflowTriggerMeta ?? {};
-      return triggerTypes().map((type) => registered[type] ?? BUILTIN_TRIGGER_META[type] ?? { type, label: type, category: 'system', summary: '', doc: '', fields: [], sample: {} });
+      return localize(triggerTypes().map((type) => registered[type] ?? BUILTIN_TRIGGER_META[type] ?? { type, label: type, category: 'system', summary: '', doc: '', fields: [], sample: {} }), keepId);
     };
     const matches = (q: string, ...parts: (string | undefined)[]) => {
       const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -209,12 +212,12 @@ export const wfxToolsModule: Module = {
       const actions = kind === 'triggers' ? [] : actionMetas().filter((m) => (!cat || m.category === cat) && (!q || matches(q, m.type, m.label, m.summary, m.keywords, m.app))).map(slimA);
       const triggers = kind === 'actions' ? [] : triggerMetas().filter((m) => (!cat || m.category === cat) && (!q || matches(q, m.type, m.label, m.summary, m.keywords))).map(slimT);
       return {
-        categories: CATEGORIES.map(([key, label]) => ({ key, label })),
-        trigger_categories: TRIGGER_CATEGORIES.map(([key, label]) => ({ key, label })),
+        categories: CATEGORIES.map(([key, label]) => ({ key, label: localize(label) })),
+        trigger_categories: TRIGGER_CATEGORIES.map(([key, label]) => ({ key, label: localize(label) })),
         actions,
         triggers,
         counts: { actions: actionMetas().length, triggers: triggerTypes().length },
-        ...(compact ? {} : { functions: functionDocs() }),
+        ...(compact ? {} : { functions: localize(functionDocs(), keepId) }),
       };
     });
 
