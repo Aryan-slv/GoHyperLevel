@@ -5,6 +5,11 @@ import type { App, Module } from '../core/app.js';
 import { HttpError, bad, notFound, type Ctx } from '../core/http.js';
 import { id, now, sha256, token } from '../core/util.js';
 import { createLocation } from './core.js';
+import { englishCustomers } from '../core/time.js';
+import { localize } from '../i18n/localize-en.js';
+
+/** Texts the practice company is filled with: English on an English install (identifiers like event names stay). */
+const demoText = <T>(v: T): T => localize(v, (k, t) => ['id', 'type', 'kind', 'channel', 'status', 'event', 'op', 'field', 'trigger', 'key', 'recurring', 'unit'].includes(k) || /^[a-z0-9_.:\-/{}|@+ ]+$/.test(t) || /^https?:/.test(t));
 
 /**
  * Akademie: guided in-app tours. The tours themselves live in the web app (web/src/tour/*);
@@ -87,7 +92,7 @@ export async function seedSandbox(app: App, locationId: string): Promise<number>
       const r = await fetch(app.selfUrl + path, {
         method,
         headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : JSON.stringify(demoText(body)),
         signal: AbortSignal.timeout(10_000),
       });
       if (!r.ok) return undefined;
@@ -332,7 +337,7 @@ export const academyModule: Module = {
     router.post('/api/academy/sandbox', 'admin', async (ctx) => {
       const have = sandboxOf(app);
       if (have) return { ...have, created: false };
-      const loc = createLocation(db, SANDBOX_NAME, 'Europe/Berlin', { email: 'uebung@example.com', website: '' });
+      const loc = createLocation(db, demoText(SANDBOX_NAME), englishCustomers() ? 'America/New_York' : 'Europe/Berlin', { email: 'uebung@example.com', website: '' });
       db.run('INSERT INTO academy_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', 'sandbox', loc.id);
       const seeded = ctx.body?.demo === false ? 0 : await seedSandbox(app, loc.id);
       return { id: loc.id, name: loc.name, created: true, seeded };
