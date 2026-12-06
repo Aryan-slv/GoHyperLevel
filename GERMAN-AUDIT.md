@@ -126,3 +126,6 @@ Known to stay German unless handled separately (see the guide, "Still German"): 
 - [x] API reference (`/api/docs.html`, `/api/openapi.json`): English on an English install (`server/i18n/api-docs-en.ts`, `tests/english-api-docs.test.ts`). It is outside `/app/`, so the screen crawl does not open it.
 
 - [x] Public pages: not-found, payment, subscription, support portal, signing, forms, shop, booking and Android download texts are English on an English install (`server/i18n/public-en.pages.ts`). Not covered: German legal texts, the vendor sign-up pages (`/cloud`), community and course pages beyond what is listed there.
+
+- [x] Built-in templates, English on an English install (`server/i18n/localize-en.ts`, `templates-en.ts`): email gallery (all categories), email starters, workflow recipes, form templates. Still German: website and funnel templates, boards, project, agent, report, wiki, canvas and AI presets, HQ template, practice-company data in the Academy (names like "(Übung)", which the tours refer to).
+- [x] Tutorials and help: 97% of the tour and handbook texts already had English (checked by script); what is left are search keywords and the practice-company names above.
