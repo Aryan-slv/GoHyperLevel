@@ -113,7 +113,7 @@ export function CallActions({ c, onChanged }: { c: any; onChanged: () => void })
         </button>
       ) : (
         c.has_recording &&
-        c.answered === 1 && (
+        (c.answered === 1 || c.status === 'voicemail') && (
           <button className="icon-btn" title="Gespräch auswerten (Transkript, Zusammenfassung, Aufgaben)" aria-label="Gespräch auswerten" disabled={busy} onClick={analyse}>
             <Icon name="sparkles" size={16} />
           </button>
