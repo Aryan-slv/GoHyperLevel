@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import type { Block } from './site-blocks.js';
 import { cleanSiteSettings } from './site-settings.js';
 import { FUNNEL_TEMPLATES } from './site-templates-funnels.js';
@@ -12,7 +13,14 @@ import type { FormKind, SiteTemplate } from './site-templates-kit.js';
 
 export const TEMPLATES: SiteTemplate[] = [...SITE_TEMPLATES, ...FUNNEL_TEMPLATES];
 export const CATEGORIES = ['Services', 'Trades & Local', 'Health', 'Real Estate', 'Sales & Courses', 'Events & Webinars', 'Lead Funnel', 'Personal'];
-export const templateOf = (id: unknown) => TEMPLATES.find((t) => t.id === id);
+
+const PAGE_PATHS = new Set(TEMPLATES.flatMap((t) => t.pages.map((p) => p.slug)));
+/** Page paths, links, colors and design words stay; only what a visitor reads is translated. */
+const KEEP_KEYS = new Set(['id', 'type', 'kind', 'slug', 'url', 'url2', 'to', 'href', 'cta_url', 'preset', 'form', 'category', 'thanks', 'needs', 'legal', 'icon', 'bg', 'color', 'shadow', 'stack', 'align', 'fonts', 'colors', 'radius', 'scale', 'collection_id', 'form_id', 'calendar_slug', 'product_id', 'layout', 'src', 'variant', 'style', 'fs']);
+const keep = (k: string, s: string) => KEEP_KEYS.has(k) || PAGE_PATHS.has(s) || /^(page:|#|https?:|token:|preset:|mailto:|tel:|\/)/.test(s) || /^[#a-z0-9_.:/-]{1,24}$/.test(s);
+/** The templates with their texts in English on an English install. */
+export const templates = (): SiteTemplate[] => localize(TEMPLATES, keep);
+export const templateOf = (id: unknown) => templates().find((t) => t.id === id);
 
 export function templateMeta(t: SiteTemplate) {
   return {

@@ -49,12 +49,15 @@ const text = (s: string): string => {
   return out;
 };
 
-const walk = (v: any): any => {
-  if (typeof v === 'string') return text(v);
-  if (Array.isArray(v)) return v.map(walk);
-  if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) return Object.fromEntries(Object.entries(v).map(([k, x]) => [TEMPLATES_EN[k] ?? k, walk(x)])); // keys too: a score table is keyed by the answer's text
+/** Tells which texts stay as they are (a page path, an identifier): the key they sit under and the text itself. */
+export type Keep = (key: string, text: string) => boolean;
+
+const walk = (v: any, keep?: Keep, key = ''): any => {
+  if (typeof v === 'string') return keep?.(key, v) ? v : text(v);
+  if (Array.isArray(v)) return v.map((x) => walk(x, keep, key));
+  if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) return Object.fromEntries(Object.entries(v).map(([k, x]) => [keep ? k : TEMPLATES_EN[k] ?? k, walk(x, keep, k)])); // keys too: a score table is keyed by the answer's text
   return v;
 };
 
 /** The value with its texts in English on an English install; anything else (German installs, functions, numbers) as it is. */
-export const localize = <T>(v: T): T => (englishCustomers() ? walk(v) : v);
+export const localize = <T>(v: T, keep?: Keep): T => (englishCustomers() ? walk(v, keep) : v);

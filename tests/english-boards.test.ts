@@ -5,6 +5,7 @@ import { BUILTIN_TEMPLATES } from '../server/services/pm-templates';
 import { STARTERS, TEMPLATE_CATEGORIES } from '../server/services/boards-templates';
 import { WIKI_TEMPLATES } from '../server/services/wiki-templates';
 import { TEMPLATES as REPORTS } from '../server/services/report-templates';
+import { TEMPLATES as SITES, templates } from '../server/services/site-templates';
 import { PRESETS as AI } from '../server/services/ai-presets';
 import { MCP_PRESETS } from '../server/services/mcp-presets';
 import { PRESETS as CALC } from '../server/services/calc-presets';
@@ -26,5 +27,15 @@ describe('board and project templates on an English install', () => {
     const found = texts(localize({ BUILTIN_TEMPLATES, STARTERS, TEMPLATE_CATEGORIES, KPI_PRESETS, CHART_PRESETS, RANGES, WIKI_TEMPLATES, REPORTS, AI: AI.map((p) => ({ label: p.label, hint: p.keyHint, note: p.note })), MCP_PRESETS, CALC }));
     const german = found.filter((s) => /\p{L}{3}/u.test(s) && (looksGerman(s) || /[äöüß]/i.test(s)));
     expect([...new Set(german)].slice(0, 15)).toEqual([]);
+  });
+
+  it('translate the site and funnel templates but keep their page paths and links', () => {
+    setDateLocale('en');
+    const en = templates();
+    const german = texts(en.map((t) => ({ ...t, pages: t.pages.map((p) => ({ ...p, slug: '' })) }))).filter((x) => /\p{L}{3}/u.test(x) && (looksGerman(x) || /[äöüß]/i.test(x)));
+    expect([...new Set(german)].slice(0, 15)).toEqual([]);
+    expect(en.map((t) => t.pages.map((p) => p.slug))).toEqual(SITES.map((t) => t.pages.map((p) => p.slug)));
+    expect(JSON.stringify(en)).toContain('page:termin');
+    expect(JSON.stringify(SITES).match(/page:[a-z-]+/g)).toEqual(JSON.stringify(en).match(/page:[a-z-]+/g));
   });
 });
