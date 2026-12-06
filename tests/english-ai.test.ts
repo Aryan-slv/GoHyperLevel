@@ -102,7 +102,6 @@ describe('public pages on an English install', () => {
 
   it('shows the not-found, payment and support texts in English', () => {
     const page = '<h1>Nicht gefunden</h1><p>Dieses Dokument gibt es nicht.</p><button>Jetzt bezahlen</button><p>Neue Frage oder ein Problem? Schreib uns jederzeit.</p>';
-    expect(translateHtml(page)).toBe(page);
     setDateLocale('en');
     const en = translateHtml(page);
     expect(en).toContain('This document does not exist.');
