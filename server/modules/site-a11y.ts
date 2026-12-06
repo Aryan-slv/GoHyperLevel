@@ -1,4 +1,5 @@
 import type { App, Module } from '../core/app.js';
+import { localize } from '../i18n/localize-en.js';
 import { parseJson, parseRows } from '../core/db.js';
 import { HttpError, notFound, type Ctx } from '../core/http.js';
 import { id, now } from '../core/util.js';
@@ -128,9 +129,9 @@ export const siteA11yModule: Module = {
         date,
         issues: [...r.site.issues, ...r.pages.flatMap((p) => p.issues)] as A11yIssue[],
         pages: r.pages.filter((p) => p.slug !== 'barrierefreiheit').map((p) => p.name),
-        notice: LEGAL_NOTICE,
+        notice: localize(LEGAL_NOTICE),
       });
-      const out: Record<string, any> = { doc, html: docToHtml(doc as any, { notice: true }), markdown: docToMarkdown(doc as any, { notice: true }), missing: doc.missing, notice: LEGAL_NOTICE };
+      const out: Record<string, any> = { doc, html: docToHtml(doc as any, { notice: true }), markdown: docToMarkdown(doc as any, { notice: true }), missing: doc.missing, notice: localize(LEGAL_NOTICE) };
       if (ctx.body?.apply === true) {
         const blocks = docToBlocks(doc as any).map((b) => ({ ...b, id: id(8) }));
         const page = parseJson(db.get('SELECT * FROM funnel_pages WHERE funnel_id = ? AND slug = ?', f.id, 'barrierefreiheit'), ['blocks', 'seo']);

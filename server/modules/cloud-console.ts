@@ -1,4 +1,5 @@
 import type { Module } from '../core/app.js';
+import { localize } from '../i18n/localize-en.js';
 import { HttpError, bad, clampLimit, notFound, str, text } from '../core/http.js';
 import { csvSafe, toCsv } from '../core/csv.js';
 import { now, getDefaultCurrency } from '../core/util.js';
@@ -316,7 +317,7 @@ export const cloudConsoleModule: Module = {
 
     const legalOut = (doc: (typeof LEGAL_DOCS)[number]) => {
       const row = legalCurrent(app, doc);
-      return { doc, title: LEGAL_TITLE[doc], version: row.version, body: row.body, created_at: row.created_at, open_placeholders: openPlaceholders(legalText(app, row)), accepted: Number(db.get<{ n: number }>('SELECT COUNT(DISTINCT tenant_id) AS n FROM cloud_acceptances WHERE doc = ? AND version = ?', doc, row.version)?.n ?? 0) };
+      return { doc, title: localize(LEGAL_TITLE[doc]), version: row.version, body: row.body, created_at: row.created_at, open_placeholders: openPlaceholders(legalText(app, row)), accepted: Number(db.get<{ n: number }>('SELECT COUNT(DISTINCT tenant_id) AS n FROM cloud_acceptances WHERE doc = ? AND version = ?', doc, row.version)?.n ?? 0) };
     };
     router.get('/api/cloud/console/legal', 'admin', () => ({ docs: LEGAL_DOCS.map(legalOut) }));
     router.put('/api/cloud/console/legal/:doc', 'admin', (ctx) => {
@@ -325,7 +326,7 @@ export const cloudConsoleModule: Module = {
       if (body.trim().length < 20) throw bad('Der Text ist zu kurz');
       if (body.length > 100_000) throw bad('Der Text ist zu lang');
       setLegal(app, ctx.params.doc, body, ctx.user?.email ?? '');
-      app.services.audit?.({ ctx, action: 'cloud.legal', summary: `${LEGAL_TITLE[ctx.params.doc]} geändert` });
+      app.services.audit?.({ ctx, action: 'cloud.legal', summary: `${localize(LEGAL_TITLE[ctx.params.doc])} geändert` });
       return legalOut(ctx.params.doc);
     });
   },

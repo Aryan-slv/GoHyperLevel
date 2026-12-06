@@ -1,7 +1,7 @@
 import type { App, Module } from '../core/app.js';
 import { HttpError, bad, notFound, str, type Ctx } from '../core/http.js';
 import { id, now } from '../core/util.js';
-import { HQ_TEMPLATE, type BuiltinTemplate, type TemplateExtras } from '../services/hq-template.js';
+import { hqTemplate, type BuiltinTemplate, type TemplateExtras } from '../services/hq-template.js';
 import { packWidgets } from '../services/report-templates.js';
 import { callRoute } from '../services/route-call.js';
 import { applySnapshot, snapshotSummary, validateSnapshot } from '../services/snapshots.js';
@@ -101,7 +101,7 @@ export const hqTemplateModule: Module = {
   ],
   register(app) {
     const { db, router } = app;
-    app.services.builtinTemplates = [...templatesOf(app), HQ_TEMPLATE];
+    app.services.builtinTemplates = [...templatesOf(app), hqTemplate()];
 
     const applied = (locationId: string, templateId: string) => db.get<{ created_at: string }>('SELECT created_at FROM template_applications WHERE location_id = ? AND template_id = ? ORDER BY created_at DESC LIMIT 1', locationId, templateId)?.created_at ?? null;
     const find = (tid: string) => {

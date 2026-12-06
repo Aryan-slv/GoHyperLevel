@@ -1,5 +1,8 @@
 import type { SnapshotData } from './snapshots.js';
 import { HQ_MAILS, type HqMailKey } from './hq-template-mails.js';
+import { localize } from '../i18n/localize-en.js';
+import { englishCustomers } from '../core/time.js';
+import { getDefaultCurrency } from '../core/util.js';
 
 /**
  * „Software- & SaaS-Firma (HQ)“: the building blocks a small SaaS company runs on – plain data in the snapshot format
@@ -389,4 +392,11 @@ export const HQ_TEMPLATE: BuiltinTemplate = {
     'Für eine kleine Software-Firma, die sich selbst mit der App führt: Kunden-Pipeline (Warteliste → Testphase → Kunde → Gekündigt), Agentur-Partner und Presse, Formulare mit Double-Opt-in, Onboarding- und Rückgewinnungs-Workflows, Support mit SLA und Hilfe-Center, Community, CEO-Cockpit und wiederkehrende Routinen.',
   snapshot: { version: 1, custom_fields, tags, pipelines, calendars: [], forms, funnels: [], workflows, templates, products, community_groups },
   extras: { helpdesk, kb, dashboards, routines },
+};
+
+/** What is handed out: on an English install the texts are English, prices in the install's currency without German VAT. Ids, keys and tags stay. */
+export const hqTemplate = (): BuiltinTemplate => {
+  if (!englishCustomers()) return HQ_TEMPLATE;
+  const t = localize(HQ_TEMPLATE, (k, v) => ['id', 'type', 'key'].includes(k) || /^[a-z0-9_:.\-/{}]+$/.test(v) || /^https?:/.test(v));
+  return { ...t, snapshot: { ...t.snapshot, products: t.snapshot.products.map((x) => ({ ...x, currency: getDefaultCurrency(), tax_rate: 0 })) } };
 };

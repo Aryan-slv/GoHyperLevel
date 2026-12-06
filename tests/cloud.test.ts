@@ -8,7 +8,7 @@ const mails: { to: string; subject: string; text: string; html: string }[] = [];
 
 beforeAll(async () => {
   stripe.install();
-  t = await startTestApp({ cloudMode: true });
+  t = await startTestApp({ cloudMode: true, currency: 'USD' });
   await t.setup();
   t.app.services.cloudMailer = async (_loc: any, mail: any) => {
     mails.push(mail);

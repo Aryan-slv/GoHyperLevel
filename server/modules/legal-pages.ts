@@ -1,4 +1,6 @@
 import type { App, Module } from '../core/app.js';
+import { localize } from '../i18n/localize-en.js';
+import { englishCustomers } from '../core/time.js';
 import { parseJson } from '../core/db.js';
 import { HttpError, bad, html, notFound, str, type Ctx, type RawResult } from '../core/http.js';
 import { publicPage } from '../core/page.js';
@@ -181,7 +183,7 @@ export const legalPagesModule: Module = {
     const render = (doc: LegalDoc, format: string, o: { notice?: boolean } = {}): { body: string | Buffer; type: string; ext: string } => {
       switch (format) {
         case 'html':
-          return { body: `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${doc.title}</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;line-height:1.55;color:#111827}h2{margin-top:28px}</style></head><body>${docToHtml(doc, { notice: o.notice !== false })}</body></html>`, type: 'text/html; charset=utf-8', ext: 'html' };
+          return { body: `<!doctype html><html lang="${englishCustomers() ? 'en' : 'de'}"><head><meta charset="utf-8"><title>${doc.title}</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;line-height:1.55;color:#111827}h2{margin-top:28px}</style></head><body>${docToHtml(doc, { notice: o.notice !== false })}</body></html>`, type: 'text/html; charset=utf-8', ext: 'html' };
         case 'md':
           return { body: docToMarkdown(doc, { notice: o.notice !== false }), type: 'text/markdown; charset=utf-8', ext: 'md' };
         case 'txt':
@@ -202,7 +204,7 @@ export const legalPagesModule: Module = {
       /** More document kinds (the cloud sign-up registers its terms): `register('agb', (locationId, opts) => LegalDoc)`. */
       register: (kind: string, fn: (locationId: string, opts: Record<string, any>) => LegalDoc) => void (generators[kind] = fn),
       providers,
-      notice: LEGAL_NOTICE,
+      notice: localize(LEGAL_NOTICE),
       kinds: () => Object.keys(generators),
       /** After a website funnel was created: its placeholder legal pages become the generated texts (only while they still hold the placeholder). */
       prefill: (locationId: string, funnelId: string) => safe(() => void applyToFunnel(locationId, funnelId, ['impressum', 'datenschutz'], false), undefined),
@@ -229,7 +231,7 @@ export const legalPagesModule: Module = {
         if (!page) {
           const pos = db.get<{ n: number }>('SELECT COALESCE(MAX(position), -1) + 1 AS n FROM funnel_pages WHERE funnel_id = ?', f.id)!.n;
           const pid = id();
-          db.insert('funnel_pages', { id: pid, location_id: locationId, funnel_id: f.id, name: DOC_LABEL[kind as DocKind].replace(/ \(.*/, ''), slug, position: pos, blocks, seo: { title: doc.title }, created_at: now(), updated_at: now() });
+          db.insert('funnel_pages', { id: pid, location_id: locationId, funnel_id: f.id, name: localize(DOC_LABEL[kind as DocKind]).replace(/ \(.*/, ''), slug, position: pos, blocks, seo: { title: doc.title }, created_at: now(), updated_at: now() });
           out.push({ kind, page_id: pid, url: urlOf(f, slug), created: true, updated: false });
         } else if (overwrite || PLACEHOLDER.test((page.blocks as any[]).map((b) => String(b?.text ?? '')).join('\n'))) {
           db.update('funnel_pages', page.id, { blocks, updated_at: now() });
@@ -256,7 +258,7 @@ export const legalPagesModule: Module = {
 
     router.get('/api/legal/profile', 'location', (ctx) => {
       const { profile, prefilled } = profileOf(ctx.locationId);
-      return { profile: { ...profile, external: { ...profile.external, apiKey: profile.external.apiKey ? '••••••' : '' } }, prefilled, forms: FORMS.map((k) => ({ key: k, label: FORM_LABEL[k] })), notice: LEGAL_NOTICE };
+      return { profile: { ...profile, external: { ...profile.external, apiKey: profile.external.apiKey ? '••••••' : '' } }, prefilled, forms: FORMS.map((k) => ({ key: k, label: localize(FORM_LABEL[k]) })), notice: localize(LEGAL_NOTICE) };
     });
     router.put('/api/legal/profile', 'location', (ctx) => {
       writable(ctx);
@@ -267,7 +269,7 @@ export const legalPagesModule: Module = {
       const facts = factsOf(ctx.locationId);
       const { profile } = profileOf(ctx.locationId);
       const active = new Set(activeServices(facts, profile.overrides));
-      return { facts, services: SERVICES.map((s) => ({ id: s.id, label: s.label, detected: s.on(facts), override: s.id in profile.overrides ? profile.overrides[s.id] : null, active: active.has(s.id) })) };
+      return { facts, services: SERVICES.map((s) => ({ id: s.id, label: localize(s.label), detected: s.on(facts), override: s.id in profile.overrides ? profile.overrides[s.id] : null, active: active.has(s.id) })) };
     });
     router.post('/api/legal/generate', 'location', async (ctx) => {
       const kind = str(ctx.body?.kind, 'Dokument', { required: true });
@@ -288,7 +290,7 @@ export const legalPagesModule: Module = {
           }
         }
       }
-      return { kind, label: DOC_LABEL[kind as DocKind] ?? kind, doc, html: docToHtml(doc, { notice: true }), markdown: docToMarkdown(doc, { notice: true }), missing: doc.missing, notice: LEGAL_NOTICE, external };
+      return { kind, label: localize(DOC_LABEL[kind as DocKind] ?? kind), doc, html: docToHtml(doc, { notice: true }), markdown: docToMarkdown(doc, { notice: true }), missing: doc.missing, notice: localize(LEGAL_NOTICE), external };
     });
     router.get('/api/legal/export', 'location', (ctx) => {
       const kind = str(ctx.query.get('kind'), 'Dokument', { required: true });

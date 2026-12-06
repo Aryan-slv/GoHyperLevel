@@ -1,4 +1,5 @@
 import type { App, Module } from '../core/app.js';
+import { localize } from '../i18n/localize-en.js';
 import { HttpError, type Auth, type Ctx } from '../core/http.js';
 import { sealSecret } from '../core/secrets.js';
 import { id, now, getDefaultCurrency } from '../core/util.js';
@@ -302,7 +303,7 @@ export interface LegalRow {
 
 function ensureLegal(app: App) {
   for (const doc of LEGAL_DOCS) {
-    if (!app.db.get('SELECT 1 AS x FROM cloud_legal WHERE doc = ? LIMIT 1', doc)) app.db.insert('cloud_legal', { doc, version: 1, body: DEFAULT_LEGAL[doc], hash: legalHash(DEFAULT_LEGAL[doc]), created_at: now(), created_by: '' });
+    if (!app.db.get('SELECT 1 AS x FROM cloud_legal WHERE doc = ? LIMIT 1', doc)) app.db.insert('cloud_legal', { doc, version: 1, body: localize(DEFAULT_LEGAL[doc]), hash: legalHash(DEFAULT_LEGAL[doc]), created_at: now(), created_by: '' });
   }
 }
 export const legalCurrent = (app: App, doc: LegalDoc): LegalRow => app.db.get<LegalRow>('SELECT * FROM cloud_legal WHERE doc = ? ORDER BY version DESC LIMIT 1', doc)!;

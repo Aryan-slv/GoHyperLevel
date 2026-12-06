@@ -4,6 +4,7 @@ import { now } from '../core/util.js';
 import { PLAN_INFO } from '../services/cloud.js';
 import { addTags, getContact, logActivity, removeTags, upsertContact } from '../services/contacts.js';
 import { LIFECYCLE_PIPELINE, STAGE, TAG } from '../services/hq-template.js';
+import { localize } from '../i18n/localize-en.js';
 import { createOpportunity, updateOpportunity } from '../services/opportunities.js';
 import { cloudEnabled, tenantPlanKey, tenantSub, type Tenant } from './cloud.js';
 import { planById } from './saas.js';
@@ -64,10 +65,10 @@ export function hqLocation(app: App): string | null {
 }
 
 function lifecycle(app: App, loc: string) {
-  const p = parseJson(app.db.get('SELECT * FROM pipelines WHERE location_id = ? AND name = ? ORDER BY created_at LIMIT 1', loc, LIFECYCLE_PIPELINE), ['stages']);
+  const p = parseJson(app.db.get('SELECT * FROM pipelines WHERE location_id = ? AND name IN (?, ?) ORDER BY created_at LIMIT 1', loc, LIFECYCLE_PIPELINE, localize(LIFECYCLE_PIPELINE, () => false)), ['stages']);
   if (!p) return null;
   const stages = p.stages as { id: string; name: string }[];
-  const find = (sid: string, name: string) => stages.find((s) => s.id === sid)?.id ?? stages.find((s) => s.name.startsWith(name))?.id ?? stages[0]?.id;
+  const find = (sid: string, name: string) => stages.find((s) => s.id === sid)?.id ?? stages.find((s) => s.name.startsWith(name) || s.name.startsWith(localize(name)))?.id ?? stages[0]?.id;
   return { id: p.id as string, trial: find(STAGE.trial, 'Testphase'), customer: find(STAGE.customer, 'Kunde'), churn: find(STAGE.churn, 'Gekündigt') };
 }
 
@@ -100,14 +101,14 @@ export function syncTenant(app: App, tid: string, type: string, detail = '') {
   const s = stateOf(app, t);
   const owner = t.owner_user_id ? app.db.get<{ name: string }>('SELECT name FROM users WHERE id = ?', t.owner_user_id) : undefined;
   const [first = '', ...rest] = String(owner?.name ?? '').trim().split(/\s+/);
-  const custom: Record<string, any> = { plan: PLAN_FIELD[s.key] ?? s.planName, mrr: s.paying ? s.monthly : 0, intervall: s.interval === 'year' ? 'Jährlich' : 'Monatlich', cloud_konto: t.id };
+  const custom: Record<string, any> = { plan: PLAN_FIELD[s.key] ?? s.planName, mrr: s.paying ? s.monthly : 0, intervall: localize(s.interval === 'year' ? 'Jährlich' : 'Monatlich'), cloud_konto: t.id };
   if (s.trialEnd) custom.testphase_ende = s.trialEnd.slice(0, 10);
   if (type === 'canceled' && t.cancel_reason) custom.kuendigungsgrund = t.cancel_reason;
   const known = link(app, tid);
   const existing = known ? getContact(app, loc, known.contact_id) : undefined;
   // Only fields the HQ needs; the e-mail matches a waitlist contact from the landing page (its source stays).
   const { contact, created } = upsertContact(app, loc, { ...(existing ? { id: existing.id } : {}), email: t.email, company: t.name, ...(first && !existing?.first_name ? { first_name: first, last_name: rest.join(' ') } : {}), custom }, { source: 'Cloud-Anmeldung', quiet: true });
-  if (created || !contact.custom?.quelle) app.db.update('contacts', contact.id, { custom: { ...contact.custom, quelle: contact.source === 'Landingpage' ? 'Landingpage' : 'Cloud-Anmeldung' } });
+  if (created || !contact.custom?.quelle) app.db.update('contacts', contact.id, { custom: { ...contact.custom, quelle: localize(contact.source === 'Landingpage' ? 'Landingpage' : 'Cloud-Anmeldung') } });
   const statusTag = STATUS_TAG[s.phase];
   removeTags(app, loc, contact.id, [...Object.values(STATUS_TAG).filter((x) => x !== statusTag), TAG.wait, ...(rule.remove ?? [])]);
   addTags(app, loc, contact.id, [statusTag, ...(rule.add ?? [])]);

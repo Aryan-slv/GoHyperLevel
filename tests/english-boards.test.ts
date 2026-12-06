@@ -10,6 +10,10 @@ import { PRESETS as AI } from '../server/services/ai-presets';
 import { MCP_PRESETS } from '../server/services/mcp-presets';
 import { PRESETS as CALC } from '../server/services/calc-presets';
 import { KPI_PRESETS, CHART_PRESETS, RANGES } from '../server/services/boards-presets';
+import * as LEGAL from '../server/services/legal-texts';
+import { DEFAULT_LEGAL } from '../server/services/cloud-legal';
+import { hqTemplate } from '../server/services/hq-template';
+import { HQ_MAILS } from '../server/services/hq-template-mails';
 // @ts-expect-error – plain .mjs script without type declarations
 import { looksGerman } from '../scripts/german-words.mjs';
 
@@ -37,5 +41,16 @@ describe('board and project templates on an English install', () => {
     expect(en.map((t) => t.pages.map((p) => p.slug))).toEqual(SITES.map((t) => t.pages.map((p) => p.slug)));
     expect(JSON.stringify(en)).toContain('page:termin');
     expect(JSON.stringify(SITES).match(/page:[a-z-]+/g)).toEqual(JSON.stringify(en).match(/page:[a-z-]+/g));
+  });
+
+  it('write the legal documents and the HQ template in English', () => {
+    setDateLocale('en');
+    const p = { ...LEGAL.BLANK_PROFILE, form: 'gmbh' as const, dispute: 'willing' as const };
+    const all = [LEGAL.impressum(p), LEGAL.datenschutz(p, LEGAL.EMPTY_FACTS), LEGAL.avv(p, {}, LEGAL.EMPTY_FACTS), LEGAL.vvt(p, LEGAL.EMPTY_FACTS), LEGAL.widerruf(p, 'service')];
+    const found = texts(localize({ DEFAULT_LEGAL, hq: hqTemplate(), HQ_MAILS }, (k, v) => ['id', 'type', 'key'].includes(k) || /^[a-z0-9_:.\-/{}]+$/.test(v)));
+    const german = [...found, ...texts(all)].filter((s) => /\p{L}{3}/u.test(s) && (looksGerman(s) || /[äöüß]/i.test(s)));
+    expect([...new Set(german)].slice(0, 15)).toEqual([]);
+    expect(all[0]!.kind).toBe('impressum');
+    expect(hqTemplate().snapshot.products[0]!.currency).toBe('USD');
   });
 });

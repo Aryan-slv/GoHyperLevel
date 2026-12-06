@@ -1,4 +1,5 @@
 import { escapeHtml as h } from '../core/template.js';
+import { localize } from '../i18n/localize-en.js';
 import { getDefaultCurrency } from '../core/util.js';
 import { PERMISSIONS } from '../core/permissions.js';
 import { FAIR_USE_LABEL, METRICS, PLAN_KEYS, type FairUse, type PlanKey } from './cloud.js';
@@ -176,7 +177,7 @@ function shell(c: PageCtx, o: { title: string; body: string; description?: strin
   const en = o.lang === 'en';
   const color = /^#[0-9a-f]{6}$/i.test(c.brand.color) ? c.brand.color : '#2563eb';
   const mark = c.brand.logo_url ? `<img src="${h(c.brand.logo_url)}" alt="${h(c.brand.name)}">` : `<span class="dot" aria-hidden="true">${h(c.brand.name.slice(0, 1).toUpperCase())}</span><span>${h(c.brand.name)}</span>`;
-  const legal = c.legal.map((l) => `<a href="/cloud/legal/${l.doc}">${h(LEGAL_TITLE[l.doc].replace(/ \(.*$/, ''))}</a>`);
+  const legal = c.legal.map((l) => `<a href="/cloud/legal/${l.doc}">${h(localize(LEGAL_TITLE[l.doc]).replace(/ \(.*$/, ''))}</a>`);
   return `<!doctype html>
 <html lang="${en ? 'en' : 'de'}">
 <head>
@@ -470,7 +471,7 @@ export function messagePage(c: PageCtx, o: { title: string; text: string; action
 }
 
 export function legalPage(c: PageCtx, o: { doc: LegalDoc; html: string; version: number; date: string }): string {
-  return shell(c, { title: LEGAL_TITLE[o.doc], body: `<main class="legal"><h1>${h(LEGAL_TITLE[o.doc])}</h1><p class="meta">Version ${o.version} · Stand ${h(o.date)}</p>${o.html}</main>` });
+  return shell(c, { title: localize(LEGAL_TITLE[o.doc]), body: `<main class="legal"><h1>${h(localize(LEGAL_TITLE[o.doc]))}</h1><p class="meta">Version ${o.version} · Stand ${h(o.date)}</p>${o.html}</main>` });
 }
 
 export { PLAN_KEYS };

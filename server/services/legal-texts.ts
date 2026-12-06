@@ -4,6 +4,10 @@
  * drafts from the company data. They are starting points, not legal advice: every document says so, gaps are marked
  * `[bitte ergänzen: …]` and listed in `missing`. modules/legal-pages.ts collects the facts and serves them.
  */
+import { localize } from '../i18n/localize-en.js';
+
+/** On an English install the finished document is English; its kind and service ids stay. */
+const L = (d: LegalDoc): LegalDoc => localize(d, (key) => key === 'kind' || key === 'services');
 
 export const LEGAL_NOTICE = 'Entwurf – keine Rechtsberatung. Diese Vorlage wurde automatisch aus deinen Angaben und den aktiv genutzten Funktionen erstellt. Bitte prüfe jeden Abschnitt, ergänze die markierten Stellen und lass den Text von einer Rechtsanwältin oder einem Rechtsanwalt bzw. dem Datenschutzbeauftragten prüfen, bevor du ihn veröffentlichst oder unterschreibst.';
 
@@ -184,7 +188,7 @@ export function impressum(p: LegalProfile, now = new Date()): LegalDoc {
     heading: 'Urheberrecht',
     body: 'Die durch uns erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen Zustimmung. Soweit Inhalte nicht von uns erstellt wurden, werden die Urheberrechte Dritter beachtet; sollten Sie trotzdem auf eine Urheberrechtsverletzung aufmerksam werden, bitten wir um einen Hinweis.',
   });
-  return { kind: 'impressum', title: 'Impressum', subtitle: `Stand: ${dateDe(now)}`, sections, missing, notice: LEGAL_NOTICE, services: [] };
+  return L({ kind: 'impressum', title: 'Impressum', subtitle: `Stand: ${dateDe(now)}`, sections, missing, notice: LEGAL_NOTICE, services: [] });
 }
 
 // --- services the privacy policy talks about ----------------------------------------------------------------------------------
@@ -403,7 +407,7 @@ export function datenschutz(p: LegalProfile, f: Facts, now = new Date()): LegalD
   });
   if (!p.supervisory) missing.push('Aufsichtsbehörde');
   S.push({ heading: 'Änderungen', body: `Wir passen diese Datenschutzerklärung an, wenn sich unsere Angebote oder die Rechtslage ändern. Es gilt die jeweils aktuelle Fassung. Stand: ${dateDe(now)}.` });
-  return { kind: 'datenschutz', title: 'Datenschutzerklärung', subtitle: `Stand: ${dateDe(now)}`, sections: S, missing, notice: LEGAL_NOTICE, services: [...on] };
+  return L({ kind: 'datenschutz', title: 'Datenschutzerklärung', subtitle: `Stand: ${dateDe(now)}`, sections: S, missing, notice: LEGAL_NOTICE, services: [...on] });
 }
 
 function providerNameAi(id: string): string {
@@ -468,7 +472,7 @@ export function avv(p: LegalProfile, input: Partial<AvvInput>, f: Facts, now = n
     { heading: 'Anlage 1 – Technische und organisatorische Maßnahmen', body: TOMS.map((x) => `- ${x}`).join('\n') },
     { heading: 'Anlage 2 – Unterauftragsverarbeiter', body: subs.length ? subs.map((x) => `- **${x.name}** – ${x.task} (${x.place})`).join('\n') : '- keine' },
   ];
-  return { kind: 'avv', title: 'Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO)', subtitle: `Entwurf vom ${dateDe(now)}`, sections: S, missing, notice: LEGAL_NOTICE, services: [...on] };
+  return L({ kind: 'avv', title: 'Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO)', subtitle: `Entwurf vom ${dateDe(now)}`, sections: S, missing, notice: LEGAL_NOTICE, services: [...on] });
 }
 
 function defaultSubprocessors(p: LegalProfile, f: Facts, on: Set<string>): { name: string; task: string; place: string }[] {
@@ -518,7 +522,7 @@ export function vvt(p: LegalProfile, f: Facts, now = new Date()): LegalDoc {
   const S: Section[] = [{ heading: 'Angaben zum Verantwortlichen (Art. 30 Abs. 1 lit. a)', body: head }];
   A.forEach((a, i) => S.push({ heading: `${i + 1}. ${a.name}`, body: `- **Zweck:** ${a.purpose}\n- **Rechtsgrundlage:** ${a.basis}\n- **Betroffene Personen:** ${a.subjects}\n- **Datenkategorien:** ${a.data}\n- **Empfänger:** ${a.recipients}\n- **Drittlandübermittlung:** ${a.third}\n- **Löschfristen:** ${a.deletion}\n- **Technische und organisatorische Maßnahmen:** siehe Anlage` }));
   S.push({ heading: 'Anlage – Technische und organisatorische Maßnahmen (Art. 32)', body: TOMS.map((x) => `- ${x}`).join('\n') });
-  return { kind: 'vvt', title: 'Verzeichnis von Verarbeitungstätigkeiten (Art. 30 DSGVO)', subtitle: `Stand: ${dateDe(now)}`, sections: S, missing, notice: LEGAL_NOTICE, services: [...on] };
+  return L({ kind: 'vvt', title: 'Verzeichnis von Verarbeitungstätigkeiten (Art. 30 DSGVO)', subtitle: `Stand: ${dateDe(now)}`, sections: S, missing, notice: LEGAL_NOTICE, services: [...on] });
 }
 
 // --- Widerrufsbelehrung (Muster nach Anlage 1 zu Art. 246a § 1 Abs. 2 Satz 2 EGBGB) ----------------------------------------------------
@@ -537,7 +541,7 @@ export function widerruf(p: LegalProfile, kind: SaleKind = 'digital', now = new 
   if (kind === 'service') S.push({ heading: 'Besonderheiten bei Dienstleistungen', body: 'Haben Sie verlangt, dass die Dienstleistungen während der Widerrufsfrist beginnen sollen, so haben Sie uns einen angemessenen Betrag zu zahlen, der dem Anteil der bis zu dem Zeitpunkt, zu dem Sie uns von der Ausübung des Widerrufsrechts hinsichtlich dieses Vertrags unterrichten, bereits erbrachten Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag vorgesehenen Dienstleistungen entspricht.\n\nIhr Widerrufsrecht erlischt bei einem Vertrag über die Erbringung von Dienstleistungen vorzeitig, wenn wir die Dienstleistung vollständig erbracht haben und mit der Ausführung der Dienstleistung erst begonnen haben, nachdem Sie dazu Ihre ausdrückliche Zustimmung gegeben haben und gleichzeitig Ihre Kenntnis davon bestätigt haben, dass Sie Ihr Widerrufsrecht bei vollständiger Vertragserfüllung durch uns verlieren.' });
   if (kind === 'digital') S.push({ heading: 'Vorzeitiges Erlöschen des Widerrufsrechts bei digitalen Inhalten', body: 'Ihr Widerrufsrecht erlischt vorzeitig, wenn wir mit der Ausführung des Vertrags begonnen haben, nachdem Sie ausdrücklich zugestimmt haben, dass wir mit der Ausführung des Vertrags vor Ablauf der Widerrufsfrist beginnen, und Sie Ihre Kenntnis davon bestätigt haben, dass Sie durch Ihre Zustimmung mit Beginn der Ausführung des Vertrags Ihr Widerrufsrecht verlieren.' });
   S.push({ heading: 'Muster-Widerrufsformular', body: `(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)\n\nAn ${who}:\n\nHiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den ${kind === 'physical' ? 'Kauf der folgenden Waren (*)' : kind === 'service' ? 'Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)' : 'Kauf der folgenden digitalen Inhalte (*)/die Erbringung der folgenden Dienstleistung (*)'}\n\n- Bestellt am (*) / erhalten am (*)\n- Name des/der Verbraucher(s)\n- Anschrift des/der Verbraucher(s)\n- Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)\n- Datum\n\n(*) Unzutreffendes streichen.` });
-  return { kind: 'widerruf', title: 'Widerrufsbelehrung', subtitle: `Stand: ${dateDe(now)}`, sections: S, missing, notice: LEGAL_NOTICE, services: [] };
+  return L({ kind: 'widerruf', title: 'Widerrufsbelehrung', subtitle: `Stand: ${dateDe(now)}`, sections: S, missing, notice: LEGAL_NOTICE, services: [] });
 }
 
 // --- output -----------------------------------------------------------------------------------------------------------------------

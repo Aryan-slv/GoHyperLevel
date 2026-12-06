@@ -18,9 +18,15 @@ const fromCapitals = (key: string): string | undefined => {
 
 /** One line or part: whole-text match first, then without a list marker ("✓ ", "- ", "1. "), then the shared customer-page dictionary. */
 const lookup = (key: string): string | undefined => TEMPLATES_EN[key] ?? fromCapitals(key);
+const DATE = /(\d{2})\.(\d{2})\.(\d{4})/;
 const piece = (raw: string): string => {
   const core = raw.trim();
   if (!core) return raw;
+  const dm = DATE.exec(core); // a German date inside a line: the line is looked up with {date}, the date is written the US way
+  if (dm) {
+    const en = lookup(core.replace(/\s+/g, ' ').replace(DATE, '{date}'));
+    if (en !== undefined) return raw.replace(core, () => en.replace('{date}', `${dm[2]}/${dm[1]}/${dm[3]}`));
+  }
   const key = core.replace(/\s+/g, ' ');
   let en = lookup(key);
   if (en === undefined) {
