@@ -124,3 +124,5 @@ Follow `docs/translating.md`: add the page's files to a namespace, wrap texts in
 Known to stay German unless handled separately (see the guide, "Still German"): texts the server stores or sends, starter templates, default names, guided tours, public pages and e-mails.
 
 - [x] API reference (`/api/docs.html`, `/api/openapi.json`): English on an English install (`server/i18n/api-docs-en.ts`, `tests/english-api-docs.test.ts`). It is outside `/app/`, so the screen crawl does not open it.
+
+- [x] Public pages: not-found, payment, subscription, support portal, signing, forms, shop, booking and Android download texts are English on an English install (`server/i18n/public-en.pages.ts`). Not covered: German legal texts, the vendor sign-up pages (`/cloud`), community and course pages beyond what is listed there.

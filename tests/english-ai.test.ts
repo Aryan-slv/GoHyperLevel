@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setDateLocale, withReplyLanguage } from '../server/core/time';
-import { translateText } from '../server/i18n/public-en';
+import { translateHtml, translateText } from '../server/i18n/public-en';
 import { builtInMail, SYSTEM_MAILS } from '../server/modules/system-mails';
 import { calendarDefaults } from '../server/modules/calendars';
 import { FOLLOWUP_EN, NOSHOW_EN, RENTAL_EN, SMS_REMINDER_EN } from '../server/i18n/calendar-defaults-en';
@@ -94,5 +94,18 @@ describe('new calendars on an English install', () => {
     const texts = [calendarDefaults().confirmation_subject, calendarDefaults().confirmation_body, calendarDefaults().reminder_subject, calendarDefaults().reminder_body, SMS_REMINDER_EN, ...Object.values(FOLLOWUP_EN), ...Object.values(NOSHOW_EN), ...Object.values(RENTAL_EN), rangeText('night', { from: '2026-03-01', to: '2026-03-04', units: 3 })];
     expect(texts.filter((t) => looksGerman(t))).toEqual([]);
     expect(texts.at(-1)).toBe('03/01/2026 – 03/04/2026 · 3 nights');
+  });
+});
+
+describe('public pages on an English install', () => {
+  afterEach(() => setDateLocale('de'));
+
+  it('shows the not-found, payment and support texts in English', () => {
+    const page = '<h1>Nicht gefunden</h1><p>Dieses Dokument gibt es nicht.</p><button>Jetzt bezahlen</button><p>Neue Frage oder ein Problem? Schreib uns jederzeit.</p>';
+    expect(translateHtml(page)).toBe(page);
+    setDateLocale('en');
+    const en = translateHtml(page);
+    expect(en).toContain('This document does not exist.');
+    expect(looksGerman(en.replace(/<[^>]+>/g, ' '))).toBe(false);
   });
 });

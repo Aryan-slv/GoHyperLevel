@@ -5,9 +5,12 @@
  */
 import { englishCustomers } from '../core/time.js';
 import { ERRORS_EN } from './errors-en.js';
-import { PUBLIC_EN } from './public-en.dict.js';
+import { PUBLIC_EN as BASE } from './public-en.dict.js';
+import { PAGES_EN } from './public-en.pages.js';
 import { makeTranslator } from './translate.js';
 
+// the older entries win where both have a text
+const PUBLIC_EN: Record<string, string> = { ...PAGES_EN, ...BASE };
 // mixed: a calendar or company name someone typed in German must not keep the whole sentence German
 const frames = makeTranslator(PUBLIC_EN, { mixed: true });
 // of the error texts only whole ones: their loose `{v0}` frames would rewrite amounts and names on a customer's page
