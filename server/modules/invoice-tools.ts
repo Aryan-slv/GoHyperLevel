@@ -84,7 +84,7 @@ const TOOLS: Tool[] = [
   {
     name: 'ghl_quote_to_invoice',
     title: 'Angebot in Rechnung umwandeln',
-    description: 'Macht aus einem versendeten oder angenommenen Angebot einen Rechnungsentwurf mit Verweis auf das Angebot (Positionen, Kunde, Hinweise werden übernommen). inv_type: standard, partial (Abschlagsrechnung) oder final (Schlussrechnung). Der Entwurf hat noch keine Number – ghl_invoice_finalise schreibt ihn fest.',
+    description: 'Macht aus einem versendeten oder angenommenen Angebot einen Rechnungsentwurf mit Verweis auf das Angebot (Positionen, Kunde, Hinweise werden übernommen). inv_type: standard, partial (Abschlagsrechnung) oder final (Schlussrechnung). Der Entwurf hat noch keine Nummer – ghl_invoice_finalise schreibt ihn fest.',
     inputSchema: { type: 'object', properties: { ...LOC, quote_id: { type: 'string' }, inv_type: { type: 'string', enum: ['standard', 'partial', 'final'] } }, required: ['quote_id'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     run: (call, a) => call.api('POST', path(a.quote_id, '/convert'), { location: a.location_id, body: { inv_type: a.inv_type } }),

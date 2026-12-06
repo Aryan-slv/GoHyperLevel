@@ -143,7 +143,7 @@ function PickModal({ txn, onClose, onDone }: { txn: any; onClose: () => void; on
       <p className="muted">
         {germanDate(txn.booking_date)} · {txn.counterparty} · <strong>{money(txn.amount_cents)}</strong>
       </p>
-      <Input value={q} onChange={setQ} placeholder={t('Number oder Name suchen')} />
+      <Input value={q} onChange={setQ} placeholder={t('Nummer oder Name suchen')} />
       <div style={{ maxHeight: 340, overflowY: 'auto', marginTop: 10 }}>
         {cands.loading ? (
           <Spinner />
@@ -678,7 +678,7 @@ export function AccountsTab({ onChange }: { onChange: () => void }) {
       <div className="row" style={{ alignItems: 'flex-end' }}>
         <div style={{ width: 220 }}>
           <Field label={t('Suche')}>
-            <Input value={q} onChange={setQ} placeholder={t('Number oder Name')} />
+            <Input value={q} onChange={setQ} placeholder={t('Nummer oder Name')} />
           </Field>
         </div>
         <div style={{ width: 160 }}>

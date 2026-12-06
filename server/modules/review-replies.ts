@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import type { Module } from '../core/app.js';
 import { HttpError, bad, notFound, str } from '../core/http.js';
 import { now } from '../core/util.js';
@@ -112,7 +113,7 @@ export const reviewRepliesModule: Module = {
     }
 
     // --- settings -----------------------------------------------------------------------------
-    const settingsOut = (loc: string) => ({ ...settingsOf(loc), tones: Object.entries(TONES).map(([id, t]) => ({ id, label: t.label, hint: t.hint })), ai_problem: aiProblem(loc) });
+    const settingsOut = (loc: string) => ({ ...settingsOf(loc), tones: Object.entries(TONES).map(([id, t]) => ({ id, label: localize(t.label), hint: localize(t.hint) })), ai_problem: aiProblem(loc) });
     router.get('/api/google-reviews/reply-settings', 'location', (ctx) => settingsOut(ctx.locationId));
     router.put('/api/google-reviews/reply-settings', 'location', (ctx) => {
       const next = cleanReplySettings(ctx.body ?? {}, settingsOf(ctx.locationId));

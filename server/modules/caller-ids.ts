@@ -103,12 +103,12 @@ export const callerIdsModule: Module = {
     router.post('/api/caller-ids', 'location', async (ctx) => {
       const number = normalizePhone(str(ctx.body?.number, 'Number', { required: true, max: 30 }));
       if (!E164.test(number)) throw bad('Number im Format +49… angeben');
-      if (twilioNumbers(ctx.locationId).includes(number)) throw bad('Das ist schon eine Twilio-Number dieses Sub-Accounts – sie ist ohne Bestätigung nutzbar');
+      if (twilioNumbers(ctx.locationId).includes(number)) throw bad('Das ist schon eine Twilio-Nummer dieses Sub-Accounts – sie ist ohne Bestätigung nutzbar');
       const name = str(ctx.body?.name, 'Bezeichnung', { max: 64 }) || number;
       const cfg = telephonyConfig(app, ctx.locationId);
       if (!cfg.accountSid || !cfg.token) throw bad('Twilio-Zugangsdaten fehlen (Einstellungen → Telefonie)');
       let r = db.get<CallerId>('SELECT * FROM caller_ids WHERE location_id = ? AND number = ?', ctx.locationId, number);
-      if (r?.status === 'verified') throw bad('Diese Number ist schon bestätigt');
+      if (r?.status === 'verified') throw bad('Diese Nummer ist schon bestätigt');
       if (!r) {
         if (db.get<{ n: number }>('SELECT COUNT(*) n FROM caller_ids WHERE location_id = ?', ctx.locationId)!.n >= 20) throw bad('Höchstens 20 eigene Nummern je Sub-Account');
         db.insert('caller_ids', { id: id(), location_id: ctx.locationId, number, friendly_name: name, status: 'pending', created_at: now(), updated_at: now() });
@@ -146,7 +146,7 @@ export const callerIdsModule: Module = {
 
     router.put('/api/caller-ids/default', 'location', (ctx) => {
       const n = ctx.body?.number ? normalizePhone(String(ctx.body.number)) : '';
-      if (n && !allowed(ctx.locationId).includes(n)) throw bad('Nur eine Twilio-Number oder eine bestätigte eigene Number');
+      if (n && !allowed(ctx.locationId).includes(n)) throw bad('Nur eine Twilio-Nummer oder eine bestätigte eigene Nummer');
       db.run('INSERT INTO caller_id_settings (location_id, default_number, updated_at) VALUES (?, ?, ?) ON CONFLICT(location_id) DO UPDATE SET default_number = excluded.default_number, updated_at = excluded.updated_at', ctx.locationId, n, now());
       return listOut(ctx.locationId);
     });

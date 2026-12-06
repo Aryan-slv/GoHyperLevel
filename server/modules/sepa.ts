@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import type { App, Module } from '../core/app.js';
 import { bad, clampLimit, type Ctx, type RawResult } from '../core/http.js';
 import { deDate } from '../services/creator-kit.js';
@@ -166,7 +167,7 @@ export const sepaModule: Module = {
     router.get('/api/sepa/settings', 'location', (ctx) => {
       const s = settingsOf(app, ctx.locationId);
       const cr = creditorOf(app, ctx.locationId, s);
-      return { settings: s, defaults: DEFAULT_SETTINGS, creditor: { name: cr.name, address: cr.address, creditor_id: cr.creditor_id, iban: cr.iban, bic: cr.bic, problems: cr.problems }, return_codes: RETURN_CODES };
+      return { settings: s, defaults: localize(DEFAULT_SETTINGS), creditor: { name: cr.name, address: cr.address, creditor_id: cr.creditor_id, iban: cr.iban, bic: cr.bic, problems: cr.problems }, return_codes: RETURN_CODES };
     });
     router.put('/api/sepa/settings', 'location', (ctx) => ({ settings: saveSettings(app, ctx.locationId, ctx.body ?? {}) }));
 

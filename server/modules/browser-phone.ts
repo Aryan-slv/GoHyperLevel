@@ -135,7 +135,7 @@ export const browserPhoneModule: Module = {
           : ([
               !tel.accountSid && 'Account SID',
               !tel.token && 'Auth Token',
-              !tel.numbers.length && 'Twilio-Number',
+              !tel.numbers.length && 'Twilio-Nummer',
               !s.api_key_sid && 'API Key SID',
               !secret && 'API Key Secret',
               !s.twiml_app_sid && 'TwiML App SID',
@@ -443,9 +443,9 @@ export const browserPhoneModule: Module = {
       }
 
       const to = normalizePhone(String(p.To ?? ''));
-      if (!E164.test(to)) return hangup('Diese Number ist ungültig.');
+      if (!E164.test(to)) return hangup('Diese Nummer ist ungültig.');
       const tel = c.tel;
-      if (tel.numbers.includes(to)) return hangup('Das ist eine eigene Number.');
+      if (tel.numbers.includes(to)) return hangup('Das ist eine eigene Nummer.');
       let contactId: string | null = null;
       if (p.contactId) contactId = getContact(app, loc.id, p.contactId)?.id ?? null;
       if (!contactId) contactId = db.get('SELECT id FROM contacts WHERE location_id = ? AND phone = ?', loc.id, to)?.id ?? upsertContact(app, loc.id, { phone: to }, { source: 'Anruf' }).contact.id;

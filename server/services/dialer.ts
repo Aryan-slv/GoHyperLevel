@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import { bad } from '../core/http.js';
 import { hmInTz, weekdayKey, ymdInTz, addDaysYmd, zonedToUtc, type DayKey } from '../core/time.js';
 import { germanHolidays, DAY_KEYS, STATES } from './ivr.js';
@@ -68,11 +69,12 @@ export const DEFAULT_DIALER: DialerSettings = {
 const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const KEY = /^[a-z][a-z0-9_]{1,29}$/;
 
-export const withDialerDefaults = (stored: Partial<DialerSettings> | null | undefined): DialerSettings => ({
-  ...DEFAULT_DIALER,
-  ...(stored ?? {}),
-  dispositions: Array.isArray(stored?.dispositions) && stored!.dispositions.length ? stored!.dispositions : DEFAULT_DISPOSITIONS,
-});
+export const withDialerDefaults = (stored: Partial<DialerSettings> | null | undefined): DialerSettings =>
+  localize({
+    ...DEFAULT_DIALER,
+    ...(stored ?? {}),
+    dispositions: Array.isArray(stored?.dispositions) && stored!.dispositions.length ? stored!.dispositions : DEFAULT_DISPOSITIONS,
+  }, (k) => ['key', 'id'].includes(k));
 
 /** Validates the settings from the browser onto the current ones. */
 export function cleanDialerSettings(b: any, cur: DialerSettings): DialerSettings {

@@ -248,7 +248,7 @@ export const JOURNEY: Tour[] = [
     learned: ['Wo Kundenanfragen landen und wer sie bearbeitet', 'SLA-Fristen, Teams und Zuweisung prüfen', 'Wissensdatenbank und Hilfe-Center aktuell halten', 'Zufriedenheit messen und gefährdete Kunden erkennen'],
     docs: { label: 'Service: Tickets, SLAs & mehr', file: 'helpdesk.de' },
     steps: [
-      { title: 'Service im Überblick', text: 'Macht die Firma Kundenservice, läuft er über Tickets: jede Anfrage mit Number, Zuständigkeit und Frist. Bei einer Übernahme zuerst klären: Wer bearbeitet Tickets – und welche Fristen wurden Kunden versprochen?' },
+      { title: 'Service im Überblick', text: 'Macht die Firma Kundenservice, läuft er über Tickets: jede Anfrage mit Nummer, Zuständigkeit und Frist. Bei einer Übernahme zuerst klären: Wer bearbeitet Tickets – und welche Fristen wurden Kunden versprochen?' },
       { title: 'Offene Tickets', route: 'tickets', target: 'tickets-filters', perm: 'helpdesk', text: 'Filtere auf „Nicht zugewiesen“ und „SLA: Überschritten“. Was dort steht, ist die dringendste Baustelle – verteile es zuerst.' },
       { title: 'Die Liste', target: 'tickets-table', optional: true, perm: 'helpdesk', text: 'Ein Klick öffnet das Ticket mit Verlauf, Antworten, internen Notizen, SLA und Zufriedenheit. Die Tour „Tickets“ zeigt alles Schritt für Schritt.', missing: 'Gerade keine Tickets – gut so.' },
       { title: 'Übersicht', route: 'tickets/uebersicht', target: 'tickets-stats', perm: 'helpdesk', text: 'SLA-Quoten, Antwort- und Lösungszeiten, CSAT und NPS der letzten Wochen – so siehst du, wie gut der Service gerade läuft.' },
@@ -300,7 +300,7 @@ export const JOURNEY: Tour[] = [
       { title: 'Firmendaten', route: 'settings/company', target: 'settings-company', text: 'Name, Adresse, Telefon, E-Mail für Team-Benachrichtigungen – bei einer Übernahme meist das Erste, was sich ändert.' },
       { title: 'E-Mail-Versand', route: 'settings/messaging', target: 'settings-email', text: '„Nur speichern“ heißt: Es geht keine E-Mail raus. Prüfe, dass SMTP eingerichtet ist und schick dir eine Testnachricht.' },
       { title: 'Kanäle', route: 'settings/channels', target: 'meta-whatsapp', text: 'WhatsApp, Messenger und Instagram über die Meta-App. Die Tokens gehören zu einem System-Benutzer im Meta Business Manager der Firma.' },
-      { title: 'Telefonie', route: 'settings/telephony', target: 'tel-twilio', text: 'Twilio-Zugang und Number, Weiterleitung, Voicemail, Browser-Telefon und KI-Telefonagent.' },
+      { title: 'Telefonie', route: 'settings/telephony', target: 'tel-twilio', text: 'Twilio-Zugang und Nummer, Weiterleitung, Voicemail, Browser-Telefon und KI-Telefonagent.' },
       { title: 'Stripe', route: 'settings/stripe', target: 'stripe-settings', text: 'Das Stripe-Konto des Sub-Accounts. Zugang zum Stripe-Dashboard gehört in den Passwort-Manager.' },
       { title: 'Integrations-Katalog', route: 'apps', target: 'integ-summary', text: 'Der Katalog zeigt je Sub-Account, welche Integrationen eingerichtet, unvollständig oder offen sind – mit direktem Weg zur Einstellung. Ideal als Checkliste bei der Übernahme.' },
       { title: 'Zapier, Make & n8n', route: 'settings/api', target: 'rest-hooks', text: 'Welche Automatisierungs-Tools hängen am System? Jedes Abo zeigt Quelle und letzte Antwort. Unbekanntes pausieren – und klären, wem das Zapier-, Make- oder n8n-Konto gehört.' },

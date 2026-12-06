@@ -283,9 +283,9 @@ describe('handing a call over: cold', () => {
 
   it('refuses own numbers, strangers’ calls and calls that are over', async () => {
     const live = liveCall({ direction: 'in' });
-    expect((await t.api.post(`/api/phone/calls/${live.id}/transfer`, { to: { type: 'number', id: TWILIO_NUMBER } })).data.error).toContain('eigene Number');
-    expect((await t.api.post(`/api/phone/calls/${live.id}/transfer`, { to: { type: 'number', id: MOBILE } })).data.error).toContain('eigene Number'); // forwarding target
-    expect((await t.api.post(`/api/phone/calls/${live.id}/transfer`, { to: { type: 'gruppe', id: 'x' } })).data.error).toContain('Person oder Number');
+    expect((await t.api.post(`/api/phone/calls/${live.id}/transfer`, { to: { type: 'number', id: TWILIO_NUMBER } })).data.error).toContain('eigene Nummer');
+    expect((await t.api.post(`/api/phone/calls/${live.id}/transfer`, { to: { type: 'number', id: MOBILE } })).data.error).toContain('eigene Nummer'); // forwarding target
+    expect((await t.api.post(`/api/phone/calls/${live.id}/transfer`, { to: { type: 'gruppe', id: 'x' } })).data.error).toContain('Person oder Nummer');
     expect((await bea('POST', `/api/phone/calls/${live.id}/transfer`, { to: { type: 'number', id: TARGET } })).status).toBe(403); // Chef's call
     expect((await t.api.post(`/api/phone/calls/gibtsnicht/transfer`, { to: { type: 'number', id: TARGET } })).status).toBe(404);
     db().run(`UPDATE calls SET ended_at = ?, status = 'completed' WHERE id = ?`, new Date().toISOString(), live.id);

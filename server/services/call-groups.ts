@@ -20,7 +20,7 @@ export type OverflowKind = (typeof OVERFLOWS)[number];
 export const OVERFLOW_LABEL: Record<OverflowKind, string> = {
   default: 'Wie sonst (KI-Telefonagent oder Voicemail)',
   voicemail: 'Voicemail mit eigener Ansage',
-  number: 'An eine Number weiterleiten',
+  number: 'An eine Nummer weiterleiten',
   group: 'An eine andere Ruf-Gruppe',
   ai: 'KI-Telefonagent',
   hangup: 'Auflegen',

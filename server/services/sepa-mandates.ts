@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import type { App } from '../core/app.js';
 import { HttpError, bad, notFound } from '../core/http.js';
 import { ymdInTz } from '../core/time.js';
@@ -45,11 +46,11 @@ const clip = (v: unknown, n: number) => String(v ?? '').replace(/\s+/g, ' ').tri
 
 export function settingsOf(app: App, loc: string): SepaSettings {
   const row = app.db.get<{ data: string }>('SELECT data FROM sepa_settings WHERE location_id = ?', loc);
-  if (!row) return { ...DEFAULT_SETTINGS };
+  if (!row) return localize({ ...DEFAULT_SETTINGS });
   try {
-    return cleanSettings(JSON.parse(row.data), DEFAULT_SETTINGS);
+    return localize(cleanSettings(JSON.parse(row.data), DEFAULT_SETTINGS));
   } catch {
-    return { ...DEFAULT_SETTINGS };
+    return localize({ ...DEFAULT_SETTINGS });
   }
 }
 

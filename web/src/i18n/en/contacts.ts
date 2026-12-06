@@ -65,7 +65,7 @@ export default {
   'Nachricht an {to}': 'Message to {to}',
   '(keine E-Mail)': '(no email)',
   'SMS an {to}': 'SMS to {to}',
-  '(keine Number)': '(no number)',
+  '(keine Nummer)': '(no number)',
   Nachricht: 'Message',
   '{chars} Zeichen · {sms} SMS': '{chars} characters · {sms} SMS',
   'Platzhalter wie {{contact.first_name}} gehen hier nicht – nur in Workflows/Kampagnen.': 'Placeholders like {{contact.first_name}} do not work here – only in workflows/campaigns.',

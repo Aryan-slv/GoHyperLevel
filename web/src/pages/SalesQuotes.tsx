@@ -12,7 +12,7 @@ const { QuoteApprovalPanel, QuoteApprovalInbox } = lazyPages(() => import('./Quo
 
 /**
  * Angebote aus dem Deal: Positionen, Varianten zur Auswahl, optionale Positionen, Anzahlung, Gültigkeit. Der Kunde bekommt eine
- * eigene Seite, wählt, nimmt an und unterschreibt dort; danach entstehen Angebot mit Number und – auf Wunsch – Anzahlungs- oder Rechnung.
+ * eigene Seite, wählt, nimmt an und unterschreibt dort; danach entstehen Angebot mit Nummer und – auf Wunsch – Anzahlungs- oder Rechnung.
  */
 
 const PAYMENT: { value: string; label: string; text: string }[] = [

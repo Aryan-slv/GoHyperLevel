@@ -378,7 +378,7 @@ export const telephonyQueuesModule: Module = {
       const g = groupRow(ctx.locationId, ctx.params.id);
       if (!g) throw notFound('Ruf-Gruppe nicht gefunden');
       const num = db.get<{ number: string }>(`SELECT number FROM phone_numbers WHERE location_id = ? AND route_kind = 'group' AND route_id = ? AND status = 'active'`, ctx.locationId, g.id);
-      if (num) throw bad(`Die Gruppe ist noch der Number ${num.number} zugeordnet`);
+      if (num) throw bad(`Die Gruppe ist noch der Nummer ${num.number} zugeordnet`);
       for (const f of db.all<{ name: string; flow: string }>('SELECT name, flow FROM ivr_flows WHERE location_id = ?', ctx.locationId)) if (f.flow.includes(`"group_id":"${g.id}"`)) throw bad(`Die Gruppe wird noch im Telefonmenü „${f.name}“ benutzt`);
       for (const o of db.all<{ name: string; data: string }>('SELECT name, data FROM call_groups WHERE location_id = ? AND id <> ?', ctx.locationId, g.id)) if (o.data.includes(`"group_id":"${g.id}"`)) throw bad(`Die Gruppe ist der Überlauf von „${o.name}“`);
       db.run('DELETE FROM call_groups WHERE id = ?', g.id);

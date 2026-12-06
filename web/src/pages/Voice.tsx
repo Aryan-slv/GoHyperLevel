@@ -389,7 +389,7 @@ export function VoiceSettingsPage() {
               {p}
             </div>
           ))}
-          {own && !d.phone.twilio_ready && <div className="voice-warn small">{t('Twilio-Zugang und Number fehlen noch (Einstellungen → Telefonie).')}</div>}
+          {own && !d.phone.twilio_ready && <div className="voice-warn small">{t('Twilio-Zugang und Nummer fehlen noch (Einstellungen → Telefonie).')}</div>}
           {own && !d.phone.agent_ready && <div className="voice-warn small">{t('Der KI-Telefonagent braucht den eingeschalteten KI-Assistenten (Einstellungen → Telefonie).')}</div>}
           <div className="muted small">{t('Fällt der eigene Anbieter mitten im Gespräch aus, spricht Twilio weiter – der Anruf bleibt nie stumm.')}</div>
         </div>

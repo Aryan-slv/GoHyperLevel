@@ -54,7 +54,7 @@ export function LockBar({ inv }: { inv: any }) {
   if (inv.status === 'void' && !inv.locked)
     return (
       <div className="card notice-card" data-tour="invoice-lock">
-        {t('Dieser Entwurf wurde verworfen – es wurde nie eine Number vergeben.')}
+        {t('Dieser Entwurf wurde verworfen – es wurde nie eine Nummer vergeben.')}
       </div>
     );
   if (!inv.locked) return null;

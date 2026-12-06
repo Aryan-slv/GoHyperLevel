@@ -13,7 +13,7 @@ import type { Tool } from './mcp.js';
 
 /**
  * Angebote aus dem Deal (docs/sales.md): Positionen, Varianten zur Auswahl, optionale Positionen, Anzahlung, Gültigkeit – eine
- * Angebotsseite, auf der der Kunde wählt, annimmt und unterschreibt (Vertragsdatensatz mit Prüfsumme), danach Angebot mit Number,
+ * Angebotsseite, auf der der Kunde wählt, annimmt und unterschreibt (Vertragsdatensatz mit Prüfsumme), danach Angebot mit Nummer,
  * Anzahlungs- oder Rechnung mit Stripe-Zahlungslink. Die Logik steht in services/quote-engine.ts, die Rechenregeln in sales-lines.ts
  * und quote-model.ts, die Seite in quote-page.ts.
  */

@@ -161,7 +161,7 @@ describe('Browser-Telefon', () => {
     expect((await hook('phone-out', { CallSid: callSid(1), From: from, To: '+491701234567', AccountSid: SID }, { sign: false })).status).toBe(403);
     expect((await hook('phone-out', { CallSid: callSid(1), From: from, To: '+491701234567', AccountSid: `AC${'9'.repeat(32)}` })).text).toContain('Falsches Twilio-Konto');
     expect((await hook('phone-out', { CallSid: callSid(1), From: `client:${identityFor(userId, 'Fremd')}`, To: '+491701234567', AccountSid: SID })).text).toContain('darf hier nicht telefonieren');
-    expect((await hook('phone-out', { CallSid: callSid(1), From: from, To: TWILIO_NUMBER, AccountSid: SID })).text).toContain('eigene Number');
+    expect((await hook('phone-out', { CallSid: callSid(1), From: from, To: TWILIO_NUMBER, AccountSid: SID })).text).toContain('eigene Nummer');
     expect((await hook('phone-out', { CallSid: callSid(1), From: from, To: 'abc', AccountSid: SID })).text).toContain('ungültig');
 
     const r = await hook('phone-out', { CallSid: callSid(2), From: from, To: '0170 1234567', AccountSid: SID, ApplicationSid: APP_SID });

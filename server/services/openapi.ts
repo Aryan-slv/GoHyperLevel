@@ -103,7 +103,7 @@ const SCHEMAS: Record<string, Schema> = {
   Invoice: obj({
     id: s(),
     kind: s(undefined, { enum: ['invoice', 'estimate', 'credit_note'] }),
-    number: s('Leer bei Entwürfen – die Number vergibt erst das Festschreiben'),
+    number: s('Leer bei Entwürfen – die Nummer vergibt erst das Festschreiben'),
     contact_id: s(),
     title: s(),
     items: arr(ref('LineItem')),
@@ -294,7 +294,7 @@ export const ROUTE_DOCS: RouteDoc[] = [
   { method: 'post', path: '/api/invoices/{id}/send', tag: 'Rechnungen & Produkte', summary: 'Rechnung per E-Mail senden' },
   { method: 'post', path: '/api/invoices/{id}/finalise', tag: 'Rechnungen & Produkte', summary: 'Festschreiben: Number vergeben, Inhalt sperren, Momentaufnahme + SHA-256', response: ref('Invoice') },
   { method: 'get', path: '/api/invoices/{id}/precheck', tag: 'Rechnungen & Produkte', summary: 'Was das Festschreiben blockiert (errors) oder nur anmerkt (warnings)' },
-  { method: 'post', path: '/api/invoices/{id}/storno', tag: 'Rechnungen & Produkte', summary: 'Stornorechnung erzeugen (eigene Number, Beträge negativ)', body: obj({ reason: s(), send: b('Stornorechnung gleich per E-Mail senden') }) },
+  { method: 'post', path: '/api/invoices/{id}/storno', tag: 'Rechnungen & Produkte', summary: 'Stornorechnung erzeugen (eigene Nummer, Beträge negativ)', body: obj({ reason: s(), send: b('Stornorechnung gleich per E-Mail senden') }) },
   { method: 'post', path: '/api/invoices/{id}/credit-note', tag: 'Rechnungen & Produkte', summary: 'Gutschrift (Entwurf) zu einer festgeschriebenen Rechnung', body: obj({ items: arr(ref('LineItem')), reason: s() }) },
   { method: 'post', path: '/api/invoices/{id}/convert', tag: 'Rechnungen & Produkte', summary: 'Angebot in Rechnung umwandeln (Entwurf mit Bezug)', body: obj({ inv_type: s(undefined, { enum: ['standard', 'partial', 'final'] }) }) },
   { method: 'get', path: '/api/invoices/{id}/payments', tag: 'Rechnungen & Produkte', summary: 'Zahlungen einer Rechnung' },

@@ -69,7 +69,7 @@ interface Run {
   depth: number;
 }
 
-const DEFAULT_VOICEMAIL_GREETING = 'Bitte hinterlassen Sie nach dem Signalton Ihren Namen, Ihre Number und Ihr Anliegen – wir rufen zurück.';
+const DEFAULT_VOICEMAIL_GREETING = 'Bitte hinterlassen Sie nach dem Signalton Ihren Namen, Ihre Nummer und Ihr Anliegen – wir rufen zurück.';
 
 export const telephonyIvrModule: Module = {
   name: 'telephony-ivr',
@@ -150,7 +150,7 @@ export const telephonyIvrModule: Module = {
       const r = flowRow(ctx.locationId, ctx.params.id);
       if (!r) throw notFound('Telefonmenü nicht gefunden');
       const used = db.get<{ number: string }>(`SELECT number FROM phone_numbers WHERE location_id = ? AND route_kind = 'ivr' AND route_id = ? AND status = 'active'`, ctx.locationId, r.id);
-      if (used) throw bad(`Das Menü ist noch der Number ${used.number} zugeordnet`);
+      if (used) throw bad(`Das Menü ist noch der Nummer ${used.number} zugeordnet`);
       db.run('DELETE FROM ivr_flows WHERE id = ?', r.id);
       return { ok: true };
     });

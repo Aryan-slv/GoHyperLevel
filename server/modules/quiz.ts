@@ -175,7 +175,7 @@ export const quizModule: Module = {
         label: 'Quiz bestanden',
         category: 'content',
         summary: 'Eine Person besteht ein Quiz (auch nach der Prüfung einer Kurzantwort).',
-        doc: '{{event.percent}} ist das Ergebnis, {{event.quiz.title}} das Quiz, {{event.attempt}} die Number des Versuchs. Mit dem Filter nur für ein Quiz oder einen Kurs.',
+        doc: '{{event.percent}} ist das Ergebnis, {{event.quiz.title}} das Quiz, {{event.attempt}} die Nummer des Versuchs. Mit dem Filter nur für ein Quiz oder einen Kurs.',
         fields: [{ key: 'course_id', label: 'Nur für Kurs', type: 'text' }, { key: 'quiz_id', label: 'Nur für Quiz (ID)', type: 'text' }],
         sample: { quizId: 'q1', courseId: 'k1', quiz: { id: 'q1', title: 'Abschlusstest' }, course: { id: 'k1', title: 'Online-Kurs' }, percent: 90, attempt: 1 },
         keywords: 'quiz test prüfung bestanden kurs lernen',

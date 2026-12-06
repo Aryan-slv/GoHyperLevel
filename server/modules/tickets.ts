@@ -80,7 +80,7 @@ const TOOLS: Tool[] = [
   {
     name: 'ghl_update_ticket',
     title: 'Ticket ändern',
-    description: 'Ändert ein Ticket (ticket = ID oder Number). status: Name oder ID der Stufe (z. B. „In Bearbeitung“, „Gelöst“) oder new|open|waiting|resolved|closed; priority (auch "raise" = eine Stufe höher); owner_id ("" = niemand, "round_robin"); team_id; category; tags; note = interne Notiz.',
+    description: 'Ändert ein Ticket (ticket = ID oder Nummer). status: Name oder ID der Stufe (z. B. „In Bearbeitung“, „Gelöst“) oder new|open|waiting|resolved|closed; priority (auch "raise" = eine Stufe höher); owner_id ("" = niemand, "round_robin"); team_id; category; tags; note = interne Notiz.',
     inputSchema: obj({ ...LOC, ticket: { type: 'string' }, status: { type: 'string' }, priority: { type: 'string' }, owner_id: { type: 'string' }, team_id: { type: 'string' }, category: { type: 'string' }, tags: { type: 'array', items: { type: 'string' } }, note: { type: 'string' } }, ['location_id', 'ticket']),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     run: async (call, a) => {

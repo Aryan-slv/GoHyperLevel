@@ -188,7 +188,7 @@ export const telephonyNumbersModule: Module = {
       const patch: Record<string, unknown> = {};
       if (b.label !== undefined) patch.label = str(b.label, 'Bezeichnung', { max: 80 });
       if (b.kind !== undefined) {
-        if (!(KINDS as readonly string[]).includes(b.kind)) throw bad('Art: Hauptnummer, Tracking-Number oder Pool');
+        if (!(KINDS as readonly string[]).includes(b.kind)) throw bad('Art: Hauptnummer, Tracking-Nummer oder Pool');
         patch.kind = b.kind;
         if (b.kind !== 'pool') patch.pool_id = null;
       }
@@ -553,7 +553,7 @@ export const telephonyNumbersModule: Module = {
         throw e;
       }
       const sid = String(j.sid ?? '');
-      if (!NUMBER_SID.test(sid)) throw new HttpError(502, 'Twilio hat die Number nicht eingerichtet');
+      if (!NUMBER_SID.test(sid)) throw new HttpError(502, 'Twilio hat die Nummer nicht eingerichtet');
       const bought = E164.test(String(j.phone_number ?? '')) ? String(j.phone_number) : number;
       const row = {
         id: existing?.id ?? id(),
@@ -604,7 +604,7 @@ export const telephonyNumbersModule: Module = {
         app.events.emit(ctx.locationId, 'phone_number.released', { number: r.number });
         return { ok: true };
       }
-      if (!NUMBER_SID.test(r.sid)) throw bad('Diese Number wurde nicht hier gekauft – bitte in der Twilio-Konsole freigeben');
+      if (!NUMBER_SID.test(r.sid)) throw bad('Diese Nummer wurde nicht hier gekauft – bitte in der Twilio-Konsole freigeben');
       const cfg = needTwilio(ctx.locationId);
       try {
         await twilioRequest(app, cfg, 'DELETE', `/IncomingPhoneNumbers/${r.sid}.json`);

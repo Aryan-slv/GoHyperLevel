@@ -21,7 +21,7 @@ export function CallTools({ callId, open, onTransfer }: { callId: string; open: 
           <Icon name="note" size={18} />
           <span>Notiz</span>
         </button>
-        <button className="phone-ctl" onClick={onTransfer} disabled={!open || !callId} title={callId ? 'An eine Kollegin, einen Kollegen oder eine Number übergeben' : 'Übergeben geht, sobald der Anruf verbunden ist'}>
+        <button className="phone-ctl" onClick={onTransfer} disabled={!open || !callId} title={callId ? 'An eine Kollegin, einen Kollegen oder eine Nummer übergeben' : 'Übergeben geht, sobald der Anruf verbunden ist'}>
           <Icon name="callOut" size={18} />
           <span>Übergeben</span>
         </button>
@@ -106,7 +106,7 @@ export function TransferModal({ callId, held, name, ensureHold, onAccepted, onCl
             <Select
               value={to}
               onChange={(v) => (setTo(v), v && setNumber(''))}
-              placeholder="Eine Number eingeben …"
+              placeholder="Eine Nummer eingeben …"
               options={(people.data ?? []).map((u) => [u.id, `${u.name}${u.online ? '' : ' (nicht erreichbar)'}`])}
             />
           </Field>

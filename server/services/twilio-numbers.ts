@@ -102,7 +102,7 @@ export function regulatoryError(code: unknown, message: string, country: string)
   const c = Number(code);
   if (!REGULATORY_CODES.has(c) && !/\b(address|bundle|regulat)/i.test(message)) return null;
   const rule = regulatoryRule(country);
-  return `Twilio verkauft diese Number erst, wenn die gesetzlichen Nachweise stimmen (${message.replace(/^Twilio:\s*/, '')}). ${rule?.text ?? 'Lege Adresse und Regulatory Bundle in der Twilio-Konsole an (Phone Numbers → Regulatory Compliance) und wähle sie hier aus.'}`;
+  return `Twilio verkauft diese Nummer erst, wenn die gesetzlichen Nachweise stimmen (${message.replace(/^Twilio:\s*/, '')}). ${rule?.text ?? 'Lege Adresse und Regulatory Bundle in der Twilio-Konsole an (Phone Numbers → Regulatory Compliance) und wähle sie hier aus.'}`;
 }
 
 // --- requests -------------------------------------------------------------------------------------------------------

@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import type { Module } from '../core/app.js';
 import { bad, clampLimit, notFound, type Ctx } from '../core/http.js';
 import { render } from '../core/template.js';
@@ -137,9 +138,9 @@ export const dunningModule: Module = {
     const settings = (loc: string): DunningSettings => {
       const row = db.get<{ data: string }>('SELECT data FROM dunning_settings WHERE location_id = ?', loc);
       try {
-        return cleanSettings(row ? JSON.parse(row.data) : {}, defaults());
+        return localize(cleanSettings(row ? JSON.parse(row.data) : {}, defaults()));
       } catch {
-        return defaults();
+        return localize(defaults());
       }
     };
     const saveSettings = (loc: string, patch: unknown) => {
@@ -148,7 +149,7 @@ export const dunningModule: Module = {
       return next;
     };
 
-    router.get('/api/dunning/settings', 'location', (ctx) => ({ settings: settings(ctx.locationId), defaults: defaults() }));
+    router.get('/api/dunning/settings', 'location', (ctx) => ({ settings: settings(ctx.locationId), defaults: localize(defaults()) }));
     router.put('/api/dunning/settings', 'location', (ctx) => ({ settings: saveSettings(ctx.locationId, ctx.body ?? {}), defaults: defaults() }));
 
     // --- links and messages --------------------------------------------------------------------------------

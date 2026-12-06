@@ -76,7 +76,7 @@ export function VoiceAiSettings() {
         <p className="voice-warn small">
           {d.carrier === 'telnyx'
             ? 'Configure Telnyx credentials and at least one phone number in Settings -> Telephony first.'
-            : t('Erst oben Twilio-Zugang und Number eintragen.')}
+            : t('Erst oben Twilio-Zugang und Nummer eintragen.')}
         </p>
       )}
       {d.carrier === 'telnyx' && (
@@ -97,7 +97,7 @@ export function VoiceAiSettings() {
           <Select value={s.voice} onChange={(v) => set({ voice: v })} options={d.voices.map((v: any) => [v.id, v.label])} />
         </Field>
       </div>
-      <Field tour="voice-greeting" label={t('Begrüßung')} hint={t('Platzhalter: {{location.name}}, {{contact.first_name}} (wenn die Number bekannt ist). Ehrlich sagen, dass hier eine KI spricht.')}>
+      <Field tour="voice-greeting" label={t('Begrüßung')} hint={t('Platzhalter: {{location.name}}, {{contact.first_name}} (wenn die Nummer bekannt ist). Ehrlich sagen, dass hier eine KI spricht.')}>
         <Textarea value={s.greeting} onChange={(v) => set({ greeting: v })} rows={2} />
       </Field>
       <Field label={t('Anweisungen')} hint={t('Was soll der Agent tun – und was nicht?')} tour="voice-instructions">

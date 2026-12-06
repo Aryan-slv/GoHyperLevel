@@ -206,7 +206,7 @@ Regeln: Beträge in Euro als Zahl mit Punkt (z. B. 119.5). Datum als JJJJ-MM-TT.
 net = Nettobetrag, vat = Umsatzsteuerbetrag, gross = Bruttobetrag (Rechnungsbetrag), vat_rate = Steuersatz in Prozent (19, 7 oder 0).
 reverse_charge = true nur, wenn der Beleg ausdrücklich Steuerschuldnerschaft des Leistungsempfängers / Reverse Charge / § 13b UStG nennt (dann ist vat = 0).
 is_receipt = false, wenn das Dokument kein Beleg ist.
-account = die passendste Kontonummer aus der Liste der Aufwandskonten (nur die Number), sonst "".`;
+account = die passendste Kontonummer aus der Liste der Aufwandskonten (nur die Nummer), sonst "".`;
 
 export interface AiOutcome {
   extraction?: Extraction;

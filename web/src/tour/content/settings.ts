@@ -170,10 +170,10 @@ export const SETTINGS_TOURS: Tour[] = [
     minutes: 6,
     routes: ['settings/telephony'],
     keywords: 'telefon twilio nummer weiterleitung voicemail ansage geschäftszeiten browser telefon webrtc',
-    learned: ['Twilio-Zugang und Number eintragen', 'Weiterleitung aufs Handy und Erreichbarkeit', 'Ansage, Voicemail und Aufzeichnung', 'Das Browser-Telefon einrichten'],
+    learned: ['Twilio-Zugang und Nummer eintragen', 'Weiterleitung aufs Handy und Erreichbarkeit', 'Ansage, Voicemail und Aufzeichnung', 'Das Browser-Telefon einrichten'],
     docs: { label: 'Telefonie einrichten', file: 'self-hosting.de', anchor: 'telefonie-twilio' },
     steps: [
-      { title: 'Twilio-Zugang', route: 'settings/telephony', target: 'tel-twilio', text: 'Account SID, Auth Token und deine Twilio-Number. Der Token wird verschlüsselt gespeichert und nie wieder angezeigt. Darunter stehen die Webhook-Adressen für die Twilio-Konsole.' },
+      { title: 'Twilio-Zugang', route: 'settings/telephony', target: 'tel-twilio', text: 'Account SID, Auth Token und deine Twilio-Nummer. Der Token wird verschlüsselt gespeichert und nie wieder angezeigt. Darunter stehen die Webhook-Adressen für die Twilio-Konsole.' },
       { title: 'Eingehende Anrufe', target: 'tel-incoming', text: 'Wohin Anrufe weitergeleitet werden (dein Handy), wie lange es klingelt und zu welchen Zeiten du erreichbar bist.' },
       { title: 'Ansage & Voicemail', target: 'tel-voicemail', text: 'Was Anrufer hören, wenn niemand abnimmt – und ob Voicemails aufgenommen und transkribiert werden.' },
       { title: 'Browser-Telefon', target: 'tel-browser', text: 'Mit API-Key, Secret und TwiML-App telefonierst du direkt im Browser. Eingehende Anrufe klingeln dann im Browser und/oder auf dem Handy.' },

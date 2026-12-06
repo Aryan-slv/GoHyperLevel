@@ -9,7 +9,7 @@ type Row = [type: string, label: string, category: string, icon: string, summary
 
 const STEPS: Row[] = [
   ['send_email', 'E-Mail senden', 'messaging', 'email', 'Sendet eine E-Mail (Text oder Designer) an den Kontakt.', 'Betreff und Text mit Platzhaltern wie {{contact.first_name}}. Mit dem E-Mail-Designer wird HTML gebaut; der Abmelde-Link kommt automatisch dazu. „Nicht stören“ wird beachtet.', 'mail newsletter nachricht'],
-  ['send_sms', 'SMS senden', 'messaging', 'sms', 'Schickt eine SMS an die Telefonnummer des Kontakts.', 'Text mit Platzhaltern, bis 160 Zeichen pro SMS. Braucht einen SMS-Anbieter (Einstellungen → Kanäle) und eine Number am Kontakt.', 'text handy'],
+  ['send_sms', 'SMS senden', 'messaging', 'sms', 'Schickt eine SMS an die Telefonnummer des Kontakts.', 'Text mit Platzhaltern, bis 160 Zeichen pro SMS. Braucht einen SMS-Anbieter (Einstellungen → Kanäle) und eine Nummer am Kontakt.', 'text handy'],
   ['whatsapp_send', 'WhatsApp senden', 'messaging', 'whatsapp', 'Sendet eine WhatsApp-Nachricht oder eine freigegebene Vorlage.', 'Innerhalb von 24 Stunden nach der letzten Nachricht des Kontakts geht Freitext, sonst nur eine von Meta freigegebene Vorlage (Template).', 'meta template'],
   ['telegram_send', 'Telegram senden', 'messaging', 'telegram', 'Schickt eine Telegram-Nachricht an einen verbundenen Kontakt.', 'Der Kontakt muss dem Bot vorher geschrieben haben (z. B. über einen Start-Link). Text, Bild-Link und Tasten sind möglich.'],
   ['discord_send', 'Discord senden', 'messaging', 'discord', 'Schickt eine Discord-Nachricht an einen verbundenen Kontakt.', 'Der Kontakt muss mit dem Discord-Bot verbunden sein (Einstellungen → Kanäle).'],

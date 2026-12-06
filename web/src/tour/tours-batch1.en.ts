@@ -175,7 +175,7 @@ export const TOURS_BATCH1_EN: Record<string, string> = {
   "Zurückrufen – übers Handy oder im Browser": "Call back — via mobile phone or in the browser",
   "Wo die Telefonie eingerichtet wird": "Where telephony is configured",
   "Die Anrufliste": "The call log",
-  "Alle ein- und ausgehenden Anrufe über deine Twilio-Number – mit Kontakt, Dauer, Voicemail und Aufnahme.": "All incoming and outgoing calls via your Twilio number — with contact, duration, voicemail, and recording.",
+  "Alle ein- und ausgehenden Anrufe über deine Twilio-Nummer – mit Kontakt, Dauer, Voicemail und Aufnahme.": "All incoming and outgoing calls via your Twilio number — with contact, duration, voicemail, and recording.",
   "Noch nicht eingerichtet?": "Not set up yet?",
   "Solange Twilio fehlt, steht hier, was noch zu tun ist. Eingerichtet wird unter **Einstellungen → Telefonie**.": "As long as Twilio isn’t connected, this shows what’s left to do. Configure it under **Settings → Telephony**.",
   "Die Telefonie ist eingerichtet – sehr gut.": "Telephony is set up — great.",

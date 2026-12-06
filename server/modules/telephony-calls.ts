@@ -179,11 +179,11 @@ export const telephonyCallsModule: Module = {
       } else if (to.type === 'number') {
         const n = normalizePhone(String(to.id ?? ''));
         if (!E164.test(n)) throw bad('Keine gültige Number (Format +49…)');
-        if (isOwnNumber(app, ctx.locationId, n)) throw bad('Das ist eine eigene Number');
+        if (isOwnNumber(app, ctx.locationId, n)) throw bad('Das ist eine eigene Nummer');
         numbers = [n];
         label = n;
         targetId = n;
-      } else throw bad('Ziel: Person oder Number');
+      } else throw bad('Ziel: Person oder Nummer');
       if (isTelnyx) {
         const custLeg = db.get<{ call_control_id: string }>(
           "SELECT call_control_id FROM telnyx_call_legs WHERE call_id = ? AND role = 'customer' AND state != 'ended' LIMIT 1",

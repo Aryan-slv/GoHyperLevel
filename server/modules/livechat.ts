@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import type { Module } from '../core/app.js';
 import { HttpError, bad, html, notFound, str, text, clampLimit } from '../core/http.js';
 import { jsonForScript, publicPage } from '../core/page.js';
@@ -38,7 +39,7 @@ export const livechatModule: Module = {
     const settingsOf = (locId: string) => {
       const loc = app.location(locId);
       if (!loc) return undefined;
-      return { loc, chat: { enabled: false, title: 'Fragen? Schreib uns!', greeting: 'Hallo 👋 Wie können wir helfen?', color: '#2563eb', ask_email: true, ...(loc.settings.chat ?? {}) } };
+      return { loc, chat: localize({ enabled: false, title: 'Fragen? Schreib uns!', greeting: 'Hallo 👋 Wie können wir helfen?', color: '#2563eb', ask_email: true, ...(loc.settings.chat ?? {}) }) };
     };
 
     router.get('/chat/:loc/widget.js', 'public', (ctx) => {

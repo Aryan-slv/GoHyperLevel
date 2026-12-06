@@ -21,7 +21,7 @@ export default {
   'Noch keine ausgehenden KI-Anrufe.': 'No outbound AI calls yet.',
   Speichern: 'Save',
   Standard: 'Default',
-  'Twilio-Number oder eine bestätigte eigene Number (Einstellungen → Telefonie).': 'A Twilio number or a verified own number (Settings → Telephony).',
+  'Twilio-Nummer oder eine bestätigte eigene Nummer (Einstellungen → Telefonie).': 'A Twilio number or a verified own number (Settings → Telephony).',
   'Vorher prüft der Server Nicht stören, Einwilligung (§ 7 UWG – für Werbeanrufe eine bestätigte), Anrufzeiten, Feiertage und das Tageslimit.':
     'First the server checks do-not-disturb, consent (§ 7 UWG – a confirmed one for sales calls), calling hours, public holidays and the daily limit.',
   'Was der Agent fragen, anbieten oder vermeiden soll. Platzhalter wie {{contact.first_name}} gehen.': 'What the agent should ask, offer or avoid. Placeholders like {{contact.first_name}} work.',
@@ -29,7 +29,7 @@ export default {
   Zeit: 'Time',
   Ziel: 'Goal',
   Zusammenfassung: 'Summary',
-  'keine Number': 'no number',
+  'keine Nummer': 'no number',
   läuft: 'running',
   'nicht angerufen': 'not called',
   ändern: 'change',

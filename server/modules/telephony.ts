@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import type { App, LocationRow, Module } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { HttpError, bad, notFound, num, str, text, type Ctx } from '../core/http.js';
@@ -51,7 +52,7 @@ import type { Tool } from './mcp.js';
  */
 
 export const DEFAULT_GREETING =
-  'Hallo, Sie haben {{location.name}} erreicht. Gerade ist leider niemand erreichbar. Bitte hinterlassen Sie nach dem Signalton Ihren Namen und Ihre Number – wir rufen zurück.';
+  'Hallo, Sie haben {{location.name}} erreicht. Gerade ist leider niemand erreichbar. Bitte hinterlassen Sie nach dem Signalton Ihren Namen und Ihre Nummer – wir rufen zurück.';
 
 export type TelephonyCarrier = 'twilio' | 'telnyx';
 
@@ -156,7 +157,7 @@ export interface Config {
 /** Settings plus credentials; Twilio account SID, token and number fall back to Twilio SMS settings. */
 export function telephonyConfig(app: App, locationId: string): Config {
   const row = parseJson(app.db.get('SELECT * FROM telephony_settings WHERE location_id = ?', locationId), ['data']);
-  const s: TelephonySettings = { ...DEFAULTS, ...(row?.data ?? {}) };
+  const s: TelephonySettings = localize({ ...DEFAULTS, ...(row?.data ?? {}) });
   s.carrier = s.carrier === 'telnyx' ? 'telnyx' : 'twilio';
   s.hours = { ...DEFAULT_HOURS, ...(s.hours ?? {}) };
   const sms = app.location(locationId)?.settings.sms ?? {};
@@ -244,7 +245,7 @@ export function telephonyConfig(app: App, locationId: string): Config {
       : ([
           !accountSid && 'Account SID',
           !token && 'Auth Token',
-          !twilioNumbers.length && 'Twilio-Number',
+          !twilioNumbers.length && 'Twilio-Nummer',
           !forward.length && 'Forwarding Number (your mobile phone)',
         ].filter(Boolean) as string[]);
 
@@ -302,7 +303,7 @@ function cleanSettings(b: any, cur: TelephonySettings): TelephonySettings {
     if (v && !ACCOUNT_SID.test(v)) throw bad('Account SID: beginnt mit AC und hat 34 Zeichen');
     s.account_sid = v;
   }
-  if (b.numbers !== undefined) s.numbers = phoneList(b.numbers, 'Twilio-Number');
+  if (b.numbers !== undefined) s.numbers = phoneList(b.numbers, 'Twilio-Nummer');
   if (b.telnyx_app_id !== undefined) {
     const v = str(b.telnyx_app_id, 'Voice API Application ID', { max: 100 });
     if (v && !TELNYX_ID_RE.test(v)) throw bad('Voice API Application ID looks invalid');
@@ -783,7 +784,7 @@ export const telephonyModule: Module = {
       const s = cleanSettings(b, cur.s);
       const activeNums = s.carrier === 'telnyx' ? s.telnyx_numbers : s.numbers.length ? s.numbers : cur.numbers;
       if (s.forward_to.some((n) => activeNums.includes(n))) {
-        throw bad(s.carrier === 'telnyx' ? 'Forwarding number cannot be the same as your Telnyx number' : 'Die Weiterleitung darf nicht auf die Twilio-Number selbst zeigen');
+        throw bad(s.carrier === 'telnyx' ? 'Forwarding number cannot be the same as your Telnyx number' : 'Die Weiterleitung darf nicht auf die Twilio-Nummer selbst zeigen');
       }
       let token: string | null | undefined;
       if (b.auth_token === null) token = null;
@@ -878,7 +879,7 @@ export const telephonyModule: Module = {
         ['StatusCallbackMethod', 'POST'],
       ]);
       if (E164.test(j.phone_number ?? '') && !cfg.s.numbers.includes(j.phone_number)) {
-        if (cfg.s.forward_to.includes(j.phone_number)) throw bad('Diese Number ist als Weiterleitung eingetragen');
+        if (cfg.s.forward_to.includes(j.phone_number)) throw bad('Diese Nummer ist als Weiterleitung eingetragen');
         saveSettings(ctx.locationId, { ...cfg.s, numbers: [...cfg.s.numbers, j.phone_number] });
       }
       return { ok: true, phone_number: j.phone_number, settings: settingsOut(ctx.locationId) };
@@ -979,7 +980,7 @@ export const telephonyModule: Module = {
       if (!contact) throw notFound('Kontakt nicht gefunden');
       const to = normalizePhone(contact.phone);
       if (!E164.test(to)) throw bad('Kontakt hat keine gültige Telefonnummer');
-      if (isOwnNumber(app, ctx.locationId, to)) throw bad('Das ist eine eigene Number');
+      if (isOwnNumber(app, ctx.locationId, to)) throw bad('Das ist eine eigene Nummer');
       const record = ctx.body.record !== undefined ? !!ctx.body.record : cfg.s.record_outbound;
       // A call the power dialer places: its rules (Nicht stören, consent, calling hours) are checked again here, on the server.
       let dialerItem: string | null = null;

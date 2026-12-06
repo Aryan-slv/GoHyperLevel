@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import { createReadStream, existsSync, mkdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import type { IncomingMessage } from 'node:http';
 import { join } from 'node:path';
@@ -101,7 +102,7 @@ export const videoTestimonialsModule: Module = {
       return { location_id: loc, slug: loc, title: `Dein Video für ${name}`, intro: 'Erzähl in 30–60 Sekunden, wie dir unsere Arbeit geholfen hat. Einfach mit dem Handy aufnehmen.', thank_you: 'Danke! Wir haben dein Video erhalten.', active: 0, updated_at: now() };
     };
     const pageOf = (loc: string) => {
-      const p = db.get<any>('SELECT * FROM testimonial_pages WHERE location_id = ?', loc) ?? defaults(loc);
+      const p = localize(db.get<any>('SELECT * FROM testimonial_pages WHERE location_id = ?', loc) ?? defaults(loc), (k) => ['slug', 'location_id', 'id'].includes(k));
       return { ...p, active: !!p.active, url: `${app.baseUrl()}/testimonials/${p.slug}`, wall_url: `${app.baseUrl()}/testimonials/${p.slug}/wall` };
     };
     const bySlug = (slug: string) => db.get<any>('SELECT * FROM testimonial_pages WHERE slug = ?', slug) ?? (db.get('SELECT id FROM locations WHERE id = ?', slug) ? defaults(slug) : undefined);

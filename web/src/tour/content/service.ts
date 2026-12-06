@@ -16,7 +16,7 @@ export const SERVICE_TOURS: Tour[] = [
     learned: ['Tickets filtern, sortieren und als Ansicht speichern', 'Ein Ticket von Hand anlegen', 'Dem Kunden antworten oder eine interne Notiz schreiben', 'Status, Zuständigkeit und SLA-Fristen im Blick behalten', 'Übersicht und Auslastung des Teams lesen'],
     docs: { label: 'Service: Tickets', file: 'helpdesk.de', anchor: 'tickets' },
     steps: [
-      { title: 'Das Service-Postfach', route: 'tickets', target: 'page-head', text: 'Jede Kundenanfrage wird ein Ticket mit Number, Status, Priorität und Zuständigkeit – egal ob sie per E-Mail, Chat, WhatsApp, Formular, Telefon oder aus dem Kundenportal kommt.' },
+      { title: 'Das Service-Postfach', route: 'tickets', target: 'page-head', text: 'Jede Kundenanfrage wird ein Ticket mit Nummer, Status, Priorität und Zuständigkeit – egal ob sie per E-Mail, Chat, WhatsApp, Formular, Telefon oder aus dem Kundenportal kommt.' },
       { title: 'Filtern & sortieren', target: 'tickets-filters', text: 'Suche nach Betreff, Kontakt oder #Number. Daneben Status, Priorität, Zuständige („Mir zugewiesen“, „Nicht zugewiesen“), Team, Kategorie, SLA-Lage und Quelle. „SLA zuerst“ sortiert nach der nächsten Frist.' },
       { title: 'Liste, Kanban & Ansichten', target: 'tickets-views', text: 'Liste oder Kanban nach Pipeline-Stufen. Passt ein Filter, speicherst du ihn mit „☆ Ansicht speichern“ – nur für dich oder für das ganze Team.' },
       { title: 'Die Tickets', target: 'tickets-table', optional: true, text: 'Jede Zeile zeigt Betreff, Kontakt, Status, Priorität, Zuständige und die SLA-Ampel. Über die Kästchen links änderst du mehrere Tickets auf einmal.', missing: 'Noch keine Tickets – in der Übungs-Firma gibt es zwei Beispiele.' },

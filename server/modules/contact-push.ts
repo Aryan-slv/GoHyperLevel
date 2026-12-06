@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import type { Module } from '../core/app.js';
 import { HttpError, bad, html, notFound, str, text, type Ctx } from '../core/http.js';
 import { escapeHtml, render } from '../core/template.js';
@@ -86,7 +87,7 @@ export const contactPushModule: Module = {
       const admin = db.get(`SELECT email FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1`);
       return process.env.PGHL_PUSH_CONTACT || (admin?.email ? `mailto:${admin.email}` : app.baseUrl().startsWith('https://') ? app.baseUrl() : 'mailto:push@example.com');
     };
-    const conf = (a: ChannelAccount | undefined) => ({ ...DEFAULTS, ...Object.fromEntries(Object.entries(a?.config ?? {}).filter(([, v]) => typeof v === 'string' && v)) });
+    const conf = (a: ChannelAccount | undefined) => localize({ ...DEFAULTS, ...Object.fromEntries(Object.entries(a?.config ?? {}).filter(([, v]) => typeof v === 'string' && v)) });
     const on = (a: ChannelAccount | undefined): a is ChannelAccount => !!a?.enabled;
 
     // --- settings ----------------------------------------------------------------------------

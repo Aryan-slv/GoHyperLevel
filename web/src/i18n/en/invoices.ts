@@ -150,7 +150,7 @@ export default {
   // InvoiceLegal.tsx (GoBD lock bar, finalising, Storno, credit notes, payments, legal fields, e-invoice, audit)
   'Unverändert ✓ – die Prüfsumme (SHA-256) stimmt': 'Unchanged ✓ – the checksum (SHA-256) matches',
   'Achtung: {checks} weicht von der festgeschriebenen Fassung ab': 'Warning: {checks} differs from the finalised version',
-  'Dieser Entwurf wurde verworfen – es wurde nie eine Number vergeben.': 'This draft was discarded – no number was ever assigned.',
+  'Dieser Entwurf wurde verworfen – es wurde nie eine Nummer vergeben.': 'This draft was discarded – no number was ever assigned.',
   '{title} {number} festgeschrieben': '{title} {number} finalised',
   'am {date}': 'on {date}',
   'Positionen, Beträge und Kundendaten sind gesperrt. Änderbar bleiben Hinweistext, Fälligkeit und Zahlungslink.': 'Items, amounts and customer details are locked. Notes, due date and payment link remain editable.',

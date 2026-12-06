@@ -51,7 +51,7 @@ function NumberDialog({ n, reg, onClose, onSaved }: { n: any; reg: any; onClose:
       <Field label={t('Bezeichnung')} hint={t('Zum Beispiel „Hauptnummer“ oder „Google-Anzeigen Herbst“.')}>
         <Input value={s.label} onChange={(v) => set({ label: v })} maxLength={80} />
       </Field>
-      <Field label={t('Art')} hint={t('Eine Tracking-Number gehört fest zu einer Kampagne (Flyer, Anzeige). Pool-Nummern wechselt die Website je Besucher.')}>
+      <Field label={t('Art')} hint={t('Eine Tracking-Nummer gehört fest zu einer Kampagne (Flyer, Anzeige). Pool-Nummern wechselt die Website je Besucher.')}>
         <Select value={s.kind} onChange={(v) => set({ kind: v })} options={Object.entries(KIND)} />
       </Field>
       {s.kind === 'tracking' && (
@@ -72,7 +72,7 @@ function NumberDialog({ n, reg, onClose, onSaved }: { n: any; reg: any; onClose:
           <Select value={s.pool_id} onChange={(v) => set({ pool_id: v })} placeholder={t('— bitte wählen —')} options={reg.pools.map((p: any) => [p.id, p.name])} />
         </Field>
       )}
-      <Field label={t('Wohin führt ein Anruf auf diese Number?')}>
+      <Field label={t('Wohin führt ein Anruf auf diese Nummer?')}>
         <Select value={s.route_kind} onChange={(v) => set({ route_kind: v, route_id: '' })} options={reg.route_kinds.map((k: any) => [k.key, k.label])} />
       </Field>
       {s.route_kind === 'ivr' && <Select value={s.route_id} onChange={(v) => set({ route_id: v })} placeholder={t('— Telefonmenü wählen —')} options={reg.flows.map((f: any) => [f.id, f.name])} />}
@@ -133,7 +133,7 @@ function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; 
   const needs = res?.rule;
   return (
     <Modal title={t('Number kaufen')} wide onClose={onClose}>
-      <p className="muted small">{t('Die Number wird über dein Twilio-Konto gekauft und kostet dort eine monatliche Gebühr. Es wird nichts gekauft, bevor du unten ausdrücklich bestätigst.')}</p>
+      <p className="muted small">{t('Die Nummer wird über dein Twilio-Konto gekauft und kostet dort eine monatliche Gebühr. Es wird nichts gekauft, bevor du unten ausdrücklich bestätigst.')}</p>
       <div className="cr-form-row">
         <Field label={t('Land')} hint={t('Zwei Buchstaben, z. B. DE, AT, CH')}>
           <Input value={q.country} onChange={(v) => setQ({ ...q, country: v.toUpperCase().slice(0, 2) })} maxLength={2} />
@@ -185,7 +185,7 @@ function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; 
           ) : (
             <>
               {(regu.rule?.address || regu.addresses.length > 0) && (
-                <Field label={t('Adresse')} hint={regu.rule?.address && !regu.addresses.length ? t('In diesem Twilio-Konto gibt es noch keine Adresse für dieses Land.') : t('Die Adresse, die Twilio für diese Number nachweist.')}>
+                <Field label={t('Adresse')} hint={regu.rule?.address && !regu.addresses.length ? t('In diesem Twilio-Konto gibt es noch keine Adresse für dieses Land.') : t('Die Adresse, die Twilio für diese Nummer nachweist.')}>
                   <Select value={f.address_sid} onChange={(v) => set({ address_sid: v })} placeholder={t('— keine —')} options={regu.addresses.map((a: any) => [a.sid, `${a.name || a.street}, ${a.postal_code} ${a.city}${a.verified ? '' : ' (nicht bestätigt)'}`])} />
                 </Field>
               )}
@@ -284,7 +284,7 @@ function PoolDialog({ initial, reg, onClose, onSaved }: { initial: any | null; r
       }
     >
       <p className="muted small">
-        {t('Ein Pool tauscht auf deiner Website die Telefonnummer je nach Herkunft des Besuchers. Ruft jemand an, wird der Anruf der Kampagne zugeordnet. Mit mehr Nummern im Pool können mehr Besucher gleichzeitig eine eigene Number sehen.')}
+        {t('Ein Pool tauscht auf deiner Website die Telefonnummer je nach Herkunft des Besuchers. Ruft jemand an, wird der Anruf der Kampagne zugeordnet. Mit mehr Nummern im Pool können mehr Besucher gleichzeitig eine eigene Nummer sehen.')}
       </p>
       <div className="cr-form-row">
         <Field label="Name">
@@ -301,7 +301,7 @@ function PoolDialog({ initial, reg, onClose, onSaved }: { initial: any | null; r
         <TagInput value={p.sources} onChange={(v) => set({ sources: v })} placeholder={t('Quelle + Enter')} />
       </Field>
       <div className="cr-form-row">
-        <Field label={t('Besuch zählt (Minuten)')} hint={t('So lange gehört eine Number einem Besucher.')}>
+        <Field label={t('Besuch zählt (Minuten)')} hint={t('So lange gehört eine Nummer einem Besucher.')}>
           <Input type="number" min={5} max={240} value={p.session_minutes} onChange={(v) => set({ session_minutes: Number(v) })} />
         </Field>
         <Field label={t('Anruf danach noch zuordnen (Minuten)')} hint={t('Wer die Seite verlässt und dann anruft.')}>
@@ -324,7 +324,7 @@ function PoolDialog({ initial, reg, onClose, onSaved }: { initial: any | null; r
           ))}
         </div>
       ) : (
-        <p className="muted">{t('Noch keine Number. Kaufe zuerst Nummern (Art „Pool-Number“).')}</p>
+        <p className="muted">{t('Noch keine Nummer. Kaufe zuerst Nummern (Art „Pool-Number“).')}</p>
       )}
     </Modal>
   );
@@ -340,7 +340,7 @@ function Pools({ reg, reload }: { reg: any; reload: () => void }) {
     <>
       <Panel
         title={t('Pools für die Website')}
-        sub={t('Die Website zeigt jedem Besucher je nach Herkunft eine eigene Number. Anrufe werden so Kampagne, Anzeige oder Suchbegriff zugeordnet.')}
+        sub={t('Die Website zeigt jedem Besucher je nach Herkunft eine eigene Nummer. Anrufe werden so Kampagne, Anzeige oder Suchbegriff zugeordnet.')}
         wide
         tour="dni-pools"
         actions={
@@ -609,7 +609,7 @@ export function CallsNumbers() {
             <Empty>
               {isTelnyx
                 ? 'No numbers imported yet. Click "Import from Telnyx" or add your Telnyx number in Settings → Telephony.'
-                : t('Noch keine Number. Trage deine Twilio-Nummern in den Telefonie-Einstellungen ein oder kaufe hier eine.')}
+                : t('Noch keine Nummer. Trage deine Twilio-Nummern in den Telefonie-Einstellungen ein oder kaufe hier eine.')}
             </Empty>
           )}
           {r.released.length > 0 && (

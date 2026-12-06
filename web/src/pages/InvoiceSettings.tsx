@@ -155,7 +155,7 @@ export function InvoiceSettings() {
       <div className="card" style={{ marginTop: 12 }} data-tour="settings-ranges">
         <h3 style={{ marginTop: 0, marginBottom: 8 }}>{t('Nummernkreise')}</h3>
         <p className="muted small" style={{ marginTop: 0 }}>
-          {t('Eine Number wird erst beim Festschreiben vergeben – fortlaufend, ohne Lücken. Die nächste Number lässt sich nur erhöhen.')}
+          {t('Eine Nummer wird erst beim Festschreiben vergeben – fortlaufend, ohne Lücken. Die nächste Nummer lässt sich nur erhöhen.')}
         </p>
         <SimpleOnly>
           <ul className="muted small" style={{ margin: '0 0 4px', paddingLeft: 18 }}>
@@ -168,7 +168,7 @@ export function InvoiceSettings() {
           if (!r) return null;
           return (
             <div key={k} style={{ borderTop: '1px solid var(--line)', paddingTop: 10, marginTop: 10 }}>
-              <strong>{r.label}</strong> <span className="muted small">{t('· nächste Number:')}{' '}{exampleOf(r, Number(r.next) || 0)}</span>
+              <strong>{r.label}</strong> <span className="muted small">{t('· nächste Nummer:')}{' '}{exampleOf(r, Number(r.next) || 0)}</span>
               <div className="grid3" style={{ marginTop: 6 }}>
                 <Field label={t('Präfix')}>
                   <Input value={r.prefix} onChange={(v) => setRange(k, { prefix: v })} />
@@ -180,7 +180,7 @@ export function InvoiceSettings() {
                   <Input type="number" value={r.next} onChange={(v) => setRange(k, { next: v })} />
                 </Field>
               </div>
-              <Check checked={!!r.with_year} onChange={(v) => setRange(k, { with_year: v, ...(v ? {} : { year_reset: false }) })} label={t('Jahreszahl in der Number (RE-2026-1001)')} />
+              <Check checked={!!r.with_year} onChange={(v) => setRange(k, { with_year: v, ...(v ? {} : { year_reset: false }) })} label={t('Jahreszahl in der Nummer (RE-2026-1001)')} />
               <Check checked={!!r.year_reset} onChange={(v) => setRange(k, { year_reset: v, ...(v ? { with_year: true } : {}) })} label={t('Jedes Jahr neu bei der Startnummer beginnen')} />
               {r.year_reset && (
                 <Field label={t('Startnummer (jedes Jahr)')}>
@@ -198,7 +198,7 @@ export function InvoiceSettings() {
           className="btn"
           onClick={() => {
             const moved = RANGE_ORDER.some((k) => String(ranges[k]?.next) !== String(cfg.data.ranges[k].next));
-            if (moved && !confirmAsk(t('Du hast eine „nächste Number“ geändert. Übersprungene Nummern bleiben unbenutzt – das lässt sich nicht zurückdrehen. Speichern?'))) return;
+            if (moved && !confirmAsk(t('Du hast eine „nächste Nummer“ geändert. Übersprungene Nummern bleiben unbenutzt – das lässt sich nicht zurückdrehen. Speichern?'))) return;
             void save();
           }}
         >

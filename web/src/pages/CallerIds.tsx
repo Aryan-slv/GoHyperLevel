@@ -39,12 +39,12 @@ export function CallerIdsCard() {
           + {t('Number bestätigen')}
         </button>
       </div>
-      <p className="muted small">{t('Ruf mit deiner bestehenden Festnetz- oder Handynummer an, statt mit der Twilio-Number: Twilio ruft die Number einmal an, du tippst den angezeigten Code ein. Gilt für Browser-Telefon, Power-Dialer, Klick-Anruf und KI-Anrufe. Eingehende Anrufe auf diese Number laufen weiter wie bisher.')}</p>
+      <p className="muted small">{t('Ruf mit deiner bestehenden Festnetz- oder Handynummer an, statt mit der Twilio-Nummer: Twilio ruft die Nummer einmal an, du tippst den angezeigten Code ein. Gilt für Browser-Telefon, Power-Dialer, Klick-Anruf und KI-Anrufe. Eingehende Anrufe auf diese Nummer laufen weiter wie bisher.')}</p>
       <Field label={t('Standard-Absender')}>
         <Select
           value={d.default_set}
           onChange={async (v) => (await act(() => api.put('/api/caller-ids/default', { number: v }), t('Gespeichert'))) && data.reload()}
-          options={[['', t('Erste Twilio-Number ({n})', { n: d.twilio_numbers[0] ?? '–' })], ...[...d.twilio_numbers, ...verified].map((n: string) => [n, n] as [string, string])]}
+          options={[['', t('Erste Twilio-Nummer ({n})', { n: d.twilio_numbers[0] ?? '–' })], ...[...d.twilio_numbers, ...verified].map((n: string) => [n, n] as [string, string])]}
         />
       </Field>
       {d.caller_ids.length > 0 && (
@@ -106,11 +106,11 @@ export function CallerIdsCard() {
               <p className="caller-code" style={{ fontSize: 32, fontWeight: 700, letterSpacing: 6, textAlign: 'center' }} aria-live="polite">
                 {add.code}
               </p>
-              <p className="muted small">{t('Danach ist die Number als Absender wählbar. Kam kein Anruf, schließe das Fenster und starte es neu.')}</p>
+              <p className="muted small">{t('Danach ist die Nummer als Absender wählbar. Kam kein Anruf, schließe das Fenster und starte es neu.')}</p>
             </>
           ) : (
             <>
-              <Field label={t('Number')} hint={t('Im Format +49…; die Number muss gerade erreichbar sein.')}>
+              <Field label={t('Number')} hint={t('Im Format +49…; die Nummer muss gerade erreichbar sein.')}>
                 <Input value={add.number} onChange={(v) => setAdd({ ...add, number: v })} placeholder="+4930…" inputMode="tel" autoFocus />
               </Field>
               <Field label={t('Bezeichnung (optional)')}>

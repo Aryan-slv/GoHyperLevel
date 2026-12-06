@@ -23,7 +23,7 @@ const STATUS: Record<string, [string, 'gray' | 'green' | 'red' | 'blue' | 'yello
 };
 const BLURB: Record<Provider, string> = {
   lexware: 'Jede festgeschriebene Rechnung wird in Lexware Office als Beleg gebucht – mit deiner Rechnungsnummer, Kunde, einem Posten je Steuersatz und deinem PDF. Lexware erzeugt keine zweite Rechnung.',
-  sevdesk: 'Jede festgeschriebene Rechnung wird in sevDesk mit deiner Number, Kunde und allen Positionen angelegt und als versendet markiert (ohne sie zu verschicken). Gutschriften werden zu sevDesk-Gutschriften.',
+  sevdesk: 'Jede festgeschriebene Rechnung wird in sevDesk mit deiner Nummer, Kunde und allen Positionen angelegt und als versendet markiert (ohne sie zu verschicken). Gutschriften werden zu sevDesk-Gutschriften.',
 };
 
 export function BooksSync() {

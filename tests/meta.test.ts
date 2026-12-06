@@ -269,11 +269,11 @@ describe('Meta channels: WhatsApp inbox', () => {
     await hook(waText('wamid.NIX', '4915000000000', 'hi', 'Nix'));
     const bad = await contactByPhone('+4915000000000');
     const sent = (await t.api.post('/api/messages/meta', { contact_id: bad.id, channel: 'whatsapp', body: 'Test' })).data;
-    expect(sent).toMatchObject({ status: 'failed', error: 'Nachricht nicht zustellbar (hat die Number WhatsApp?)' });
+    expect(sent).toMatchObject({ status: 'failed', error: 'Nachricht nicht zustellbar (hat die Nummer WhatsApp?)' });
     const second = (await t.api.post('/api/messages', { contact_id: contactId, channel: 'whatsapp', body: 'Noch was' })).data;
     const pid = t.app.db.get('SELECT provider_id FROM messages WHERE id = ?', second.id).provider_id;
     await status('failed', pid, [{ code: 131026, title: 'Message undeliverable' }]);
-    expect(t.app.db.get('SELECT status, error FROM messages WHERE id = ?', second.id)).toEqual({ status: 'failed', error: 'Nachricht nicht zustellbar (hat die Number WhatsApp?)' });
+    expect(t.app.db.get('SELECT status, error FROM messages WHERE id = ?', second.id)).toEqual({ status: 'failed', error: 'Nachricht nicht zustellbar (hat die Nummer WhatsApp?)' });
   });
 
   it('enforces the 24-hour window for free text', async () => {

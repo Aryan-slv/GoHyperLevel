@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import type { App, Module } from '../core/app.js';
 import { HttpError, html, num, type Ctx, type RawResult } from '../core/http.js';
 import { sealSettings } from '../core/secrets.js';
@@ -41,7 +42,7 @@ export const consentBannerModule: Module = {
   register(app: App) {
     const { db, router } = app;
 
-    const settingsOf = (locationId: string): CmpSettings => cleanCmp(app.location(locationId)?.settings.cmp);
+    const settingsOf = (locationId: string): CmpSettings => localize(cleanCmp(app.location(locationId)?.settings.cmp));
     const save = (locationId: string, next: CmpSettings) => {
       const loc = app.location(locationId)!;
       db.run('UPDATE locations SET settings = ? WHERE id = ?', JSON.stringify(sealSettings(app, { ...loc.settings, cmp: next }).value), locationId);
@@ -200,7 +201,7 @@ export const consentBannerModule: Module = {
     const writable = (ctx: Ctx) => {
       if (ctx.scope === 'read') throw new HttpError(403, 'Dieser Schlüssel darf nur lesen');
     };
-    router.get('/api/cmp/settings', 'location', (ctx) => ({ settings: settingsOf(ctx.locationId), defaults: DEFAULT_CMP, reopen_link: '<a href="#cookie-settings">Cookie-Einstellungen</a>' }));
+    router.get('/api/cmp/settings', 'location', (ctx) => ({ settings: settingsOf(ctx.locationId), defaults: localize(DEFAULT_CMP), reopen_link: localize('<a href="#cookie-settings">Cookie-Einstellungen</a>') }));
     router.put('/api/cmp/settings', 'location', (ctx) => {
       writable(ctx);
       const cur = settingsOf(ctx.locationId);

@@ -972,7 +972,7 @@ function PhonePanel() {
               <button className="btn small" onClick={() => void resumeCall(h.callId)} disabled={!!c}>
                 {t('Fortsetzen')}
               </button>
-              <button className="btn small secondary" onClick={() => setTransfer({ callId: h.callId, held: true, name: h.name || h.number })} title={t('An eine Kollegin, einen Kollegen oder eine Number übergeben')}>
+              <button className="btn small secondary" onClick={() => setTransfer({ callId: h.callId, held: true, name: h.name || h.number })} title={t('An eine Kollegin, einen Kollegen oder eine Nummer übergeben')}>
                 {t('Übergeben')}
               </button>
               <button className="btn small danger" onClick={() => void hangUpHeld(h.callId)} aria-label={t('Gehaltenen Anruf beenden')}>

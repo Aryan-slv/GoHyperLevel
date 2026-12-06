@@ -440,7 +440,7 @@ export const voiceOutboundModule: Module = {
             { key: 'script', label: 'Leitfaden / Prompt', type: 'textarea', placeholder: 'z. B. Frag nach Größe der Wohnung und Wunschtermin; biete die Erstberatung kostenlos an.' },
             { key: 'greeting', label: 'Erster Satz (optional)', type: 'text', help: 'Leer = Standard je Ziel. Platzhalter wie {{contact.first_name}} gehen.' },
             { key: 'voicemail_text', label: 'Mailbox-Nachricht (optional)', type: 'textarea', help: 'Wird gesprochen, wenn ein Anrufbeantworter abnimmt. Leer = auflegen.' },
-            { key: 'caller_id', label: 'Absendernummer (optional)', type: 'text', placeholder: '+49…', help: 'Eine Twilio-Number oder eine bestätigte eigene Number; leer = Standard.' },
+            { key: 'caller_id', label: 'Absendernummer (optional)', type: 'text', placeholder: '+49…', help: 'Eine Twilio-Nummer oder eine bestätigte eigene Nummer; leer = Standard.' },
           ],
           sample: { goal: 'book', script: 'Biete einen Beratungstermin vor Ort an.', voicemail_text: 'Hallo {{contact.first_name}}, wir melden uns wegen Ihrer Anfrage – rufen Sie gern zurück.' },
           keywords: 'anruf ki voice ai telefon outbound qualifizieren termin erinnerung',
@@ -505,7 +505,7 @@ export const voiceOutboundModule: Module = {
       if (b.voicemail_text !== undefined) s.voicemail_text = str(b.voicemail_text, 'Mailbox-Nachricht', { max: 1000 });
       if (b.caller_id !== undefined) {
         const n = b.caller_id ? normalizePhone(String(b.caller_id)) : '';
-        if (n && !(app.services.callerIds?.allowed(ctx.locationId) ?? telephonyConfig(app, ctx.locationId).numbers).includes(n)) throw bad('Absendernummer: eine Twilio-Number oder eine bestätigte eigene Number');
+        if (n && !(app.services.callerIds?.allowed(ctx.locationId) ?? telephonyConfig(app, ctx.locationId).numbers).includes(n)) throw bad('Absendernummer: eine Twilio-Nummer oder eine bestätigte eigene Nummer');
         s.caller_id = n;
       }
       db.run('INSERT INTO voice_ai_outbound_settings (location_id, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(location_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at', ctx.locationId, JSON.stringify(s), now());

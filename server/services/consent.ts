@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 import type { App } from '../core/app.js';
 import type { Ctx } from '../core/http.js';
 import { bad, notFound } from '../core/http.js';
@@ -104,7 +105,7 @@ export const cleanProofUrl = (v: unknown) => {
 
 // --- settings -------------------------------------------------------------------------------------------------------
 
-export const settingsOf = (app: App, locationId: string): ConsentSettings => cleanConsentSettings(app.location(locationId)?.settings.consent);
+export const settingsOf = (app: App, locationId: string): ConsentSettings => localize(cleanConsentSettings(app.location(locationId)?.settings.consent));
 
 /** Merges a patch into the stored settings (whatever is not in the patch stays) and returns the cleaned result. */
 export function saveSettings(app: App, locationId: string, patch: Record<string, any>): ConsentSettings {

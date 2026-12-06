@@ -176,7 +176,7 @@ describe('customer uploads', () => {
     expect(count()).toBe(before + 2);
     // A text file with plain text is fine – and it comes back as a download, never inline.
     await t.api.put('/api/portal-files/settings', { quota_mb: 10 });
-    expect((await upload(cookie, 'notiz.txt', Buffer.from('Hallo, anbei die Number.'))).location).toContain('ok=1');
+    expect((await upload(cookie, 'notiz.txt', Buffer.from('Hallo, anbei die Nummer.'))).location).toContain('ok=1');
     const txt = (await t.api.get(`/api/contacts/${ole}/documents`)).data.find((d: any) => d.name === 'notiz.txt');
     const dl = await get(`/portal/${loc}/documents/${txt.id}`, cookie);
     expect(dl.headers.get('content-type')).toBe('text/plain');
