@@ -1,6 +1,6 @@
 import type { App, Module } from '../core/app.js';
 import { HttpError, bad, clampLimit, notFound, num, str, type Ctx } from '../core/http.js';
-import { centsToMoney, normalizeEmail, now } from '../core/util.js';
+import { centsToMoney, normalizeEmail, now, getDefaultCurrency } from '../core/util.js';
 import { getContact, logActivity } from '../services/contacts.js';
 import {
   available,
@@ -32,7 +32,7 @@ import { composeEmail, deliverEmail, sendToContact } from '../services/messaging
 const SQL = `
 CREATE TABLE gift_cards (
   id TEXT PRIMARY KEY, location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE, code TEXT NOT NULL,
-  initial_cents INTEGER NOT NULL DEFAULT 0, balance_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'EUR', status TEXT NOT NULL DEFAULT 'active',
+  initial_cents INTEGER NOT NULL DEFAULT 0, balance_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}', status TEXT NOT NULL DEFAULT 'active',
   expires_at TEXT, contact_id TEXT REFERENCES contacts(id) ON DELETE SET NULL, recipient_name TEXT NOT NULL DEFAULT '', recipient_email TEXT NOT NULL DEFAULT '',
   message TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT 'manual', order_id TEXT, note TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(location_id, code)
@@ -134,7 +134,7 @@ export const giftCardsModule: Module = {
         if (take > 0) recordPayment(app, loc, invoiceId, { amount_cents: take, method: 'Gutschein', note: `${masked} · ${ref}` }, { id: null, name: 'Automatik (Gutschein)' }, { source: 'auto', via: 'Gutschein' });
         if (amount > take) {
           app.services.giftCards.refund(loc, cardId, amount - take, 'invoice', invoiceId);
-          invAudit(app, loc, invoiceId, 'payment.mismatch', `Gutschein ${masked}: ${centsToMoney(amount - take, inv?.currency ?? 'EUR')} passten nicht mehr auf die Rechnung und sind wieder auf dem Gutschein`);
+          invAudit(app, loc, invoiceId, 'payment.mismatch', `Gutschein ${masked}: ${centsToMoney(amount - take, inv?.currency ?? getDefaultCurrency())} passten nicht mehr auf die Rechnung und sind wieder auf dem Gutschein`);
         }
         return take;
       },

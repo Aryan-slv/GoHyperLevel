@@ -1,6 +1,6 @@
 import type { Module } from '../core/app.js';
 import { HttpError, bad, num, type Ctx } from '../core/http.js';
-import { id, now } from '../core/util.js';
+import { id, now, getDefaultCurrency } from '../core/util.js';
 import { boardWidgets, type View, type WidgetCtx } from '../services/boards-widgets.js';
 import { cleanCurrency } from '../services/opportunities.js';
 import { METRICS, METRIC_LABEL, PERIODS, currentPeriod, pct, periodRange, periodStart, rank, shiftPeriod, standings, type Metric, type PeriodKind, type Standing } from '../services/quotas.js';
@@ -59,14 +59,14 @@ export const quotasModule: Module = {
       CREATE TABLE sales_quotas (
         id TEXT PRIMARY KEY, location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
         scope TEXT NOT NULL, subject_id TEXT NOT NULL, period TEXT NOT NULL, period_start TEXT NOT NULL,
-        metric TEXT NOT NULL DEFAULT 'won_value', target REAL NOT NULL, currency TEXT NOT NULL DEFAULT 'EUR',
+        metric TEXT NOT NULL DEFAULT 'won_value', target REAL NOT NULL, currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}',
         created_by TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
         UNIQUE(location_id, scope, subject_id, period, period_start, metric)
       );
       CREATE INDEX sales_quotas_period ON sales_quotas(location_id, period, period_start);
       CREATE TABLE quota_settings (
         location_id TEXT PRIMARY KEY REFERENCES locations(id) ON DELETE CASCADE,
-        leaderboard TEXT, currency TEXT NOT NULL DEFAULT 'EUR', updated_at TEXT NOT NULL
+        leaderboard TEXT, currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}', updated_at TEXT NOT NULL
       );
       `,
     ],
@@ -78,7 +78,7 @@ export const quotasModule: Module = {
     // --- what a person may see ----------------------------------------------------------------------------------------------------
     const settingsOf = (loc: string) => {
       const r = db.get<{ leaderboard: string | null; currency: string }>('SELECT leaderboard, currency FROM quota_settings WHERE location_id = ?', loc);
-      return { leaderboard: (r?.leaderboard === 'all' || r?.leaderboard === 'own' || r?.leaderboard === 'off' ? r.leaderboard : null) as 'all' | 'own' | 'off' | null, currency: r?.currency || 'EUR' };
+      return { leaderboard: (r?.leaderboard === 'all' || r?.leaderboard === 'own' || r?.leaderboard === 'off' ? r.leaderboard : null) as 'all' | 'own' | 'off' | null, currency: r?.currency || getDefaultCurrency() };
     };
     /** Who sees whose numbers: a setting; without one everybody sees all – except people whose deals are limited by record access, who see their own. */
     const visibility = (ctx: Ctx | WidgetCtx['ctx']): 'all' | 'own' | 'off' => {

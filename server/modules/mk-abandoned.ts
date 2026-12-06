@@ -1,5 +1,5 @@
 import type { App, Module } from '../core/app.js';
-import { normalizeEmail } from '../core/util.js';
+import { normalizeEmail, getDefaultCurrency } from '../core/util.js';
 import { addTags, getContact, logActivity, removeTags, upsertContact } from '../services/contacts.js';
 import { ABANDONED_STEPS } from '../services/mk-gallery.js';
 import { getSettings } from '../services/mk-settings.js';
@@ -21,7 +21,7 @@ const TRIGGER: TriggerMeta = {
   summary: 'Jemand hat die Stripe-Bezahlseite eines Produkts geöffnet, aber nicht bezahlt – die Sitzung ist abgelaufen.',
   doc: 'Stripe schließt eine unbezahlte Bezahlseite nach 24 Stunden und meldet „checkout.session.expired“ (das Ereignis muss im Stripe-Webhook aktiviert sein). Der Kontakt wird an seiner E-Mail-Adresse erkannt – bekannt ist sie, wenn er sie auf der Bezahlseite eingegeben hat oder der Kauf-Link zu einem Kontakt gehört. Unbekannte Adressen legen nur dann einen Kontakt an, wenn das unter Kampagnen → Zustellbarkeit → Einstellungen erlaubt ist. Der Kontakt bekommt den Tag „warenkorbabbruch“ (er wird beim Kauf wieder entfernt). Werbe-Mails brauchen auch hier eine gültige Einwilligung. {{event.product_name}}, {{event.recovery_url}} (Link zur Kaufseite), {{event.amount_cents}} und {{event.currency}} stehen im Ereignis.',
   fields: [{ key: 'product_id', label: 'Produkt', type: 'text', help: 'Produkt-ID, leer = jedes' }],
-  sample: { productId: 'p1', product_name: 'Online-Kurs', amount_cents: 19700, currency: 'EUR', recovery_url: 'https://example.com/buy/online-kurs', checkoutId: 'cs_test_1' },
+  sample: { productId: 'p1', product_name: 'Online-Kurs', amount_cents: 19700, currency: getDefaultCurrency(), recovery_url: 'https://example.com/buy/online-kurs', checkoutId: 'cs_test_1' },
   keywords: 'warenkorbabbruch abandoned cart checkout abgebrochen stripe kauf',
 };
 

@@ -4,7 +4,7 @@ import type { App, Module } from '../core/app.js';
 import { HttpError, bad, html, notFound, num, str, type Ctx } from '../core/http.js';
 import { messagePage } from '../core/page.js';
 import { isValidTz } from '../core/time.js';
-import { centsToMoney, id, now, slugify } from '../core/util.js';
+import { centsToMoney, id, now, slugify, getDefaultCurrency } from '../core/util.js';
 import { normalizeBookingSettings, todayOf } from '../services/booking-rules.js';
 import { logActivity } from '../services/contacts.js';
 import { notifyTeam } from '../services/messaging.js';
@@ -149,7 +149,7 @@ export const rentalsModule: Module = {
         id TEXT PRIMARY KEY, location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
         calendar_id TEXT NOT NULL UNIQUE REFERENCES calendars(id) ON DELETE CASCADE,
         quantity INTEGER NOT NULL DEFAULT 1, unit TEXT NOT NULL DEFAULT 'day', price_cents INTEGER NOT NULL DEFAULT 0,
-        deposit_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'EUR', min_units INTEGER NOT NULL DEFAULT 1,
+        deposit_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}', min_units INTEGER NOT NULL DEFAULT 1,
         max_units INTEGER NOT NULL DEFAULT 0, checkin_time TEXT NOT NULL DEFAULT '', checkout_time TEXT NOT NULL DEFAULT '',
         hold_minutes INTEGER NOT NULL DEFAULT 30, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
       );
@@ -161,7 +161,7 @@ export const rentalsModule: Module = {
         contact_id TEXT REFERENCES contacts(id) ON DELETE SET NULL,
         token TEXT NOT NULL UNIQUE, from_date TEXT NOT NULL, to_date TEXT NOT NULL, units INTEGER NOT NULL, qty INTEGER NOT NULL,
         rent_cents INTEGER NOT NULL DEFAULT 0, deposit_cents INTEGER NOT NULL DEFAULT 0, total_cents INTEGER NOT NULL DEFAULT 0,
-        currency TEXT NOT NULL DEFAULT 'EUR', status TEXT NOT NULL, contact TEXT NOT NULL DEFAULT '{}', notes TEXT NOT NULL DEFAULT '',
+        currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}', status TEXT NOT NULL, contact TEXT NOT NULL DEFAULT '{}', notes TEXT NOT NULL DEFAULT '',
         source TEXT NOT NULL DEFAULT '', pay_session_id TEXT, invoice_id TEXT, expires_at TEXT, created_at TEXT NOT NULL, paid_at TEXT
       );
       CREATE INDEX rental_bookings_range ON rental_bookings(rental_id, from_date, to_date);
@@ -289,7 +289,7 @@ export const rentalsModule: Module = {
         settings: normalizeBookingSettings({ ...calendarDefaults(), ...(englishCustomers() ? RENTAL_EN : RENTAL_SETTINGS), rental: true }, {}, todayOf({ timezone: tz })),
         created_at: t,
       };
-      const row = { id: id(), location_id: ctx.locationId, calendar_id: cal.id, quantity: 1, unit: 'day' as Unit, price_cents: 0, deposit_cents: 0, currency: 'EUR', min_units: 1, max_units: 0, checkin_time: '', checkout_time: '', hold_minutes: 30, ...fields, created_at: t, updated_at: t };
+      const row = { id: id(), location_id: ctx.locationId, calendar_id: cal.id, quantity: 1, unit: 'day' as Unit, price_cents: 0, deposit_cents: 0, currency: getDefaultCurrency(), min_units: 1, max_units: 0, checkin_time: '', checkout_time: '', hold_minutes: 30, ...fields, created_at: t, updated_at: t };
       db.tx(() => {
         db.insert('calendars', cal);
         db.insert('rentals', row);

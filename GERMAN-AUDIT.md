@@ -20,7 +20,7 @@ The tables below list the 2026-11-30 findings (line counts are from then). Rows 
 
 **Still open:** community groups, quizzes, certificates, helpdesk and project portals; templates, tutorials, help, legal texts, demo data; a new screen and pop-up crawl; a check that stops German returning; records already saved in German in the database (demo campaigns, workflow texts, customer messages and typed replies stay as stored).
 
-Customer pages, mails and calls are English only with `PGHL_CONTENT_LANG=en`.
+Customer pages, mails and calls are English by default; `PGHL_CONTENT_LANG=de` switches back to German.
 
 Checked 2026-11-30 on the local copy (`localhost:4799`, test data, Chrome translate off). Numbers are German lines seen on screen.
 

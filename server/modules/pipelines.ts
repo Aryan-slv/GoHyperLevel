@@ -2,7 +2,7 @@ import type { Module } from '../core/app.js';
 import { cached } from '../core/cache.js';
 import { parseRows } from '../core/db.js';
 import { HttpError, bad, clampLimit, notFound, num, str, type Ctx } from '../core/http.js';
-import { id, now } from '../core/util.js';
+import { id, now, getDefaultCurrency } from '../core/util.js';
 import { contactName, upsertContact } from '../services/contacts.js';
 import type { AssociationsService } from './associations.js';
 import { assertContactUpsertAllowed, defaultOwner, denyUnless, maskContactFields, maskRow, permits, resolve, scopeClause } from '../services/record-access.js';
@@ -60,7 +60,7 @@ export const pipelinesModule: Module = {
       `
       ALTER TABLE opportunities ADD COLUMN expected_close_date TEXT;
       ALTER TABLE opportunities ADD COLUMN lost_reason TEXT NOT NULL DEFAULT '';
-      ALTER TABLE opportunities ADD COLUMN currency TEXT NOT NULL DEFAULT 'EUR';
+      ALTER TABLE opportunities ADD COLUMN currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}';
       ALTER TABLE pipelines ADD COLUMN lost_reasons TEXT;
       CREATE INDEX opportunities_close ON opportunities(location_id, expected_close_date);
       `,

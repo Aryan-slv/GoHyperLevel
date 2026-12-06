@@ -1,7 +1,7 @@
 import type { Module } from '../core/app.js';
 import { HttpError, bad, clampLimit, notFound, str, text } from '../core/http.js';
 import { csvSafe, toCsv } from '../core/csv.js';
-import { now } from '../core/util.js';
+import { now, getDefaultCurrency } from '../core/util.js';
 import { PLAN_INFO, PLAN_KEYS, cleanSettings, deletionTimeline, isPlanKey, planIdOf, planKeyOf, priceFor, type PlanKey } from '../services/cloud.js';
 import { LEGAL_DOCS, LEGAL_TITLE, isLegalDoc, openPlaceholders } from '../services/cloud-legal.js';
 import { sitesDomain } from '../services/cloud-sites.js';
@@ -116,7 +116,7 @@ export const cloudConsoleModule: Module = {
       const converted = ev('trial_converted', d90);
       const expired = ev('trial_expired', d90);
       return {
-        currency: 'EUR',
+        currency: getDefaultCurrency(),
         mrr_cents: mrr,
         arr_cents: mrr * 12,
         paying,

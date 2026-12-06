@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { getDefaultCurrency } from '../core/util.js';
 import type { App, Module } from '../core/app.js';
 import { html, notFound, type Ctx, type RawResult } from '../core/http.js';
 import { renderMarkdown } from '../services/markdown.js';
@@ -113,7 +114,7 @@ export const cloudPagesModule: Module = {
     router.get('/api/public/cloud/pricing', 'public', () => {
       const s = cloudSettings(app);
       return {
-        currency: 'EUR',
+        currency: getDefaultCurrency(),
         // Waitlist mode: nothing can be ordered yet – the prices are planned, signup_url shows the waitlist form.
         waitlist: !!app.services.cloudWaitlist?.enabled(),
         trial_days: s.trial_days,

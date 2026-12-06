@@ -1,4 +1,5 @@
 import { bad } from '../core/http.js';
+import { getDefaultCurrency } from '../core/util.js';
 
 /**
  * Ticket types of an event (docs/booking.md#ticket-types): pure rules – cleaning the admin's input, whether a type is on sale right
@@ -79,7 +80,7 @@ export function cleanEvent(b: Record<string, any>, partial = false): Partial<Tic
   }
   if (has('ends_at')) out.ends_at = isoOrNull(b.ends_at, 'Ende');
   if (has('currency')) {
-    const c = String(b.currency ?? 'EUR').toUpperCase();
+    const c = String(b.currency ?? getDefaultCurrency()).toUpperCase();
     if (!(CURRENCIES as readonly string[]).includes(c)) throw bad(`Währung: ${CURRENCIES.join(', ')}`);
     out.currency = c;
   }

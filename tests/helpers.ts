@@ -38,7 +38,7 @@ export const berlinDay = (offsetDays = 0, at = new Date()) => addDaysYmd(ymdInTz
 export async function startTestApp(overrides: Partial<Config> = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'pghl-'));
   const instance = createApp(
-    { port: 0, host: '127.0.0.1', dataDir: dir, dbFile: join(dir, 'test.db'), baseUrl: 'http://localhost', webDir: join(dir, 'web'), behindProxy: false, tickMs: 0, secret: 'test-secret', ...overrides },
+    { port: 0, host: '127.0.0.1', dataDir: dir, dbFile: join(dir, 'test.db'), baseUrl: 'http://localhost', webDir: join(dir, 'web'), behindProxy: false, tickMs: 0, secret: 'test-secret', currency: 'EUR', ...overrides },
     MODULES,
   );
   const server = await instance.listen();

@@ -2,7 +2,7 @@ import type { App, Module } from '../core/app.js';
 import { parseJson } from '../core/db.js';
 import { HttpError, bad, notFound, str, type User } from '../core/http.js';
 import { PERMISSIONS } from '../core/permissions.js';
-import { id, now, normalizeEmail } from '../core/util.js';
+import { id, now, normalizeEmail, getDefaultCurrency } from '../core/util.js';
 import {
   LIMITS,
   PAYING,
@@ -278,7 +278,7 @@ export const saasModule: Module = {
       '001-init',
       `
       CREATE TABLE saas_plans (
-        id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', currency TEXT NOT NULL DEFAULT 'EUR',
+        id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}',
         price_month_cents INTEGER NOT NULL DEFAULT 0, price_year_cents INTEGER NOT NULL DEFAULT 0, trial_days INTEGER NOT NULL DEFAULT 0,
         features TEXT NOT NULL DEFAULT '[]', limits TEXT NOT NULL DEFAULT '{}', overage TEXT NOT NULL DEFAULT '{}', markup_percent REAL,
         snapshot_id TEXT, public INTEGER NOT NULL DEFAULT 1, active INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0,
@@ -301,7 +301,7 @@ export const saasModule: Module = {
       );
       CREATE TABLE saas_usage_reports (
         location_id TEXT NOT NULL, month TEXT NOT NULL, metric TEXT NOT NULL, quantity INTEGER NOT NULL DEFAULT 0,
-        amount_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'EUR', stripe_id TEXT NOT NULL DEFAULT '',
+        amount_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}', stripe_id TEXT NOT NULL DEFAULT '',
         error TEXT NOT NULL DEFAULT '', reported_at TEXT NOT NULL, PRIMARY KEY (location_id, month, metric)
       );
       CREATE TABLE saas_events (id TEXT PRIMARY KEY, location_id TEXT, type TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', at TEXT NOT NULL);
@@ -904,10 +904,10 @@ export const saasModule: Module = {
         .slice(0, 25)
         .map((s) => {
           const p = plans.get(s.plan_id);
-          return { location_id: s.location_id, name: s.name, plan: p?.name ?? '', date: s.current_period_end, amount_cents: p ? priceOf(p, s.interval) : 0, currency: p?.currency ?? 'EUR', interval: s.interval, status: s.status, ends: !!s.cancel_at_period_end };
+          return { location_id: s.location_id, name: s.name, plan: p?.name ?? '', date: s.current_period_end, amount_cents: p ? priceOf(p, s.interval) : 0, currency: p?.currency ?? getDefaultCurrency(), interval: s.interval, status: s.status, ends: !!s.cancel_at_period_end };
         });
       return {
-        currency: currency || allPlans()[0]?.currency || 'EUR',
+        currency: currency || allPlans()[0]?.currency || getDefaultCurrency(),
         mrr_cents: mrr,
         arr_cents: mrr * 12,
         counts,

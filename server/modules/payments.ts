@@ -552,12 +552,12 @@ export const paymentsModule: Module = {
       CREATE TABLE products (
         id TEXT PRIMARY KEY, location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
         name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', price_cents INTEGER NOT NULL DEFAULT 0,
-        currency TEXT NOT NULL DEFAULT 'EUR', tax_rate REAL, recurring TEXT, payment_link TEXT, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL
+        currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}', tax_rate REAL, recurring TEXT, payment_link TEXT, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL
       );
       CREATE TABLE invoices (
         id TEXT PRIMARY KEY, location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
         kind TEXT NOT NULL DEFAULT 'invoice', number TEXT NOT NULL, contact_id TEXT REFERENCES contacts(id) ON DELETE SET NULL,
-        title TEXT NOT NULL DEFAULT '', items TEXT NOT NULL DEFAULT '[]', currency TEXT NOT NULL DEFAULT 'EUR',
+        title TEXT NOT NULL DEFAULT '', items TEXT NOT NULL DEFAULT '[]', currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}',
         subtotal_cents INTEGER NOT NULL DEFAULT 0, tax_cents INTEGER NOT NULL DEFAULT 0, total_cents INTEGER NOT NULL DEFAULT 0,
         status TEXT NOT NULL DEFAULT 'draft', notes TEXT NOT NULL DEFAULT '', payment_link TEXT, public_token TEXT NOT NULL UNIQUE,
         issued_at TEXT NOT NULL, due_at TEXT, sent_at TEXT, paid_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,

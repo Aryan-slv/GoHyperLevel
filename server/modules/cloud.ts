@@ -1,7 +1,7 @@
 import type { App, Module } from '../core/app.js';
 import { HttpError, type Auth, type Ctx } from '../core/http.js';
 import { sealSecret } from '../core/secrets.js';
-import { id, now } from '../core/util.js';
+import { id, now, getDefaultCurrency } from '../core/util.js';
 import {
   ALL_AREAS,
   CLIENT_PLAN_ID,
@@ -401,7 +401,7 @@ export function tenantSummary(app: App, t: Tenant) {
     slug: t.slug,
     subdomain: s.cloud_domain ? `${t.slug}.${s.cloud_domain}` : null,
     location_id: t.location_id,
-    plan: { key, name: PLAN_INFO[key].name, interval, price_cents: plan ? (interval === 'year' ? plan.price_year_cents : plan.price_month_cents) : 0, currency: plan?.currency ?? 'EUR' },
+    plan: { key, name: PLAN_INFO[key].name, interval, price_cents: plan ? (interval === 'year' ? plan.price_year_cents : plan.price_month_cents) : 0, currency: plan?.currency ?? getDefaultCurrency() },
     phase,
     phase_label: PHASE_LABEL[phase],
     status: sub?.status ?? 'canceled',
@@ -545,7 +545,7 @@ export const cloudModule: Module = {
       CREATE TABLE cloud_mails (tenant_id TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT NOT NULL DEFAULT '', sent_at TEXT NOT NULL, PRIMARY KEY (tenant_id, kind, ref));
       CREATE TABLE cloud_invoices (
         id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL REFERENCES cloud_tenants(id) ON DELETE CASCADE, number TEXT NOT NULL DEFAULT '',
-        status TEXT NOT NULL DEFAULT '', amount_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'EUR',
+        status TEXT NOT NULL DEFAULT '', amount_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}',
         created TEXT NOT NULL, hosted_url TEXT NOT NULL DEFAULT '', pdf_url TEXT NOT NULL DEFAULT ''
       );
       CREATE INDEX cloud_invoices_tenant ON cloud_invoices(tenant_id, created);

@@ -1,7 +1,7 @@
 import type { App, Module } from '../core/app.js';
 import { HttpError, bad, notFound, num, type Ctx } from '../core/http.js';
 import { addDaysYmd, ymdInTz } from '../core/time.js';
-import { now } from '../core/util.js';
+import { now, getDefaultCurrency } from '../core/util.js';
 import { busyFor, computeSlots, type CalendarRow } from './calendars.js';
 import { PUSH_KINDS } from './push.js';
 import { peopleOf } from '../services/team-people.js';
@@ -56,7 +56,7 @@ export const teamCalModule: Module = {
         token TEXT NOT NULL UNIQUE, start_at TEXT NOT NULL, end_at TEXT NOT NULL, host_ids TEXT NOT NULL DEFAULT '[]',
         contact TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '', answers TEXT NOT NULL DEFAULT '[]', meta TEXT NOT NULL DEFAULT '{}',
         session_id TEXT, session_url TEXT, payment_intent TEXT, amount_cents INTEGER NOT NULL, due_cents INTEGER NOT NULL,
-        currency TEXT NOT NULL DEFAULT 'EUR', mode TEXT NOT NULL DEFAULT 'full', status TEXT NOT NULL DEFAULT 'pending',
+        currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}', mode TEXT NOT NULL DEFAULT 'full', status TEXT NOT NULL DEFAULT 'pending',
         expires_at TEXT NOT NULL, appointment_id TEXT, invoice_id TEXT, created_at TEXT NOT NULL, paid_at TEXT
       );
       CREATE INDEX teamcal_holds_cal ON teamcal_holds(calendar_id, status, start_at);

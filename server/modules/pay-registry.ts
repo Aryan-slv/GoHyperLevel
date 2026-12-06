@@ -3,7 +3,7 @@ import { parseJson } from '../core/db.js';
 import { HttpError, bad, clampLimit, html, notFound, redirect, str, type Ctx, type RawResult } from '../core/http.js';
 import { publicPage } from '../core/page.js';
 import { escapeHtml } from '../core/template.js';
-import { centsToMoney, normalizeEmail, now } from '../core/util.js';
+import { centsToMoney, normalizeEmail, now, getDefaultCurrency } from '../core/util.js';
 import { getContact } from '../services/contacts.js';
 import { openCents } from '../services/invoice-model.js';
 import { MOLLIE_METHODS, isMollieKey, mollieApi, mollieProvider, paymentState, testMollie } from '../services/pay-mollie.js';
@@ -55,7 +55,7 @@ CREATE TABLE pay_accounts (
 );
 CREATE TABLE pay_sessions (
   id TEXT PRIMARY KEY, location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE, provider TEXT NOT NULL DEFAULT '', purpose TEXT NOT NULL, ref_id TEXT NOT NULL,
-  amount_cents INTEGER NOT NULL, gift_cents INTEGER NOT NULL DEFAULT 0, gift_card_id TEXT, currency TEXT NOT NULL DEFAULT 'EUR', description TEXT NOT NULL DEFAULT '',
+  amount_cents INTEGER NOT NULL, gift_cents INTEGER NOT NULL DEFAULT 0, gift_card_id TEXT, currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}', description TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'open', provider_ref TEXT NOT NULL DEFAULT '', capture_ref TEXT NOT NULL DEFAULT '', url TEXT NOT NULL DEFAULT '', method TEXT NOT NULL DEFAULT '',
   refunded_cents INTEGER NOT NULL DEFAULT 0, received_cents INTEGER NOT NULL DEFAULT 0, meta TEXT NOT NULL DEFAULT '{}',
   created_at TEXT NOT NULL, paid_at TEXT, updated_at TEXT NOT NULL

@@ -3,7 +3,7 @@ import { parseJson } from '../core/db.js';
 import { HttpError, bad, html, notFound, redirect, str, type Ctx } from '../core/http.js';
 import { publicPage } from '../core/page.js';
 import { escapeHtml } from '../core/template.js';
-import { centsToMoney, normalizeEmail, now, slugify } from '../core/util.js';
+import { centsToMoney, normalizeEmail, now, slugify, getDefaultCurrency } from '../core/util.js';
 import { addTags, getContact, logActivity, removeTags, upsertContact } from '../services/contacts.js';
 import { invAudit, loadInvoice, recordPayment, type Actor } from '../services/invoice-flow.js';
 import { openCents } from '../services/invoice-model.js';
@@ -73,7 +73,7 @@ export const stripeModule: Module = {
         id TEXT PRIMARY KEY, location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
         kind TEXT NOT NULL, invoice_id TEXT, product_id TEXT, contact_id TEXT,
         url TEXT NOT NULL DEFAULT '', mode TEXT NOT NULL DEFAULT 'payment',
-        amount_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'EUR',
+        amount_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}',
         status TEXT NOT NULL DEFAULT 'open', email TEXT NOT NULL DEFAULT '', payment_intent TEXT, subscription TEXT,
         meta TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL, paid_at TEXT
       );

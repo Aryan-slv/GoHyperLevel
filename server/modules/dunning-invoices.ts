@@ -1,7 +1,7 @@
 import type { Module } from '../core/app.js';
 import { HttpError, bad, clampLimit, notFound, type Ctx, type RawResult } from '../core/http.js';
 import { render } from '../core/template.js';
-import { id, now, token } from '../core/util.js';
+import { id, now, token, getDefaultCurrency } from '../core/util.js';
 import { contactVars, getContact, logActivity } from '../services/contacts.js';
 import { auditLog, clip, deDate, limiter, money } from '../services/creator-kit.js';
 import { dunningPdf } from '../services/dunning-pdf.js';
@@ -61,7 +61,7 @@ export const dunningInvoicesModule: Module = {
         invoice_id TEXT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE, contact_id TEXT REFERENCES contacts(id) ON DELETE SET NULL,
         level INTEGER NOT NULL, level_key TEXT NOT NULL, label TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', source TEXT NOT NULL DEFAULT 'auto',
         principal_cents INTEGER NOT NULL, fee_cents INTEGER NOT NULL DEFAULT 0, interest_cents INTEGER NOT NULL DEFAULT 0, flat_fee_cents INTEGER NOT NULL DEFAULT 0,
-        total_cents INTEGER NOT NULL, interest_rate REAL NOT NULL DEFAULT 0, days_overdue INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'EUR',
+        total_cents INTEGER NOT NULL, interest_rate REAL NOT NULL DEFAULT 0, days_overdue INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}',
         deadline_at TEXT, token TEXT NOT NULL UNIQUE, subject TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', edited INTEGER NOT NULL DEFAULT 0,
         channels TEXT NOT NULL DEFAULT '[]', error TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, sent_at TEXT, decided_by TEXT,
         UNIQUE(invoice_id, level)
@@ -479,7 +479,7 @@ export const dunningInvoicesModule: Module = {
         summary: 'Eine Zahlungserinnerung oder Mahnung zu einer überfälligen Rechnung wurde verschickt.',
         doc: 'Filter: Mahnstufe (Name). {{event.label}}, {{event.level}}, {{event.total_cents}} (Forderung inkl. Gebühren und Zinsen), {{event.deadline_at}} und {{event.invoice.number}} stehen bereit – z. B. für eine Aufgabe „Anrufen“ nach der 2. Mahnung.',
         fields: [{ key: 'level_key', label: 'Nur Mahnstufe (Schlüssel, z. B. dunning2)', type: 'text' }],
-        sample: { invoice: { id: 'i1', number: 'RE-1001', total_cents: 11900, currency: 'EUR' }, level: 2, level_key: 'dunning1', label: '1. Mahnung', prior_fee_cents: 0, fee_cents: 500, interest_cents: 0, total_cents: 12400 },
+        sample: { invoice: { id: 'i1', number: 'RE-1001', total_cents: 11900, currency: getDefaultCurrency() }, level: 2, level_key: 'dunning1', label: '1. Mahnung', prior_fee_cents: 0, fee_cents: 500, interest_cents: 0, total_cents: 12400 },
         keywords: 'mahnung zahlungserinnerung rechnung überfällig mahnstufe verzug',
       },
     ]);

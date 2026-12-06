@@ -1,7 +1,7 @@
 import type { App, Module } from '../core/app.js';
 import { parseJson, parseRows } from '../core/db.js';
 import { HttpError, bad, clampLimit, notFound, num, str, type Ctx } from '../core/http.js';
-import { centsToMoney, id, now, slugify } from '../core/util.js';
+import { centsToMoney, id, now, slugify, getDefaultCurrency } from '../core/util.js';
 import { addTags, getContact, logActivity, removeTags, upsertContact } from '../services/contacts.js';
 import { issueForInvoice } from '../services/inv-stock.js';
 import { notifyTeam, sendToContact } from '../services/messaging.js';
@@ -53,7 +53,7 @@ CREATE TABLE store_orders (
   contact_id TEXT REFERENCES contacts(id) ON DELETE SET NULL, email TEXT NOT NULL DEFAULT '', name TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '',
   address TEXT NOT NULL DEFAULT '{}', items TEXT NOT NULL DEFAULT '[]', invoice_items TEXT NOT NULL DEFAULT '[]', tax_mode TEXT NOT NULL DEFAULT 'standard',
   shipping TEXT NOT NULL DEFAULT '{}', goods_cents INTEGER NOT NULL DEFAULT 0, shipping_cents INTEGER NOT NULL DEFAULT 0, tax_cents INTEGER NOT NULL DEFAULT 0,
-  total_cents INTEGER NOT NULL DEFAULT 0, gift_cents INTEGER NOT NULL DEFAULT 0, refunded_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'EUR',
+  total_cents INTEGER NOT NULL DEFAULT 0, gift_cents INTEGER NOT NULL DEFAULT 0, refunded_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}',
   status TEXT NOT NULL DEFAULT 'pending', fulfilment TEXT NOT NULL DEFAULT 'unfulfilled', carrier TEXT NOT NULL DEFAULT '', tracking_number TEXT NOT NULL DEFAULT '',
   tracking_url TEXT NOT NULL DEFAULT '', provider TEXT NOT NULL DEFAULT '', pay_session_id TEXT, invoice_id TEXT, cart_id TEXT, note TEXT NOT NULL DEFAULT '',
   meta TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL, paid_at TEXT, shipped_at TEXT, delivered_at TEXT, updated_at TEXT NOT NULL,
@@ -91,7 +91,7 @@ const TRIGGERS: TriggerMeta[] = [
     summary: 'Jemand hat im Online-Shop bestellt – die Zahlung steht noch aus.',
     doc: '{{event.order.number}}, {{event.order.total_cents}}, {{event.order.currency}}, {{event.order.items}} (Positionen) und {{event.order.status_url}} (Bestellstatus) stehen bereit.',
     fields: [{ key: 'product_id', label: 'Nur mit Produkt (ID)', type: 'text' }],
-    sample: { orderId: 'o1', productIds: ['p1'], order: { number: 'B-1001', total_cents: 4490, currency: 'EUR', items: [{ name: 'Tasse', qty: 2 }], status_url: 'https://example.com/store/shop/order/abc' } },
+    sample: { orderId: 'o1', productIds: ['p1'], order: { number: 'B-1001', total_cents: 4490, currency: getDefaultCurrency(), items: [{ name: 'Tasse', qty: 2 }], status_url: 'https://example.com/store/shop/order/abc' } },
     keywords: 'shop bestellung aufgegeben warenkorb kasse online-shop order',
   },
   {
@@ -101,7 +101,7 @@ const TRIGGERS: TriggerMeta[] = [
     summary: 'Die Zahlung einer Shop-Bestellung ist eingegangen – die Rechnung ist ausgestellt.',
     doc: '{{event.order.number}}, {{event.order.total_cents}}, {{event.invoiceId}}, {{event.provider}} (stripe, paypal, mollie, giftcard) und {{event.order.items}} stehen bereit – z. B. für eine Dankes-Serie oder ein Tag.',
     fields: [{ key: 'product_id', label: 'Nur mit Produkt (ID)', type: 'text' }],
-    sample: { orderId: 'o1', invoiceId: 'i1', provider: 'paypal', productIds: ['p1'], order: { number: 'B-1001', total_cents: 4490, currency: 'EUR', items: [{ name: 'Tasse', qty: 2 }] } },
+    sample: { orderId: 'o1', invoiceId: 'i1', provider: 'paypal', productIds: ['p1'], order: { number: 'B-1001', total_cents: 4490, currency: getDefaultCurrency(), items: [{ name: 'Tasse', qty: 2 }] } },
     keywords: 'shop bestellung bezahlt zahlung eingegangen online-shop order paid',
   },
   {

@@ -50,7 +50,7 @@ export interface Config {
   demoMode?: boolean;
   /** Hosted cloud service (PGHL_CLOUD_MODE=1): self-serve signup, billing and tenants – see docs/cloud.md. Off for self-hosters. */
   cloudMode?: boolean;
-  /** Language of public pages and of the e-mails/SMS the app writes itself (PGHL_CONTENT_LANG, default de). */
+  /** Language of public pages and of the e-mails/SMS the app writes itself (PGHL_CONTENT_LANG, default en). */
   contentLang?: 'de' | 'en';
   /** Key for secrets at rest (hex, 32 bytes; data.key or PGHL_DATA_KEY). Without it a key derived from `secret` is used. */
   dataKey?: string;

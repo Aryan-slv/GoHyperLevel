@@ -1,7 +1,7 @@
 import type { Module } from '../core/app.js';
 import { bad, clampLimit, notFound, type Ctx } from '../core/http.js';
 import { render } from '../core/template.js';
-import { id, now } from '../core/util.js';
+import { id, now, getDefaultCurrency } from '../core/util.js';
 import { contactVars, getContact, logActivity } from '../services/contacts.js';
 import { auditLog, clip, json, money, purchaseTag, setPurchaseAccess, signToken, stripeCall, subscriptionOfInvoice } from '../services/creator-kit.js';
 import { cleanSettings, defaults, type DunningSettings } from '../services/dunning-model.js';
@@ -107,7 +107,7 @@ export const dunningModule: Module = {
         id TEXT PRIMARY KEY, location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
         contact_id TEXT REFERENCES contacts(id) ON DELETE SET NULL, product_id TEXT, product_name TEXT NOT NULL DEFAULT '',
         stripe_subscription TEXT NOT NULL, stripe_customer TEXT NOT NULL DEFAULT '', stripe_invoice TEXT NOT NULL DEFAULT '', plan_subscription_id TEXT,
-        status TEXT NOT NULL DEFAULT 'open', amount_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'EUR',
+        status TEXT NOT NULL DEFAULT 'open', amount_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}',
         attempts INTEGER NOT NULL DEFAULT 1, next_attempt_at TEXT, first_failed_at TEXT NOT NULL, last_failed_at TEXT NOT NULL,
         reminders TEXT NOT NULL DEFAULT '[]', own_retries TEXT NOT NULL DEFAULT '[]', access_paused INTEGER NOT NULL DEFAULT 0,
         final_at TEXT, recovered_at TEXT, closed_reason TEXT NOT NULL DEFAULT '', cancel_done INTEGER NOT NULL DEFAULT 0,
@@ -544,7 +544,7 @@ export const dunningModule: Module = {
     });
 
     // --- workflows -----------------------------------------------------------------------------------------------------------
-    const sample = { caseId: 'c1', productId: 'p1', product: { id: 'p1', name: 'Mitgliedschaft' }, subscription: 'sub_1', amount_cents: 2900, currency: 'EUR', attempts: 1, billing_url: 'https://example.com/abo/…' };
+    const sample = { caseId: 'c1', productId: 'p1', product: { id: 'p1', name: 'Mitgliedschaft' }, subscription: 'sub_1', amount_cents: 2900, currency: getDefaultCurrency(), attempts: 1, billing_url: 'https://example.com/abo/…' };
     registerTriggers(app, [
       { type: 'dunning.started', label: 'Zahlung fehlgeschlagen (Abo/Rate)', category: 'payments', summary: 'Eine Abo- oder Raten-Zahlung ging nicht durch – ein Mahnfall wurde eröffnet.', doc: 'Läuft einmal je Fall. {{event.billing_url}} ist der signierte Link zur Abo-Verwaltung (Karte aktualisieren), {{event.product.name}} das Produkt, {{event.amount_cents}} der Betrag. Das Mahnwesen schickt selbst schon eine E-Mail – hier kannst du zusätzlich z. B. eine Aufgabe anlegen oder per WhatsApp erinnern.', fields: [{ key: 'product_id', label: 'Nur für Produkt', type: 'product' }], sample, keywords: 'mahnwesen zahlung fehlgeschlagen abo karte dunning' },
       { type: 'dunning.final_failed', label: 'Mahnwesen: Zahlung endgültig fehlgeschlagen', category: 'payments', summary: 'Stripe versucht es nicht mehr oder die Frist ist um – der Zugang wurde pausiert (je nach Einstellung).', doc: '{{event.access}} sagt, ob der Zugang pausiert wurde (paused, revoked) oder aktiv blieb, {{event.why}} den Grund.', fields: [{ key: 'product_id', label: 'Nur für Produkt', type: 'product' }], sample: { ...sample, access: 'paused', why: 'Stripe versucht es nicht mehr' }, keywords: 'mahnwesen pausiert endgültig dunning zugang' },
@@ -578,7 +578,7 @@ export const dunningModule: Module = {
           if (!run.contact_id) throw new Error('Kein Kontakt');
           const url = billingUrl(run.location_id, run.contact_id);
           const channel = step.channel === 'sms' ? 'sms' : 'email';
-          const full = { ...vars, dunning: { url, product: vars.event?.product?.name ?? '', amount: vars.event?.amount_cents ? money(Number(vars.event.amount_cents), String(vars.event.currency ?? 'EUR')) : '', days_left: 0 } };
+          const full = { ...vars, dunning: { url, product: vars.event?.product?.name ?? '', amount: vars.event?.amount_cents ? money(Number(vars.event.amount_cents), String(vars.event.currency ?? getDefaultCurrency())) : '', days_left: 0 } };
           const m = await sendToContact(app, run.location_id, { contactId: run.contact_id, channel, subject: channel === 'email' ? fill(requireText(step.subject, 'Betreff'), full) : undefined, body: fill(requireText(step.body, 'Text'), full), source: 'Workflow', ignoreDnd: true, purpose: 'transactional' });
           if (m.status === 'failed') throw new Error(String(m.error));
           return { result: `Link per ${channel === 'sms' ? 'SMS' : 'E-Mail'} gesendet`, vars: { billing_url: url } };

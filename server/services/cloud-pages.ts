@@ -1,4 +1,5 @@
 import { escapeHtml as h } from '../core/template.js';
+import { getDefaultCurrency } from '../core/util.js';
 import { PERMISSIONS } from '../core/permissions.js';
 import { FAIR_USE_LABEL, METRICS, PLAN_KEYS, type FairUse, type PlanKey } from './cloud.js';
 import { LEGAL_TITLE, type LegalDoc } from './cloud-legal.js';
@@ -35,7 +36,7 @@ export interface PlanCard {
   fair_use: FairUse;
 }
 
-const eur = (cents: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(cents / 100);
+const eur = (cents: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: getDefaultCurrency(), minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(cents / 100);
 const num = (n: number) => n.toLocaleString('de-DE');
 const vat = (note: string) => (note === 'net' ? 'zzgl. USt.' : note === 'gross' ? 'inkl. USt.' : '');
 

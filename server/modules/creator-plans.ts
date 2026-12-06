@@ -1,7 +1,7 @@
 import type { Module } from '../core/app.js';
 import { HttpError, bad, clampLimit, notFound, type Ctx } from '../core/http.js';
 import { escapeHtml } from '../core/template.js';
-import { id, now } from '../core/util.js';
+import { id, now, getDefaultCurrency } from '../core/util.js';
 import { logActivity } from '../services/contacts.js';
 import { MAX_INSTALLMENTS, cancelAtFor, cleanPlan, intervalLabel, lumpLabel, planLabel, recurringOf, totalCents } from '../services/creator-plans.js';
 import { auditLog, clip, money, netForGross, purchaseTag, setPurchaseAccess, stripeCall, subscriptionOfInvoice } from '../services/creator-kit.js';
@@ -124,7 +124,7 @@ export const creatorPlansModule: Module = {
         plan_id TEXT, product_id TEXT NOT NULL, contact_id TEXT REFERENCES contacts(id) ON DELETE SET NULL,
         checkout_id TEXT NOT NULL DEFAULT '', stripe_subscription TEXT NOT NULL, stripe_customer TEXT NOT NULL DEFAULT '',
         plan_name TEXT NOT NULL DEFAULT '', installments INTEGER NOT NULL, amount_cents INTEGER NOT NULL, first_amount_cents INTEGER,
-        currency TEXT NOT NULL DEFAULT 'EUR', interval TEXT NOT NULL, interval_count INTEGER NOT NULL DEFAULT 1,
+        currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}', interval TEXT NOT NULL, interval_count INTEGER NOT NULL DEFAULT 1,
         on_default TEXT NOT NULL DEFAULT 'pause', tag TEXT NOT NULL DEFAULT '', tax_rate REAL NOT NULL DEFAULT 0,
         status TEXT NOT NULL DEFAULT 'active', access TEXT NOT NULL DEFAULT 'active',
         paid_count INTEGER NOT NULL DEFAULT 0, paid_cents INTEGER NOT NULL DEFAULT 0, failed_count INTEGER NOT NULL DEFAULT 0, last_failed_at TEXT,
@@ -159,7 +159,7 @@ export const creatorPlansModule: Module = {
         summary: 'Die letzte Rate eines Ratenzahlungsplans ist bezahlt.',
         doc: 'Läuft einmal je Kauf, sobald alle Raten bezahlt sind. {{event.plan.name}}, {{event.paid_cents}}, {{event.installments}} und {{event.product.name}} stehen bereit. Der Zugang bleibt dauerhaft – ein guter Moment für eine Dankes-Mail oder ein Upsell.',
         fields: [{ key: 'product_id', label: 'Nur für Produkt', type: 'product' }],
-        sample: { planSubscriptionId: 'ps1', productId: 'p1', product: { id: 'p1', name: 'Online-Kurs' }, plan: { name: '3 × 99,00 $ monatlich', installments: 3, amount_cents: 9900 }, paid_count: 3, installments: 3, paid_cents: 29700, open_cents: 0, currency: 'EUR' },
+        sample: { planSubscriptionId: 'ps1', productId: 'p1', product: { id: 'p1', name: 'Online-Kurs' }, plan: { name: '3 × 99,00 $ monatlich', installments: 3, amount_cents: 9900 }, paid_count: 3, installments: 3, paid_cents: 29700, open_cents: 0, currency: getDefaultCurrency() },
         keywords: 'raten ratenzahlung zahlungsplan abbezahlt fertig',
       },
       {
@@ -169,7 +169,7 @@ export const creatorPlansModule: Module = {
         summary: 'Eine Rate konnte nicht eingezogen werden und der Plan ist ausgefallen oder wurde gekündigt.',
         doc: 'Läuft, wenn Stripe die Rate nach allen Versuchen nicht einziehen konnte (oder der Kunde den Plan beendet). {{event.reason}} nennt den Grund (payment_failed, unpaid, canceled), {{event.access}} was mit dem Zugang passiert ist (paused, revoked, active), {{event.open_cents}} den offenen Rest.',
         fields: [{ key: 'product_id', label: 'Nur für Produkt', type: 'product' }],
-        sample: { planSubscriptionId: 'ps1', productId: 'p1', product: { id: 'p1', name: 'Online-Kurs' }, plan: { name: '3 × 99,00 $ monatlich', installments: 3, amount_cents: 9900 }, paid_count: 1, installments: 3, paid_cents: 9900, open_cents: 19800, reason: 'payment_failed', access: 'paused', currency: 'EUR' },
+        sample: { planSubscriptionId: 'ps1', productId: 'p1', product: { id: 'p1', name: 'Online-Kurs' }, plan: { name: '3 × 99,00 $ monatlich', installments: 3, amount_cents: 9900 }, paid_count: 1, installments: 3, paid_cents: 9900, open_cents: 19800, reason: 'payment_failed', access: 'paused', currency: getDefaultCurrency() },
         keywords: 'raten ratenzahlung zahlungsausfall mahnung offen',
       },
     ]);
@@ -181,7 +181,7 @@ export const creatorPlansModule: Module = {
 
     const sb = () => app.services.stripeBuy as { grossOf(p: any): { tax: number; gross: number }; secretKey(l: string): string } | undefined;
     const taxOf = (p: any) => sb()!.grossOf(p).tax;
-    const planOut = (r: any, currency = 'EUR') => {
+    const planOut = (r: any, currency = getDefaultCurrency()) => {
       const stats = db.get<any>(
         `SELECT COUNT(*) AS purchases, SUM(status = 'active') AS active, SUM(status = 'completed') AS completed, SUM(status IN ('defaulted','canceled')) AS defaulted FROM plan_subscriptions WHERE plan_id = ?`,
         r.id,
@@ -395,7 +395,7 @@ ${plans.map((x) => radio(x.id, x.name || planLabel(x, p.currency), `${x.name ? `
           `INSERT OR IGNORE INTO plan_subscriptions (id, location_id, plan_id, product_id, checkout_id, stripe_subscription, stripe_customer, plan_name, installments, amount_cents, first_amount_cents, currency, interval, interval_count, on_default, tag, tax_rate, status, access, started_at, created_at, updated_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 'active', ?, ?, ?)`,
           id(), locationId, plan?.id ?? String(md.plan_id), String(md.product_id), extra.checkoutId ?? '', subId, extra.customer ?? '', String(md.plan_name ?? plan?.name ?? ''), n,
-          Math.round(Number(md.plan_amount) || plan?.amount_cents || 0), md.plan_first ? Math.round(Number(md.plan_first)) : null, String(extra.currency ?? product?.currency ?? 'EUR').toUpperCase(),
+          Math.round(Number(md.plan_amount) || plan?.amount_cents || 0), md.plan_first ? Math.round(Number(md.plan_first)) : null, String(extra.currency ?? product?.currency ?? getDefaultCurrency()).toUpperCase(),
           md.plan_interval === 'week' ? 'week' : 'month', Math.round(Number(md.plan_interval_count) || 1), plan?.on_default ?? 'pause', String(md.tag ?? ''), Number(md.tax_rate) || 0, now(), now(), now(),
         );
         s = subOf(locationId, subId);

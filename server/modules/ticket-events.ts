@@ -19,7 +19,7 @@ import { cleanEvent, cleanTypes, type TicketEventRow } from '../services/ticket-
 const SQL = `
 CREATE TABLE tix_events (
   id TEXT PRIMARY KEY, location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE, name TEXT NOT NULL, slug TEXT NOT NULL UNIQUE,
-  description TEXT NOT NULL DEFAULT '', venue TEXT NOT NULL DEFAULT '', starts_at TEXT NOT NULL, ends_at TEXT, currency TEXT NOT NULL DEFAULT 'EUR',
+  description TEXT NOT NULL DEFAULT '', venue TEXT NOT NULL DEFAULT '', starts_at TEXT NOT NULL, ends_at TEXT, currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}',
   tax_rate REAL, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
 );
 CREATE INDEX tix_events_loc ON tix_events(location_id, starts_at);
@@ -32,7 +32,7 @@ CREATE INDEX tix_types_event ON tix_types(event_id, position);
 CREATE TABLE tix_orders (
   id TEXT PRIMARY KEY, location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE, event_id TEXT NOT NULL REFERENCES tix_events(id) ON DELETE CASCADE,
   token TEXT NOT NULL UNIQUE, contact_id TEXT REFERENCES contacts(id) ON DELETE SET NULL, name TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL, total_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'EUR', pay_session_id TEXT, invoice_id TEXT,
+  status TEXT NOT NULL, total_cents INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}', pay_session_id TEXT, invoice_id TEXT,
   expires_at TEXT NOT NULL, created_at TEXT NOT NULL, paid_at TEXT, updated_at TEXT NOT NULL
 );
 CREATE INDEX tix_orders_event ON tix_orders(event_id, status);
@@ -113,7 +113,7 @@ const TRIGGERS: TriggerMeta[] = [
     summary: 'Eine Ticketbestellung für ein Event ist bestätigt (kostenlos sofort, bezahlt nach Zahlungseingang).',
     doc: 'Startet, wenn eine Ticketbestellung bestätigt ist. {{event.count}} ist die Zahl der Tickets, {{event.amount_cents}} der Betrag in Cent, {{event.eventId}} das Event. Typisch: Tag „Teilnehmer“ setzen, einen Tag vorher erinnern.',
     fields: [],
-    sample: { eventId: 'ev1', orderId: 'o1', count: 2, amount_cents: 5000, currency: 'EUR' },
+    sample: { eventId: 'ev1', orderId: 'o1', count: 2, amount_cents: 5000, currency: getDefaultCurrency() },
     keywords: 'event ticket tickets bestellung veranstaltung teilnehmer kauf',
   },
 ];

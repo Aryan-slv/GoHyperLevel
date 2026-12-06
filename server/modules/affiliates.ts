@@ -2,7 +2,7 @@ import type { LocationRow, Module } from '../core/app.js';
 import { bad, html, notFound, num, redirect, str, text, type Ctx, type RawResult } from '../core/http.js';
 import { escapeHtml } from '../core/template.js';
 import { addDaysYmd } from '../core/time.js';
-import { centsToMoney, id, normalizeEmail, now, sha256, slugify, token } from '../core/util.js';
+import { centsToMoney, id, normalizeEmail, now, sha256, slugify, token, getDefaultCurrency } from '../core/util.js';
 import { cleanRef, type AttributionHook, type TouchRow } from '../services/attribution.js';
 import { today } from '../services/bo-common.js';
 import { cleanIban, commissionFor, payoutCsv, refundAdjustment, sepaXml, validIban, type PayoutLine } from '../services/affiliates.js';
@@ -114,7 +114,7 @@ export const affiliatesModule: Module = {
       CREATE TABLE affiliate_commissions (
         id TEXT PRIMARY KEY, location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE, program_id TEXT NOT NULL,
         affiliate_id TEXT NOT NULL REFERENCES affiliates(id) ON DELETE CASCADE, contact_id TEXT, invoice_id TEXT,
-        kind TEXT NOT NULL DEFAULT 'sale', base_cents INTEGER NOT NULL DEFAULT 0, amount_cents INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT 'EUR',
+        kind TEXT NOT NULL DEFAULT 'sale', base_cents INTEGER NOT NULL DEFAULT 0, amount_cents INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}',
         original_cents INTEGER, status TEXT NOT NULL DEFAULT 'pending', note TEXT NOT NULL DEFAULT '', reversal_of TEXT, payout_id TEXT,
         created_at TEXT NOT NULL, approved_at TEXT, paid_at TEXT, reversed_at TEXT
       );
@@ -123,7 +123,7 @@ export const affiliatesModule: Module = {
       CREATE INDEX affiliate_commissions_aff ON affiliate_commissions(affiliate_id, status);
       CREATE TABLE affiliate_payouts (
         id TEXT PRIMARY KEY, location_id TEXT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
-        affiliate_id TEXT NOT NULL REFERENCES affiliates(id) ON DELETE CASCADE, amount_cents INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT 'EUR',
+        affiliate_id TEXT NOT NULL REFERENCES affiliates(id) ON DELETE CASCADE, amount_cents INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT '${getDefaultCurrency()}',
         method TEXT NOT NULL DEFAULT 'sepa', reference TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL, paid_at TEXT
       );
       CREATE TABLE affiliate_login_tokens (
@@ -480,7 +480,7 @@ export const affiliatesModule: Module = {
       if (!a) throw bad('Affiliate wählen');
       const amount = Math.round(num(ctx.body?.amount_cents, 0));
       if (!amount) throw bad('Betrag fehlt');
-      const row = { id: id(), location_id: ctx.locationId, program_id: a.program_id, affiliate_id: a.id, kind: 'manual', base_cents: 0, amount_cents: amount, currency: 'EUR', status: 'approved', note: str(ctx.body?.note, 'Notiz', { max: 300 }) || 'Manuelle Buchung', created_at: now(), approved_at: now() };
+      const row = { id: id(), location_id: ctx.locationId, program_id: a.program_id, affiliate_id: a.id, kind: 'manual', base_cents: 0, amount_cents: amount, currency: getDefaultCurrency(), status: 'approved', note: str(ctx.body?.note, 'Notiz', { max: 300 }) || 'Manuelle Buchung', created_at: now(), approved_at: now() };
       db.insert('affiliate_commissions', row);
       return row;
     });
@@ -532,7 +532,7 @@ export const affiliatesModule: Module = {
             skipped.push({ affiliate: a.name || a.email, balance_cents: sum, threshold_cents: a.payout_threshold_cents });
             continue;
           }
-          const o = { id: id(), location_id: ctx.locationId, affiliate_id: a.id, amount_cents: sum, currency: 'EUR', method: a.payout_method, reference: `Provision ${a.program_name} ${month} ${a.code}`.slice(0, 140), status: 'open', created_at: now() };
+          const o = { id: id(), location_id: ctx.locationId, affiliate_id: a.id, amount_cents: sum, currency: getDefaultCurrency(), method: a.payout_method, reference: `Provision ${a.program_name} ${month} ${a.code}`.slice(0, 140), status: 'open', created_at: now() };
           db.insert('affiliate_payouts', o);
           for (const r of rows) db.run('UPDATE affiliate_commissions SET payout_id = ? WHERE id = ?', o.id, r.id);
           created.push({ ...o, affiliate_name: a.name, email: a.email });

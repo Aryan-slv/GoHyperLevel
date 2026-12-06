@@ -1,4 +1,5 @@
 import { calcTotals, type LineItem, type TaxMode } from './invoice-model.js';
+import { getDefaultCurrency } from '../core/util.js';
 
 /**
  * The online store's arithmetic, without I/O (docs/store.md): settings with their defaults, shipping rates (flat or by weight, per
@@ -56,7 +57,9 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   enabled: false,
   name: '',
   slug: '',
-  currency: 'EUR',
+  get currency() {
+    return getDefaultCurrency(); // read when used: the install's currency is set after this module loads
+  },
   countries: ['DE', 'AT', 'CH'],
   shipping: [{ id: 'standard', name: 'Standardversand', type: 'flat', price_cents: 490, tiers: [], countries: [], free_over_cents: 0, delivery: '2–4 Werktage' }],
   order_prefix: 'B-',
