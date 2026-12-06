@@ -1,3 +1,4 @@
+import { localize } from '../i18n/localize-en.js';
 /**
  * Page templates of the Wiki. Plain Markdown in the wiki's own syntax (checklists, callouts, tables);
  * `{{datum}}`, `{{autor}}` and `{{projekt}}` are filled in when a page is created from a template.
@@ -208,7 +209,7 @@ Warum jetzt? Was ist der Auslöser?
   },
 ];
 
-export const templateByKey = (key: string) => WIKI_TEMPLATES.find((t) => t.key === key);
+export const templateByKey = (key: string) => localize(WIKI_TEMPLATES.find((t) => t.key === key));
 
 /** Fills the placeholders of a template. */
 export function fillTemplate(text: string, vars: { datum: string; autor: string; projekt: string }): string {

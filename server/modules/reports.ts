@@ -1,4 +1,5 @@
 import type { App, Module } from '../core/app.js';
+import { localize } from '../i18n/localize-en.js';
 import { cached } from '../core/cache.js';
 import { parseJson } from '../core/db.js';
 import { HttpError, bad, notFound, str, type Ctx, type User } from '../core/http.js';
@@ -543,10 +544,10 @@ export const reportsModule: Module = {
     });
 
     // --- templates ----------------------------------------------------------------------------
-    router.get('/api/reports/templates', 'location', () => TEMPLATES.map((t) => ({ key: t.key, name: t.name, description: t.description, widgets: t.widgets.map((w) => w.title) })));
+    router.get('/api/reports/templates', 'location', () => localize(TEMPLATES).map((t) => ({ key: t.key, name: t.name, description: t.description, widgets: t.widgets.map((w) => w.title) })));
     router.post('/api/reports/templates/:key', 'location', (ctx) => {
       const u = needUser(principal(ctx));
-      const t = TEMPLATES.find((x) => x.key === ctx.params.key);
+      const t = localize(TEMPLATES.find((x) => x.key === ctx.params.key));
       if (!t) throw notFound('Vorlage nicht gefunden');
       const available = new Set(sources(app).map((s) => s.key));
       const parts = t.widgets.filter((w) => available.has(String(w.config.query.source)));

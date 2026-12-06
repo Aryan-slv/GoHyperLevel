@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { localize } from '../i18n/localize-en.js';
 import { join } from 'node:path';
 import type { Module } from '../core/app.js';
 import { HttpError, bad, notFound, str, text, type Ctx } from '../core/http.js';
@@ -261,7 +262,7 @@ export const wikiModule: Module = {
         pages: pages.map((p) => ({ id: p.id, space_id: p.space_id, parent_id: p.parent_id, position: p.position, title: p.title, icon: p.icon, updated_at: p.updated_at, updated_by_name: p.updated_by_name, favorite: fav.has(p.id), published: !!p.kb_article_id })),
       };
     });
-    router.get('/api/wiki/templates', 'location', () => WIKI_TEMPLATES.map((t) => ({ key: t.key, name: t.name, description: t.description, icon: t.icon, title: t.title, pages: 1 + (t.children?.length ?? 0) })));
+    router.get('/api/wiki/templates', 'location', () => localize(WIKI_TEMPLATES).map((t) => ({ key: t.key, name: t.name, description: t.description, icon: t.icon, title: t.title, pages: 1 + (t.children?.length ?? 0) })));
     router.get('/api/wiki/people', 'location', (ctx) => teamUsers(app, ctx.locationId, 'wiki').map((u) => ({ id: u.id, name: u.name, admin: u.role === 'admin' })));
 
     router.post('/api/wiki/render', 'location', (ctx) => {

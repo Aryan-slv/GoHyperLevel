@@ -24,14 +24,17 @@ const piece = (raw: string): string => {
   const key = core.replace(/\s+/g, ' ');
   let en = lookup(key);
   if (en === undefined) {
-    const m = /^(✓ |☐ |• |- |\d+\.? +)(.+)$/.exec(key);
+    const m = /^(✓ |☐ |• |- \[[ x]\] |- |> |#{1,6} |\d+\.? +)(.+)$/.exec(key);
     const rest = m && lookup(m[2]!);
-    const quoted = /^„(.+)“$/.exec(key);
+    const quoted = /^„(.+)“$/.exec(key) ?? /^\*\*(.+)\*\*$/.exec(key);
     const inner = quoted && lookup(quoted[1]!);
-    en = rest ? m[1] + rest : inner ? `“${inner}”` : translateText(key);
+    en = rest ? m[1] + rest : inner ? (key.startsWith('**') ? `**${inner}**` : `“${inner}”`) : translateText(key);
   }
   return en === key ? raw : raw.replace(core, () => en!);
 };
+
+/** A markdown table row: every cell on its own, the bars stay. */
+const row = (line: string) => (/^\s*\|.*\|\s*$/.test(line) && !/^[\s|:-]+$/.test(line) ? line.split('|').map((c) => (c.trim() ? piece(c) : c)).join('|') : null);
 
 const links = (line: string) => line.replace(/\[([^\]]+)\]\(/g, (all, label: string) => `[${piece(label)}](`);
 
@@ -41,7 +44,7 @@ const text = (s: string): string => {
     // tags stay as they are, lines and tag-separated parts are translated one by one
     out = s
       .split(/(<[^>]*>)/)
-      .map((part) => (part.startsWith('<') ? part : part.split('\n').map((line) => links(piece(line))).join('\n')))
+      .map((part) => (part.startsWith('<') ? part : part.split('\n').map((line) => row(line) ?? links(piece(line))).join('\n')))
       .join('');
     if (cache.size < 20_000) cache.set(s, out);
   }
