@@ -34,7 +34,7 @@ describe('English for customers', () => {
   };
 
   beforeAll(async () => {
-    t = await startTestApp({ contentLang: 'en' });
+    t = await startTestApp({ contentLang: 'en', currency: 'USD' });
     await t.setup();
   });
   afterAll(async () => {
