@@ -75,7 +75,7 @@ function Company() {
           <Input value={l.name} onChange={(v) => setL({ ...l, name: v })} />
         </Field>
         <Field label={t('Zeitzone')}>
-          <Select value={l.timezone} onChange={(v) => setL({ ...l, timezone: v })} options={[...new Set([l.timezone, ...Intl.supportedValuesOf('timeZone')])].filter(Boolean)} />
+          <TimezonePicker value={l.timezone} onChange={(v) => setL({ ...l, timezone: v })} />
         </Field>
         <Field label={t('E-Mail (bekommt Team-Benachrichtigungen)')}>
           <Input value={l.email} onChange={(v) => setL({ ...l, email: v })} />
@@ -1188,6 +1188,33 @@ function Account() {
         <PushSettings />
       </MoreFields>
     </div>
+    </>
+  );
+}
+
+const ZONE_HINT: Record<string, string> = { Kolkata: 'India', Dubai: 'UAE', Karachi: 'Pakistan', Dhaka: 'Bangladesh', Riyadh: 'Saudi Arabia', Doha: 'Qatar', Colombo: 'Sri Lanka', Kathmandu: 'Nepal', New_York: 'US Eastern', Chicago: 'US Central', Denver: 'US Mountain', Phoenix: 'US Arizona', Los_Angeles: 'US Pacific', Anchorage: 'US Alaska', Honolulu: 'US Hawaii', Toronto: 'Canada Eastern', Vancouver: 'Canada Pacific' };
+
+/** Two steps: region (Asia, America, Europe …), then the city/zone inside it. */
+function TimezonePicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const zones = Intl.supportedValuesOf('timeZone');
+  const regions = [...new Set(zones.map((z) => z.split('/')[0]))];
+  const [region, setRegion] = useState(value.split('/')[0]);
+  useEffect(() => setRegion(value.split('/')[0]), [value]);
+  const inRegion = zones.filter((z) => z.split('/')[0] === region);
+  const name = (z: string) => { const c = z.slice(region.length + 1); return `${c.replace(/_/g, ' ')}${ZONE_HINT[c.split('/').pop()!] ? ` (${ZONE_HINT[c.split('/').pop()!]})` : ''}`; };
+  return (
+    <>
+    <div style={{ display: 'flex', gap: 8 }}>
+      <Select value={region} onChange={(r) => { setRegion(r); }} options={regions} aria="Region" />
+      <Select value={inRegion.includes(value) ? value : ''} onChange={onChange} placeholder="Select…" options={inRegion.map((z): [string, string] => [z, name(z)])} aria="Time zone" />
+    </div>
+    {region === 'America' && (
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+        {([['America/New_York', 'Eastern'], ['America/Chicago', 'Central'], ['America/Denver', 'Mountain'], ['America/Phoenix', 'Arizona'], ['America/Los_Angeles', 'Pacific'], ['America/Anchorage', 'Alaska']] as const).map(([z, n]) => (
+          <button key={z} type="button" className={`btn small ${value === z ? '' : 'secondary'}`} onClick={() => onChange(z)}>{n}</button>
+        ))}
+      </div>
+    )}
     </>
   );
 }
