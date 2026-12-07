@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { App, Module } from '../core/app.js';
 import { HttpError } from '../core/http.js';
 import { id, now } from '../core/util.js';
-import { listBackups, snapshotInto } from './backups.js';
+import { listBackups, snapshotInto, backupSchedule } from './backups.js';
 import { plan, stampOf, timeOfStamp } from '../services/backup-retention.js';
 import { fileHash, listSnapshots, objectKeys, offsiteConfig, ping, restoreSnapshot, uploadEncrypted, verifyDb, walkFiles, writeManifest, type Manifest, type OffsiteConfig } from '../services/backup-offsite.js';
 import { S3Client } from '../services/s3-lite.js';
@@ -208,7 +208,8 @@ export const offsiteBackupModule: Module = {
         const c = cfg().config;
         if (c) return { source: 'offsite', at: last('backup', 'ok')?.started_at, maxMinutes: Math.max(120, c.intervalMin * 2) };
         const local = listBackups(app)[0]?.at;
-        return { source: local || process.env.PGHL_BACKUPS !== '0' ? 'local' : 'none', at: local, maxMinutes: 26 * 60 };
+        const { everyDays } = backupSchedule(app);
+        return { source: local || everyDays ? 'local' : 'none', at: local, maxMinutes: Math.max(1, everyDays) * 24 * 60 + 120 };
       },
     };
     app.services.offsiteBackup = service;

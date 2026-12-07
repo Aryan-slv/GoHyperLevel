@@ -495,6 +495,26 @@ function Locations() {
   );
 }
 
+function BackupSchedule({ everyDays, keep, onSaved }: { everyDays: number; keep: number; onSaved: () => void }) {
+  const t = useT('settings');
+  const [every, setEvery] = useState(String(everyDays));
+  const [n, setN] = useState(String(keep));
+  return (
+    <div className="row" style={{ gap: 10, alignItems: 'flex-end', marginBottom: 10, flexWrap: 'wrap' }}>
+      <Field label={t('Wie oft automatisch sichern')}>
+        <Select value={every} onChange={setEvery} options={[['0', t('Nie (nur von Hand)')], ['1', t('Täglich')], ['3', t('Alle 3 Tage')], ['7', t('Wöchentlich')]]} />
+      </Field>
+      <Field label={t('Wie viele behalten')}>
+        <Input type="number" value={n} onChange={setN} />
+      </Field>
+      <button className="btn small" onClick={() => void act(() => api.put('/api/admin/backup-schedule', { every_days: Number(every), keep: Number(n) }), t('Gespeichert')).then(onSaved)}>
+        {t('Speichern')}
+      </button>
+      <p className="muted small" style={{ flexBasis: '100%', margin: 0 }}>{t('Eine kleinere Anzahl löscht ältere Backups erst beim nächsten Backup.')}</p>
+    </div>
+  );
+}
+
 function Backups() {
   const t = useT('settings');
   const list = useLoad(() => api.get('/api/admin/backups'), []);
@@ -502,8 +522,9 @@ function Backups() {
     <div style={{ marginTop: 16 }} data-tour="backups">
       <h3>{t('Backups')}</h3>
       <p className="muted small">
-        {list.data?.enabled ? t('Jeden Tag automatisch, die letzten 14 bleiben.') : t('Automatische Backups sind aus (PGHL_BACKUPS=0).')} {t('Uploads (Bilder) liegen zusätzlich im Datenordner.')}
+        {t('Uploads (Bilder) liegen zusätzlich im Datenordner.')}
       </p>
+      {list.data && <BackupSchedule key={`${list.data.every_days}-${list.data.keep}`} everyDays={list.data.every_days} keep={list.data.keep} onSaved={list.reload} />}
       <div className="actions">
         <a className="btn secondary small" href="/api/admin/backup">
           ⬇ {t('Jetzt herunterladen')}
@@ -512,12 +533,25 @@ function Backups() {
           {t('Backup auf dem Server anlegen')}
         </button>
       </div>
-      {(list.data?.backups ?? []).slice(0, 14).map((b: any) => (
+      {(list.data?.backups ?? []).length > 0 && (
+        <p className="muted small">{t('Belegter Platz: {n} GB', { n: (list.data.backups.reduce((sum: number, b: any) => sum + b.size, 0) / 1024 ** 3).toFixed(1) })}</p>
+      )}
+      {(list.data?.backups ?? []).map((b: any) => (
         <div key={b.name} className="row small" style={{ justifyContent: 'space-between', padding: '4px 0', borderBottom: '1px solid var(--line)' }}>
           <span>
             {fmtDateTime(b.at)} · {(b.size / 1024 / 1024).toFixed(1)} MB
           </span>
-          <a href={`/api/admin/backups/${b.name}`}>{t('herunterladen')}</a>
+          <span className="row" style={{ gap: 12 }}>
+            <a href={`/api/admin/backups/${b.name}`}>{t('herunterladen')}</a>
+            <button
+              className="btn small ghost"
+              onClick={() => {
+                if (confirmAsk(t('Backup vom {date} endgültig löschen?', { date: fmtDateTime(b.at) }))) void act(() => api.del(`/api/admin/backups/${b.name}`), t('Gelöscht')).then(list.reload);
+              }}
+            >
+              {t('Löschen')}
+            </button>
+          </span>
         </div>
       ))}
     </div>

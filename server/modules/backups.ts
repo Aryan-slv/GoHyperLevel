@@ -1,12 +1,13 @@
-import { createReadStream, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import type { App, Module } from '../core/app.js';
-import { notFound } from '../core/http.js';
+import { bad, notFound } from '../core/http.js';
 
 /**
  * Daily database snapshots in <data>/backups (VACUUM INTO: consistent while the app runs),
  * keeping the newest PGHL_BACKUP_KEEP (default 14). PGHL_BACKUPS=0 turns it off.
+ * An admin's schedule from the app (<data>/backup-schedule.json) overrides both.
  */
 
 const NAME = /^pghl-\d{4}-\d{2}-\d{2}(-\d{6})?\.db$/;
@@ -38,8 +39,18 @@ function target(app: App, at: Date) {
   return { name, file: join(dir, name) };
 }
 
+/** How often (days, 0 = only by hand) and how many to keep. */
+export function backupSchedule(app: App): { everyDays: number; keep: number } {
+  const fallback = { everyDays: process.env.PGHL_BACKUPS === '0' ? 0 : 1, keep: Math.max(1, Number(process.env.PGHL_BACKUP_KEEP ?? 14) || 14) };
+  try {
+    return { ...fallback, ...JSON.parse(readFileSync(join(app.config.dataDir, 'backup-schedule.json'), 'utf8')) };
+  } catch {
+    return fallback; // nothing saved yet
+  }
+}
+
 function prune(app: App) {
-  const keep = Math.max(1, Number(process.env.PGHL_BACKUP_KEEP ?? 14));
+  const { keep } = backupSchedule(app);
   for (const old of listBackups(app).slice(keep)) rmSync(join(backupDir(app), old.name), { force: true });
 }
 
@@ -96,9 +107,10 @@ export const backupsModule: Module = {
     const { router } = app;
     let busy = false;
     app.onTick(async () => {
-      if (process.env.PGHL_BACKUPS === '0' || busy) return;
+      const { everyDays } = backupSchedule(app);
+      if (!everyDays || busy) return;
       const last = listBackups(app)[0];
-      if (last && Date.now() - new Date(last.at).getTime() < 24 * 3600_000) return;
+      if (last && Date.now() - new Date(last.at).getTime() < everyDays * 24 * 3600_000) return;
       busy = true;
       try {
         console.log('[backups]', await makeBackupAsync(app));
@@ -109,8 +121,27 @@ export const backupsModule: Module = {
       }
     });
 
-    router.get('/api/admin/backups', 'admin', () => ({ dir: backupDir(app), enabled: process.env.PGHL_BACKUPS !== '0', backups: listBackups(app) }));
+    router.get('/api/admin/backups', 'admin', () => {
+      const { everyDays, keep } = backupSchedule(app);
+      return { dir: backupDir(app), enabled: everyDays > 0, every_days: everyDays, keep, backups: listBackups(app) };
+    });
+    // Saving never deletes: a lower "keep" applies after the next backup.
+    router.put('/api/admin/backup-schedule', 'admin', (ctx) => {
+      const everyDays = Number(ctx.body?.every_days);
+      const keep = Number(ctx.body?.keep);
+      if (![0, 1, 3, 7].includes(everyDays)) throw bad('Bitte eine Häufigkeit wählen');
+      if (!Number.isInteger(keep) || keep < 1 || keep > 60) throw bad('Anzahl: eine Zahl von 1 bis 60');
+      writeFileSync(join(app.config.dataDir, 'backup-schedule.json'), JSON.stringify({ everyDays, keep }));
+      return { every_days: everyDays, keep };
+    });
     router.post('/api/admin/backups', 'admin', async () => ({ name: await makeBackupAsync(app) }));
+    router.delete('/api/admin/backups/:name', 'admin', (ctx) => {
+      const name = ctx.params.name;
+      // NAME also keeps the path inside the backup folder.
+      if (!NAME.test(name) || !existsSync(join(backupDir(app), name))) throw notFound();
+      rmSync(join(backupDir(app), name));
+      return { ok: true };
+    });
     router.get('/api/admin/backups/:name', 'admin', (ctx) => {
       const name = ctx.params.name;
       if (!NAME.test(name) || !existsSync(join(backupDir(app), name))) throw notFound();

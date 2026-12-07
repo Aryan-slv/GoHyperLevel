@@ -85,7 +85,7 @@ const EXACT_DETAIL_EN: Record<string, string> = {
   'Kein Postfach': 'No mailbox',
   'Webhook-Signing-Secret fehlt': 'Webhook signing secret missing',
   'Nicht genutzt': 'Not used',
-  'Automatische Backups sind aus (PGHL_BACKUPS=0)': 'Automatic backups are off (PGHL_BACKUPS=0)',
+  'Automatische Backups sind aus': 'Automatic backups are off',
   'Noch kein Backup vorhanden': 'No backup yet',
   'Keiner angelegt': 'None created',
   'Die App ist noch nicht hochgeladen': 'The app has not been uploaded yet',
@@ -382,7 +382,7 @@ const CHECKS: Check[] = [
     to: 'settings/locations',
     load: async () => {
       const s = await api.get('/api/admin/backups');
-      if (!s.enabled) return missing('Automatische Backups sind aus (PGHL_BACKUPS=0)');
+      if (!s.enabled) return missing('Automatische Backups sind aus');
       const latest = (s.backups ?? [])[0];
       if (!latest) return missing('Noch kein Backup vorhanden');
       const age = (Date.now() - new Date(latest.at).getTime()) / 864e5;

@@ -6,6 +6,20 @@ import type { Catalog } from '../registry';
  * render inside a tab (mailboxes, channels, telephony, invoices, AI …) stay German in phase 1.
  */
 export default {
+  'Wie oft automatisch sichern': 'Automatic backup',
+  'Nie (nur von Hand)': 'Off (manual only)',
+  'Täglich': 'Daily',
+  'Alle 3 Tage': 'Every 3 days',
+  'Wöchentlich': 'Weekly',
+  'Wie viele behalten': 'Backups to keep',
+  'Eine kleinere Anzahl löscht ältere Backups erst beim nächsten Backup.': 'A lower number removes older backups at the next backup.',
+  'Gespeichert': 'Saved',
+  'Speichern': 'Save',
+  'Jeden Tag automatisch, die letzten {n} bleiben.': 'Automatically every day, the last {n} are kept.',
+  'Belegter Platz: {n} GB': 'Space used: {n} GB',
+  'Backup vom {date} endgültig löschen?': 'Permanently delete the backup from {date}?',
+  'Gelöscht': 'Deleted',
+  'Löschen': 'Delete',
   // tabs
   Firma: 'Company',
   'E-Mail & SMS': 'Email & SMS',

@@ -8,6 +8,8 @@ import { makeTranslator } from './translate.js';
  * the server's bad(), notFound(), HttpError and field-name calls; a message without an entry stays German.
  */
 export const ERRORS_EN: Record<string, string> = {
+  "Bitte eine Häufigkeit wählen": "Please choose how often",
+  "Anzahl: eine Zahl von 1 bis 60": "Number to keep: 1 to 60",
   "Anruf (Power-Dialer)": "Call (power dialer)",
   "Power-Dialer": "Power dialer",
   "Will nicht mehr angerufen werden": "Does not want to be called again",
