@@ -2,7 +2,7 @@ import { cached } from '../api-cache';
 import { BATCH, BatchProgress, useBatches } from '../bulk';
 import { useSession } from '../session';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Bell, Briefcase, Calendar, CheckSquare, DollarSign, FileText, History, Network, StickyNote, X } from 'lucide-react';
+import { Bell, Briefcase, Calendar, CheckSquare, DollarSign, FileText, ArrowLeft, History, Network, StickyNote, Trash2, X } from 'lucide-react';
 import { Icon, channelIcon } from '../icons';
 import { api, d, dt, msgStatus, name } from '../api';
 import { ElsewhereHint } from './AgencyLists';
@@ -33,6 +33,7 @@ import { MoreFields, useSimpleColumns } from '../areas/fields';
 import { CONTACT_COLUMNS, CONTACT_ESSENTIAL, CONTACT_MAIN_FIELDS } from '../areas/easy-core';
 import '../areas/easy-core.css';
 import { ContactBulkOwner } from './ContactBulkOwner';
+import { ContactDnd, ContactOwner, ContactWorkflowRuns } from './ContactPanel';
 import { ListPager, usePageSize } from './ListKit';
 import { DraftNote, DraftOffer, finishDraft, useDraftFill, type ComposerDraft } from './MsgDrafts';
 import { ColumnsButton, ExtraCells, ExtraHeads, SmartListBar, SortTh, useColumnFields, type ContactView, type SmartList } from './SmartLists';
@@ -217,6 +218,8 @@ export function Contacts() {
     return () => clearTimeout(timer);
   }, [q]);
   const qs = `q=${encodeURIComponent(debounced)}${tag ? `&tag=${encodeURIComponent(tag)}` : ''}${attrQs(attr)}${companyQs(company)}${scoreQs(score)}${health ? `&health=${health}` : ''}${followUpQs(followUp, !!debounced)}${sort ? `&sort=${encodeURIComponent(sort)}${dir ? `&dir=${dir}` : ''}` : ''}`;
+  // The contact page steps through the list as filtered and sorted here (ContactPager).
+  useEffect(() => sessionStorage.setItem('pghl.contactsQs', qs), [qs]);
   const { data, loading, reload } = useLoad(() => api.get(`/api/contacts?${qs}&limit=${pageSize}&offset=${page * pageSize}`), [qs, page, pageSize]);
   const all = data?.contacts ?? [];
   // A selection belongs to the filter it was made with: never act on contacts the list no longer shows.
@@ -483,6 +486,26 @@ function PrivacyErase({ contact, onClose }: { contact: any; onClose: () => void 
   );
 }
 
+/** "‹ 3/1804 ›": previous / next contact without going back to the list. */
+function ContactPager({ id }: { id: string }) {
+  const t = useT('contacts');
+  const { data } = useLoad(() => api.get<{ ids: string[] }>(`/api/contacts?${sessionStorage.getItem('pghl.contactsQs') ?? ''}&only=ids`), [id]);
+  const i = data?.ids.indexOf(id) ?? -1;
+  if (!data || i < 0) return null;
+  const step = (to: string | undefined, label: string, arrow: string) => (
+    <button type="button" disabled={!to} title={label} aria-label={label} onClick={() => to && navigate(`contacts/${to}`)}>
+      {arrow}
+    </button>
+  );
+  return (
+    <span className="cp-pager">
+      <span>{i + 1}/{data.ids.length}</span>
+      {step(data.ids[i - 1], t('Vorheriger Kontakt'), '‹')}
+      {step(data.ids[i + 1], t('Nächster Kontakt'), '›')}
+    </span>
+  );
+}
+
 export function ContactDetail({ id }: { id: string }) {
   const t = useT('contacts');
   const { data: c, reload, setData } = useLoad(() => api.get(`/api/contacts/${id}`), [id]);
@@ -501,6 +524,10 @@ export function ContactDetail({ id }: { id: string }) {
   const [edit, setEdit] = useState<any>(null);
   const [erase, setErase] = useState(false);
   const [hideEmpty, setHideEmpty] = useState(false);
+  const [panel, setPanel] = useState('fields');
+  const [find, setFind] = useState('');
+  const [runTick, setRunTick] = useState(0);
+  const found = (label: string) => label.toLowerCase().includes(find.trim().toLowerCase());
   const meta = useMetaComposer(c, msgs.data);
   // Notes from GoHighLevel, so the tab shows their number right away.
   useEffect(() => {
@@ -521,26 +548,6 @@ export function ContactDetail({ id }: { id: string }) {
 
   return (
     <>
-      <PageHead title={c.name} sub={t('Angelegt {date} · Quelle: {source}', { date: dt(c.created_at), source: c.source || '–' })}>
-        <Link to="contacts" className="btn secondary">
-          ← {t('Kontakte')}
-        </Link>
-        <CanvasPin kind="contact" id={id} name={c.name} />
-        <a className="btn secondary" data-tour="contact-privacy-export" href={`/api/contacts/${encodeURIComponent(id)}/privacy-export?locationId=${encodeURIComponent(localStorage.getItem('pghl.location') ?? '')}`} title={t('Alle gespeicherten Daten dieser Person als Datei (Art. 15 DSGVO)')}>
-          {t('DSGVO-Auskunft')}
-        </a>
-        <button className="btn secondary" data-tour="contact-privacy-erase" onClick={() => setErase(true)} title={t('In allen Bereichen löschen (Art. 17 DSGVO)')}>
-          {t('DSGVO-Löschung')}
-        </button>
-        <button
-          className="btn danger"
-          onClick={async () => {
-            if (confirmAsk(t('Kontakt endgültig löschen?')) && (await act(() => api.del(`/api/contacts/${id}`), t('Gelöscht')))) navigate('contacts');
-          }}
-        >
-          {t('Löschen')}
-        </button>
-      </PageHead>
       {erase && <PrivacyErase contact={c} onClose={() => setErase(false)} />}
       <Later>
         <ContactDupeBanner contactId={id} />
@@ -548,8 +555,48 @@ export function ContactDetail({ id }: { id: string }) {
       <div className={`ghl-contact-shell${sideTab ? ' with-drawer' : ''}`}>
         <div className="ghl-contact-left">
           <div className="card" data-tour="contact-card">
-          <div className="row" style={{ justifyContent: 'space-between' }}>
-            <h2>{t('Kontaktdaten')}</h2>
+          <div className="cp-head">
+            <Link to="contacts" className="cp-back">
+              <ArrowLeft size={18} /> {t('Kontaktdaten')}
+            </Link>
+            <ContactPager id={id} />
+          </div>
+          <div className="cp-box">
+            <div className="cp-name">
+              <span className="cp-avatar" aria-hidden="true">{String(c.name || '?').split(/\s+/).map((w: string) => w[0]).slice(0, 2).join('').toUpperCase()}</span>
+              <h2>{c.name}</h2>
+              <CallButton contactId={id} phone={c.phone} onStarted={() => (msgs.reload(), reload())} />
+              <button
+                className="btn small ghost"
+                title={t('Löschen')}
+                aria-label={t('Löschen')}
+                onClick={async () => {
+                  if (confirmAsk(t('Kontakt endgültig löschen?')) && (await act(() => api.del(`/api/contacts/${id}`), t('Gelöscht')))) navigate('contacts');
+                }}
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
+            <Field label={t('Zuständig')}>
+              <ContactOwner contactId={id} value={c.assigned_to} onSaved={reload} />
+            </Field>
+            <Field label={t('Tags')} tour="contact-tags">
+              <ContactTagInput value={c.tags} onChange={(v) => save({ tags: v })} suggestions={tags} />
+            </Field>
+          </div>
+          <div className="cp-tabs" role="tablist">
+            {([['fields', t('Alle Felder')], ['dnd', 'DND'], ['actions', t('Aktionen')]] as const).map(([k, label]) => (
+              <button key={k} type="button" role="tab" aria-selected={panel === k} className={panel === k ? 'on' : ''} onClick={() => setPanel(k)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {panel === 'fields' && (
+            <>
+          <div className="row" style={{ gap: 8, marginBottom: 10 }}>
+            <div className="grow">
+              <Input value={find} onChange={setFind} placeholder={t('Felder suchen')} aria-label={t('Felder suchen')} />
+            </div>
             {edit ? (
               <div className="actions">
                 <button className="btn small secondary" onClick={() => setEdit(null)}>
@@ -603,10 +650,19 @@ export function ContactDetail({ id }: { id: string }) {
             </>
           ) : (
             <>
-              <Check checked={hideEmpty} onChange={setHideEmpty} label={t('Leere Felder ausblenden')} />
-              {FIELDS.map(([k, l]) =>
+              <div style={{ marginBottom: 10 }}>
+                <Check checked={hideEmpty} onChange={setHideEmpty} label={t('Leere Felder ausblenden')} />
+              </div>
+              <FieldFolders
+                object="contact"
+                fields={(fields.data ?? []).filter((f) => found(f.label) && (!hideEmpty || (c.custom?.[f.key] !== undefined && c.custom?.[f.key] !== '' && c.custom?.[f.key] !== null)))}
+                wrapLoose={(loose) => (
+              <details className="cp-sec" open={find ? true : undefined}>
+                <summary>{t('Kontakt')}</summary>
+                <div className="cp-sec-body">
+              {FIELDS.filter(([, l]) => found(t(l))).map(([k, l]) =>
                 c[k] || !hideEmpty ? (
-                  <div key={k} style={{ marginBottom: 8 }}>
+                  <div key={k} className="cp-field">
                     <div className="muted small">{t(l)}</div>
                     <div>
                       {!c[k] ? (
@@ -622,10 +678,10 @@ export function ContactDetail({ id }: { id: string }) {
                   </div>
                 ) : null,
               )}
-              {(fields.data ?? []).length > 0 && <hr />}
-              <FieldFolders
-                object="contact"
-                fields={hideEmpty ? (fields.data ?? []).filter((f) => c.custom?.[f.key] !== undefined && c.custom?.[f.key] !== '' && c.custom?.[f.key] !== null) : (fields.data ?? [])}
+                  {loose}
+                </div>
+              </details>
+                )}
                 render={(list) => (
                   <>
                     {list.map((f) => {
@@ -633,10 +689,10 @@ export function ContactDetail({ id }: { id: string }) {
                       const has = val !== undefined && val !== '' && val !== null;
                       if (hideEmpty && !has) return null;
                       return (
-                        <div key={f.id} style={{ marginBottom: 8 }}>
+                        <div key={f.id} className="cp-field">
                           <div className="muted small">
                             {f.label}
-                            {(f.required || f.is_required) && ' *'}
+                            {!!(f.required || f.is_required) && ' *'}
                           </div>
                           <div>{has ? (f.type === 'checkbox' ? (val ? t('Ja') : t('Nein')) : String(val)) : <span className="muted">–</span>}</div>
                           {f.description && <div className="muted small">{f.description}</div>}
@@ -648,19 +704,26 @@ export function ContactDetail({ id }: { id: string }) {
               />
             </>
           )}
-          <hr />
-          <Field label={t('Tags')} tour="contact-tags">
-            <ContactTagInput value={c.tags} onChange={(v) => save({ tags: v })} suggestions={tags} />
-          </Field>
-          <Check checked={!!c.dnd} onChange={(v) => save({ dnd: v })} label={t('Nicht stören (keine Kampagnen/Workflows)')} />
-          <hr />
-          <MoreFields id="contact-automation" label={t('Workflows & Sequenzen')}>
+            </>
+          )}
+          {panel === 'dnd' && (
+            <div style={{ marginTop: 10 }}>
+              <ContactDnd contactId={id} all={!!c.dnd} onAll={(v) => save({ dnd: v })} />
+            </div>
+          )}
+          {panel === 'actions' && (
+            <div style={{ marginTop: 10 }}>
+              <h4>{t('Opportunities')}</h4>
+              <ContactDeals contactId={id} externalId={c.external_id} pipelines={pipelines.data ?? []} />
+              <hr />
+              <h4>{t('Workflows & Sequenzen')}</h4>
+              <ContactWorkflowRuns contactId={id} tick={runTick} />
           <Field label={t('In Workflow aufnehmen')} tour="contact-workflow">
             <div className="row">
               <div className="grow">
                 <Select value={wf} onChange={setWf} placeholder={t('Workflow wählen…')} options={(workflows.data ?? []).filter((w) => w.status === 'active').map((w) => [w.id, w.name])} />
               </div>
-              <button className="btn secondary" disabled={!wf} onClick={() => act(() => api.post(`/api/workflows/${wf}/enroll`, { contact_ids: [id] }), t('Aufgenommen')).then(reload)}>
+              <button className="btn secondary" disabled={!wf} onClick={() => act(() => api.post(`/api/workflows/${wf}/enroll`, { contact_ids: [id] }), t('Aufgenommen')).then(() => (setRunTick((n) => n + 1), reload()))}>
                 {t('Start')}
               </button>
             </div>
@@ -668,9 +731,8 @@ export function ContactDetail({ id }: { id: string }) {
           <Later>
             <ContactSequences contactId={id} />
           </Later>
-          </MoreFields>
+          <hr />
           <div className="actions" data-tour="contact-actions">
-            <CallButton contactId={id} phone={c.phone} onStarted={() => (msgs.reload(), reload())} />
             <button className="btn small secondary" onClick={() => act(() => api.post('/api/reviews/request', { contact_id: id }), t('Bewertungsanfrage gesendet')).then(() => msgs.reload())}>
               <Icon name="reviews" /> {t('Bewertung anfragen')}
             </button>
@@ -680,6 +742,19 @@ export function ContactDetail({ id }: { id: string }) {
             }}>
               <Icon name="invoices" /> {t('Rechnung')}
             </button>
+            <CanvasPin kind="contact" id={id} name={c.name} />
+            <a className="btn small secondary" data-tour="contact-privacy-export" href={`/api/contacts/${encodeURIComponent(id)}/privacy-export?locationId=${encodeURIComponent(localStorage.getItem('pghl.location') ?? '')}`}>
+              {t('DSGVO-Auskunft')}
+            </a>
+            <button className="btn small secondary" data-tour="contact-privacy-erase" onClick={() => setErase(true)} title={t('In allen Bereichen löschen (Art. 17 DSGVO)')}>
+              {t('DSGVO-Löschung')}
+            </button>
+          </div>
+            </div>
+          )}
+          <div className="cp-foot">
+          <div className="muted small">{t('Erstellt über: {source}', { source: c.source || '–' })}</div>
+          <div className="muted small">{t('Erstellt am: {date}', { date: dt(c.created_at) })}</div>
           </div>
           </div>
         </div>
@@ -701,7 +776,7 @@ export function ContactDetail({ id }: { id: string }) {
             <div style={{ padding: '0 14px 14px' }}>
               {tab === 'messages' && (
                 <>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 460, overflowY: 'auto', padding: '8px 0' }}>
+                  <div className="ghl-msgs">
                     {(msgs.data ?? []).map((m) => (
                       <div key={m.id} className={`bubble ${m.direction}${m.channel === 'call' ? ` call ${m.status}` : ''}`}>
                         {m.subject && (

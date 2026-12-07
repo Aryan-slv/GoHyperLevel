@@ -819,14 +819,14 @@ export function CompanyFilter({ value, onChange }: { value: CompanyFilterValue; 
  * Fields in their folders (property groups), each folded; ungrouped ones first. Without any folder: the fields as they are.
  * ponytail: folder contents are only built once opened, so hundreds of fields stay quick.
  */
-export function FieldFolders<F extends { key: string; group_key?: string }>({ object, fields, render }: { object: string; fields: F[]; render: (list: F[]) => ReactNode }) {
+export function FieldFolders<F extends { key: string; group_key?: string }>({ object, fields, render, wrapLoose = (x) => x }: { object: string; fields: F[]; wrapLoose?: (loose: ReactNode) => ReactNode; render: (list: F[]) => ReactNode }) {
   const groups = useLoad(() => cached<{ groups: { key: string; label: string }[] }>(`/api/properties?object=${object}`), [object]);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const known = groups.data?.groups ?? [];
   const loose = fields.filter((f) => !known.some((g) => g.key === f.group_key));
   return (
     <>
-      {loose.length > 0 && render(loose)}
+      {wrapLoose(loose.length > 0 && render(loose))}
       {known.map((g) => {
         const list = fields.filter((f) => f.group_key === g.key);
         if (!list.length) return null;

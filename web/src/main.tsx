@@ -299,7 +299,7 @@ function Page({ route, session }: { route: string[]; session: Session }) {
     case 'contacts':
       // iPad / unfolded foldable: list and contact side by side (web/src/ios/MasterDetail.tsx).
       // Nothing open: the full table with every chosen column; side by side only while a contact is open (pages/smart-lists.css).
-      return <MasterDetail open={!!id} className={id ? 'md-ghl-detail' : 'md-full-list'} list={<Contacts />} detail={id ? <ContactDetail id={id} /> : null} empty={t('Wähle links einen Kontakt.')} />;
+      return <MasterDetail open={!!id} className={id ? 'md-ghl-detail' : 'md-full-list'} list={<Contacts />} detail={id ? <ContactDetail key={id} id={id} /> : null} empty={t('Wähle links einen Kontakt.')} />;
     case 'companies':
       return id ? <CompanyDetail id={id} /> : <Companies />;
     case 'objects':

@@ -1,5 +1,6 @@
 import type { Module } from '../core/app.js';
-import { bad } from '../core/http.js';
+import { bad, notFound } from '../core/http.js';
+import { getContact } from '../services/contacts.js';
 import { checkSyntax } from '../services/expr.js';
 import { aiActions } from '../services/wfx-ai.js';
 import { dataActions } from '../services/wfx-data.js';
@@ -49,8 +50,25 @@ export const wfxActionsModule: Module = {
   register(app) {
     registerActions(app, [...dataActions(app), ...flowActions(app), ...crmActions(app), ...aiActions(app), ...httpActions(app)]);
 
+    // DND per channel on the contact page (the same table the workflow step "DND je Kanal" writes).
+    const dndChannels = (id: string) => app.db.all<{ channel: string }>('SELECT channel FROM wfx_dnd WHERE contact_id = ?', id).map((r) => r.channel);
+    app.router.get('/api/contacts/:id/dnd', 'location', (ctx) => {
+      const c = getContact(app, ctx.locationId, ctx.params.id);
+      if (!c) throw notFound('Kontakt nicht gefunden');
+      return { channels: dndChannels(c.id) };
+    });
+    app.router.put('/api/contacts/:id/dnd', 'location', (ctx) => {
+      const c = getContact(app, ctx.locationId, ctx.params.id);
+      if (!c) throw notFound('Kontakt nicht gefunden');
+      const channel = String(ctx.body?.channel ?? '');
+      if (!Object.hasOwn(CHANNEL_LABEL, channel)) throw bad('Unbekannter Kanal');
+      if (ctx.body?.on) app.db.run('INSERT OR REPLACE INTO wfx_dnd (contact_id, channel, at) VALUES (?, ?, ?)', c.id, channel, new Date().toISOString());
+      else app.db.run('DELETE FROM wfx_dnd WHERE contact_id = ? AND channel = ?', c.id, channel);
+      return { channels: dndChannels(c.id) };
+    });
+
     // DND per channel: sendToContact (e-mail, SMS) and the Meta sender (WhatsApp, Messenger, Instagram) ask this before they send.
-    const CHANNEL_LABEL: Record<string, string> = { email: 'E-Mail', sms: 'SMS', whatsapp: 'WhatsApp', messenger: 'Messenger', instagram: 'Instagram' };
+    const CHANNEL_LABEL: Record<string, string> = { phone: 'Anrufe', email: 'E-Mail', sms: 'SMS', whatsapp: 'WhatsApp', messenger: 'Messenger', instagram: 'Instagram' };
     app.services.channelDnd = (_loc: string, contactId: string, channel: string): string | undefined =>
       app.db.get('SELECT 1 FROM wfx_dnd WHERE contact_id = ? AND channel = ?', contactId, channel) ? `Kontakt hat „Nicht stören“ für ${CHANNEL_LABEL[channel] ?? channel} aktiv` : undefined;
 

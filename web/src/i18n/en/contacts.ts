@@ -2,9 +2,25 @@ import type { Catalog } from '../registry';
 
 /** English – contacts: list, filters, bulk actions, CSV import, new contact, contact page, composer, GDPR erasure (pages/Contacts.tsx). */
 export default {
+  'Kontakt': 'Contact',
+  'Zuständig': 'Owner',
+  'Niemand zugewiesen': 'Unassigned',
+  'Alle Felder': 'All fields',
+  'Aktionen': 'Actions',
+  'Felder suchen': 'Search fields',
+  'Alle Kanäle sperren': 'DND all channels',
+  'oder einzeln': 'or pick channels',
+  'Textnachrichten': 'Text messages',
+  'Anrufe & Mailbox': 'Calls & voicemail',
+  'Aktive Workflows': 'Active workflows',
+  'Frühere Workflows': 'Past workflows',
+  'Erstellt über: {source}': 'Created by: {source}',
+  'Erstellt am: {date}': 'Created on: {date}',
   // field labels (FIELDS)
   Vorname: 'First name',
   Nachname: 'Last name',
+  'Vorheriger Kontakt': 'Previous contact',
+  'Nächster Kontakt': 'Next contact',
   Webseite: 'Website',
   Adresse: 'Address',
   PLZ: 'Postcode',

@@ -191,6 +191,16 @@ export const workflowsModule: Module = {
       return { ok: true };
     });
 
+    // The contact page: which workflows this contact is in, and was in.
+    router.get('/api/contacts/:id/workflow-runs', 'location', (ctx) =>
+      db.all(
+        `SELECT r.id, r.status, r.created_at, w.name FROM workflow_runs r JOIN workflows w ON w.id = r.workflow_id
+         WHERE r.contact_id = ? AND w.location_id = ? ORDER BY r.created_at DESC LIMIT 50`,
+        ctx.params.id,
+        ctx.locationId,
+      ),
+    );
+
     router.get('/api/workflows/:id/runs', 'location', (ctx) => {
       const w = getWf(ctx.locationId, ctx.params.id);
       if (!w) throw notFound();

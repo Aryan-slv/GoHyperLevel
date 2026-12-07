@@ -259,7 +259,7 @@ export function findContacts(app: App, locationId: string, f: { tags?: string[];
   // `noTotal`: callers that page through everything (the CSV export) skip the count – a full scan per page.
   // Memoize COUNT(*) so paging/sorting on 100k–500k+ contacts doesn't recount the whole table on every request.
   const whereSql = where.join(' AND ');
-  if (f.idsOnly) return { total: 0, contacts: [], ids: app.db.all<{ id: string }>(`SELECT id FROM contacts WHERE ${whereSql}`, ...params).map((r) => r.id) };
+  if (f.idsOnly) return { total: 0, contacts: [], ids: app.db.all<{ id: string }>(`SELECT id FROM contacts WHERE ${whereSql} ORDER BY ${order}`, ...params, ...(ordered?.params ?? [])).map((r) => r.id) };
   const memoParams = params.map((p) => (typeof p === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(p) ? p.slice(0, 18) : p));
   const total = f.noTotal
     ? 0
