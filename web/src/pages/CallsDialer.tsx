@@ -230,9 +230,9 @@ function Session({ list, onBack }: { list: any; onBack: () => void }) {
 
   const dispose = async (d: any) => {
     if (d.kind === 'callback' && !cb.at) return toast(t('Bitte Datum und Uhrzeit des Rückrufs wählen.'));
-    if (d.dnd && !confirmAsk(`${item.contact.name} wird nicht mehr angerufen (Einwilligung wird widerrufen). Fortfahren?`)) return;
+    if (d.dnd && !confirmAsk(`${item.contact.name}: ${t("wird nicht mehr angerufen (Einwilligung wird widerrufen). Fortfahren?")}`)) return;
     setBusy(true);
-    const r = await act(() => api.post(`/api/dialer/items/${item.id}/disposition`, { code: d.key, note, call_id: callId || undefined, ...(d.kind === 'callback' ? { callback_at: new Date(cb.at).toISOString(), callback_user: cb.user || undefined } : {}) }), `Gespeichert: ${d.label}`);
+    const r = await act(() => api.post(`/api/dialer/items/${item.id}/disposition`, { code: d.key, note, call_id: callId || undefined, ...(d.kind === 'callback' ? { callback_at: new Date(cb.at).toISOString(), callback_user: cb.user || undefined } : {}) }), `${t("Gespeichert")}: ${d.label}`);
     setBusy(false);
     if (!r) return;
     setState({ ...state, item: null, counts: r.counts, finished: true });
@@ -452,7 +452,7 @@ export function CallsDialer() {
                   onClick={() => setOpen(l)}
                   side={
                     <>
-                      {l.status === 'paused' && <Badge tone="yellow">pausiert</Badge>}
+                      {l.status === 'paused' && <Badge tone="yellow">{t('pausiert')}</Badge>}
                       {l.counts.callback > 0 && <Badge tone="blue">{l.counts.callback}{' '}{t('Rückruf')}{l.counts.callback > 1 ? 'e' : ''}</Badge>}
                       {l.counts.blocked > 0 && <Badge>{l.counts.blocked} gesperrt</Badge>}
                       <button

@@ -111,6 +111,7 @@ import { LoginPage, SecurityGate } from './pages/Login';
 const { OAuthConsent } = lazyPages(() => import('./pages/OAuthConsent'), 'OAuthConsent');
 const { AgentButton, AgentPanel } = lazyPages(() => import('./agent/Panel'), 'AgentButton', 'AgentPanel');
 const { AgentsPage } = lazyPages(() => import('./agent/AgentsPage'), 'AgentsPage');
+import { LocationClock } from './LocationClock';
 const { FeedbackButton, FeedbackPage } = lazyPages(() => import('./pages/Feedback'), 'FeedbackButton', 'FeedbackPage');
 const { WishesPage } = lazyPages(() => import('./pages/Wishes'), 'WishesPage');
 const { Wiki } = lazyPages(() => import('./pages/Wiki'), 'Wiki');
@@ -489,6 +490,7 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
           <Deferred>
             <PresenceBar nav={nav} />
             {can(session, 'contacts') && <PmTopbar />}
+            <LocationClock />
             <HistoryButton />
             <AgentButton />
             <FeedbackButton />

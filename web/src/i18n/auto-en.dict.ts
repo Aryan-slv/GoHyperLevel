@@ -1498,7 +1498,7 @@ export const DICT: Record<string, string> = {
   'Eine Aufnahme, die der Dialer bei einem Anrufbeantworter abspielt. Unter Telefonmenü → Audio als „Voicemail-Drop“ anlegen.': 'A recording the dialer plays to an answering machine. Add it under Phone menu → Audio as “Voicemail drop”.',
   'Notiz zur Liste (optional)': 'Note on the list (optional)',
   'Bitte Datum und Uhrzeit des Rückrufs wählen.': 'Please choose date and time of the callback.',
-  '… wird nicht mehr angerufen (Einwilligung wird widerrufen). Fortfahren?': '… will not be called again (consent is revoked). Continue?',
+  'wird nicht mehr angerufen (Einwilligung wird widerrufen). Fortfahren?': 'will not be called again (consent is revoked). Continue?',
   'Gespeichert: …': 'Saved: …',
   'Nachricht wird abgespielt – der Anruf endet danach.': 'Message is playing – the call ends afterwards.',
   '← Alle Listen': '← All lists',

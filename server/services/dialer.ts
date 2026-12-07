@@ -1,6 +1,10 @@
 import { localize } from '../i18n/localize-en.js';
 import { bad } from '../core/http.js';
-import { hmInTz, weekdayKey, ymdInTz, addDaysYmd, zonedToUtc, type DayKey } from '../core/time.js';
+import { englishCustomers, hmInTz, weekdayKey, ymdInTz, addDaysYmd, zonedToUtc, type DayKey } from '../core/time.js';
+import { errorText } from '../i18n/errors-en.js';
+
+/** The reasons the dialer gives are German; on an English install they are translated here. */
+export const tx = (s: string): string => (englishCustomers() ? errorText(s) : s);
 import { germanHolidays, DAY_KEYS, STATES } from './ivr.js';
 
 /**
@@ -141,10 +145,10 @@ export interface Window {
 }
 
 const dayWindow = (s: Pick<DialerSettings, 'days' | 'skip_holidays' | 'holiday_state'>, ymd: string): { ok: boolean; reason: string } => {
-  if (!s.days.includes(weekdayKey(ymd))) return { ok: false, reason: 'an diesem Wochentag wird nicht angerufen' };
+  if (!s.days.includes(weekdayKey(ymd))) return { ok: false, reason: tx('an diesem Wochentag wird nicht angerufen') };
   if (s.skip_holidays) {
     const h = germanHolidays(Number(ymd.slice(0, 4)), s.holiday_state).get(ymd);
-    if (h) return { ok: false, reason: `Feiertag (${h})` };
+    if (h) return { ok: false, reason: tx(`Feiertag (${h})`) };
   }
   return { ok: true, reason: '' };
 };
@@ -155,7 +159,7 @@ export function callingWindow(s: Pick<DialerSettings, 'days' | 'from' | 'to' | '
   const hm = hmInTz(at, tz);
   const today = dayWindow(s, day);
   if (today.ok && hm >= s.from && hm < s.to) return { open: true, reason: '', next: null };
-  const reason = !today.ok ? `Heute ist nicht angerufen: ${today.reason}` : hm < s.from ? `Anrufzeit beginnt um ${s.from} Uhr` : `Anrufzeit endete um ${s.to} Uhr`;
+  const reason = tx(!today.ok ? `Heute ist nicht angerufen: ${today.reason}` : hm < s.from ? `Anrufzeit beginnt um ${s.from} Uhr (${tz})` : `Anrufzeit endete um ${s.to} Uhr (${tz})`);
   // Next opening: later today, or the next allowed day.
   if (today.ok && hm < s.from) return { open: false, reason, next: zonedToUtc(day, s.from, tz).toISOString() };
   for (let i = 1; i <= 14; i++) {
@@ -194,7 +198,7 @@ export interface VerdictInput {
  * window, the number of attempts and the pause between attempts. The first reason that applies is returned in German.
  */
 export function dialVerdict(i: VerdictInput): Verdict {
-  const no = (code: Verdict['code'], reason: string): Verdict => ({ ok: false, code, reason });
+  const no = (code: Verdict['code'], reason: string): Verdict => ({ ok: false, code, reason: tx(reason) });
   if (!/^\+[1-9]\d{6,14}$/.test(i.phone)) return no('no_phone', 'Der Kontakt hat keine gültige Telefonnummer');
   if (i.dnd) return no('dnd', 'Der Kontakt hat „Nicht stören“ – es wird nicht angerufen');
   if (i.channelDnd) return no('dnd', i.channelDnd);

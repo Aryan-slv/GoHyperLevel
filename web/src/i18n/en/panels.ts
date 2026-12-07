@@ -11,6 +11,7 @@ export default {
   'Das habe ich im DNS gefunden': 'What I found in DNS',
   'Abbrechen': 'Cancel',
   'Gespeichert': 'Saved',
+  'wird nicht mehr angerufen (Einwilligung wird widerrufen). Fortfahren?': 'will not be called again (consent is revoked). Continue?',
   'Speichern und neu prüfen': 'Save and check again',
   'Der Anbieter bestimmt, welchen DKIM-Eintrag und welchen SPF-Teil ich suche. „Automatisch“ nimmt den Anbieter aus Einstellungen → E-Mail & SMS.': 'The provider decides which DKIM record and SPF part I look for. “Automatic” uses the provider from Settings → Email & SMS.',
   'Versand-Anbieter': 'Sending provider',

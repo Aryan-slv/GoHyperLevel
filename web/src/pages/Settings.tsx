@@ -75,7 +75,7 @@ function Company() {
           <Input value={l.name} onChange={(v) => setL({ ...l, name: v })} />
         </Field>
         <Field label={t('Zeitzone')}>
-          <Input value={l.timezone} onChange={(v) => setL({ ...l, timezone: v })} />
+          <Select value={l.timezone} onChange={(v) => setL({ ...l, timezone: v })} options={[...new Set([l.timezone, ...Intl.supportedValuesOf('timeZone')])].filter(Boolean)} />
         </Field>
         <Field label={t('E-Mail (bekommt Team-Benachrichtigungen)')}>
           <Input value={l.email} onChange={(v) => setL({ ...l, email: v })} />

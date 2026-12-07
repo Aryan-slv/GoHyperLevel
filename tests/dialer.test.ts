@@ -31,8 +31,8 @@ describe('calling window (pure)', () => {
   it('is open on working days within the hours, in the sub-account timezone', () => {
     expect(callingWindow(s, TZ, new Date(MONDAY_10)).open).toBe(true);
     expect(callingWindow(s, TZ, new Date('2026-10-05T16:59:00Z')).open).toBe(true); // 18:59
-    expect(callingWindow(s, TZ, new Date('2026-10-05T17:00:00Z'))).toMatchObject({ open: false, reason: 'Anrufzeit endete um 19:00 Uhr' }); // 19:00
-    expect(callingWindow(s, TZ, new Date('2026-10-05T06:30:00Z'))).toMatchObject({ open: false, reason: 'Anrufzeit beginnt um 09:00 Uhr', next: '2026-10-05T07:00:00.000Z' });
+    expect(callingWindow(s, TZ, new Date('2026-10-05T17:00:00Z'))).toMatchObject({ open: false, reason: `Anrufzeit endete um 19:00 Uhr (${TZ})` }); // 19:00
+    expect(callingWindow(s, TZ, new Date('2026-10-05T06:30:00Z'))).toMatchObject({ open: false, reason: `Anrufzeit beginnt um 09:00 Uhr (${TZ})`, next: '2026-10-05T07:00:00.000Z' });
   });
   it('skips weekends and public holidays and says when it opens next', () => {
     const sat = callingWindow(s, TZ, new Date('2026-10-10T09:00:00Z'));
