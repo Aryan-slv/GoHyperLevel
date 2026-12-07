@@ -100,7 +100,7 @@ function SettingsDialog({ onClose, onSaved }: { onClose: () => void; onSaved: ()
             <div className="grow">
               <Input value={d.label} onChange={(v) => setDisp(i, { label: v })} aria-label={`Bezeichnung ${d.key}`} />
             </div>
-            <Select value={d.kind} onChange={(v) => setDisp(i, { kind: v })} options={Object.entries(KIND_LABEL)} />
+            <Select value={d.kind} onChange={(v) => setDisp(i, { kind: v })} options={Object.entries(KIND_LABEL).map(([k, v]): [string, string] => [k, t(v)])} />
             <Check checked={d.positive} onChange={(v) => setDisp(i, { positive: v })} label={t('Erfolg')} />
             <Check checked={d.dnd} onChange={(v) => setDisp(i, { dnd: v })} label={t('Nicht mehr anrufen')} />
           </div>
@@ -126,7 +126,7 @@ function ListDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (l
     else body.tags = [f.tag];
     const r = await act(() => api.post('/api/dialer/lists', body));
     if (r) {
-      toast(`${r.sync.total} Kontakte in der Liste${r.sync.no_phone ? ` (${r.sync.no_phone} ohne Telefonnummer ausgelassen)` : ''}`);
+      toast(t('{n} Kontakte in der Liste', { n: r.sync.total }) + (r.sync.no_phone ? ' ' + t('({n} ohne Telefonnummer ausgelassen)', { n: r.sync.no_phone }) : ''));
       onCreated(r);
       onClose();
     }
@@ -474,7 +474,7 @@ export function CallsDialer() {
                           e.stopPropagation();
                           const r = await act(() => api.post(`/api/dialer/lists/${l.id}/sync`));
                           if (r) {
-                            toast(`${r.added} neu, ${r.released} wieder freigegeben`);
+                            toast(t('{a} neu, {b} wieder freigegeben', { a: r.added, b: r.released }));
                             void lists.reload();
                           }
                         }}
@@ -486,7 +486,7 @@ export function CallsDialer() {
                         aria-label={`${l.name} löschen`}
                         onClick={async (e) => {
                           e.stopPropagation();
-                          if (confirmAsk(`Liste „${l.name}“ löschen? Offene Rückruf-Aufgaben gehen mit.`) && (await act(() => api.del(`/api/dialer/lists/${l.id}`), t('Gelöscht')))) void lists.reload();
+                          if (confirmAsk(t('Liste „{name}“ löschen? Offene Rückruf-Aufgaben gehen mit.', { name: l.name })) && (await act(() => api.del(`/api/dialer/lists/${l.id}`), t('Gelöscht')))) void lists.reload();
                         }}
                       >
                         <Icon name="trash" size={16} />
