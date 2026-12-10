@@ -1,5 +1,7 @@
 import type { App, Module } from '../core/app.js';
 import { localize } from '../i18n/localize-en.js';
+import { errorText } from '../i18n/errors-en.js';
+import { englishCustomers } from '../core/time.js';
 import { cached } from '../core/cache.js';
 import { parseJson } from '../core/db.js';
 import { HttpError, bad, notFound, str, type Ctx, type User } from '../core/http.js';
@@ -201,6 +203,9 @@ function cleanWidgets(app: App, list: unknown): Widget[] {
   });
 }
 
+// Widget errors travel inside a 200 answer, so the app's error translation never sees them.
+const tx = (m: string | undefined) => (m && englishCustomers() ? errorText(m) : m);
+
 /** Widget configs with library reports resolved (a report the viewer may not see becomes an error). */
 function resolveWidget(app: App, p: Principal, w: Widget): { config?: ReportConfig; error?: string } {
   if (!w.report_id) return { config: w.config };
@@ -217,12 +222,12 @@ function dashboardData(app: App, p: Principal, dash: any, overrides: { range?: u
   const locationIds = overrides.locationIds ?? s.location_ids;
   const widgets = (dash.widgets as Widget[]).map((w) => {
     const { config, error } = resolveWidget(app, p, w);
-    if (!config) return { id: w.id, error };
+    if (!config) return { id: w.id, error: tx(error) };
     try {
       const result = run(app, p, config.query, { scope, locationIds, ...(config.fixed_range ? {} : { range }), ...(overrides.compare ? { compare: true } : {}) });
       return { id: w.id, viz: config.viz, result };
     } catch (e) {
-      return { id: w.id, viz: config.viz, error: (e as Error).message };
+      return { id: w.id, viz: config.viz, error: tx((e as Error).message) };
     }
   });
   return { widgets, range, scope };
@@ -626,7 +631,7 @@ export const reportsModule: Module = {
         try {
           widgets = [{ title: r.name, viz: r.config.viz, result: run(app, p, r.config.query, { ...(r.config.fixed_range ? {} : { range }), compare: true }) }];
         } catch (e) {
-          widgets = [{ title: r.name, viz: r.config.viz, error: (e as Error).message }];
+          widgets = [{ title: r.name, viz: r.config.viz, error: tx((e as Error).message) }];
         }
       }
       // The period the schedule reports on (fixed-range widgets keep theirs, e.g. "open invoices").

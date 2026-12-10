@@ -106,7 +106,7 @@ function Rules({ tab }: { tab: string }) {
               <Select value={a.mode} onChange={(v) => edit((d) => (d.assignment.mode = v))} options={[['manual', 'Von Hand'], ['round_robin', 'Reihum (Round Robin)'], ['least_busy', 'Geringste Auslastung']]} />
             </Field>
             <Field label="Wer ist im Topf?" hint={loaded.data.pool_preview?.length ? `Aktuell ${loaded.data.pool_preview.length} Person${loaded.data.pool_preview.length === 1 ? '' : 'en'}` : undefined}>
-              <Select value={a.pool} onChange={(v) => edit((d) => (d.assignment.pool = v))} options={[['all', 'Alle mit Zugriff auf Konversationen'], ['team', 'Ein Team'], ['users', 'Bestimmte Personen']]} />
+              <Select value={a.pool} onChange={(v) => edit((d) => (d.assignment.pool = v))} options={[['all', t('Alle mit Zugriff auf Konversationen')], ['team', t('Ein Team')], ['users', t('Bestimmte Personen')]]} />
             </Field>
           </div>
           {a.pool === 'team' && (
@@ -289,7 +289,7 @@ function People() {
   const list = useLoad(() => api.get<any[]>('/api/team-people'), []);
   const [edit, setEdit] = useState('');
   const mayEditOthers = can(session, 'settings');
-  const state = (p: any) => (p.paused ? ['yellow', 'Pausiert'] : p.away_now ? ['red', p.back_on ? `Abwesend bis ${when(p.back_on)}` : 'Abwesend'] : ['green', 'Erreichbar']) as [any, string];
+  const state = (p: any) => (p.paused ? ['yellow', t('Pausiert')] : p.away_now ? ['red', p.back_on ? t('Abwesend bis {date}', { date: when(p.back_on) }) : t('Abwesend')] : ['green', t('Erreichbar')]) as [any, string];
   return (
     <>
       <p className="muted small">{t('Pausierte oder abwesende Personen bekommen keine neuen Konversationen und keine Round-Robin-Termine. Genehmigte Urlaube aus dem Personal-Bereich zählen automatisch.')}</p>
@@ -362,7 +362,7 @@ function Availability({ userId, onChanged }: { userId: string; onChanged: () => 
   const hoursOn = !!hours;
   return (
     <div data-tour="inbox-availability-panel">
-      <Check checked={data.paused} onChange={(v) => put({ paused: v }, v ? 'Pausiert – keine neuen Zuweisungen' : 'Wieder erreichbar')} label={t('Pausiert: keine neuen Konversationen und Termine')} />
+      <Check checked={data.paused} onChange={(v) => put({ paused: v }, v ? t('Pausiert – keine neuen Zuweisungen') : t('Wieder erreichbar'))} label={t('Pausiert: keine neuen Konversationen und Termine')} />
       <div className="tx-label">Abwesenheit</div>
       {data.away.length === 0 && <p className="muted small">{t('Keine Abwesenheit eingetragen.')}</p>}
       {data.away.map((a: any) => (

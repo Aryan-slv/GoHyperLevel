@@ -595,3 +595,10 @@ describe('reports API', () => {
     expect(bad.isError).toBe(true);
   });
 });
+
+it('widget errors are English on an English install', async () => {
+  const { setDateLocale } = await import('../server/core/time.js');
+  const { errorText } = await import('../server/i18n/errors-en.js');
+  setDateLocale('en');
+  expect(errorText('Kein Zugriff auf „Formulare“')).toBe('No access to “Forms”');
+});

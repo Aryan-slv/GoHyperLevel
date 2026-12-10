@@ -1,6 +1,13 @@
 import type { Catalog } from '../registry';
 
 export default {
+  "Alle mit Zugriff auf Konversationen": "Everyone with access to conversations",
+  "Ein Team": "One team",
+  "Bestimmte Personen": "Specific people",
+  "Pausiert – keine neuen Zuweisungen": "Paused – no new assignments",
+  "Wieder erreichbar": "Available again",
+  'Erreichbar': 'Available',
+  'Abwesend bis {date}': 'Away until {date}',
   'Priorität': 'Priority',
   'Name / Host': 'Name / Host',
   'Wert': 'Value',
